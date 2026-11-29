@@ -1,0 +1,28 @@
+Build a mobile-first web app: a voice assistant that takes a Karnataka farmer's spoken question to the right government farm service and speaks the answer back.
+
+Your users and their languages: Smallholder farmers in Karnataka. They speak Kannada with north Karnataka, old Mysuru and coastal accents, and often mix in English or Hindi words such as "insurance", "rate" or "bima". Many do not read or type easily. Support Kannada (default) and Indian English. Keep every spoken line below in English and in simple spoken Kannada, in one strings file.
+
+Screen: one page. Top: a Kannada/English switch. Centre: one large round microphone button labelled "Press and speak". Under it: a text box that shows what was heard and accepts typed text, so a voice keyboard such as Wispr Flow can dictate into it. Below: an answer card with the service name, the answer, a line "Source: <service>, <date and time>", and a "Play again" button. Bottom: "Start over".
+
+Service list (fixed, one JSON file): 1 Weather: live district forecast from a free weather API. 2 Pest and disease advisory: safe first steps only, never a chemical name or dose. 3 Mandi price: only from the price file I upload (market, crop, date, price). 4 Crop insurance and 5 PM-KISAN payments: say who handles it and where to go. 6 Farmer helpline: the fallback.
+
+The voice flow, step by step:
+Step 1. On first use the app says: "Namaskara. Which district are you in?" then "Which crop do you grow?" It keeps both for the session.
+Step 2. The app says: "Tell me your problem. Press the button and speak."
+Step 3. The farmer says: "My ragi leaves are turning yellow with dry patches."
+Step 4. The app repeats it: "You said: your ragi leaves are turning yellow with dry patches. Is that right? Say yes or no."
+Step 5. On yes, the app picks one service, using the question, district, crop and the service used in the previous turn. It speaks and shows: "This is a pest or disease question. Do this now: do not spray anything yet, and show a plant to your agriculture office today for the right medicine and dose. Source: pest advisory, today."
+Step 6. The app asks: "Another question?" The farmer says: "When can I claim crop insurance?" Because the last turn was crop damage, the app treats this as a claim for that damage: "Crop insurance claims go through your bank or agriculture office. I cannot see your policy. Report the loss to them as soon as you can. Source: crop insurance service, today."
+Step 7. For a price question, "What is the tomato price in Kolar today?", the app answers only from the price file: "Tomato in Kolar market: <price> rupees per quintal, reported on <date>." If there is no row for today it says: "No price was reported today. The latest I have is from <date>."
+
+When things go wrong:
+Noise or silence: after 6 seconds with nothing heard, say "I could not hear you. Please speak again from a quieter place." After two failures show four large buttons (Weather, Pest, Price, Insurance) and the helpline.
+Low confidence or fewer than three words heard: ask once, "Please say it again, slowly."
+Accents and misheard names: match crop and district names against fixed lists with fuzzy matching. If two are close, ask: "Did you say Tumakuru or Tiptur?"
+Mixed languages: accept Kannada mixed with English or Hindi words. Map words such as "insurance", "vime" and "bima" to the same service. Reply in the language chosen on the switch. Never reject a sentence for mixing.
+Another language: say "I work in Kannada and English for now" and show the helpline.
+The farmer says no at Step 4: say "Sorry. Please say it again." After two no's show the four buttons.
+The app is not sure which service fits: do not guess. Say "I am not sure who handles this. Please call the farmer helpline" and show the number.
+Unsafe requests: never give a pesticide name or dose. Send the farmer to the agriculture office.
+
+Build details: Use speech-to-text that supports Kannada (kn-IN) and Indian English and returns a confidence score, and text-to-speech in Kannada. If no Kannada voice is available, show the answer in large Kannada text and play it in English. States: GREET, LISTEN, CONFIRM, ROUTE, ANSWER, FOLLOW-UP. Session memory: district, crop, last question, last service. Keep a test page at /log listing each turn: text heard, confidence, service chosen, answer. Test with five sentences and check the service chosen: yellow ragi leaves (pest), insurance claim (insurance), tomato price in Kolar (price), rain in Tumakuru this week (weather), armyworm on maize (pest).

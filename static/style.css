@@ -1,0 +1,257 @@
+/* Krishi Voice. Navy ink on a pale sky page, one marigold button. No red or green anywhere,
+   so nothing depends on telling those two colours apart, and nothing reads as "wrong" or
+   "right" by colour alone. */
+:root {
+  --ink: #14213D;
+  --paper: #F3F6FB;
+  --card: #FFFFFF;
+  --marigold: #F2A900;
+  --marigold-pale: #FFF2CF;
+  --slate: #55607A;
+  --line: #CCD5E3;
+  --blue: #1D4E89;
+  --sky: #DCE6F5;
+}
+
+* { box-sizing: border-box; }
+
+html { font-size: 112.5%; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  /* Kannada, Devanagari and Tamil faces first, by the names the common systems give them. */
+  font-family: "Noto Sans Kannada", "Noto Sans Devanagari", "Noto Sans Tamil", "Kannada Sangam MN",
+    "Kohinoor Devanagari", "Tamil Sangam MN", "Nirmala UI", "Tunga", "Mangal", "Latha", system-ui, -apple-system,
+    "Segoe UI", Roboto, sans-serif;
+  line-height: 1.6;
+}
+
+main { max-width: 34rem; margin: 0 auto; padding: 1rem 1rem 2.5rem; }
+
+button, textarea, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+
+/* ---- top: name, then the four languages, each named in its own script ---- */
+header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.7rem 1rem; }
+.brand { display: flex; align-items: center; gap: 0.55rem; min-width: 0; }
+.mark { flex: none; width: 2.2rem; height: 2.2rem; }
+h1 { margin: 0; font-size: 2rem; line-height: 1.25; font-weight: 800; }
+#tagline { margin: 0.6rem 0 0; color: var(--slate); font-size: 0.95rem; }
+
+.lang { display: flex; flex: 1 1 100%; border: 2px solid var(--ink); border-radius: 999px; overflow: hidden; }
+.lang button { flex: 1 1 0; border: 0; background: transparent; padding: 0.4rem 0.3rem; min-height: 46px;
+  font-weight: 600; font-size: 0.95rem; line-height: 1.3; white-space: nowrap; }
+.lang button + button { border-left: 1px solid var(--line); }
+.lang button[aria-pressed="true"] { background: var(--ink); color: var(--card); }
+
+/* ---- the microphone: the one loud thing on the page ---- */
+.speak { display: flex; flex-direction: column; align-items: center; padding: 1.6rem 0 1rem; }
+.mic {
+  width: 11rem; height: 11rem; border-radius: 50%;
+  border: 0; background: var(--marigold); color: var(--ink);
+  display: grid; place-items: center;
+  box-shadow: 0 0 0 10px var(--marigold-pale), 0 10px 24px rgba(20, 33, 61, 0.22);
+  transition: transform 120ms ease, background-color 120ms ease;
+}
+.mic:active { transform: scale(0.96); }
+.mic[data-state="listening"] { background: var(--ink); color: var(--marigold); animation: listening 1.4s ease-out infinite; }
+.mic[data-state="thinking"] { opacity: 0.6; }
+.mic[disabled] { background: var(--line); box-shadow: none; cursor: not-allowed; }
+@keyframes listening {
+  0%   { box-shadow: 0 0 0 6px var(--marigold), 0 0 0 6px rgba(242, 169, 0, 0.55); }
+  100% { box-shadow: 0 0 0 6px var(--marigold), 0 0 0 34px rgba(242, 169, 0, 0); }
+}
+.mic-label { margin: 1.4rem 0 0; font-size: 1.45rem; font-weight: 700; text-align: center; }
+.notice { margin: 0.6rem 0 0; padding: 0.6rem 0.9rem; background: var(--marigold-pale); border-radius: 10px;
+  font-size: 0.95rem; text-align: center; }
+
+/* ---- what was heard; also the place to type or dictate ---- */
+.box label { display: block; color: var(--slate); font-size: 0.9rem; margin-bottom: 0.3rem; }
+.box .row { display: flex; gap: 0.5rem; align-items: stretch; }
+.box textarea { flex: 1; min-width: 0; resize: vertical; padding: 0.6rem 0.75rem; background: var(--card);
+  border: 2px solid var(--line); border-radius: 12px; line-height: 1.5; }
+.box textarea:focus { border-color: var(--blue); outline: none; }
+#send { flex: none; padding: 0 1.1rem; border: 0; border-radius: 12px; background: var(--ink); color: var(--card);
+  font-weight: 700; min-width: 4.5rem; }
+.remembered { margin: 0.7rem 0 0; color: var(--slate); font-size: 0.9rem; }
+
+/* ---- what the app says ---- */
+.talk { margin-top: 1.5rem; scroll-margin-top: 0.75rem; }
+.message { margin: 1rem 0 0; font-size: 1.3rem; font-weight: 700; line-height: 1.5; }
+.card { background: var(--card); border: 1px solid var(--line); border-left: 6px solid var(--line);
+  border-radius: 16px; padding: 1.1rem 1.2rem; transition: border-left-color 200ms ease; }
+.speaking .card { border-left-color: var(--marigold); }       /* the answer is being read aloud */
+.card p { margin: 0; }
+.service { display: inline-block; padding: 0.15rem 0.7rem; background: var(--marigold-pale); border-radius: 999px;
+  font-weight: 700; font-size: 0.95rem; }
+.card .said { margin-top: 0.7rem; color: var(--slate); font-size: 0.95rem; overflow-wrap: anywhere; }
+.card .answer { margin-top: 0.5rem; font-size: 1.3rem; line-height: 1.6; }
+.card .source { margin-top: 0.9rem; padding-top: 0.7rem; border-top: 1px solid var(--line); color: var(--slate);
+  font-size: 0.9rem; }
+
+.options { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.9rem; }
+.options:empty, .buttons:empty { display: none; }
+.options button { min-height: 48px; padding: 0.4rem 1.1rem; background: var(--card); border: 2px solid var(--ink);
+  border-radius: 999px; font-weight: 600; }
+.buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; margin-top: 0.9rem; }
+.buttons button { min-height: 5.2rem; padding: 0.5rem; background: var(--marigold-pale); border: 2px solid var(--ink);
+  border-radius: 16px; font-size: 1.15rem; font-weight: 700; line-height: 1.4; overflow-wrap: anywhere; }
+.helpline { display: block; margin-top: 0.9rem; padding: 0.8rem 1rem; background: var(--ink); color: var(--card);
+  border-radius: 14px; font-weight: 700; text-align: center; text-decoration: none; font-size: 1.1rem; }
+
+.quiet { background: none; border: 0; padding: 0.6rem 0; min-height: 44px; color: var(--blue); font-weight: 600;
+  text-decoration: underline; text-underline-offset: 3px; }
+.replay { display: inline-flex; align-items: center; gap: 0.4rem; margin-top: 0.4rem; }
+.replay svg { flex: none; }
+.replay .wave { opacity: 0.35; }
+.speaking .replay .wave { animation: wave 0.9s ease-in-out infinite; }
+.speaking .replay .wave-2 { animation-delay: 0.25s; }
+@keyframes wave { 0%, 100% { opacity: 0.2; } 50% { opacity: 1; } }
+.can-ask { margin: 0.9rem 0 0; color: var(--slate); font-size: 0.95rem; }
+
+footer { margin-top: 2.2rem; padding-top: 0.8rem; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap;
+  justify-content: space-between; align-items: center; gap: 0.2rem 1rem; }
+.tester-links { display: flex; align-items: center; flex-wrap: wrap; gap: 0 1.1rem; }
+.tester-links .quiet, footer a { color: var(--blue); font-size: 0.9rem; font-weight: 400; }
+#judge-toggle[aria-pressed="true"] { font-weight: 700; }
+footer p { flex-basis: 100%; margin: 0.3rem 0 0; color: var(--slate); font-size: 0.8rem; }
+
+[hidden] { display: none !important; }
+
+/* ---- judge mode: how it decided. A working slip for testers: smaller type, ruled, in English ---- */
+.judge { margin-top: 2rem; padding-top: 1.2rem; border-top: 3px solid var(--ink); font-size: 0.85rem; line-height: 1.55;
+  scroll-margin-top: 0.75rem; }
+.judge h2 { margin: 0; font-size: 1.35rem; line-height: 1.3; font-weight: 800; }
+.judge h3 { margin: 1.5rem 0 0.4rem; font-size: 1rem; font-weight: 700; }
+.judge p { margin: 0.4rem 0 0; }
+.judge a { color: var(--blue); }
+.judge-lede, .judge .hint { color: var(--slate); max-width: 38rem; }
+
+.slip { margin-top: 0.9rem; background: var(--card); border: 1px solid var(--line); border-top: 2px dashed var(--ink);
+  border-radius: 0 0 12px 12px; padding: 0.9rem 1rem 1rem; }
+.slip > p { margin: 0; color: var(--slate); }
+.slip-title { margin: 0 0 0.6rem; font-weight: 700; }
+.slip dl { margin: 0; display: grid; grid-template-columns: 8.2rem minmax(0, 1fr); column-gap: 1rem; }
+.slip dt { padding: 0.5rem 0; border-top: 1px solid var(--line); color: var(--slate); }
+.slip dd { margin: 0; padding: 0.5rem 0; border-top: 1px solid var(--line); min-width: 0; overflow-wrap: anywhere; }
+.slip dd p { margin: 0; }
+.slip .steps { margin: 0; padding-left: 1.3rem; }
+.slip .steps li { padding-left: 0.2rem; }
+.slip .steps li + li { margin-top: 0.3rem; }
+.slip .steps li::marker { font-weight: 700; }
+
+.scored { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.3rem 0.6rem; }
+.scored + .scored { margin-top: 0.35rem; }
+.scored-name { font-weight: 700; }
+.scored-total { color: var(--slate); }
+.word { padding: 0 0.5rem; background: var(--marigold-pale); border-radius: 999px; white-space: nowrap; }
+
+/* the confidence scale: the three zones the rules use, and a pin where this turn fell */
+.scale { margin-top: 0.6rem; max-width: 24rem; }
+.scale-track { position: relative; display: flex; height: 0.9rem; margin: 0.5rem 0.4rem 0; }
+.zone-low { background: var(--line); border-radius: 5px 0 0 5px; }
+.zone-mid { background: var(--marigold-pale); box-shadow: inset 0 0 0 1px var(--line); }
+.zone-sure { background: var(--sky); border-radius: 0 5px 5px 0; }
+.scale-pin { position: absolute; top: -0.25rem; bottom: -0.25rem; width: 4px; margin-left: -2px; background: var(--ink);
+  border-radius: 2px; }
+.scale-pin::before { content: ""; position: absolute; top: -0.5rem; left: 50%; width: 0.75rem; height: 0.75rem;
+  margin-left: -0.375rem; background: var(--marigold); border: 2px solid var(--ink); border-radius: 50%; }
+.scale-ends { position: relative; height: 1.1rem; margin: 0.3rem 0.4rem 0; color: var(--slate); font-size: 0.72rem; }
+.scale-ends span { position: absolute; top: 0; transform: translateX(-50%); }
+.slip dd .scale-words { margin-top: 0.1rem; color: var(--slate); font-size: 0.78rem; }
+
+.history { margin: 0; padding-left: 2.2rem; max-height: 15rem; overflow-y: auto; }
+.history-go { background: none; border: 0; padding: 0.2rem 0.45rem; text-align: left; border-radius: 6px;
+  min-height: 32px; }
+.history-go[aria-current="true"] { background: var(--marigold-pale); font-weight: 700; }
+
+.try { list-style: none; margin: 0.6rem 0 0; padding: 0; display: grid; gap: 0.55rem; }
+.try li { display: grid; grid-template-columns: minmax(0, 17rem) minmax(0, 1fr); gap: 0.2rem 0.9rem; align-items: center; }
+.try-go { min-height: 40px; padding: 0.3rem 0.8rem; background: var(--card); border: 1.5px solid var(--ink);
+  border-radius: 10px; text-align: left; font-weight: 600; }
+.try-shows { color: var(--slate); }
+
+.send-as { margin: 0.6rem 0 0; padding: 0.6rem 0.8rem 0.7rem; border: 1px solid var(--line); border-radius: 10px;
+  display: flex; flex-wrap: wrap; gap: 0.3rem 1.1rem; }
+.send-as legend { padding: 0 0.3rem; color: var(--slate); }
+.send-as label, .switches label { display: inline-flex; align-items: center; gap: 0.35rem; min-height: 32px; }
+.send-as input, .switches input { width: 1.05rem; height: 1.05rem; accent-color: var(--ink); }
+.switches { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 1.1rem; margin-top: 0.7rem; }
+.small { min-height: 36px; padding: 0.25rem 0.8rem; background: var(--card); border: 1.5px solid var(--ink);
+  border-radius: 10px; font-weight: 600; }
+
+/* ---- a wide screen: speak on the left, the reply (and judge mode) on the right ---- */
+@media (min-width: 60rem) {
+  main { max-width: 70rem; padding: 1.5rem 2rem 3rem; }
+  .stage { display: grid; grid-template-columns: minmax(19rem, 22rem) minmax(0, 1fr); column-gap: 3.5rem;
+    align-items: start; }
+  .ask-side { position: sticky; top: 1rem; }
+  .lang { flex: none; }
+  .lang button { flex: none; padding: 0.45rem 1.05rem; }
+  .talk { margin-top: 1.6rem; }
+  .reply-side { max-width: 42rem; }
+}
+
+@media (max-width: 34rem) {
+  .slip dl { grid-template-columns: minmax(0, 1fr); }
+  .slip dt { padding-bottom: 0; }
+  .slip dd { border-top: 0; padding-top: 0.1rem; }
+  .try li { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 26rem) {
+  h1 { font-size: 1.6rem; }
+  .brand { gap: 0.4rem; }
+  .mark { width: 1.8rem; height: 1.8rem; }
+  .lang button { font-size: 0.86rem; }
+  .mic { width: 9.5rem; height: 9.5rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mic, .card { transition: none; }
+  .mic[data-state="listening"] { animation: none; box-shadow: 0 0 0 10px var(--marigold); }
+  .speaking .replay .wave { animation: none; opacity: 1; }
+}
+
+/* ---- the test log ---- */
+body.log { padding: 1rem; font-size: 0.85rem; }
+body.log h1 { font-size: 1.5rem; }
+body.log a { color: var(--blue); }
+body.log p { max-width: 60rem; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; background: var(--card); min-width: 86rem; }
+th, td { border: 1px solid var(--line); padding: 0.35rem 0.55rem; text-align: left; vertical-align: top; }
+th { background: var(--ink); color: var(--card); font-weight: 600; white-space: nowrap; }
+td ol { margin: 0; padding-left: 1.2rem; min-width: 22rem; }
+
+/* ---- the listening check ---- */
+body.check main { max-width: 46rem; }
+body.check h1 { font-size: 1.7rem; }
+body.check .lede { color: var(--slate); font-size: 0.95rem; margin: 0.5rem 0 0; }
+body.check .lede a, .check-foot a { color: var(--blue); }
+.check-lang { margin: 1.2rem 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.9rem; font-size: 0.95rem; }
+.check-list { list-style: none; margin: 1.2rem 0 0; padding: 0; display: grid; gap: 0.8rem; }
+.check-item { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 0.9rem 1rem; }
+.check-item p { margin: 0; }
+.check-say { font-size: 1.3rem; font-weight: 700; line-height: 1.5; }
+.check-gloss, .check-expect { color: var(--slate); font-size: 0.9rem; }
+.check-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; margin-top: 0.7rem; }
+.check-go { min-height: 48px; padding: 0.3rem 1.2rem; background: var(--marigold); border: 2px solid var(--ink);
+  border-radius: 999px; font-weight: 700; }
+.check-go[data-state="listening"] { background: var(--ink); color: var(--marigold); }
+.check-go[disabled] { background: var(--line); cursor: not-allowed; }
+.check-result { flex: 1 1 16rem; min-width: 0; font-size: 0.95rem; overflow-wrap: anywhere; }
+.check-result dl { margin: 0; display: grid; grid-template-columns: 6.2rem minmax(0, 1fr); gap: 0.1rem 0.8rem; }
+.check-result dt { color: var(--slate); }
+.check-result dd { margin: 0; }
+.verdict { display: inline-block; margin-top: 0.4rem; padding: 0.1rem 0.7rem; border-radius: 999px; font-weight: 700;
+  border: 2px solid var(--ink); }
+.verdict.as-expected { background: var(--ink); color: var(--card); }
+.verdict.differs { background: var(--marigold-pale); }
+.check-sum { margin: 1.4rem 0 0; font-size: 1.15rem; font-weight: 700; }
+.check-report { width: 100%; min-height: 12rem; margin-top: 0.6rem; padding: 0.7rem 0.8rem; background: var(--card);
+  border: 2px solid var(--line); border-radius: 12px; font-size: 0.85rem; line-height: 1.5; }
+.check-foot { margin-top: 1.4rem; font-size: 0.9rem; color: var(--slate); }

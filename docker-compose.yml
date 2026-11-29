@@ -1,0 +1,11 @@
+# Start the app with one command:   docker compose up --build
+# Then open http://localhost:8000 in Chrome. No keys, no secrets and no .env file are needed.
+services:
+  app:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      HOST: "0.0.0.0"
+      PORT: "8000"
+      LOG_PAGE: "${LOG_PAGE:-own}"      # optional, see .env.example

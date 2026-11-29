@@ -1,0 +1,20 @@
+# assets
+
+The pictures the README shows. `python tests/readme_shots.py` makes them again.
+
+| File | What it shows |
+|---|---|
+| `1_start.png` | The page as it opens, in Kannada, at phone width, with the four language buttons |
+| `2_answer_hindi.png` | A rain question for Tumakuru, asked and answered in Hindi |
+| `3_repeat_back_tamil.png` | A sentence the app was not sure of, repeated back in Tamil for a yes or a no |
+| `4_buttons.png` | After two misses, in Kannada: four large buttons and the helpline |
+| `5_judge_mode.png` | Judge mode on a laptop screen, in English |
+| `6_laptop.png` | The farmer's page on a laptop screen, in Kannada |
+
+What is real in them: the page, the server, the rules, and the forecast, which is the reply
+api.open-meteo.com gave for Tumakuru on 27 November 2026 (`tests/recorded_open_meteo_reply.json`), with
+the clock set to that day. What is not: the microphone and the loudspeaker are stand-ins. So the
+pictures show the layout and the wording, not how well a browser hears any of the four languages.
+
+The screenshots that `tests/ui_check.py` saves (into `ui_check_output/`) use a made-up test forecast.
+Do not present those as real answers.

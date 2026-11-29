@@ -1,0 +1,203 @@
+"""The web server: the page, one endpoint for a turn of the conversation, and the test pages.
+
+Standard library only, so the app starts with no installs and no keys.
+
+    GET  /               the page (add ?judge=1 to open it in judge mode)
+    GET  /check          the listening check: five sentences read aloud in any of the four languages
+    GET  /static/<file>  page files
+    GET  /api/ui         page labels, the languages, the helpline number, the services and the test sentences
+    POST /api/turn       one turn: {"session_id", "kind", "text", "confidence", "source", "choice"}
+    POST /api/read       how one sentence is read, with no conversation: {"text"}
+    GET  /api/health     {"ok": true}
+    GET  /log            the test log: the turns held in memory (see LOG_PAGE below)
+
+Settings, all optional (see .env.example):
+    LOG_PAGE  "own" (default): /log shows one conversation, the one whose id is in the link.
+              "all": /log shows every conversation the server holds. For the owner's own machine.
+"""
+from __future__ import annotations
+
+import html
+import json
+import os
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from typing import Any, Dict, Optional
+from urllib.parse import parse_qs, urlparse
+
+from . import __version__
+from . import catalogue as cat
+from .dialogue import Dialogue, Sessions, reading_view
+from .examples import FIVE, TRY
+from .languages import CODES, DEFAULT, LANGUAGES
+from .prices import PriceBook
+from .router import understand
+from .strings import UI
+from .weather import Forecasts
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+STATIC = os.path.join(ROOT, "static")
+TYPES = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8",
+         ".css": "text/css; charset=utf-8", ".svg": "image/svg+xml", ".png": "image/png",
+         ".ico": "image/x-icon"}
+MAX_BODY = 8 * 1024
+KINDS = ("start", "utterance", "silence", "button")
+
+
+class App:
+    """Everything the handlers share."""
+
+    def __init__(self, dialogue: Optional[Dialogue] = None, log_page: Optional[str] = None) -> None:
+        self.sessions = Sessions()
+        self.dialogue = dialogue or Dialogue(Forecasts(), PriceBook(os.path.join(ROOT, "data", "prices.csv")))
+        chosen = (log_page if log_page is not None else os.environ.get("LOG_PAGE", "own")).strip().lower()
+        self.log_all = chosen == "all"
+
+    def turn(self, body: Dict[str, Any]) -> Dict[str, Any]:
+        kind = body.get("kind")
+        if kind not in KINDS:
+            raise ValueError("kind must be one of: " + ", ".join(KINDS))
+        confidence = body.get("confidence")
+        if not isinstance(confidence, (int, float)) or isinstance(confidence, bool):
+            confidence = None
+        session = self.sessions.get(body.get("session_id") if isinstance(body.get("session_id"), str) else None)
+        return self.dialogue.turn(session, kind, text=str(body.get("text") or ""), confidence=confidence,
+                                  source="typed" if body.get("source") == "typed" else "mic",
+                                  choice=str(body.get("choice") or ""),
+                                  simulated=body.get("simulated") is True,
+                                  forecast_down=body.get("forecast_down") is True,
+                                  new_question=body.get("new_question") is True)
+
+    def read(self, body: Dict[str, Any]) -> Dict[str, Any]:
+        """How one sentence is read. Nothing is remembered and no conversation is touched."""
+        reading = understand(str(body.get("text") or "").strip()[:500])
+        ranked = reading.ranked()
+        tie = len(ranked) > 1 and ranked[0][1] == ranked[1][1]
+        return {"reading": reading_view(reading),
+                "service": cat.SERVICES[ranked[0][0]]["name"]["en"] if ranked and not tie else None,
+                "tie": tie}
+
+    def ui(self) -> Dict[str, Any]:
+        names = lambda table, key: table[key]["en"] if key else None
+        said = lambda item: {lang: item[lang] for lang in CODES}
+        return {"ui": UI, "helpline": cat.HELPLINE_NUMBER, "version": __version__,
+                "languages": [dict(LANGUAGES[code], code=code) for code in CODES], "default_language": DEFAULT,
+                "services": [{"id": k, "name": v["name"], "mode": v["mode"]} for k, v in cat.SERVICES.items()],
+                "try": [dict(said(t), id=t["id"], shows=t["shows"]) for t in TRY],
+                "five": [dict(said(f), id=f["id"], service=cat.SERVICES[f["service"]]["name"]["en"],
+                              district=names(cat.DISTRICTS, f["district"]), crop=names(cat.CROPS, f["crop"]))
+                         for f in FIVE]}
+
+    def log_page(self, only: Optional[str]) -> str:
+        e = html.escape
+        rows = []
+        if only or self.log_all:
+            for s in self.sessions.all():
+                if only and s.id != only:
+                    continue
+                for t in s.log:
+                    conf = "" if t["confidence"] is None else "%.2f" % t["confidence"]
+                    cells = [s.id, t["n"], t["time"], t["input"], t["heard"], conf, t["state"], t["service"],
+                             t["outcome"], t["said"]]
+                    steps = "".join("<li>%s</li>" % e(str(step)) for step in t.get("steps", []))
+                    rows.append("<tr>" + "".join("<td>%s</td>" % e(str(c)) for c in cells)
+                                + "<td><ol>%s</ol></td></tr>" % steps)
+        head = ["Conversation", "Turn", "Time (IST)", "Input", "Text heard", "Confidence", "State", "Service chosen",
+                "What happened", "What the app said (English)", "How it decided"]
+        if only:
+            scope = "The turns of one conversation, the one this link was opened from."
+        elif self.log_all:
+            scope = "Every turn this server has handled since it started, for every conversation."
+        else:
+            scope = ("This page shows one conversation at a time. Open it from the Test log link at the foot of "
+                     "the app, which carries the id of your conversation. (The owner can list every conversation "
+                     "by starting the app with LOG_PAGE=all.)")
+        empty = "No turns yet." if (only or self.log_all) else "No conversation chosen."
+        return ("<!doctype html><html lang='en'><meta charset='utf-8'><title>Test log | Krishi Voice</title>"
+                "<meta name='viewport' content='width=device-width, initial-scale=1'>"
+                "<link rel='icon' href='/static/icon.svg'>"
+                "<link rel='stylesheet' href='/static/style.css'><body class='log'><h1>Test log</h1>"
+                "<p>" + scope + " Held in memory only; restarting the app clears it. Confidence is empty when the "
+                "browser gave none, or when the turn was typed or tapped. No language model is used: every step in "
+                "the last column is a rule in <code>krishi_voice/dialogue.py</code>.</p>"
+                "<p><a href='/'>Back to the app</a></p><div class='scroll'><table><thead><tr>"
+                + "".join("<th>%s</th>" % h for h in head) + "</tr></thead><tbody>"
+                + ("".join(rows) or "<tr><td colspan='%d'>%s</td></tr>" % (len(head), empty))
+                + "</tbody></table></div></body></html>")
+
+
+def make_handler(app: App):
+    class Handler(BaseHTTPRequestHandler):
+        server_version = "KrishiVoice/" + __version__
+
+        def log_message(self, fmt: str, *args: Any) -> None:      # keep the terminal quiet
+            pass
+
+        def _send(self, status: int, body: bytes, content_type: str) -> None:
+            self.send_response(status)
+            self.send_header("Content-Type", content_type)
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.end_headers()
+            if self.command != "HEAD":
+                self.wfile.write(body)
+
+        def _json(self, status: int, data: Dict[str, Any]) -> None:
+            self._send(status, json.dumps(data, ensure_ascii=False).encode("utf-8"),
+                       "application/json; charset=utf-8")
+
+        def do_GET(self) -> None:
+            url = urlparse(self.path)
+            if url.path in ("/", "/index.html"):
+                return self._file("index.html")
+            if url.path in ("/check", "/check.html"):
+                return self._file("check.html")
+            if url.path == "/favicon.ico":
+                return self._file("icon.svg")
+            if url.path.startswith("/static/"):
+                return self._file(url.path[len("/static/"):])
+            if url.path == "/api/health":
+                return self._json(200, {"ok": True, "version": __version__})
+            if url.path == "/api/ui":
+                return self._json(200, app.ui())
+            if url.path == "/log":
+                only = (parse_qs(url.query).get("session") or [None])[0]
+                return self._send(200, app.log_page(only).encode("utf-8"), TYPES[".html"])
+            self._json(404, {"error": "not found"})
+
+        do_HEAD = do_GET
+
+        def do_POST(self) -> None:
+            path = urlparse(self.path).path
+            if path not in ("/api/turn", "/api/read"):
+                return self._json(404, {"error": "not found"})
+            try:
+                length = int(self.headers.get("Content-Length") or 0)
+            except ValueError:
+                length = -1
+            if length < 0 or length > MAX_BODY:
+                return self._json(413, {"error": "request too large"})
+            try:
+                body = json.loads(self.rfile.read(length).decode("utf-8") or "{}")
+                if not isinstance(body, dict):
+                    raise ValueError("the request must be a JSON object")
+                reply = app.turn(body) if path == "/api/turn" else app.read(body)
+            except (ValueError, UnicodeDecodeError) as exc:
+                return self._json(400, {"error": str(exc)})
+            self._json(200, reply)
+
+        def _file(self, name: str) -> None:
+            path = os.path.realpath(os.path.join(STATIC, name))
+            ext = os.path.splitext(path)[1]
+            if not path.startswith(os.path.realpath(STATIC) + os.sep) or ext not in TYPES or not os.path.isfile(path):
+                return self._json(404, {"error": "not found"})
+            with open(path, "rb") as f:
+                self._send(200, f.read(), TYPES[ext])
+
+    return Handler
+
+
+def make_server(host: str = "127.0.0.1", port: int = 8000, app: Optional[App] = None) -> ThreadingHTTPServer:
+    server = ThreadingHTTPServer((host, port), make_handler(app or App()))
+    server.daemon_threads = True
+    return server

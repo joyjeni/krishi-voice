@@ -1,0 +1,255 @@
+# Krishi Voice (ಕೃಷಿ ವಾಯ್ಸ್, कृषि वॉइस, கிருஷி வாய்ஸ்)
+
+A voice-first front door to farm services for farmers in Karnataka, in **Kannada, Hindi, Tamil and English**.
+The farmer presses one button and says the problem. The app works out which service the problem belongs to,
+answers from that service's source, names the source, and reads the answer aloud in the farmer's language.
+
+Built for Round 2 of "India Runs on Voice", the Scaler x Wispr Flow hackathon (its dashboard calls it
+Build for Bharat). It extends the Round 1 idea. This is a prototype of one core flow, not a full product.
+
+<p>
+  <img src="assets/1_start.png" width="190" alt="The page as it opens, in Kannada: the four language buttons, one large round microphone button, a box that shows what was heard, and the list of services the farmer can ask about">
+  <img src="assets/2_answer_hindi.png" width="190" alt="A rain question for Tumakuru asked and answered in Hindi, with the source and the time under the answer">
+  <img src="assets/3_repeat_back_tamil.png" width="190" alt="In Tamil, the app repeats a sentence it was not sure of and asks yes or no">
+  <img src="assets/4_buttons.png" width="190" alt="After two misses, in Kannada: four large buttons and the farmer helpline number">
+</p>
+
+From left to right: the page as it opens, in Kannada; a rain question asked and answered in Hindi, with its
+source and time; a sentence the app was not sure of, repeated back in Tamil for a yes or a no; and what comes
+up when voice fails twice. These pictures are made by `tests/readme_shots.py`. The page, the server and the
+forecast are real (the forecast is the reply Open-Meteo gave for Tumakuru on 27 November 2026). The
+microphone is a stand-in.
+
+## Start it
+
+With Docker (one command):
+
+    docker compose up --build
+
+Without Docker (Python 3.9 or newer, nothing to install):
+
+    python app.py
+
+(`python3 app.py` on a Mac, `py app.py` on Windows.) Then open **http://localhost:8000** in Chrome and allow
+the microphone.
+
+No keys, accounts, secrets or `.env` file are needed. The app uses only the Python standard library.
+The few optional settings are listed in `.env.example`. [docs/run_it.md](docs/run_it.md) has the steps for
+each system, a way to run it with nothing installed (GitHub Codespaces), and what to do if something fails.
+
+## Try it
+
+Choose a language at the top. Press the round button and say one of these, or type it in the box and press Ask.
+
+| Say | What should happen |
+|---|---|
+| ಈ ವಾರ ತುಮಕೂರಿನಲ್ಲಿ ಮಳೆ ಬರುತ್ತದೆಯೇ?<br>क्या इस हफ़्ते तुमकुरु में बारिश होगी?<br>இந்த வாரம் தும்கூரில் மழை பெய்யுமா?<br>Will it rain in Tumakuru this week? | Live 7-day forecast for Tumakuru, with source and time |
+| ನಾಳೆ?<br>और कल?<br>நாளை?<br>And tomorrow? | Tomorrow's rain for the same district (the app remembers it, and shows what it remembers) |
+| ನನ್ನ ರಾಗಿ ಎಲೆಗಳು ಹಳದಿ ಆಗುತ್ತಿವೆ<br>मेरी रागी के पत्ते पीले पड़ रहे हैं<br>என் ராகி இலைகள் மஞ்சளாக மாறுகின்றன<br>My ragi leaves are turning yellow | Safe first steps. Never a chemical name or a dose |
+| ಬೆಳೆ ವಿಮೆ ಕ್ಲೈಮ್ ಯಾವಾಗ ಮಾಡಬಹುದು?<br>फसल बीमा का क्लेम कब कर सकते हैं?<br>பயிர் காப்பீட்டு கிளைம் எப்போது செய்யலாம்?<br>When can I claim crop insurance? | Who handles it. After a damage question, it is treated as a claim for that damage |
+| ಕೋಲಾರದಲ್ಲಿ ಇಂದು ಟೊಮೆಟೊ ಬೆಲೆ ಎಷ್ಟು?<br>आज कोलार में टमाटर का भाव क्या है?<br>இன்று கோலாரில் தக்காளி விலை என்ன?<br>What is the tomato price in Kolar today? | "No price file is loaded, so I will not guess a price", and the helpline |
+| (press the button and stay silent, twice) | Four large buttons and the farmer helpline number |
+
+The walkthrough for judges is in [docs/judges_walkthrough.md](docs/judges_walkthrough.md).
+
+## Four languages
+
+| | Kannada | Hindi | Tamil | English |
+|---|---|---|---|---|
+| The button at the top | ಕನ್ನಡ | हिंदी | தமிழ் | English |
+| The round button listens in | `kn-IN` | `hi-IN` | `ta-IN` | `en-IN` |
+| Open the page straight in it | `/?lang=kn` | `/?lang=hi` | `/?lang=ta` | `/?lang=en` |
+
+- The page opens in Kannada, unless the browser itself is set to Hindi or Tamil, or a language was chosen
+  before. A browser set to English opens in Kannada too: English is one tap away, or `/?lang=en`. Each
+  language button is named in its own script, so it can be found without reading English.
+- The chosen language decides what the round button listens for, which wording is shown, and which voice
+  reads the reply. Every reply is prepared in all four, so switching language repaints the same answer.
+- A sentence is understood whatever the page language is, and mixed sentences are fine:
+  "Kolar ನಲ್ಲಿ tomato rate", "कोलार में tomato का rate", "Kolar ல tomato rate".
+- One conversation, one memory: the district given in Hindi is still remembered if the next question is in Tamil.
+- A sentence in a script the app does not serve (Telugu, Malayalam, Urdu and others) gets
+  "I work in Kannada, Hindi, Tamil and English for now", and the helpline.
+- The districts are the same 12 Karnataka districts in every language.
+
+Reading aloud uses the voices the device has. With no voice for the page's language, the answer stays on
+screen in that language, is read in English, and the page says so. See [docs/run_it.md](docs/run_it.md).
+
+## See how it decided (judge mode)
+
+Open **http://localhost:8000/?judge=1**, or press "How it decided" at the foot of the page.
+
+<img src="assets/5_judge_mode.png" width="760" alt="Judge mode on a laptop screen: the answer card on the right, and under it the panel that lists how the turn arrived, the confidence on a scale, the words that counted, the steps of the decision and the source of the answer">
+
+For every turn the panel shows:
+
+- how it arrived (microphone, typed, a tap, or silence) and the browser's confidence, on a scale with
+  the two limits the rules use (below 0.50: say it again; below 0.80: repeat it back)
+- the words that counted, with their weights, and the district and crop that were read
+- each step of the decision in plain English
+- where the answer came from: fetched live, a kept copy of a live fetch, the owner's price file, a
+  fixed line, or nothing
+- what the app now remembers, and that no language model was used
+
+The steps are written at the same lines of code that make the decision (`krishi_voice/dialogue.py`), so the
+panel cannot say one thing while the app does another. The test log at the foot of the page keeps the
+same steps for the whole conversation.
+
+Judge mode also has test tools, each marked in the steps and in the log when used:
+
+- **Try a sentence**: eleven sentences, one tap each, in the page's language, covering the core flow and the
+  failure cases
+- **Stand in for the microphone**: send a sentence as if it had been heard with confidence 0.95, 0.70,
+  0.30 or none, or send a silence, to see the repeat-back and "say it again" rules without a noisy room
+- **Treat the forecast service as unreachable**: shows the network failure answer without pulling a cable
+
+Judge mode is in English whatever the page language is. Farmers never see it unless they ask for it.
+
+## Two ways to speak
+
+1. **The round button.** The browser listens (Web Speech API) and the reply is read aloud by the browser.
+2. **The text box, with Wispr Flow or any voice keyboard.** Put the cursor in the box, speak with Flow, and
+   the sentence lands in the box. Press Ask. Typing works too. The same word lists and rules read it.
+
+### With Wispr Flow
+
+Flow turns speech into text. Krishi Voice turns that text into an answer: it finds the service, the district
+and the crop in the sentence, answers from that service's own source, and names the source and the time. In a
+browser that cannot listen (Firefox, for one, ships with speech recognition switched off), the box with Flow
+or any other voice keyboard is the way to ask by voice instead of typing.
+
+- Flow is the speaker's own app, on Mac, Windows, iPhone or Android, with their own account. Nothing of
+  Flow is in this repository, and the app needs no Flow key.
+- Flow's language list has Kannada, Hindi, Hinglish and Tamil. Choose the language in Flow yourself:
+  it does not pick Tamil or Hinglish on its own.
+- Hinglish, which is Hindi written in Latin letters, is read across all six services and nine crops:
+  "Tumakuru mein is hafte barish hogi kya", "meri ragi ke patte peele pad rahe hain", "aaj Kolar mein tamatar
+  ka bhav kya hai". The safety rules hold there too: "kaun si dawa chhidkun" gets the refusal line.
+- If the browser cannot listen at all, the page says so and points to the box and a voice keyboard such
+  as Wispr Flow.
+- Text from the box is not repeated back, because the speaker has already seen it there.
+- Not done yet: no sentence has been dictated into this prototype with Flow. The Hinglish sentences are
+  tested as text. Flow also has a speech API for apps, which Wispr gives by exclusive access; the
+  prototype does not call it. With access it could be a second listener beside the browser's.
+
+## How it decides
+
+There is no language model in the answer path. `krishi_voice/router.py` matches the words of the sentence
+against fixed word lists in Kannada, Hindi, Tamil and English (and common words of each written in Latin
+letters), and `krishi_voice/dialogue.py` applies a short list of rules:
+
+- a clear match is answered from its source, and the source and time are shown and spoken
+- two services that fit equally well: the app asks which one
+- a weak match: the app asks "Is this about X?"
+- no match: "I am not sure who handles this, so I will not guess", and the helpline number
+
+So the same sentence always gets the same answer, and the app cannot make one up.
+
+Each language is matched the way it builds words:
+
+| Language | How a listed word is matched | Example |
+|---|---|---|
+| Kannada | The word, or the start of a longer form, because endings are added to words | ತುಮಕೂರ in ತುಮಕೂರಿನಲ್ಲಿ |
+| Tamil | The same. A few short words also count at the end of a compound | கரும்ப in கரும்பில்; மழை in கனமழை |
+| Hindi | Whole words, with the plural and oblique forms of a noun, after ironing out spelling differences that do not change the word | कीड़ा also matches कीड़े, कीड़ों; प्याज and प्याज़ are one word |
+| English and Latin letters | Whole words and phrases | "pm kisan", "barish", "mazhai" |
+
+Words that only look like a listed word are set aside first (Kannada ಹತ್ತಿರ "near" is not ಹತ್ತಿ "cotton";
+Tamil புழுதி "dust" is not புழு "worm").
+
+| Service | Where the answer comes from |
+|---|---|
+| Weather and rain | Live forecast from Open-Meteo (free, no key) |
+| Pest and disease advisory | One fixed safety line in `krishi_voice/strings.py`. Not a diagnosis |
+| Mandi price | Only `data/prices.csv`, which the owner fills. Ships empty |
+| Crop insurance, PM-KISAN | A fixed "who handles it and where to go" line. Not live data |
+| Farmer helpline | Kisan Call Centre toll-free number 1800-180-1551 |
+
+More detail: [docs/architecture.md](docs/architecture.md).
+
+## The wording, and who has checked it
+
+- Every spoken line and label is in `krishi_voice/strings.py`, in all four languages.
+- Kannada, Hindi and Tamil each have a review sheet, for a speaker of that language:
+  [Kannada](docs/kannada_review.md), [Hindi](docs/hindi_review.md), [Tamil](docs/tamil_review.md).
+  Each lists every line beside its English, the words the app listens for, and a column for the reviewer.
+  English has no sheet of its own: it is the wording the other three are read against.
+- The Hindi lines are written so that they do not fix the gender of the voice ("I will not guess" is
+  one word for a man and another for a woman in Hindi, and the device may have either kind of voice).
+- **http://localhost:8000/check** is the listening check. Pick a language and read the five test sentences
+  aloud; it shows what the browser wrote down, how sure it was, and which service the app would choose,
+  and it writes a dated record you can keep. It is the way to find out how well a real browser hears each language.
+
+## What is checked and what is not
+
+Each line carries one of three labels: **Actual result**, **Prototype assumption**, **Future pilot target**.
+
+| Statement | Label |
+|---|---|
+| 230 automated tests pass (`python -m pytest -q`), run on 29 November 2026 with Python 3.13 | Actual result |
+| Hindi written in Latin letters, as a voice keyboard set to Hinglish types it, reaches the right service, district and crop, and keeps the safety rules (`tests/test_router.py`, `tests/test_dialogue.py`) | Actual result, tested as text |
+| Dictating into the text box with Wispr Flow works in Kannada, Hindi, Hinglish and Tamil | Prototype assumption. Flow lists these languages; no sentence has been dictated into this prototype with Flow yet |
+| The app also starts and answers on Python 3.11 and 3.12 (a start-and-answer check, not the full tests) | Actual result |
+| The app runs on Python 3.9 and 3.10 | Prototype assumption. The code keeps to the grammar of 3.9 (checked), but was not run on 3.9 or 3.10 |
+| 62 of 62 page checks pass in headless Chromium (`python tests/ui_check.py`), in all four languages, with a stand-in microphone and loudspeaker | Actual result |
+| The judge-mode list of eleven sentences does what it says in each of the four languages (`tests/test_examples.py`) | Actual result |
+| A real Open-Meteo reply for Tumakuru, recorded on 27 November 2026, is read correctly | Actual result |
+| The live forecast is fetched when the app runs on a machine that can reach Open-Meteo | Prototype assumption. The AI assistant's workspace cannot reach Open-Meteo, so the live fetch itself was not run there; the reply above was fetched in a browser. If the fetch fails, the app says so, and judge mode gives the reason |
+| `docker compose up --build` built the image and started the app on 29 November 2026, with the code as it is here: the main screen, the other pages and turns in all four languages answered on port 8000. This was in the AI assistant's workspace, which cannot reach Docker Hub, so the base image was a stand-in made from Python 3.12.3 and tagged `python:3.12-slim`. The container had no internet, so the rain question got the "cannot reach the forecast" answer, with its reason | Actual result, on a stand-in base image |
+| The same command works with the real `python:3.12-slim` image on another machine | Prototype assumption, until someone runs it |
+| The browser hears Kannada, Hindi, Tamil and English well enough for these sentences | Prototype assumption. Not yet tested on a real device. `/check` is the test |
+| The device has a voice for the language, to read answers aloud | Prototype assumption. If not, the app shows the text in the language and reads in English |
+| The Kannada wording is natural and correct | Prototype assumption. Read again by an AI assistant on 29 November 2026; not yet checked by a Kannada speaker |
+| The Hindi and Tamil wording, and the Hindi and Tamil word lists, are natural and complete | Prototype assumption. Written with an AI assistant on 29 November 2026; not yet checked by a speaker of either language |
+| Farmers reach the right service on the first try | Future pilot target. No farmer has used this |
+
+There are no user studies, survey results, pilot outcomes or accuracy figures for this prototype.
+
+## Tests
+
+    python -m pytest -q            # needs only pytest
+    python tests/ui_check.py       # needs Playwright; saves screenshots
+    python tests/readme_shots.py   # needs Playwright; remakes the pictures in assets/
+
+The forecast used in most tests is made-up test data, there to check the arithmetic. One test uses a
+real recorded reply.
+
+## What is where
+
+    app.py                        starts the server
+    krishi_voice/languages.py     the four languages and the tags the browser's speech tools use
+    krishi_voice/catalogue.py     services, districts, crops and the words that point to them
+    krishi_voice/strings.py       every line the app speaks or shows, in all four languages
+    krishi_voice/router.py        reads one sentence: service, district, crop, yes or no
+    krishi_voice/dialogue.py      the conversation rules, turn by turn, and the steps judge mode shows
+    krishi_voice/examples.py      the test sentences of judge mode and of the listening check
+    krishi_voice/weather.py       live forecast and its summary
+    krishi_voice/prices.py        reads data/prices.csv
+    krishi_voice/server.py        the web server, the test log and the listening check
+    static/                       the pages (HTML, CSS, JavaScript; no libraries)
+    data/prices.csv               the owner's price file (header only)
+    tests/                        automated tests, the page check and the screenshot script
+    docs/                         run it, architecture, demo script, judges' walkthrough, three review sheets
+    prompts/                      the Round 1 build prompt this prototype follows
+    Dockerfile, docker-compose.yml, .env.example
+
+## Limits you should know
+
+- 12 districts, all in Karnataka, and 9 crops are in the lists. Others are not recognised yet.
+- Kannada, Hindi, Tamil and English only. A sentence in another script gets "I work in Kannada, Hindi, Tamil
+  and English for now".
+- The Hindi and Tamil are standard written forms with some loan words and spoken forms. Regional words are
+  mostly not in the lists yet, and a misheard district name is corrected only when it is in Latin letters.
+- The round button needs Chrome or another browser with speech recognition, and the internet.
+  The browser sends the audio to its own speech service; this app's server only ever receives text.
+- The server keeps the conversation text in memory for the test log and forgets it on restart. The
+  test log shows one conversation at a time, the one whose id is in the link (`LOG_PAGE` in `.env.example`).
+- Insurance and PM-KISAN answers say where to go. They cannot see a policy or a payment.
+
+## Credits
+
+Weather data by [Open-Meteo.com](https://open-meteo.com/). The app names it in every weather answer.
+Open-Meteo's free service is for non-commercial use.
+
+Built during the hackathon by Jenisha T, with AI coding assistants used for code and documents.
+Problem choice, design decisions, device testing and the submission are the owner's.

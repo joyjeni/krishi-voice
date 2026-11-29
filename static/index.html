@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="kn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#14213D">
+  <meta name="description" content="Krishi Voice: ask a farm question by voice, in Kannada, Hindi, Tamil or English, and be taken to the right service.">
+  <title>Krishi Voice | ಕೃಷಿ ವಾಯ್ಸ್ | कृषि वॉइस | கிருஷி வாய்ஸ்</title>
+  <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <main>
+    <header>
+      <div class="brand">
+        <svg class="mark" viewBox="0 0 32 32" width="40" height="40" aria-hidden="true" focusable="false">
+          <path d="M16 15.5C16 8.5 20.5 4 27.5 4c0 7-4.5 11.5-11.5 11.5z" fill="#F2A900" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
+          <path d="M16 20.5c0-5.5-4-9-10.5-9 0 5.5 4 9 10.5 9z" fill="#F2A900" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
+          <path d="M16 13.5V29M8.5 29h15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+        </svg>
+        <h1 id="title">ಕೃಷಿ ವಾಯ್ಸ್</h1>
+      </div>
+      <div class="lang" role="group" aria-label="Language / ಭಾಷೆ / भाषा / மொழி">
+        <button type="button" id="lang-kn" data-lang="kn" aria-pressed="true" lang="kn">ಕನ್ನಡ</button>
+        <button type="button" id="lang-hi" data-lang="hi" aria-pressed="false" lang="hi">हिंदी</button>
+        <button type="button" id="lang-ta" data-lang="ta" aria-pressed="false" lang="ta">தமிழ்</button>
+        <button type="button" id="lang-en" data-lang="en" aria-pressed="false" lang="en">English</button>
+      </div>
+    </header>
+    <p id="tagline">ನಿಮ್ಮ ಕೃಷಿ ಪ್ರಶ್ನೆಯನ್ನು ಮಾತಿನಲ್ಲಿ ಕೇಳಿ. ಸರಿಯಾದ ಸೇವೆಗೆ ನಾನು ಕರೆದೊಯ್ಯುತ್ತೇನೆ.</p>
+
+    <div class="stage">
+      <div class="ask-side">
+        <section class="speak" aria-label="Voice">
+          <button type="button" id="mic" class="mic" aria-describedby="mic-label">
+            <svg viewBox="0 0 24 24" width="72" height="72" aria-hidden="true" focusable="false">
+              <rect x="8.5" y="2.5" width="7" height="12" rx="3.5" fill="currentColor"/>
+              <path d="M5 11.5a7 7 0 0 0 14 0M12 18.5V22M8.5 22h7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+          </button>
+          <p id="mic-label" class="mic-label">ಒತ್ತಿ ಮಾತನಾಡಿ</p>
+          <p id="notice" class="notice" role="status" hidden></p>
+        </section>
+
+        <form id="ask" class="box" autocomplete="off">
+          <label for="heard" id="box-label">ನನಗೆ ಕೇಳಿಸಿದ್ದು. ಇಲ್ಲಿ ಟೈಪ್ ಮಾಡಬಹುದು ಅಥವಾ ಧ್ವನಿಯಿಂದ ಬರೆಯಬಹುದು.</label>
+          <div class="row">
+            <textarea id="heard" rows="2" maxlength="500"></textarea>
+            <button type="submit" id="send">ಕೇಳಿ</button>
+          </div>
+        </form>
+        <p id="remembered" class="remembered" hidden></p>
+      </div>
+
+      <div class="reply-side">
+        <section id="talk" class="talk" aria-live="polite">
+          <article id="card" class="card" hidden>
+            <p id="card-service" class="service"></p>
+            <p id="card-heard" class="said"></p>
+            <p id="card-answer" class="answer"></p>
+            <p id="card-source" class="source"></p>
+          </article>
+          <p id="message" class="message"></p>
+          <div id="options" class="options"></div>
+          <div id="buttons" class="buttons"></div>
+          <a id="helpline" class="helpline" hidden></a>
+          <button type="button" id="replay" class="quiet replay" hidden>
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
+              <path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"/>
+              <path class="wave wave-1" d="M15 9.2a4 4 0 0 1 0 5.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+              <path class="wave wave-2" d="M17.6 6.6a7.6 7.6 0 0 1 0 10.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+            <span id="replay-label">ಮತ್ತೆ ಕೇಳಿಸಿ</span>
+          </button>
+          <p id="can-ask" class="can-ask" hidden></p>
+        </section>
+
+        <!-- Judge mode. For testers, so it is in English whatever the page language is. -->
+        <section id="judge" class="judge" lang="en" aria-labelledby="judge-title" hidden>
+          <h2 id="judge-title">How it decided</h2>
+          <p class="judge-lede">For testers and judges. Every answer is a fixed line or a number read from a named
+            source. No language model writes or chooses it, so each step below is a rule in the code.</p>
+
+          <div class="slip">
+            <p id="judge-empty">Ask something, by voice or from the list below. The steps of the decision appear here.</p>
+            <div id="judge-turn" hidden>
+              <p id="judge-turn-title" class="slip-title"></p>
+              <dl id="judge-facts"></dl>
+            </div>
+          </div>
+
+          <h3>This conversation</h3>
+          <ol id="judge-history" class="history"></ol>
+          <p class="judge-links"><a id="judge-log" href="/log">Open the test log for this conversation</a></p>
+
+          <h3>Try a sentence</h3>
+          <p class="hint">A tap sends the sentence in the page's language. If the app was waiting for an answer, that
+            question is dropped first, so each sentence is read as a new question.</p>
+          <ul id="judge-try" class="try"></ul>
+
+          <h3>Stand in for the microphone</h3>
+          <fieldset id="judge-send" class="send-as">
+            <legend>Send the box and the list above as</legend>
+            <label><input type="radio" name="send-as" value="typed" checked> typed text</label>
+            <label><input type="radio" name="send-as" value="0.95"> heard, confidence 0.95</label>
+            <label><input type="radio" name="send-as" value="0.70"> heard, confidence 0.70</label>
+            <label><input type="radio" name="send-as" value="0.30"> heard, confidence 0.30</label>
+            <label><input type="radio" name="send-as" value="none"> heard, no confidence given</label>
+          </fieldset>
+          <p class="switches">
+            <button type="button" id="judge-silence" class="small">Send a silence</button>
+            <label><input type="checkbox" id="judge-down"> Treat the forecast service as unreachable</label>
+            <label><input type="checkbox" id="judge-quiet"> Do not read replies aloud</label>
+          </p>
+          <p class="hint">The stand-ins are marked in the steps and in the test log. The last switch only keeps the
+            page quiet while you test; Play again still reads the reply. To see how this browser really hears
+            Kannada, Hindi, Tamil or English, use the <a href="/check">listening check</a>.</p>
+        </section>
+      </div>
+    </div>
+
+    <footer>
+      <button type="button" id="restart" class="quiet">ಮೊದಲಿನಿಂದ ಶುರು ಮಾಡಿ</button>
+      <span class="tester-links">
+        <button type="button" id="judge-toggle" class="quiet" aria-pressed="false" aria-controls="judge">ಹೇಗೆ ನಿರ್ಧರಿಸಿತು?</button>
+        <a id="log-link" href="/log">ಪರೀಕ್ಷಾ ದಾಖಲೆ</a>
+      </span>
+      <p id="prototype-note">ಇದು ಮಾದರಿ. ಕನ್ನಡ ಪಠ್ಯವನ್ನು ಕನ್ನಡ ಬಲ್ಲವರು ಇನ್ನೂ ಪರಿಶೀಲಿಸಿಲ್ಲ.</p>
+    </footer>
+  </main>
+  <script src="/static/app.js"></script>
+</body>
+</html>

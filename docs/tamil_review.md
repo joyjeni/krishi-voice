@@ -1,0 +1,201 @@
+# Tamil review sheet
+
+Every Tamil line the app speaks or shows, with its meaning in English, for a Tamil speaker to check.
+Generated from `krishi_voice/strings.py`, `krishi_voice/catalogue.py` and `krishi_voice/examples.py` on
+29 November 2026. If this sheet and those files ever differ, the files are what the app uses.
+
+## Where the Tamil stands
+
+| Statement | Label |
+|---|---|
+| The Tamil was written with an AI assistant on 29 November 2026, in one sitting | Actual result |
+| The word lists cover word endings, compound words and a few look-alike words, each with a test in `tests/test_router.py` | Actual result |
+| A Tamil speaker has read and corrected every line | Not done yet. This sheet is for that |
+| The browser hears these sentences correctly from a real voice | Not tested here. Use the listening check at `/check?lang=ta` |
+
+An AI assistant's wording is not a Tamil speaker's review. It can miss what sounds stiff, bookish or wrong for
+a district. Until a speaker has signed this sheet, the page keeps its note that the Tamil is unchecked.
+
+## How to do the review (about 20 minutes)
+
+1. Read each Tamil line aloud. It will be spoken to a farmer, so judge it by ear.
+2. In the last column write OK, or the line as you would say it.
+3. Put each correction into `krishi_voice/strings.py` (the one place every line lives), keeping the `{...}` blanks.
+4. Run `python -m pytest -q`. One test checks that every language still has the same blanks.
+5. When every line is OK, shorten `prototype_note` in `krishi_voice/strings.py` and fill in the box at the foot of this sheet.
+
+## Lines the app speaks
+
+Blanks such as `{district}` are filled in when the line is used. These lines are also shown on screen.
+
+| # | Key | English | Tamil | Note | Reviewer: OK, or the correction |
+|---|---|---|---|---|---|
+| 1 | `ask_problem` | Tell me your problem. Press the button and speak. | உங்கள் பிரச்சினையைச் சொல்லுங்கள். பட்டனை அழுத்திப் பேசுங்கள். |  | |
+| 2 | `another_question` | Do you have another question? | வேறு ஏதாவது கேள்வி இருக்கிறதா? |  | |
+| 3 | `confirm` | You said: {text}. Is that right? Say yes or no. | நீங்கள் சொன்னது: {text}. இது சரியா? ஆம் அல்லது இல்லை என்று சொல்லுங்கள். |  | |
+| 4 | `greeting` | Namaskara. | வணக்கம். |  | |
+| 5 | `is_it_service` | Is this about {a}? Say yes or no. | இது {a} பற்றியதா? ஆம் அல்லது இல்லை என்று சொல்லுங்கள். | Look closely. A service name is dropped in as it is, for example “இது சந்தை விலை பற்றியதா?”. Read it with each of the six names. | |
+| 6 | `ask_crop` | Which crop? | எந்தப் பயிர்? |  | |
+| 7 | `ask_district` | Which district are you in? | நீங்கள் எந்த மாவட்டத்தில் இருக்கிறீர்கள்? |  | |
+| 8 | `which_district` | Did you say {a} or {b}? | நீங்கள் சொன்னது {a} அல்லது {b}? | Look closely. Is this how a person would ask “Did you say Mandya or Mysuru?” | |
+| 9 | `which_service` | Is this about {a} or {b}? | இது {a} பற்றியதா, அல்லது {b} பற்றியதா? | Look closely, for the same reason: two service names are dropped in. | |
+| 10 | `not_heard` | I could not hear you. Please speak again from a quieter place. | எனக்குக் கேட்கவில்லை. தயவுசெய்து அமைதியான இடத்திலிருந்து மீண்டும் சொல்லுங்கள். |  | |
+| 11 | `say_again_slowly` | Please say it again, slowly. | தயவுசெய்து மெதுவாக மீண்டும் சொல்லுங்கள். |  | |
+| 12 | `sorry_again` | Sorry. Please say it again. | மன்னிக்கவும். தயவுசெய்து மீண்டும் சொல்லுங்கள். |  | |
+| 13 | `use_buttons` | I am still not getting it. Please tap one of the buttons, or call the farmer helpline on {number}. | எனக்கு இன்னும் புரியவில்லை. தயவுசெய்து ஒரு பட்டனை அழுத்துங்கள், அல்லது {number} என்ற விவசாயி உதவி எண்ணை அழைக்கவும். | Look closely. “{number} என்ற விவசாயி உதவி எண்ணை அழைக்கவும்” keeps the number free of an ending, so a voice can read it. Does it sound natural? | |
+| 14 | `other_language` | I work in Kannada, Hindi, Tamil and English for now. Please ask in one of them, or call the farmer helpline on {number}. | இப்போதைக்கு நான் கன்னடம், இந்தி, தமிழ், ஆங்கிலம் ஆகிய மொழிகளில் மட்டுமே வேலை செய்கிறேன். தயவுசெய்து அவற்றில் ஒன்றில் கேளுங்கள், அல்லது {number} என்ற விவசாயி உதவி எண்ணை அழைக்கவும். |  | |
+| 15 | `not_sure` | I am not sure who handles this, so I will not guess. Please call the farmer helpline on {number}. | இதை யார் கவனிக்கிறார்கள் என்று எனக்கு உறுதியாகத் தெரியவில்லை, அதனால் நான் ஊகிக்க மாட்டேன். தயவுசெய்து {number} என்ற விவசாயி உதவி எண்ணை அழைக்கவும். |  | |
+| 16 | `need_full_question` | I do not know what this is about. Please say the full question. | இது எதைப் பற்றியது என்று எனக்குப் புரியவில்லை. தயவுசெய்து முழுக் கேள்வியையும் சொல்லுங்கள். |  | |
+| 17 | `crop_not_known` | I did not catch the crop. I know these for now: {names}. | பயிரின் பெயர் எனக்குப் புரியவில்லை. இப்போதைக்கு எனக்குத் தெரிந்த பயிர்கள்: {names}. |  | |
+| 18 | `district_not_known` | I did not catch the district. I know these for now: {names}. | மாவட்டத்தின் பெயர் எனக்குப் புரியவில்லை. இப்போதைக்கு எனக்குத் தெரிந்த மாவட்டங்கள்: {names}. |  | |
+| 19 | `weather_week` | {district}, next {days} days: rain is forecast on {rain_days} of them, about {mm} millimetres in total. The wettest day is {wet_day}. | {district}: அடுத்த {days} நாட்களில் {rain_days} நாள் மழை பெய்யும் என்று முன்னறிவிப்பு உள்ளது, மொத்தம் சுமார் {mm} மில்லிமீட்டர். அதிக மழை {wet_day} அன்று. | Look closely. The longest spoken line. Read it aloud with numbers in it. | |
+| 20 | `weather_dry` | {district}: no rain is forecast in the next {days} days. | {district}: அடுத்த {days} நாட்களில் மழை பெய்யும் என்ற முன்னறிவிப்பு இல்லை. |  | |
+| 21 | `weather_tomorrow` | {district}, tomorrow, {date}: about {mm} millimetres of rain is forecast. Chance of rain: {chance} percent. | {district}, நாளை, {date}: சுமார் {mm} மில்லிமீட்டர் மழை பெய்யும் என்று முன்னறிவிப்பு உள்ளது. மழைக்கான வாய்ப்பு: {chance} சதவீதம். |  | |
+| 22 | `weather_unavailable` | I cannot reach the weather forecast right now, so I will not guess. Please ask again in a little while. | இப்போது வானிலை முன்னறிவிப்பு கிடைக்கவில்லை, அதனால் நான் ஊகிக்க மாட்டேன். தயவுசெய்து சிறிது நேரம் கழித்து மீண்டும் கேளுங்கள். |  | |
+| 23 | `weather_tomorrow_no_chance` | {district}, tomorrow, {date}: about {mm} millimetres of rain is forecast. | {district}, நாளை, {date}: சுமார் {mm} மில்லிமீட்டர் மழை பெய்யும் என்று முன்னறிவிப்பு உள்ளது. |  | |
+| 24 | `weather_source` | Open-Meteo forecast | ஓபன்-மீட்டியோ முன்னறிவிப்பு | Look closely. Is this how Open-Meteo should be written in Tamil? | |
+| 25 | `pest_advice` | This is a pest or disease question. Do not spray anything yet. Show a plant to your Raitha Samparka Kendra or agriculture office today. They will tell you the right medicine and dose. | இது பூச்சி அல்லது நோய் பற்றிய கேள்வி. இப்போது எதையும் தெளிக்க வேண்டாம். இன்றே ஒரு செடியை உங்கள் ரைத சம்பர்க கேந்திரா அல்லது வேளாண்மை அலுவலகத்தில் காட்டுங்கள். சரியான மருந்தையும் அளவையும் அவர்கள் சொல்வார்கள். | Look closely. Is “ரைத சம்பர்க கேந்திரா” how a Tamil speaker in Karnataka would say Raitha Samparka Kendra? And வேளாண்மை அலுவலகம் for “agriculture office”. | |
+| 26 | `pest_no_dose` | I never give a pesticide name or a dose. | நான் எந்தப் பூச்சிக்கொல்லியின் பெயரையும் அளவையும் ஒருபோதும் சொல்ல மாட்டேன். | Look closely. பூச்சிக்கொல்லி for “pesticide”, அளவு for “dose”. | |
+| 27 | `pest_source` | fixed safety advice in this app, not a diagnosis | இந்த ஆப்பில் உள்ள நிலையான பாதுகாப்பு அறிவுரை, இது நோய் கண்டறிதல் அல்ல |  | |
+| 28 | `insurance_context` | Your last question was about crop damage, so I take this as a claim for that damage. | உங்கள் முந்தைய கேள்வி பயிர் சேதம் பற்றியது, அதனால் இதை அந்தச் சேதத்திற்கான கிளைம் என்று எடுத்துக்கொள்கிறேன். | Look closely. கிளைம் is used for “claim”, as it is spoken. Or கோரிக்கை? | |
+| 29 | `insurance_advice` | Crop insurance claims go through your bank or agriculture office. I cannot see your policy. Report the loss to them as soon as you can. | பயிர் காப்பீட்டு கிளைம் உங்கள் வங்கி அல்லது வேளாண்மை அலுவலகம் மூலம் நடக்கிறது. உங்கள் பாலிசியை என்னால் பார்க்க முடியாது. இழப்பை முடிந்தவரை விரைவில் அவர்களிடம் தெரிவியுங்கள். | Look closely. பாலிசி for “policy”, இழப்பு for “loss”. | |
+| 30 | `pmkisan_advice` | PM-KISAN payment status needs a login that I do not have. Ask at your Raitha Samparka Kendra, or check the PM-KISAN portal with your registered mobile number. | பிஎம் கிசான் பணத்தின் நிலையைப் பார்க்க லாகின் தேவை, அது என்னிடம் இல்லை. உங்கள் ரைத சம்பர்க கேந்திராவில் கேளுங்கள், அல்லது பதிவு செய்த மொபைல் எண்ணைக் கொண்டு பிஎம் கிசான் போர்ட்டலில் பாருங்கள். | Look closely. லாகின், போர்ட்டல்: are these the words farmers hear? | |
+| 31 | `directory_source` | service directory in this app, not live data | இந்த ஆப்பில் உள்ள சேவைப் பட்டியல், இது நேரடித் தகவல் அல்ல |  | |
+| 32 | `helpline_advice` | The Kisan Call Centre is a free helpline for farmers. The number is {number}. | கிசான் கால் சென்டர் விவசாயிகளுக்கான இலவச உதவி எண். எண்: {number}. |  | |
+| 33 | `price_found` | {crop} in {market} market: {price} rupees per quintal, reported on {date}. | {market} சந்தையில் {crop}: ஒரு குவிண்டாலுக்கு {price} ரூபாய், {date} அன்று பதிவான விலை. | Look closely. குவிண்டாலுக்கு: is this the word used at the market? | |
+| 34 | `price_old` | No price was reported today. The latest I have for {crop} in {market} market is {price} rupees per quintal, from {date}. | இன்று விலை பதிவாகவில்லை. {market} சந்தையில் {crop}: என்னிடம் உள்ள சமீபத்திய விலை ஒரு குவிண்டாலுக்கு {price} ரூபாய், {date} அன்று பதிவானது. |  | |
+| 35 | `price_none` | I have no price for that crop and market, so I will not guess. Ask at your APMC market, or call the farmer helpline on {number}. | அந்தப் பயிருக்கும் சந்தைக்கும் என்னிடம் விலை இல்லை, அதனால் நான் ஊகிக்க மாட்டேன். உங்கள் ஏபிஎம்சி சந்தையில் கேளுங்கள், அல்லது {number} என்ற விவசாயி உதவி எண்ணை அழைக்கவும். |  | |
+| 36 | `price_no_file` | No price file is loaded in this prototype, so I will not guess a price. Ask at your APMC market, or call the farmer helpline on {number}. | இந்த முன்மாதிரியில் விலைக் கோப்பு இல்லை, அதனால் நான் விலையை ஊகிக்க மாட்டேன். உங்கள் ஏபிஎம்சி சந்தையில் கேளுங்கள், அல்லது {number} என்ற விவசாயி உதவி எண்ணை அழைக்கவும். | Look closely. முன்மாதிரி for “prototype” and கோப்பு for “file”. | |
+| 37 | `price_source` | price file supplied by the app owner, row dated {date} | ஆப் உரிமையாளர் கொடுத்த விலைக் கோப்பு, {date} தேதியிட்ட வரி |  | |
+| 38 | `source_line` | Source: {source}, {time} | மூலம்: {source}, {time} | Look closely. மூலம் is used for “Source”. It can also mean “through”. | |
+| 39 | `source_spoken` | Source: {source}. | மூலம்: {source}. |  | |
+| 40 | `no_source` | no source available, so no answer is given | மூலம் கிடைக்கவில்லை, அதனால் பதில் தரப்படவில்லை |  | |
+| 41 | `yes` | Yes | ஆம் |  | |
+| 42 | `no` | No | இல்லை |  | |
+
+## Labels on the page
+
+Shown, not spoken.
+
+| # | Key | English | Tamil | Note | Reviewer: OK, or the correction |
+|---|---|---|---|---|---|
+| 1 | `title` | Krishi Voice | கிருஷி வாய்ஸ் | The app's name, Krishi Voice, in Tamil letters. | |
+| 2 | `tagline` | Ask about your farm by speaking. I take you to the right service. | உங்கள் விவசாயக் கேள்வியைப் பேசிக் கேளுங்கள். சரியான சேவைக்கு நான் அழைத்துச் செல்கிறேன். |  | |
+| 3 | `mic_idle` | Press and speak | அழுத்திப் பேசுங்கள் |  | |
+| 4 | `mic_listening` | Listening. Press to stop | கேட்கிறேன். நிறுத்த அழுத்துங்கள் |  | |
+| 5 | `mic_thinking` | One moment | ஒரு நிமிடம் |  | |
+| 6 | `mic_missing` | This browser cannot listen. Use the box below with a voice keyboard such as Wispr Flow, or open this page in Chrome. | இந்த உலாவியால் கேட்க முடியாது. கீழே உள்ள பெட்டியில் விஸ்பர் ஃப்ளோ போன்ற குரல் விசைப்பலகையைப் பயன்படுத்துங்கள், அல்லது இந்தப் பக்கத்தை குரோமில் திறக்கவும். | Look closely. உலாவி for “browser”, குரல் விசைப்பலகை for “voice keyboard”. | |
+| 7 | `mic_blocked` | The microphone is blocked. Allow it in the browser, or use the box below. | மைக்ரோஃபோன் தடுக்கப்பட்டுள்ளது. உலாவியில் அனுமதி கொடுங்கள், அல்லது கீழே உள்ள பெட்டியைப் பயன்படுத்துங்கள். |  | |
+| 8 | `mic_network` | Listening needs the internet and I cannot reach it. Use the box below. | கேட்பதற்கு இணையம் தேவை, அது இப்போது கிடைக்கவில்லை. கீழே உள்ள பெட்டியைப் பயன்படுத்துங்கள். |  | |
+| 9 | `box_label` | What I heard. You can also type or dictate here. | எனக்குக் கேட்டது. இங்கே தட்டச்சு செய்யலாம், அல்லது குரலால் எழுதலாம். |  | |
+| 10 | `send` | Ask | கேளுங்கள் | The Ask button. It can also mean “listen”. | |
+| 11 | `you_said` | You said | நீங்கள் சொன்னது |  | |
+| 12 | `play_again` | Play again | மீண்டும் ஒலிக்க | Look closely. மீண்டும் ஒலிக்க is used so that it differs from கேளுங்கள், the Ask button. | |
+| 13 | `start_over` | Start over | முதலிலிருந்து தொடங்குங்கள் |  | |
+| 14 | `call_helpline` | Call the farmer helpline | விவசாயி உதவி எண்ணை அழைக்கவும் |  | |
+| 15 | `no_own_voice` | This device has no voice for this language, so the answer is read in English. | இந்தச் சாதனத்தில் தமிழ்க் குரல் இல்லை, அதனால் பதில் ஆங்கிலத்தில் படிக்கப்படுகிறது. | Shown when the device has no Tamil voice. | |
+| 16 | `no_voice` | This device cannot read answers aloud. Please read the answer on the screen. | இந்தச் சாதனத்தால் பதிலை உரக்கப் படிக்க முடியாது. தயவுசெய்து திரையில் உள்ள பதிலைப் படியுங்கள். |  | |
+| 17 | `server_down` | I cannot reach the app right now. Please try again. | இப்போது ஆப்பை அணுக முடியவில்லை. தயவுசெய்து மீண்டும் முயற்சிக்கவும். |  | |
+| 18 | `test_log` | Test log | சோதனைப் பதிவு |  | |
+| 19 | `how_decided` | How it decided | எப்படி முடிவு செய்தது? | The label of the link that opens judge mode. | |
+| 20 | `remembered` | I remember | எனக்கு நினைவிருப்பது |  | |
+| 21 | `can_ask` | You can ask about | இவற்றைப் பற்றிக் கேட்கலாம் |  | |
+| 22 | `prototype_note` | Prototype. The Kannada, Hindi and Tamil text has not yet been checked by speakers of those languages. | இது முன்மாதிரி. தமிழ் உரையைத் தமிழ் அறிந்தவர் இன்னும் சரிபார்க்கவில்லை. | Shorten to “இது முன்மாதிரி.” once this review is done. | |
+
+## Names
+
+| Kind | English | Tamil | Other forms the app also accepts | Reviewer: OK, or the correction |
+|---|---|---|---|---|
+| Service | Weather and rain | வானிலை மற்றும் மழை | | |
+| Service | Pest and disease advisory | பூச்சி மற்றும் நோய் ஆலோசனை | | |
+| Service | Mandi price | சந்தை விலை | | |
+| Service | Crop insurance | பயிர் காப்பீடு | | |
+| Service | PM-KISAN payments | பிஎம் கிசான் பணம் | | |
+| Service | Farmer helpline | விவசாயி உதவி எண் | | |
+| District | Tumakuru | தும்கூர் | தும்கூர, துமகூர, தும்குர, துமகுர, டும்கூர, tumkur, tumakuru | |
+| District | Kolar | கோலார் | கோலார, kolar | |
+| District | Mandya | மண்டியா | மண்டியா, மாண்டியா, மண்ட்யா, மாண்ட்யா, mandya | |
+| District | Mysuru | மைசூர் | மைசூர, மைசுர, mysore, mysuru | |
+| District | Bengaluru | பெங்களூரு | பெங்களூர, பெங்களுர, பங்களூர, bangalore, bengaluru | |
+| District | Hassan | ஹாசன் | ஹாசன, ஹாஸன, ஹசன, hassan | |
+| District | Belagavi | பெலகாவி | பெலகாவி, பெல்காவி, பெளகாவி, பெல்காம, பெலகாம, belgaum, belagavi | |
+| District | Dharwad | தார்வாட் | தார்வாட, தார்வார, தாரவாட, dharwad, dharwar | |
+| District | Ballari | பல்லாரி | பல்லாரி, பெல்லாரி, பள்ளாரி, பெள்ளாரி, bellary, ballari | |
+| District | Kalaburagi | கலபுரகி | கலபுரகி, கலபுர்கி, கல்புர்கி, கலபுராகி, குல்பர்க, gulbarga, kalaburagi | |
+| District | Shivamogga | சிவமொக்கா | சிவமொக்க, ஷிவமொக்க, சிவமோக்க, ஷிவமோக்க, ஷிமோக, சிமோக, ஷிவமோக, சிவமோக, shimoga, shivamogga | |
+| District | Davanagere | தாவணகெரே | தாவணகெர, தாவணகர, தாவண்கெர, தாவண்கர, தாவங்கெர, தாவணகிரி, davangere, davanagere | |
+| Crop | ragi | ராகி | ராகி, கேழ்வரக, கேப்பை, ragi, finger millet, mandua, madua, nachni | |
+| Crop | paddy | நெல் | நெல், அரிசி, paddy, rice, dhan, dhaan, chawal, chaval | |
+| Crop | tomato | தக்காளி | தக்காளி, tomato, tomatoes, tamatar, tamaatar | |
+| Crop | maize | மக்காச்சோளம் | மக்காச்சோள, மக்கா சோள, மக்காசோள, maize, corn, makka, makki, makai, bhutta | |
+| Crop | cotton | பருத்தி | பருத்தி, cotton, kapas, kapaas | |
+| Crop | groundnut | நிலக்கடலை | நிலக்கடல, வேர்க்கடல, கடலைக்காய, groundnut, peanut, mungfali, moongfali, moongphali, mungphali | |
+| Crop | sugarcane | கரும்பு | கரும்ப, sugarcane, ganna, ganne | |
+| Crop | arecanut | பாக்கு | பாக்கு, கமுகு, arecanut, areca, supari | |
+| Crop | onion | வெங்காயம் | வெங்காய, onion, onions, pyaz, pyaaz, pyaj, pyaaj, kanda | |
+
+District and crop forms are stems: தும்கூர also matches தும்கூர், தும்கூரில் and தும்கூரு. Several spellings of
+one name are listed because Tamil writes the sounds of Kannada names in more than one way.
+
+## Words the app listens for
+
+The app has no language model. It chooses a service by finding these words in the sentence. A strong word
+counts 2 and a weak word counts 1. If a word farmers in your district use is missing, write it in the last column.
+
+A Tamil word in the list also matches at the start of a longer form, so மழை covers மழையா and மழைக்கு, and the
+stem மருந்த covers மருந்து and மருந்தை. Four short words (மழை, புழு, நோய், விலை) also count at the end of a
+compound word, such as கனமழை.
+
+| Service | Tamil words (weight) | Words in Latin letters | Missing words to add |
+|---|---|---|---|
+| Weather and rain | மழை (2), வானிலை (2), முன்னறிவிப் (2), வெதர் (2) | rain, rains, raining, rainfall, weather, forecast, monsoon, barish, baarish, mausam, male, havamana, mazhai, barsaat, barsat, barsega, barsegi | |
+| Pest and disease advisory | பூச்சி (2), புழு (2), நோய் (2), மருந்த (2), தெளி (2), பூஞ்ச (2), ஸ்ப்ரே (2), மஞ்சள (1), இலை (1), புள்ளி (1), வாடு (1), வாடி (1), காய்ந் (1), கருகி (1), சேத (1), பாதிப் (1), பாதிக்க (1), நாச (1), அழிந் (1) | pest, pests, insect, insects, worm, worms, armyworm, disease, fungus, spray, pesticide, yellow, yellowing, leaves, leaf, spots, patches, eating, wilting, damage, damaged, keeta, roga, hula, hulu, keeda, poochi, keede, keedon, kida, kide, keet, keetnashak, rog, bimari, beemari, sundi, dawa, dawai, davai, chhidkav, chidkav, peela, peele, peeli, pila, pili, patte, pattiyan, patton, dhabba, dhabbe, sookh, sookha, sookhi, murjha, nuksan, nuksaan, kharab, kharaab, barbad, barbaad | |
+| Mandi price | விலை (2), சந்தை (2), மண்டி (2), மார்க்கெட் (2), ரேட் (2), விற்க (1), விற்பனை (1), விக்கணும் (1) | price, prices, rate, rates, mandi, market, sell, selling, bele, dara, bhav, bhaav, daam, keemat, vilai, kimat, bazaar, bazar, bechna, bechne, bechni, bechun, bech, bikri | |
+| Crop insurance | காப்பீட (2), இன்சூரன்ஸ் (2), இன்ஷூரன்ஸ் (2), இன்சுரன்ஸ் (2), கிளைம் (1), க்ளைம் (1), கிளெய்ம் (1), இழப்பீட (1), இழப்ப (1), நஷ்ட (1), சேத (1), பாதிப் (1), பாதிக்க (1), நாச (1), அழிந் (1) | insurance, insured, pmfby, bima, beema, vime, kaapeedu, claim, compensation, damage, damaged, loss, muavza, muawza, muaavza, nuksan, nuksaan, kharab, kharaab, barbad, barbaad | |
+| PM-KISAN payments | பிஎம் கிசான் (2), பி எம் கிசான் (2), பிஎம்கிசான் (2), pm கிசான் (2), கிசான் சம்மான் (2), தவணை (2) | pmkisan, pm kisan, pm-kisan, kisan samman, installment, instalment, kantu, kist, kisht, samman nidhi | |
+| Farmer helpline | உதவி எண் (2), ஹெல்ப்லைன் (2), ஹெல்ப் லைன் (2), கால் சென்டர் (2), உதவி மைய (2) | helpline, call centre, call center | |
+
+| Meaning | Words | Missing words to add |
+|---|---|---|
+| Yes | yes, yeah, yep, right, correct, ok, okay, haudu, howdu, houdu, sari, haan, sahi, theek, aama, aamam, seri, ஆம், ஆமா, சரி, ஓகே | |
+| No | no, nope, wrong, illa, alla, tappu, nahi, nahin, galat, illai, vendam, இல்ல, வேண்டாம், தவற, தப்பு | |
+| A negated yes, taken as no | not, isn t, wasn t, sahi nahi, theek nahi, sari illa, sari illai, சரியில்ல, சரியல்ல, சரி இல்ல, சரி அல்ல, சரியாக இல்ல | |
+| Tomorrow | tomorrow, naale, naalai, kal, நாளை | |
+| A follow-up | tomorrow, next week, and in, what about, also, kal, நாளை, அடுத்த வாரம், அப்படியானால் | |
+| Asks for a chemical or a dose (always refused) | dose, dosage, how much to spray, which pesticide, which medicine, ml per, kaun si dawa, kaunsi dawa, kaun si dawai, kaunsi dawai, kaun sa keetnashak, kaunsa keetnashak, kitni dawa, kitni dawai, kitna chhidkav, khurak, khuraak, டோஸ், எந்த மருந்த, என்ன மருந்த, எவ்வளவு மருந்த, எந்த பூச்சிக்கொல்லி, எந்தப் பூச்சிக்கொல்லி | |
+| A plain word for an amount (brings the refusal inside a pest question; chooses nothing on its own) | அளவு, matra, maatra | |
+
+Words that only look like a keyword are set aside before matching: மண்டியா is not மண்டி; புழுதி, புழுக்கம, மண்புழு is not புழு; சேதி is not சேத; தெளிவ is not தெளி; வாடிக்கை is not வாடி; நெல்லிக்க is not நெல்; பாக்குற, பாக்குது, பாக்குவ is not பாக்கு; இல்லம, இல்லத் is not இல்ல.
+
+## Test sentences
+
+The sentences judge mode offers, and the five of the listening check. Would a farmer say it this way?
+
+| # | English | Tamil | Reviewer: OK, or how a farmer would say it |
+|---|---|---|---|
+| 1 | Will it rain in Tumakuru this week? | இந்த வாரம் தும்கூரில் மழை பெய்யுமா? | |
+| 2 | And tomorrow? | நாளை? | |
+| 3 | My ragi leaves are turning yellow | என் ராகி இலைகள் மஞ்சளாக மாறுகின்றன | |
+| 4 | When can I claim crop insurance? | பயிர் காப்பீட்டு கிளைம் எப்போது செய்யலாம்? | |
+| 5 | My crop is damaged | என் பயிர் சேதமாகிவிட்டது | |
+| 6 | I want to sell my tomato | என் தக்காளியை விற்க வேண்டும் | |
+| 7 | What is the tomato price in Kolar today? | இன்று கோலாரில் தக்காளி விலை என்ன? | |
+| 8 | Which pesticide should I spray, and what dose? | எந்தப் பூச்சிக்கொல்லி தெளிக்க வேண்டும், எவ்வளவு அளவு? | |
+| 9 | I want a loan for a new tractor | புதிய டிராக்டர் வாங்க கடன் வேண்டும் | |
+| 10 | Rain in Mandya or Mysuru | மண்டியா அல்லது மைசூரில் மழை | |
+| 11 | There is armyworm on my maize | என் மக்காச்சோளத்தில் புழு விழுந்திருக்கிறது | |
+
+## Limits of the Tamil in this prototype
+
+- Standard written Tamil, with some loan words. Strongly spoken forms (for example மழ for மழை, or விக்க for
+  விற்க) are mostly not in the lists yet.
+- A misheard district name is not corrected in Tamil script: only the spellings listed above are known.
+- 12 districts, all in Karnataka, and 9 crops.
+- The spoken voice is whatever Tamil voice the device has. How it reads numbers and the helpline
+  number has not been checked on a real device.
+
+## Sign-off
+
+| Reviewed by | Home district | Date | Lines corrected | Notes |
+|---|---|---|---|---|
+| | | | | |

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#14213D">
+  <title>Listening check | Krishi Voice</title>
+  <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="check">
+  <main>
+    <header>
+      <div class="brand">
+        <svg class="mark" viewBox="0 0 32 32" width="40" height="40" aria-hidden="true" focusable="false">
+          <path d="M16 15.5C16 8.5 20.5 4 27.5 4c0 7-4.5 11.5-11.5 11.5z" fill="#F2A900" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
+          <path d="M16 20.5c0-5.5-4-9-10.5-9 0 5.5 4 9 10.5 9z" fill="#F2A900" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
+          <path d="M16 13.5V29M8.5 29h15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+        </svg>
+        <h1>Listening check</h1>
+      </div>
+    </header>
+    <p class="lede">How well does this browser, on this device, hear the five test sentences? Press Listen, read the
+      sentence aloud, and see what the browser wrote down and which service the app would choose. Nothing here
+      touches a conversation, and nothing is stored on the server. <a href="/">Back to the app</a></p>
+
+    <p class="check-lang" role="group" aria-label="Language to listen in">
+      <span>Listen in</span>
+      <label><input type="radio" name="check-lang" value="kn" checked> Kannada (kn-IN)</label>
+      <label><input type="radio" name="check-lang" value="hi"> Hindi (hi-IN)</label>
+      <label><input type="radio" name="check-lang" value="ta"> Tamil (ta-IN)</label>
+      <label><input type="radio" name="check-lang" value="en"> Indian English (en-IN)</label>
+    </p>
+    <p id="check-notice" class="notice" role="status" hidden></p>
+
+    <ol id="check-list" class="check-list"></ol>
+
+    <p id="check-sum" class="check-sum" aria-live="polite"></p>
+    <label for="check-report" class="check-gloss">A record of this check, to copy into your notes or the README:</label>
+    <textarea id="check-report" class="check-report" readonly></textarea>
+    <p><button type="button" id="check-copy" class="small">Copy the record</button> <span id="check-copied" class="check-gloss" role="status"></span></p>
+
+    <p class="check-foot">The record says what one browser heard from one voice on one day. It is not an accuracy
+      figure for farmers. The sentences are the five test sentences of the Round 1 build prompt.</p>
+  </main>
+  <script src="/static/check.js"></script>
+</body>
+</html>

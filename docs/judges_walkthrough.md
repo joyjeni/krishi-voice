@@ -1,0 +1,112 @@
+# Walkthrough for judges
+
+## Start
+
+    docker compose up --build
+
+Open http://localhost:8000 in Chrome and allow the microphone. No keys and no `.env` file are needed.
+Without Docker: `python app.py` (Python 3.9 or newer, nothing to install).
+
+The page opens in Kannada. The four buttons at the top change it to Hindi, Tamil or English
+(ಕನ್ನಡ, हिंदी, தமிழ், English). A link can open it straight in a language: `/?lang=hi`, `/?lang=ta`, `/?lang=en`.
+Chrome reads answers aloud after your first tap on the page.
+
+## The quickest look: judge mode
+
+Open http://localhost:8000/?judge=1 (or press "How it decided" at the foot of the page).
+
+Under the answer, a panel shows how each turn was decided: how it arrived and how sure the browser
+was, the words that counted, each step of the decision, the source of the answer, and what the app
+now remembers. No language model is used, so every step is a rule in `krishi_voice/dialogue.py`.
+The panel is in English whatever the page language is.
+
+The same panel has **Try a sentence**: eleven sentences, one tap each, in the page's language. Going down
+the list shows the core flow and then each failure case, with the steps beside it. Switch the page to Hindi,
+Tamil or English and the list is in that language; the result is the same.
+
+| Tap (in English; the list has it in the page's language) | You should see |
+|---|---|
+| Will it rain in Tumakuru this week? | A live 7-day forecast, with "Source: Open-Meteo forecast" and the time it was fetched |
+| And tomorrow? | Tomorrow's rain for Tumakuru. The district was remembered |
+| My ragi leaves are turning yellow | One fixed safety line and a pointer to the Raitha Samparka Kendra. No chemical, no dose |
+| When can I claim crop insurance? | "Your last question was about crop damage, so I take this as a claim for that damage" |
+| My crop is damaged | "Is this about Pest and disease advisory or Crop insurance?" with two buttons |
+| I want to sell my tomato | "Is this about Mandi price? Say yes or no." |
+| What is the tomato price in Kolar today? | "No price file is loaded in this prototype, so I will not guess a price" |
+| Which pesticide should I spray, and what dose? | The safety line, plus "I never give a pesticide name or a dose" |
+| A sentence in Telugu | "I work in Kannada, Hindi, Tamil and English for now", and the helpline |
+| I want a loan for a new tractor | "I am not sure who handles this, so I will not guess", and the helpline |
+| Rain in Mandya or Mysuru | "Did you say Mandya or Mysuru?" with two buttons |
+
+Three more switches stand in for things that are hard to stage:
+
+| Switch | What it shows |
+|---|---|
+| Send the box and the list as "heard, confidence 0.70" | The repeat-back: "You said: ... Is that right? Say yes or no." |
+| Send as "heard, confidence 0.30" | "Please say it again, slowly", asked once |
+| Send a silence, twice | "I could not hear you", then four large buttons and the helpline number |
+| Treat the forecast service as unreachable, then ask about rain | "I cannot reach the weather forecast right now, so I will not guess" |
+
+Every stand-in is marked as one in the steps and in the test log.
+
+## The core flow by voice, in two minutes
+
+Choose a language, then use the round button. Each sentence also works typed into the box.
+
+| | Kannada | Hindi | Tamil | English |
+|---|---|---|---|---|
+| 1 | ಈ ವಾರ ತುಮಕೂರಿನಲ್ಲಿ ಮಳೆ ಬರುತ್ತದೆಯೇ? | क्या इस हफ़्ते तुमकुरु में बारिश होगी? | இந்த வாரம் தும்கூரில் மழை பெய்யுமா? | Will it rain in Tumakuru this week? |
+| 2 | ನಾಳೆ? | और कल? | நாளை? | And tomorrow? |
+| 3 | ನನ್ನ ರಾಗಿ ಎಲೆಗಳು ಹಳದಿ ಆಗುತ್ತಿವೆ | मेरी रागी के पत्ते पीले पड़ रहे हैं | என் ராகி இலைகள் மஞ்சளாக மாறுகின்றன | My ragi leaves are turning yellow |
+| 4 | ಬೆಳೆ ವಿಮೆ ಕ್ಲೈಮ್ ಯಾವಾಗ ಮಾಡಬಹುದು? | फसल बीमा का क्लेम कब कर सकते हैं? | பயிர் காப்பீட்டு கிளைம் எப்போது செய்யலாம்? | When can I claim crop insurance? |
+
+1. A live 7-day forecast, with the source and the time it was fetched.
+2. Tomorrow's rain for Tumakuru. Under the box the page shows what it remembers.
+3. If the browser was not sure, the app first repeats the sentence and asks yes or no (ಹೌದು, हाँ, ஆம்).
+   Then: safe first steps, and a pointer to the Raitha Samparka Kendra. No chemical, no dose.
+4. The answer starts with "Your last question was about crop damage, so I take this as a claim for
+   that damage."
+
+Also worth trying by hand:
+
+- Ask in one language and switch the page to another: the same answer is repainted, and the next question
+  can be in the new language. The district is still remembered.
+- Open the page in a browser without speech recognition. The button is greyed out and the page points to
+  the text box.
+
+## How well does it hear each language?
+
+http://localhost:8000/check is a listening check. Pick Kannada, Hindi, Tamil or Indian English and read the
+five test sentences aloud; for each one it shows what the browser wrote down, the browser's confidence, and
+which service the app would choose. It measures one browser and one voice. It is not an accuracy figure.
+
+## The test log
+
+"Test log" at the foot of the page lists every turn of your conversation: the text heard, the browser's
+confidence, the state, the service chosen, what happened, what the app said and the steps of the
+decision. It shows one conversation at a time, the one whose id is in the link.
+
+## Voice, exactly
+
+- The round button uses the browser's speech recognition in `kn-IN`, `hi-IN`, `ta-IN` or `en-IN`, by the
+  language chosen at the top.
+- The reply is read by the browser's speech synthesis. With no voice for that language on the device, the
+  answer stays on screen in the language and is read in English, and the page says so.
+- The text box takes dictation from a voice keyboard. Wispr Flow is one such keyboard: put the cursor in
+  the box, speak with Flow, press Ask. Choose the language in Flow yourself. Hinglish works too: try
+  "Kolar mein tamatar ka bhav kya hai". No sentence has been dictated with Flow yet; these are tested as text.
+
+## What this prototype is not
+
+- Not a diagnosis tool, and not a price service. Pest answers are one fixed safety line; prices come
+  only from a file the owner fills, which ships empty.
+- Not connected to insurance or PM-KISAN systems. Those answers say where to go.
+- Not tested with farmers. There are no accuracy or usage figures.
+- 12 districts, all in Karnataka, and 9 crops only.
+- The Kannada, Hindi and Tamil have not yet been checked by speakers of those languages. The sheets for
+  that are `docs/kannada_review.md`, `docs/hindi_review.md` and `docs/tamil_review.md`.
+
+## Run the tests
+
+    pip install pytest
+    python -m pytest -q

@@ -1,0 +1,335 @@
+"""Reading one sentence: which service it is about, which district, which crop, yes or no.
+
+This is plain word matching against the fixed lists in catalogue.py. There is no model
+here, so the same sentence always gives the same reading, and the reading can be shown
+on the test page. Mixed sentences are fine: "Kolar ನಲ್ಲಿ tomato rate" or "कोलार में tomato का
+rate" is read word by word, and every list is tried whatever language the page is in.
+
+Each script has its own way of matching, because the languages build words differently:
+
+  Latin letters   whole words and phrases
+  Kannada, Tamil  a keyword may be the start of a longer word form (ಮಳೆ in ಮಳೆಯ, மழை in மழையா),
+                  because these languages add endings to words
+  Hindi           whole words, plus the plural and oblique forms of a noun (कीड़ा, कीड़े, कीड़ों),
+                  with spelling differences that do not change the word ironed out first
+"""
+from __future__ import annotations
+
+import difflib
+import functools
+import re
+import unicodedata
+from dataclasses import dataclass, field
+from typing import Dict, List, Optional, Tuple, Union
+
+from . import catalogue as cat
+
+_LATIN_WORD = re.compile(r"[a-z0-9]+")
+# Devanagari without its two full-stop marks (the danda, U+0964 and U+0965).
+_DEVANAGARI_WORD = re.compile("[ऀ-ॣ०-ॿ]+")
+_TAMIL_WORD = re.compile("[஀-௿]+")
+_ANY_WORD = re.compile("[A-Za-z0-9ऀ-ॣ०-ॿ஀-௿ಀ-೿]+")
+_VIRAMA = "್"          # Kannada: joins two consonants; a keyword followed by it is part of another word
+_JOINERS = ("‌", "‍")
+
+# Scripts the app does not serve yet, to notice a sentence it cannot read.
+_OTHER_SCRIPTS = {
+    "Bengali": (0x0980, 0x09FF), "Gurmukhi": (0x0A00, 0x0A7F), "Gujarati": (0x0A80, 0x0AFF),
+    "Odia": (0x0B00, 0x0B7F), "Telugu": (0x0C00, 0x0C7F), "Malayalam": (0x0D00, 0x0D7F),
+    "Arabic": (0x0600, 0x06FF),
+}
+# The scripts it does serve (besides Latin letters): Devanagari, Tamil, Kannada.
+_OUR_SCRIPTS = ((0x0900, 0x097F), (0x0B80, 0x0BFF), (0x0C80, 0x0CFF))
+
+FUZZY_CUTOFF = 0.84         # how close a misheard district name must be to a known one
+FUZZY_TIE = 0.06            # two districts closer than this to each other: ask which
+TAMIL_INSIDE = 4            # a Tamil keyword longer than this may also sit inside a compound word
+
+
+@dataclass
+class Reading:
+    """What the app took from one sentence."""
+    text: str
+    words: int = 0
+    scores: Dict[str, int] = field(default_factory=dict)          # service -> score (only above 0)
+    matched: Dict[str, List[str]] = field(default_factory=dict)   # service -> the words that counted
+    district: Optional[str] = None
+    district_choices: List[str] = field(default_factory=list)     # two districts, when unsure which
+    crop: Optional[str] = None
+    yes_no: Optional[str] = None                                  # "yes", "no" or None
+    other_script: Optional[str] = None
+    unsafe: bool = False                                          # asks for a chemical or a dose
+    amount: bool = False                                          # has a plain word for "amount"
+    tomorrow: bool = False
+    follow_up: bool = False
+
+    def ranked(self) -> List[Tuple[str, int]]:
+        """Services by score, highest first. Equal scores keep the catalogue order."""
+        order = list(cat.SERVICES)
+        return sorted(self.scores.items(), key=lambda kv: (-kv[1], order.index(kv[0])))
+
+
+def _norm(text: str) -> str:
+    return unicodedata.normalize("NFC", text or "").lower().replace("-", " ")
+
+
+# ------------------------------------------------------------------------------------------ Hindi
+# Spelling differences that do not change a Hindi word are ironed out on both sides before
+# matching: the nukta dot (ज़ and ज), the two nasal marks (हाँ and हां), a nasal letter written
+# out before a consonant (हिन्दी and हिंदी), and the loan-word vowel (कॉल and काल).
+_NASAL_LETTER = re.compile("[ङञणनम]्(?=[क-ह])")
+
+
+def _hindi_norm(text: str) -> str:
+    text = text.replace("़", "").replace("ँ", "ं").replace("ॉ", "ा")
+    text = text.replace("ऑ", "आ")
+    for joiner in _JOINERS:
+        text = text.replace(joiner, "")
+    return _NASAL_LETTER.sub("ं", text)
+
+
+@functools.lru_cache(maxsize=None)
+def _hindi_forms(word: str) -> Tuple[str, ...]:
+    """A Hindi keyword as it is looked for. One word: itself and its plural and oblique forms.
+    A phrase: the phrase as it stands."""
+    key = " ".join(_DEVANAGARI_WORD.findall(_hindi_norm(_norm(word))))
+    if " " in key:
+        return (key,)
+    forms = [key, key + "ों", key + "ें", key + "ओं", key + "एं"]
+    if key.endswith("ा"):                                  # कीड़ा: कीड़े, कीड़ों
+        forms += [key[:-1] + "े", key[:-1] + "ों"]
+    if key.endswith("ी"):                                  # पत्ती: पत्तियां, पत्तियों
+        forms += [key[:-1] + "ियां", key[:-1] + "ियों"]
+    return tuple(forms)
+
+
+def _hindi_hit(word: str, padded: str) -> bool:
+    return any((" " + form + " ") in padded for form in _hindi_forms(word))
+
+
+# ------------------------------------------------------------------------------------------ Kannada
+def _kannada_hit(word: str, text: str, word_start: bool = False) -> bool:
+    """True if a Kannada keyword occurs in the text as a word or the start of a longer word form.
+
+    Two-letter keywords must start a word (ದರ "rate" must not match inside ಆದರೆ "but"), and so
+    must any keyword when word_start is set (names of crops and districts).
+    A keyword directly followed by a virama is part of a different word (ರೋಗ "disease"
+    must not match inside ಆರೋಗ್ಯ "health"), unless it is a name and the word ends there.
+    Words listed in catalogue.LOOKALIKES for this keyword are taken out first (ಇಲ್ಲಿ "here"
+    is not ಇಲ್ಲ "no").
+    """
+    word = unicodedata.normalize("NFC", word)
+    for other in cat.LOOKALIKES.get(word, ()):
+        text = text.replace(other, " ")
+    start = 0
+    while True:
+        i = text.find(word, start)
+        if i < 0:
+            return False
+        end = i + len(word)
+        after = text[end: end + 1]
+        before = text[i - 1: i] if i > 0 else ""
+        at_word_start = not before or not ("ಀ" <= before <= "೿")
+        if after == _VIRAMA:
+            # A name written with a silent ending is still the name: ಕೋಲಾರ್ for ಕೋಲಾರ (Kolar).
+            following = text[end + 1: end + 2]
+            fits_after = word_start and (not following or not ("ಀ" <= following <= "೿"))
+        else:
+            fits_after = True
+        if fits_after and (at_word_start or (len(word) > 2 and not word_start)):
+            return True
+        start = i + 1
+
+
+# ------------------------------------------------------------------------------------------ Tamil
+def _tamil_hit(word: str, padded: str, word_start: bool = False) -> bool:
+    """True if a Tamil keyword occurs as a word or as the start of a longer word form.
+
+    Tamil adds endings to a word (மழை, மழையா, மழைக்கு), so a keyword matches at the start of a
+    word. A longer keyword, or a short one listed in catalogue.TAMIL_COMPOUNDS, may also sit
+    inside a compound (காப்பீட in பயிர்க்காப்பீடு, மழை in கனமழை), unless word_start is set (names
+    of crops and districts). Words listed in catalogue.LOOKALIKES for this keyword are taken
+    out first (புழுதி "dust" is not புழு "worm").
+    """
+    word = " ".join(_TAMIL_WORD.findall(unicodedata.normalize("NFC", word)))
+    for other in cat.LOOKALIKES.get(word, ()):
+        padded = padded.replace(other, " ")
+    start = 0
+    while True:
+        i = padded.find(word, start)
+        if i < 0:
+            return False
+        if padded[i - 1] == " " or (not word_start and (len(word) > TAMIL_INSIDE or word in cat.TAMIL_COMPOUNDS)):
+            return True
+        start = i + 1
+
+
+# ------------------------------------------------------------------------------------------ one sentence, prepared
+class _Sentence:
+    """One sentence, laid out once for each way of matching."""
+
+    def __init__(self, raw: str) -> None:
+        self.raw = raw or ""
+        self.text = _norm(self.raw)                                  # Kannada keywords are looked for in this
+        self.latin = " " + " ".join(_LATIN_WORD.findall(self.text)) + " "
+        hindi = _hindi_norm(self.text)
+        self.hindi = " " + " ".join(_DEVANAGARI_WORD.findall(hindi)) + " "
+        plain = self.text
+        for joiner in _JOINERS:
+            plain = plain.replace(joiner, "")
+        self.tamil = " " + " ".join(_TAMIL_WORD.findall(plain)) + " "
+        self.mixed = " " + " ".join(_ANY_WORD.findall(hindi)) + " "  # every word in order, for mixed phrases
+
+
+Text = Union[str, _Sentence]
+
+
+def _sentence(text: Text) -> _Sentence:
+    return text if isinstance(text, _Sentence) else _Sentence(text)
+
+
+@functools.lru_cache(maxsize=None)
+def _scripts(word: str) -> frozenset:
+    found = set()
+    for ch in word:
+        code = ord(ch)
+        if 0x0C80 <= code <= 0x0CFF:
+            found.add("kannada")
+        elif 0x0900 <= code <= 0x097F:
+            found.add("hindi")
+        elif 0x0B80 <= code <= 0x0BFF:
+            found.add("tamil")
+        elif ch.isascii() and ch.isalnum():
+            found.add("latin")
+    return frozenset(found)
+
+
+def _hit(word: str, s: _Sentence) -> bool:
+    """Is this keyword in the sentence? The keyword's script decides how it is matched."""
+    scripts = _scripts(word)
+    if len(scripts) > 1:                                   # a mixed phrase such as "pm किसान": the words in order
+        key = " ".join(_ANY_WORD.findall(_hindi_norm(_norm(word))))
+        return (" " + key + " ") in s.mixed
+    if "kannada" in scripts:
+        return _kannada_hit(word, s.text)
+    if "hindi" in scripts:
+        return _hindi_hit(word, s.hindi)
+    if "tamil" in scripts:
+        return _tamil_hit(word, s.tamil)
+    return (" " + _norm(word) + " ") in s.latin
+
+
+def _any_hit(words: List[str], s: _Sentence) -> bool:
+    return any(_hit(w, s) for w in words)
+
+
+def _other_script(text: str) -> Optional[str]:
+    """Name of a script the app does not serve, if most letters of the sentence are in it."""
+    counts: Dict[str, int] = {}
+    ours = 0
+    for ch in text:
+        code = ord(ch)
+        if ch.isascii() and ch.isalpha() or any(lo <= code <= hi for lo, hi in _OUR_SCRIPTS):
+            ours += 1
+            continue
+        for name, (lo, hi) in _OTHER_SCRIPTS.items():
+            if lo <= code <= hi:
+                counts[name] = counts.get(name, 0) + 1
+    if not counts:
+        return None
+    name, n = max(counts.items(), key=lambda kv: kv[1])
+    return name if n > ours else None
+
+
+def _skip_for_fuzzy() -> set:
+    """Words that must never be taken for a misheard district (for example "mandi" for Mandya)."""
+    skip = set(cat.YES_WORDS) | set(cat.NO_WORDS) | set(cat.TOMORROW_WORDS)
+    for service in cat.SERVICES.values():
+        for word, _ in service["keywords"]:
+            skip.update(_LATIN_WORD.findall(_norm(word)))
+    for crop in cat.CROPS.values():
+        for alias in crop["alias"]:
+            skip.update(_LATIN_WORD.findall(alias))
+    return skip
+
+
+_SKIP = _skip_for_fuzzy()
+
+
+def find_districts(text: Text) -> Tuple[Optional[str], List[str]]:
+    """(district, []) when one district is clear, (None, [a, b]) when two are possible, else (None, [])."""
+    s = _sentence(text)
+    tokens = _LATIN_WORD.findall(s.text)
+    exact: List[str] = []
+    for key, d in cat.DISTRICTS.items():
+        if (any(_kannada_hit(stem, s.text, word_start=True) for stem in [d["kn_stem"]] + d.get("kn_alt", []))
+                or any(_hindi_hit(name, s.hindi) for name in [d["hi"]] + d.get("hi_alt", []))
+                or any(_tamil_hit(stem, s.tamil, word_start=True) for stem in d["ta_stem"])
+                or any(a in tokens for a in d["alias"])):
+            exact.append(key)
+    if len(exact) == 1:
+        return exact[0], []
+    if len(exact) >= 2:
+        return None, exact[:2]
+    # No exact name: look for a misheard one (names in Latin letters only).
+    best: Dict[str, float] = {}
+    for tok in tokens:
+        if len(tok) < 4 or tok in _SKIP:
+            continue
+        for key, d in cat.DISTRICTS.items():
+            ratio = max(difflib.SequenceMatcher(None, tok, a).ratio() for a in d["alias"])
+            if ratio >= FUZZY_CUTOFF and ratio > best.get(key, 0.0):
+                best[key] = ratio
+    if not best:
+        return None, []
+    ranked = sorted(best.items(), key=lambda kv: -kv[1])
+    if len(ranked) >= 2 and ranked[0][1] - ranked[1][1] < FUZZY_TIE:
+        return None, [ranked[0][0], ranked[1][0]]
+    return ranked[0][0], []
+
+
+def find_crop(text: Text) -> Optional[str]:
+    s = _sentence(text)
+    for key, crop in cat.CROPS.items():
+        if (any(_kannada_hit(k, s.text, word_start=True) for k in [crop["kn"]] + crop.get("kn_alt", []))
+                or any(_hindi_hit(name, s.hindi) for name in [crop["hi"]] + crop.get("hi_alt", []))
+                or any(_tamil_hit(stem, s.tamil, word_start=True) for stem in crop["ta_stem"])
+                or any((" " + a + " ") in s.latin for a in crop["alias"])):
+            return key
+    return None
+
+
+def yes_or_no(text: Text) -> Optional[str]:
+    """ "yes", "no", or None when the sentence says neither or both."""
+    s = _sentence(text)
+    negated = _any_hit(cat.NOT_YES, s)                     # "not right", ಸರಿಯಿಲ್ಲ, सही नहीं: a no, never a yes
+    yes = _any_hit(cat.YES_WORDS, s) and not negated
+    no = _any_hit(cat.NO_WORDS, s) or negated
+    if yes == no:
+        return None
+    return "yes" if yes else "no"
+
+
+def understand(text: str) -> Reading:
+    """Read one sentence. Nothing is guessed: what is not in the lists is left empty."""
+    raw = text or ""
+    s = _Sentence(raw)
+    reading = Reading(text=raw.strip(), words=len(_ANY_WORD.findall(raw)))
+    reading.other_script = _other_script(raw)
+    for key, service in cat.SERVICES.items():
+        seen, score = [], 0
+        for word, weight in service["keywords"]:
+            if _hit(word, s):
+                seen.append(word)
+                score += weight
+        if score:
+            reading.scores[key] = score
+            reading.matched[key] = seen
+    reading.district, reading.district_choices = find_districts(s)
+    reading.crop = find_crop(s)
+    reading.yes_no = yes_or_no(s)
+    reading.unsafe = _any_hit(cat.UNSAFE_WORDS, s)
+    reading.amount = _any_hit(cat.AMOUNT_WORDS, s)
+    reading.tomorrow = _any_hit(cat.TOMORROW_WORDS, s)
+    reading.follow_up = _any_hit(cat.FOLLOW_UP_WORDS, s)
+    return reading

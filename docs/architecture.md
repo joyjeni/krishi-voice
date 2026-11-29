@@ -1,0 +1,180 @@
+# Architecture
+
+## One picture
+
+    Farmer speaks                                   Farmer dictates or types
+         |                                                   |
+    Round button                                        Text box
+    browser speech recognition                          (Wispr Flow or any voice keyboard)
+    kn-IN, hi-IN, ta-IN or en-IN: text + confidence          |
+         |                                                   |
+         +----------------------+----------------------------+
+                                |
+                    POST /api/turn  (text only, never audio)
+                                |
+                      krishi_voice/dialogue.py   the rules for one turn
+                         |          |
+             krishi_voice/router.py     session memory: district, crop,
+             word lists in       last question, last service
+             four languages
+                         |
+        +--------+-------+--------+-----------+-----------+
+        |        |                |           |           |
+     Weather   Pest advice     Mandi price  Insurance,   Helpline
+     live      fixed line      owner's      PM-KISAN     fixed number
+     Open-     strings.py      CSV file     fixed line
+     Meteo
+                                |
+                 reply: what to say, what to show, which buttons, each in
+                 all four languages, and "explain": how this turn was decided
+                                |
+             Page shows the answer card with "Source: ..., time" in the language
+             chosen at the top, and the browser reads it aloud in that language
+             (if the device has a voice for it; otherwise in English, and it says so)
+                                |
+             Judge mode, when asked for, shows "explain" under the answer
+
+## The pieces
+
+| File | Job |
+|---|---|
+| `static/app.js` | Listens, sends text to the server, shows the reply, reads it aloud, draws judge mode. Holds no answers |
+| `static/check.js` | The listening check at `/check`: what the browser heard for five test sentences |
+| `krishi_voice/server.py` | Serves the pages, `/api/turn`, `/api/read`, `/api/ui`, `/api/health` and the test log `/log` |
+| `krishi_voice/dialogue.py` | The conversation: repeat-back, questions, misses, buttons, answers, and the steps of each decision |
+| `krishi_voice/router.py` | Reads one sentence against the word lists |
+| `krishi_voice/languages.py` | The four languages: code, own name, and the tag the browser's speech tools use |
+| `krishi_voice/catalogue.py` | The lists: 6 services, 12 districts, 9 crops, yes and no words, look-alike words, each with its names and words in all four languages |
+| `krishi_voice/examples.py` | The test sentences of judge mode and the listening check, in all four languages, with what each must do |
+| `krishi_voice/strings.py` | Every spoken or shown line, in all four languages |
+| `krishi_voice/weather.py` | Fetches the Open-Meteo forecast, keeps it 30 minutes, summarises it |
+| `krishi_voice/prices.py` | Reads `data/prices.csv` |
+
+Python standard library only. No framework, no database, no build step.
+
+## One turn, step by step
+
+1. The page sends `{kind, text, confidence, source, session_id}`. `kind` is `utterance`, `silence`,
+   `button` or `start`. `source` is `mic` or `typed`.
+2. Nothing heard: "I could not hear you." Two misses in a row bring up four large buttons and the helpline.
+3. A sentence in a script the app does not serve (Telugu, Malayalam, Urdu and others): "I work in Kannada,
+   Hindi, Tamil and English for now", and the helpline.
+4. From the microphone only: confidence below 0.5 gets "Please say it again, slowly" once. Confidence
+   below 0.8, or none given by the browser, gets a repeat-back: "You said: ... Is that right?"
+   Typed or dictated text is not repeated back, because the farmer has already seen it in the box.
+5. The router scores each service by the words it finds, in any of the four languages. Strong words
+   count 2, weak words count 1.
+6. The rules in `dialogue.py` then pick one of: answer, ask which of two, ask "Is this about X?",
+   ask for the district or crop, ask for the full question, or say "I am not sure" with the helpline.
+7. The reply carries the spoken text, the answer card with its source line, and any buttons, each in all
+   four languages. The page shows and speaks the one chosen at the top. Every turn is added to the test log.
+8. The reply also carries `explain`: how the turn arrived, the reading of the sentence (each service's
+   score and the words behind it), the steps taken, the kind of source, and what is remembered now.
+
+States the page can be in: `GREET`, `LISTEN`, `CONFIRM`, `ASK`, `ANSWER`, `BUTTONS`.
+These match the Round 1 prompt's GREET, LISTEN, CONFIRM, ROUTE, ANSWER and FOLLOW-UP. Routing happens
+inside one turn, so it is not a state the page waits in. A follow-up is a normal question that
+arrives when the last service is still remembered.
+
+## Judge mode: how each answer was chosen
+
+Each step shown in judge mode is written by a call to `_note()` at the line of `krishi_voice/dialogue.py` where
+that decision is made. There is no second description of the rules that could fall out of step with
+the code: if a rule changes, its sentence sits beside it. `tests/test_explain.py` checks the steps for
+the main paths, and `tests/test_examples.py` checks that the eleven sentences judge mode offers do
+what the list says, in each of the four languages.
+
+Three switches exist for testing, and each one writes itself into the steps and the log:
+
+| Sent with the turn | Effect |
+|---|---|
+| `simulated: true` | The turn is recorded as a stand-in for the microphone ("mic (simulated)") |
+| `forecast_down: true` | The forecast is treated as unreachable for this one turn |
+| `new_question: true` | A question the app was waiting on is dropped, so the sentence is read as a new question |
+
+None of them changes a rule. They only choose which rule is exercised.
+
+## Four languages
+
+The language is the page's choice, made with the four buttons at the top (or `?lang=` in the address, or
+the browser's own language on a first visit, when that is Hindi, Tamil or Kannada; any other browser,
+one set to English included, starts in Kannada). It decides three things in the browser: the language the
+round button listens in, the wording shown, and the voice that reads the reply. The server does not need to
+be told: every reply carries every line in all four languages, and the router tries every word list on
+every sentence. So a farmer can switch language in the middle of a conversation, mix languages in one
+sentence, and keep the same memory.
+
+Each script is matched the way its language builds words (`krishi_voice/router.py`):
+
+| Script | Rule | Why |
+|---|---|---|
+| Latin letters | Whole words and phrases. A misheard district name is matched to the nearest known one | English, and Kannada, Hindi or Tamil typed in Latin letters |
+| Kannada | A listed word may be the start of a longer form. Names must start a word. A word followed by the joining sign belongs to another word | Kannada adds endings: ತುಮಕೂರು, ತುಮಕೂರಿನಲ್ಲಿ |
+| Tamil | A listed word may be the start of a longer form. Names and short words must start a word, except a few short words that also end compounds | Tamil adds endings and joins words: கரும்பு, கரும்பில்; கனமழை |
+| Devanagari (Hindi) | Whole words, with the plural and oblique forms of a noun. Before matching, the nukta dot, the two nasal marks, a nasal letter written out before a consonant and the loan-word vowel are made the same on both sides | Hindi keeps words apart and changes endings in few, regular ways: कीड़ा, कीड़े, कीड़ों. The same word is spelt प्याज or प्याज़, हाँ or हां |
+
+Look-alike words (`LOOKALIKES` in the catalogue) are set aside before a Kannada or Tamil word is looked
+for. Hindi words are matched whole, so they need none.
+
+Hindi has one more rule, in the wording itself: a first-person verb such as "I will not guess" differs for
+a man and a woman, and the device may read it in either kind of voice. The Hindi lines are written without
+such forms, and a test (`tests/test_strings.py`) keeps them so.
+
+To add a language: add it to `languages.py`, give every line in `strings.py` its wording, give every
+service, district and crop in `catalogue.py` its name and its words, add its sentences to `examples.py`,
+and add a matching rule to `router.py` if its script needs one. The tests then name what is missing.
+
+## Why there is no language model in the answer path
+
+- The hackathon rule: the app must start and show its main screen with no secret keys.
+- A farmer may act on the answer. A fixed, reviewed line or a number read from a named source can be
+  checked. A generated sentence cannot.
+- The same sentence always gives the same result, and judge mode and the test log show why.
+
+A language model could later help with understanding (step 5) when no word matches, behind an optional
+key, with the answers still coming from the same sources. That is not built, and it is the owner's decision.
+
+## The eight failure cases
+
+| Case | What the app does |
+|---|---|
+| Speech unclear | Asks once to say it again slowly, then repeats the sentence back for a yes or no |
+| Wrong language | "I work in Kannada, Hindi, Tamil and English for now", and the helpline |
+| No data available | "No price file is loaded, so I will not guess a price", and the helpline |
+| Network failure | "I cannot reach the weather forecast right now, so I will not guess". Judge mode adds the reason, and the terminal prints the full error |
+| Ambiguous request | "Is this about Pest and disease advisory or Crop insurance?" with two buttons |
+| Follow-up lacks context | "I do not know what this is about. Please say the full question." |
+| Hallucination risk | Nothing is generated. A request for a chemical or a dose gets "I never give a pesticide name or a dose" |
+| Source unavailable | The card says "Source: no source available, so no answer is given" |
+
+Each one has a test in `tests/test_dialogue.py`, and the judge-mode list shows each one in every language.
+
+## What the app depends on, and what happens if it goes away
+
+| Dependency | Used for | If it becomes costly or stops |
+|---|---|---|
+| Browser speech recognition (Web Speech API) | The round button | The text box still works with any voice keyboard or typing; the page says so |
+| Browser speech synthesis | Reading answers aloud | The answer is always on screen in large text; without a voice for the page's language it is read in English, and the page says so |
+| Wispr Flow | Dictating into the text box. It is the speaker's own app; its speech API for apps is given by exclusive access, so this app does not call it | Any other voice keyboard, or the round button |
+| Open-Meteo forecast | Weather answers | The app says the forecast is not reachable. The fetch is one function in `weather.py`, so another provider can replace it. The free service is for non-commercial use; a commercial launch needs a paid plan or another source |
+| `data/prices.csv` | Mandi prices | With no rows, the app says it has no price and gives the helpline |
+
+## Privacy
+
+- The browser's speech recogniser sends audio to the browser vendor's speech service. This app's
+  server never receives audio.
+- The server receives the text of each sentence and keeps it in memory for the test log, up to 200
+  turns per session and 200 sessions. Nothing is written to disk. Restarting clears it.
+- The test log shows one conversation at a time: the one whose id is in the link the page gives. The
+  id is a random 12-character value made by the server. `/log` with no id shows no turns. The owner can
+  list every conversation on their own machine by starting the app with `LOG_PAGE=all`.
+- `/api/read` (used by the listening check) reads one sentence and keeps nothing.
+- No names, phone numbers or locations are asked for. The district is kept for the session only.
+- The page stores two things in the browser: the chosen language, and whether judge mode is open.
+
+## Hosting a live link
+
+The server listens on `HOST` and `PORT`. A hosted copy must be served over HTTPS, because browsers
+allow the microphone only on HTTPS or on localhost. Any host that can run the `Dockerfile` and put
+HTTPS in front of port 8000 will do. Leave `LOG_PAGE` at its default (`own`) on a public link.
+[run_it.md](run_it.md) has the ways to run it, including one with nothing installed.
