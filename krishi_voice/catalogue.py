@@ -69,7 +69,7 @@ SERVICES = {
         "mode": "file",
         "name": {"en": "Mandi price", "kn": "ಮಾರುಕಟ್ಟೆ ಬೆಲೆ", "hi": "मंडी भाव", "ta": "சந்தை விலை"},
         "keywords": [("price", 2), ("prices", 2), ("rate", 2), ("rates", 2), ("mandi", 2), ("market", 2),
-                     ("sell", 1), ("selling", 1), ("bele", 2), ("dara", 2), ("bhav", 2), ("bhaav", 2), ("daam", 2),
+                     ("sell", 1), ("selling", 1), ("cost", 1), ("costs", 1), ("bele", 2), ("dara", 2), ("bhav", 2), ("bhaav", 2), ("daam", 2),
                      ("keemat", 2), ("vilai", 2), ("kimat", 2), ("bazaar", 2), ("bazar", 2),
                      ("bechna", 1), ("bechne", 1), ("bechni", 1), ("bechun", 1), ("bech", 1), ("bikri", 1),
                      ("ಬೆಲೆ", 2), ("ದರ", 2), ("ಮಾರುಕಟ್ಟೆ", 2), ("ಮಂಡಿ", 2), ("ರೇಟ್", 2), ("ರೇಟು", 2),
@@ -135,7 +135,8 @@ UNSAFE_WORDS = ["dose", "dosage", "how much to spray", "which pesticide", "which
 # they prove nothing ("how much water?"), so they never choose a service.
 AMOUNT_WORDS = ["ಪ್ರಮಾಣ", "मात्रा", "அளவு", "matra", "maatra"]
 
-# Kannada and Tamil words that start like a keyword but mean something else. They are taken out
+# Kannada and Tamil words that start like a keyword but mean something else, and English phrases
+# that hold a keyword but mean something else ("seed rate" is not a price). They are taken out
 # of the sentence before that keyword is looked for. (Hindi words are matched whole, so they
 # need no such list.)
 LOOKALIKES = {
@@ -144,6 +145,8 @@ LOOKALIKES = {
     "ಇಲ್ಲ": ["ಇಲ್ಲಿ"],                                               # "here": not "no"
     "ಅಲ್ಲ": ["ಅಲ್ಲಿ"],                                               # "there": not "no"
     "ಬೇಡ": ["ಬೇಡಿಕೆ"],                                              # "demand": not "no"
+    "rate": ["seed rate", "seeding rate", "interest rate", "growth rate"],   # not a price
+    "rates": ["seed rates", "interest rates"],
     "ಉಡುಪಿ": ["ಉಡುಪಿನ"],                                            # "of clothing": not Udupi
     "ಕೊಡಗ": ["ಕೊಡಗಳ"],                                              # "pots": not Kodagu
     "உடுப்பி": ["உடுப்பில", "உடுப்பின"],                              # "in the dress": not Udupi
@@ -425,3 +428,37 @@ NOT_YES = ["not", "isn t", "wasn t", "sahi nahi", "theek nahi", "sari illa", "sa
 FOLLOW_UP_WORDS = ["tomorrow", "next week", "and in", "what about", "also", "kal", "ನಾಳೆ", "ಮತ್ತೆ", "ಹಾಗಾದರೆ",
                    "कल", "अगले हफ़्ते", "अगले सप्ताह", "நாளை", "அடுத்த வாரம்", "அப்படியானால்"]
 TOMORROW_WORDS = ["tomorrow", "naale", "naalai", "kal", "ನಾಳೆ", "कल", "நாளை"]
+
+# Words for a later day. A forecast can use them; a price cannot, so a follow-up that names a
+# day is never carried over to a price question.
+LATER_WORDS = TOMORROW_WORDS + ["next week", "ಮುಂದಿನ ವಾರ", "अगले हफ़्ते", "अगले सप्ताह", "அடுத்த வாரம்"]
+
+# Small joining words that may stand in a follow-up beside a place, a crop or a day: "And in
+# Mandya?", "How about Mandya?", "Mandya district?", "ಮಂಡ್ಯದಲ್ಲಿ ಹೇಗಿದೆ?". They say nothing on
+# their own. A sentence with any other word is a full question and not a follow-up, so "How to
+# cultivate ragi?" is never answered with the last forecast (router.spare_words). The list is
+# kept short on purpose: a follow-up worded with a word that is not here gets "please say the
+# full question", which is safe, and a full question never gets the last answer.
+JOINING_WORDS = ["and", "in", "at", "for", "of", "the", "a", "an", "then", "now", "too", "please", "district", "or",
+                 "on", "how", "what", "about", "is", "it", "be", "will", "same", "as", "there", "that", "today",
+                 "much", "my", "ok", "okay", "so",
+                 "aur", "mein", "me", "ka", "ke", "ki", "bhi", "kya", "kaisa", "kaisi", "hai", "aaj",
+                 "kitna", "kitne", "kitni", "mattu", "alli", "jille", "zila", "jila", "hege", "hegide", "eshtu",
+                 "yeshtu", "ivattu", "enu", "yenu", "eppadi", "evvalavu", "evlo", "enna", "innaikku",
+                 "ಮತ್ತು", "ಹಾಗೂ", "ಅಲ್ಲಿ", "ಕೂಡ", "ಈಗ", "ದಯವಿಟ್ಟು", "ಬಗ್ಗೆ", "ಏನು", "ಹೇಗೆ", "ಹೇಗಿದೆ", "ಹೇಗಿರುತ್ತದೆ",
+                 "ಹೇಗಿರುತ್ತೆ",
+                 "ಇಂದು", "ಇವತ್ತು", "ಅದೇ", "ಎಷ್ಟು", "ಇದೆ", "ನನ್ನ", "ಸಹ",
+                 "और", "में", "का", "के", "की", "भी", "तो", "अब", "क्या", "कृपया", "पर", "वहां", "कैसा", "कैसी",
+                 "है", "हैं", "रहेगा", "रहेगी", "होगा", "होगी", "आज", "वही", "कितना", "कितने", "कितनी",
+                 "मेरा", "मेरी", "मेरे",
+                 "மற்றும்", "அங்கே", "இப்போது", "கூட", "என்ன", "பற்றி", "தயவுசெய்து", "எப்படி", "இருக்கும்",
+                 "இருக்கு", "உள்ளது", "இன்று", "இன்னைக்கு", "எவ்வளவு", "அதே", "என்"]
+JOINING_STEMS = ["ಜಿಲ್ಲೆ", "மாவட்ட", "जिल"]          # "district", with whatever ending it has
+
+# "How much is tomato?" has no price word. When a sentence names a crop, has one of these words
+# and says nothing else (only joining words), it counts as a weak hint of a price question: the
+# app asks "Is this about mandi price?" before it answers. With any other word in the sentence
+# ("How much water does sugarcane need?") these words count for nothing.
+HOW_MUCH_WORDS = ["how much", "kitna", "kitne", "kitni", "eshtu", "yeshtu", "evvalavu", "evlo",
+                  "ಎಷ್ಟು", "कितना", "कितने", "कितनी", "எவ்வளவு"]
+HOW_MUCH_WEIGHT = 1

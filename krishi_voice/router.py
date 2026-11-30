@@ -62,7 +62,9 @@ class Reading:
     unsafe: bool = False                                          # asks for a chemical or a dose
     amount: bool = False                                          # has a plain word for "amount"
     tomorrow: bool = False
+    later: bool = False                                           # names a later day: tomorrow, next week
     follow_up: bool = False
+    spare: Optional[List[str]] = None                             # see spare_words(); worked out when needed
 
     def ranked(self) -> List[Tuple[str, int]]:
         """Services by score, highest first. Equal scores keep the catalogue order."""
@@ -217,7 +219,10 @@ def _hit(word: str, s: _Sentence) -> bool:
         return _hindi_hit(word, s.hindi)
     if "tamil" in scripts:
         return _tamil_hit(word, s.tamil)
-    return (" " + _norm(word) + " ") in s.latin
+    latin = s.latin
+    for other in cat.LOOKALIKES.get(word, ()):             # "seed rate" is not a price
+        latin = latin.replace(" " + _norm(other) + " ", "  ")
+    return (" " + _norm(word) + " ") in latin
 
 
 def _any_hit(words: List[str], s: _Sentence) -> bool:
@@ -321,15 +326,19 @@ def find_districts(text: Text) -> Tuple[Optional[str], List[str]]:
     return ranked[0][0], []
 
 
-def find_crop(text: Text) -> Optional[str]:
+def find_crops(text: Text) -> List[str]:
+    """Every crop the sentence names, in the catalogue order."""
     s = _sentence(text)
-    for key, crop in cat.CROPS.items():
-        if (any(_kannada_hit(k, s.text, word_start=True) for k in [crop["kn"]] + crop.get("kn_alt", []))
+    return [key for key, crop in cat.CROPS.items()
+            if (any(_kannada_hit(k, s.text, word_start=True) for k in [crop["kn"]] + crop.get("kn_alt", []))
                 or any(_hindi_hit(name, s.hindi) for name in [crop["hi"]] + crop.get("hi_alt", []))
                 or any(_tamil_hit(stem, s.tamil, word_start=True) for stem in crop["ta_stem"])
-                or any((" " + a + " ") in s.latin for a in crop["alias"])):
-            return key
-    return None
+                or any((" " + a + " ") in s.latin for a in crop["alias"]))]
+
+
+def find_crop(text: Text) -> Optional[str]:
+    crops = find_crops(text)
+    return crops[0] if crops else None
 
 
 def yes_or_no(text: Text) -> Optional[str]:
@@ -341,6 +350,39 @@ def yes_or_no(text: Text) -> Optional[str]:
     if yes == no:
         return None
     return "yes" if yes else "no"
+
+
+def _follow_up_facts(s: _Sentence) -> Tuple:
+    """What a follow-up can hold, word by word: the places, the crops, and every day word, follow-up phrase
+    and "how much" word that is found."""
+    district, choices = find_districts(s)
+    return (district, tuple(choices), tuple(find_crops(s)),
+            tuple(w for w in cat.LATER_WORDS + cat.FOLLOW_UP_WORDS + cat.HOW_MUCH_WORDS if _hit(w, s)))
+
+
+_JOINING = {_hindi_norm(_norm(word)) for word in cat.JOINING_WORDS}
+_JOINING_STEMS = tuple(_hindi_norm(_norm(stem)) for stem in cat.JOINING_STEMS)
+
+
+def spare_words(text: str) -> List[str]:
+    """The words of a sentence that say more than a follow-up does.
+
+    A follow-up holds nothing but a district, a crop, a day, a follow-up phrase and small joining words:
+    "And in Mandya?". Joining words (catalogue.JOINING_WORDS) are set aside. Each other word is taken out
+    in turn. If what is read from the sentence stays the same, that word was not part of a name, a day or a
+    follow-up phrase: it is a spare word. "How to cultivate ragi?" has two: to, cultivate. A sentence with
+    a spare word is a full question, and nothing is carried over to it.
+    """
+    tokens = _ANY_WORD.findall(_norm(text))
+    whole = _follow_up_facts(_Sentence(" ".join(tokens)))
+    spare = []
+    for i, token in enumerate(tokens):
+        key = _hindi_norm(token)
+        if key in _JOINING or key.startswith(_JOINING_STEMS):
+            continue
+        if _follow_up_facts(_Sentence(" ".join(tokens[:i] + tokens[i + 1:]))) == whole:
+            spare.append(token)
+    return spare
 
 
 def understand(text: str) -> Reading:
@@ -364,5 +406,11 @@ def understand(text: str) -> Reading:
     reading.unsafe = _any_hit(cat.UNSAFE_WORDS, s)
     reading.amount = _any_hit(cat.AMOUNT_WORDS, s)
     reading.tomorrow = _any_hit(cat.TOMORROW_WORDS, s)
+    reading.later = _any_hit(cat.LATER_WORDS, s)
     reading.follow_up = _any_hit(cat.FOLLOW_UP_WORDS, s)
+    if not reading.scores and reading.crop and not reading.unsafe:
+        how_much = [w for w in cat.HOW_MUCH_WORDS if _hit(w, s)]
+        if how_much and not spare_words(raw):              # "How much is tomato?": a weak hint of a price
+            reading.scores["price"] = cat.HOW_MUCH_WEIGHT
+            reading.matched["price"] = how_much[:1]
     return reading

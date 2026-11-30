@@ -43,7 +43,7 @@ from typing import Any, Callable, Dict, List, Optional
 
 from . import catalogue as cat
 from .prices import PriceBook
-from .router import Reading, understand
+from .router import Reading, spare_words, understand
 from .languages import CODES, Line
 from .strings import date_words, join, phrase
 from .weather import IST, Forecasts, WeatherUnavailable, millimetres
@@ -70,8 +70,10 @@ ROUTES = {
     "picked": "Chosen by the farmer between the two services the app offered.",
     "tie": "Not routed: two services fit equally, so the app asks which one.",
     "weak": "Not routed: only a weak hint of a service, so the app asks before answering.",
-    "no_topic": "Not routed: it reads like a follow-up and there is nothing to carry over, so the app asks for "
-                "the full question.",
+    "no_topic": "Not routed: it reads like a follow-up, and there is no earlier question that it can be carried "
+                "over to, so the app asks for the full question.",
+    "no_source": "Not routed: a full question about a crop that none of the six services covers. The app has no "
+                 "checked source for it, so it says so and gives the helpline. It does not guess.",
     "short": "Not routed: too little was said, so the app asks to say it again.",
     "none": "Not routed: no word points to a service. The app gives the helpline and does not guess.",
 }
@@ -197,7 +199,8 @@ def reading_view(reading: Reading) -> Dict[str, Any]:
     for key, score in reading.ranked():
         weights = dict(cat.SERVICES[key]["keywords"])
         services.append({"id": key, "name": cat.SERVICES[key]["name"]["en"], "score": score,
-                         "words": [{"word": w, "weight": weights[w]} for w in reading.matched.get(key, [])]})
+                         "words": [{"word": w, "weight": weights.get(w, cat.HOW_MUCH_WEIGHT)}
+                                   for w in reading.matched.get(key, [])]})
     flags = []
     if reading.unsafe:
         flags.append("asks for a chemical or a dose")
@@ -327,8 +330,24 @@ class Dialogue:
             s.current["route"] = p["route"]
 
     @staticmethod
-    def _leans(reading: Reading) -> str:
-        """Why a sentence with no service word reads like a follow-up, in a few words. "" when it does not."""
+    def _spare(reading: Reading) -> List[str]:
+        """The words of the sentence that say more than a follow-up does (router.spare_words), worked out once."""
+        if getattr(reading, "spare", None) is None:
+            reading.spare = spare_words(reading.text)
+        return reading.spare
+
+    def _leans(self, reading: Reading) -> str:
+        """Why a sentence with no service word reads like a follow-up, in a few words. "" when it does not.
+
+        A follow-up holds nothing but a place, a crop, a day, a follow-up phrase and small joining words.
+        "And in Mandya?" is one. "How to cultivate ragi?" names a crop but says more, so it is a full question
+        and nothing is carried over to it.
+        """
+        if not (reading.follow_up or reading.tomorrow or reading.district or reading.district_choices
+                or reading.crop):
+            return ""
+        if self._spare(reading):
+            return ""
         if reading.follow_up:
             return "it has a follow-up word"
         if reading.tomorrow:
@@ -339,15 +358,28 @@ class Dialogue:
             return "it names a crop"
         return ""
 
+    @staticmethod
+    def _misfit(reading: Reading, service: Optional[str]) -> str:
+        """Why a follow-up cannot be carried over to this service, in a few words. "" when it can.
+
+        A follow-up is carried over only to a service that can use what it adds. A forecast has a place and
+        a day, and no crop. A price has a crop and a place, and no later day.
+        """
+        if service == "weather" and reading.crop:
+            return "it names a crop, and a forecast has no crop"
+        if service == "price" and reading.later:
+            return "it names a later day, and the app has no price for a later day"
+        return ""
+
     def _rank(self, s: Session, reading: Reading) -> List[Dict[str, Any]]:
         """All six services for one sentence, best first.
 
         Each service has two kinds of points:
           words         the weights of its words found in this sentence (catalogue.py)
           conversation  points this sentence gets from outside its own words, in three cases only:
-            carried  no service word at all, the sentence leans on the last question (a district, a crop,
-                     "tomorrow", "and ..."), and that question was about weather or price: that service
-                     gets CLEAR_SCORE points
+            carried  no service word at all, the sentence is a follow-up (a district, a crop, a day,
+                     "and ..." and nothing more), the last question was about weather or price, and that
+                     service can use what the follow-up adds: that service gets CLEAR_SCORE points
             backed   one service leads with a single weak word, and the question before this one was about
                      the same service (or this is insurance straight after crop damage): it gets the point
                      it lacks
@@ -363,7 +395,7 @@ class Dialogue:
             leans = self._leans(reading)
             if reading.unsafe:
                 extra["pest"] = (CLEAR_SCORE, "safety", "safety rule: the sentence asks for a chemical or a dose")
-            elif leans and s.last_service in CARRY_SERVICES:
+            elif leans and s.last_service in CARRY_SERVICES and not self._misfit(reading, s.last_service):
                 extra[s.last_service] = (CLEAR_SCORE, "carried", "carried over from turn %s: no service word "
                                                                  "here, and %s" % (last_turn, leans))
         else:
@@ -382,7 +414,8 @@ class Dialogue:
             weights = dict(service["keywords"])
             points, rule, why = extra.get(key, (0, "", ""))
             rows.append({"id": key, "name": service["name"]["en"], "words": words.get(key, 0),
-                         "matched": [{"word": w, "weight": weights[w]} for w in reading.matched.get(key, [])],
+                         "matched": [{"word": w, "weight": weights.get(w, cat.HOW_MUCH_WEIGHT)}
+                                     for w in reading.matched.get(key, [])],
                          "conversation": points, "rule": rule, "why": why, "total": words.get(key, 0) + points})
         rows.sort(key=lambda row: -row["total"])           # a stable sort: equal totals keep the catalogue order
         return rows
@@ -457,10 +490,29 @@ class Dialogue:
 
         if top["total"] == 0:                      # nothing points to a service
             if self._leans(reading):
-                self._note(s, "No service word matched. It reads like a follow-up, and there is no earlier weather "
-                              "or price question to reuse: ask for the full question.")
+                misfit = self._misfit(reading, s.last_service) if s.last_service in CARRY_SERVICES else ""
+                if misfit:
+                    self._note(s, "No service word matched. It reads like a follow-up, but the last question was "
+                                  "about %s: %s. Nothing is carried over: ask for the full question."
+                               % (_service_name(s.last_service)["en"], misfit))
+                else:
+                    self._note(s, "No service word matched. It reads like a follow-up, and there is no earlier "
+                                  "weather or price question to reuse: ask for the full question.")
                 self._routed(s, "no_topic")
                 return self._miss(s, phrase("need_full_question"), heard=text, outcome="follow-up with no topic")
+            spare = self._spare(reading)
+            if spare and (reading.crop or reading.district or reading.tomorrow or reading.follow_up):
+                self._note(s, "No service word matched. The sentence says more than a follow-up does (%s), so it "
+                              "is a full question and nothing is carried over from the last one."
+                           % ", ".join(spare[:6]))
+            if reading.crop:
+                self._note(s, "It asks something about %s that none of the six services covers. The app has no "
+                              "checked source for it: it says so and gives the helpline. It does not guess."
+                           % cat.CROPS[reading.crop]["en"])
+                self._routed(s, "no_source")
+                return self._out(s, "LISTEN", [phrase("cannot_answer_crop", crop=_name(cat.CROPS, reading.crop),
+                                                      number=cat.HELPLINE_NUMBER)],
+                                 heard=text, helpline=True, outcome="no checked source for this crop question")
             if reading.words < 3 and not s.slow_asked:
                 s.slow_asked = True
                 self._note(s, "No service word matched and the sentence has fewer than three words: ask once to "
