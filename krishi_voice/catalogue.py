@@ -144,6 +144,10 @@ LOOKALIKES = {
     "ಇಲ್ಲ": ["ಇಲ್ಲಿ"],                                               # "here": not "no"
     "ಅಲ್ಲ": ["ಅಲ್ಲಿ"],                                               # "there": not "no"
     "ಬೇಡ": ["ಬೇಡಿಕೆ"],                                              # "demand": not "no"
+    "ಉಡುಪಿ": ["ಉಡುಪಿನ"],                                            # "of clothing": not Udupi
+    "ಕೊಡಗ": ["ಕೊಡಗಳ"],                                              # "pots": not Kodagu
+    "உடுப்பி": ["உடுப்பில", "உடுப்பின"],                              # "in the dress": not Udupi
+    "கொப்பள": ["கொப்பளம", "கொப்பளங்", "கொப்பளிக்", "கொப்பளித்"],        # "blister", "to gargle": not Koppal
     "மண்டி": ["மண்டியா"],                                           # the district Mandya: not a mandi
     "புழு": ["புழுதி", "புழுக்கம", "மண்புழு"],                          # "dust", "sultry heat", earthworm: not a pest
     "சேத": ["சேதி"],                                                # "news": not damage
@@ -160,13 +164,20 @@ LOOKALIKES = {
 TAMIL_COMPOUNDS = {"மழை", "புழு", "நோய்", "விலை"}
 
 # ---------------------------------------------------------------------------------------
-# Districts. Coordinates are approximate town-centre values, good enough for a forecast grid.
+# Districts: all 31 districts of Karnataka. The first twelve were in the Round 1 prototype; the
+# rest follow in alphabetical order. The names follow the State's current list: Ramanagara
+# district was renamed Bengaluru South in May 2025 and Bengaluru Rural was renamed Bengaluru
+# North in July 2025, and the older names are still understood.
+# Coordinates are of each district's headquarters town, to two decimal places (about a
+# kilometre), which is finer than the forecast grid.
 #   kn_stem, kn_alt  the Kannada name without its last vowel sign, and other spellings and older
 #                    names, also as stems, so that ತುಮಕೂರಿನಲ್ಲಿ ("in Tumakuru") still matches
 #   hi, hi_alt       the Hindi name and other spellings (whole words)
 #   ta, ta_stem      the Tamil name, and the stems it is recognised by (தும்கூர also matches தும்கூரில்)
-#   alias            names in Latin letters
-# A Kannada or Tamil district name is matched only at the start of a word.
+#   alias            names in Latin letters; where the district is not named after its
+#                    headquarters town, the town is listed too (Mangaluru, Karwar, Madikeri)
+# A Kannada or Tamil district name is matched only at the start of a word. When one name sits
+# inside another ("Bengaluru" in "Bengaluru North"), the longer name wins (router.py).
 # ---------------------------------------------------------------------------------------
 DISTRICTS = {
     "tumakuru": {
@@ -176,7 +187,7 @@ DISTRICTS = {
         "ta_stem": ["தும்கூர", "துமகூர", "தும்குர", "துமகுர", "டும்கூர"]},
     "kolar": {
         "en": "Kolar", "kn": "ಕೋಲಾರ", "hi": "कोलार", "ta": "கோலார்", "lat": 13.14, "lon": 78.13,
-        "alias": ["kolar"], "kn_stem": "ಕೋಲಾರ",
+        "alias": ["kolar", "kolara"], "kn_stem": "ಕೋಲಾರ",
         "hi_alt": ["कोलर"],
         "ta_stem": ["கோலார"]},
     "mandya": {
@@ -189,10 +200,12 @@ DISTRICTS = {
         "alias": ["mysore", "mysuru"], "kn_stem": "ಮೈಸೂರ",
         "hi_alt": ["मैसूर", "मैसुरु", "मैसुर", "मैसूरू"],
         "ta_stem": ["மைசூர", "மைசுர"]},
-    "bengaluru": {
-        "en": "Bengaluru", "kn": "ಬೆಂಗಳೂರು", "hi": "बेंगलुरु", "ta": "பெங்களூரு", "lat": 12.97, "lon": 77.59,
+    "bengaluru": {                       # Bengaluru Urban district; plain "Bengaluru" means this one
+        "en": "Bengaluru Urban", "kn": "ಬೆಂಗಳೂರು ನಗರ", "hi": "बेंगलुरु शहरी", "ta": "பெங்களூரு நகரம்",
+        "lat": 12.97, "lon": 77.59,
         "alias": ["bangalore", "bengaluru"], "kn_stem": "ಬೆಂಗಳೂರ", "kn_alt": ["ಬೆಂಗ್ಳೂರ"],
-        "hi_alt": ["बेंगलूरु", "बेंगलुरू", "बेंगलूर", "बैंगलोर", "बेंगलोर", "बंगलौर", "बंगलोर", "बैंगलुरु", "बंगलुरु"],
+        "hi_alt": ["बेंगलुरु", "बेंगलूरु", "बेंगलुरू", "बेंगलूर", "बैंगलोर", "बेंगलोर", "बंगलौर", "बंगलोर", "बैंगलुरु",
+                   "बंगलुरु"],
         "ta_stem": ["பெங்களூர", "பெங்களுர", "பங்களூர"]},
     "hassan": {
         "en": "Hassan", "kn": "ಹಾಸನ", "hi": "हासन", "ta": "ஹாசன்", "lat": 13.01, "lon": 76.10,
@@ -229,6 +242,114 @@ DISTRICTS = {
         "alias": ["davangere", "davanagere"], "kn_stem": "ದಾವಣಗೆರ",
         "hi_alt": ["दावनगेरे", "दावणगेरा", "दावनगेरा", "दावणगिरी", "दावनगिरी", "दावणगेरी"],
         "ta_stem": ["தாவணகெர", "தாவணகர", "தாவண்கெர", "தாவண்கர", "தாவங்கெர", "தாவணகிரி"]},
+    "bagalkote": {
+        "en": "Bagalkote", "kn": "ಬಾಗಲಕೋಟೆ", "hi": "बागलकोट", "ta": "பாகல்கோட்", "lat": 16.18, "lon": 75.70,
+        "alias": ["bagalkote", "bagalkot"], "kn_stem": "ಬಾಗಲಕೋಟ", "kn_alt": ["ಬಾಗಲ್ಕೋಟ"],
+        "hi_alt": ["बागलकोटे", "बगलकोट"],
+        "ta_stem": ["பாகல்கோட", "பகல்கோட"]},
+    "bengaluru_north": {                 # Bengaluru Rural until July 2025; headquarters Doddaballapura
+        "en": "Bengaluru North", "kn": "ಬೆಂಗಳೂರು ಉತ್ತರ", "hi": "बेंगलुरु उत्तर", "ta": "பெங்களூரு வடக்கு",
+        "lat": 13.29, "lon": 77.54,
+        "alias": ["bengaluru north", "bangalore north", "bengaluru rural", "bangalore rural", "doddaballapura",
+                  "doddaballapur"],
+        "kn_stem": "ಬೆಂಗಳೂರು ಉತ್ತರ", "kn_alt": ["ಬೆಂಗಳೂರು ಗ್ರಾಮಾಂತರ", "ಬೆಂಗಳೂರು ಗ್ರಾಮೀಣ", "ದೊಡ್ಡಬಳ್ಳಾಪುರ"],
+        "hi_alt": ["बेंगलुरू उत्तर", "बैंगलोर उत्तर", "बेंगलुरु ग्रामीण", "बेंगलुरू ग्रामीण", "बैंगलोर ग्रामीण",
+                   "बेंगलुरु रूरल", "बैंगलोर रूरल", "दोड्डबल्लापुर"],
+        "ta_stem": ["பெங்களூரு வடக்க", "பெங்களூர் வடக்க", "பெங்களூரு ஊரக", "பெங்களூர் ஊரக",
+                    "பெங்களூரு கிராமப்புற", "பெங்களூர் கிராமப்புற", "தொட்டபள்ளாப", "தொட்டபல்லாப"]},
+    "bengaluru_south": {                 # Ramanagara district until May 2025; headquarters Ramanagara
+        "en": "Bengaluru South", "kn": "ಬೆಂಗಳೂರು ದಕ್ಷಿಣ", "hi": "बेंगलुरु दक्षिण", "ta": "பெங்களூரு தெற்கு",
+        "lat": 12.72, "lon": 77.28,
+        "alias": ["bengaluru south", "bangalore south", "ramanagara", "ramanagar", "ramanagaram"],
+        "kn_stem": "ಬೆಂಗಳೂರು ದಕ್ಷಿಣ", "kn_alt": ["ರಾಮನಗರ"],
+        "hi_alt": ["बेंगलुरू दक्षिण", "बैंगलोर दक्षिण", "रामनगर", "रामनगरा", "रामानगर"],
+        "ta_stem": ["பெங்களூரு தெற்க", "பெங்களூர் தெற்க", "ராமநகர", "இராமநகர"]},
+    "bidar": {
+        "en": "Bidar", "kn": "ಬೀದರ್", "hi": "बीदर", "ta": "பீதர்", "lat": 17.91, "lon": 77.52,
+        "alias": ["bidar"], "kn_stem": "ಬೀದರ",
+        "hi_alt": ["बिदर"],
+        "ta_stem": ["பீதர", "பிதர", "பீடார"]},
+    "chamarajanagara": {
+        "en": "Chamarajanagara", "kn": "ಚಾಮರಾಜನಗರ", "hi": "चामराजनगर", "ta": "சாமராஜநகர்", "lat": 11.92, "lon": 76.94,
+        "alias": ["chamarajanagara", "chamarajanagar", "chamrajnagar", "chamarajnagar"], "kn_stem": "ಚಾಮರಾಜನಗರ",
+        "hi_alt": ["चामराजनगरा", "चामराजानगर"],
+        "ta_stem": ["சாமராஜநகர", "சாம்ராஜ்நகர", "சாமராஜ்நகர", "சாம்ராஜநகர"]},
+    "chikkaballapura": {
+        "en": "Chikkaballapura", "kn": "ಚಿಕ್ಕಬಳ್ಳಾಪುರ", "hi": "चिक्कबल्लापुर", "ta": "சிக்கபள்ளாபூர்",
+        "lat": 13.43, "lon": 77.73,
+        "alias": ["chikkaballapura", "chikkaballapur", "chikballapur", "chickballapur"], "kn_stem": "ಚಿಕ್ಕಬಳ್ಳಾಪುರ",
+        "hi_alt": ["चिकबल्लापुर", "चिक्कबल्लापुरा", "चिक्काबल्लापुर"],
+        "ta_stem": ["சிக்கபள்ளாப", "சிக்கபல்லாப", "சிக்பள்ளாப", "சிக்பல்லாப"]},
+    "chikkamagaluru": {
+        "en": "Chikkamagaluru", "kn": "ಚಿಕ್ಕಮಗಳೂರು", "hi": "चिक्कमगलूरु", "ta": "சிக்கமகளூரு",
+        "lat": 13.32, "lon": 75.77,
+        "alias": ["chikkamagaluru", "chikkamagalur", "chikmagalur", "chickmagalur"], "kn_stem": "ಚಿಕ್ಕಮಗಳೂರ",
+        "hi_alt": ["चिकमगलूर", "चिक्कमगलूर", "चिकमंगलूर", "चिक्कमगलुरु"],
+        "ta_stem": ["சிக்கமகளூர", "சிக்மகளூர", "சிக்கமங்களூர", "சிக்மங்களூர"]},
+    "chitradurga": {
+        "en": "Chitradurga", "kn": "ಚಿತ್ರದುರ್ಗ", "hi": "चित्रदुर्ग", "ta": "சித்ரதுர்கா", "lat": 14.23, "lon": 76.40,
+        "alias": ["chitradurga"], "kn_stem": "ಚಿತ್ರದುರ್ಗ",
+        "hi_alt": ["चित्रदुर्गा"],
+        "ta_stem": ["சித்ரதுர்க", "சித்திரதுர்க"]},
+    "dakshina_kannada": {                # headquarters Mangaluru
+        "en": "Dakshina Kannada", "kn": "ದಕ್ಷಿಣ ಕನ್ನಡ", "hi": "दक्षिण कन्नड़", "ta": "தட்சிண கன்னடா",
+        "lat": 12.91, "lon": 74.86,
+        "alias": ["dakshina kannada", "south canara", "south kanara", "mangaluru", "mangalore"],
+        "kn_stem": "ದಕ್ಷಿಣ ಕನ್ನಡ", "kn_alt": ["ಮಂಗಳೂರ"],
+        "hi_alt": ["दक्षिण कन्नडा", "मंगलुरु", "मंगलूरु", "मंगलौर", "मैंगलोर", "मंगलोर"],
+        "ta_stem": ["தட்சிண கன்னட", "தக்ஷிண கன்னட", "தென் கன்னட", "மங்களூர"]},
+    "gadag": {
+        "en": "Gadag", "kn": "ಗದಗ", "hi": "गदग", "ta": "கதக்", "lat": 15.43, "lon": 75.63,
+        "alias": ["gadag"], "kn_stem": "ಗದಗ",
+        "hi_alt": ["गडग"],
+        "ta_stem": ["கதக்"]},
+    "haveri": {
+        "en": "Haveri", "kn": "ಹಾವೇರಿ", "hi": "हावेरी", "ta": "ஹாவேரி", "lat": 14.79, "lon": 75.40,
+        "alias": ["haveri"], "kn_stem": "ಹಾವೇರಿ",
+        "hi_alt": ["हवेरी"],
+        "ta_stem": ["ஹாவேரி", "ஆவேரி"]},
+    "kodagu": {                          # headquarters Madikeri
+        "en": "Kodagu", "kn": "ಕೊಡಗು", "hi": "कोडगु", "ta": "குடகு", "lat": 12.42, "lon": 75.74,
+        "alias": ["kodagu", "coorg", "madikeri"], "kn_stem": "ಕೊಡಗ", "kn_alt": ["ಮಡಿಕೇರಿ"],
+        "hi_alt": ["कोडागु", "कूर्ग", "कुर्ग", "मडिकेरी"],
+        "ta_stem": ["குடகு", "குடகில", "கொடகு", "கொடகில", "கூர்க்", "மடிக்கேரி"]},
+    "koppal": {
+        "en": "Koppal", "kn": "ಕೊಪ್ಪಳ", "hi": "कोप्पल", "ta": "கொப்பள்", "lat": 15.35, "lon": 76.15,
+        "alias": ["koppal", "koppala"], "kn_stem": "ಕೊಪ್ಪಳ",
+        "hi_alt": ["कोप्पळ"],
+        "ta_stem": ["கொப்பள", "கொப்பல"]},
+    "raichur": {
+        "en": "Raichur", "kn": "ರಾಯಚೂರು", "hi": "रायचूर", "ta": "ராய்ச்சூர்", "lat": 16.21, "lon": 77.36,
+        "alias": ["raichur", "raichuru", "raichoor"], "kn_stem": "ರಾಯಚೂರ",
+        "hi_alt": ["रायचुर"],
+        "ta_stem": ["ராய்ச்சூர", "ராயச்சூர", "ரெய்ச்சூர", "இராய்ச்சூர"]},
+    "udupi": {
+        "en": "Udupi", "kn": "ಉಡುಪಿ", "hi": "उडुपी", "ta": "உடுப்பி", "lat": 13.34, "lon": 74.75,
+        "alias": ["udupi", "udipi"], "kn_stem": "ಉಡುಪಿ",
+        "hi_alt": ["उडुपि", "उदुपी"],
+        "ta_stem": ["உடுப்பி", "உடுபி"]},
+    "uttara_kannada": {                  # headquarters Karwar
+        "en": "Uttara Kannada", "kn": "ಉತ್ತರ ಕನ್ನಡ", "hi": "उत्तर कन्नड़", "ta": "உத்தர கன்னடா",
+        "lat": 14.81, "lon": 74.13,
+        "alias": ["uttara kannada", "north canara", "north kanara", "karwar"],
+        "kn_stem": "ಉತ್ತರ ಕನ್ನಡ", "kn_alt": ["ಕಾರವಾರ"],
+        "hi_alt": ["उत्तर कन्नडा", "कारवार"],
+        "ta_stem": ["உத்தர கன்னட", "வட கன்னட", "கார்வார"]},
+    "vijayapura": {                      # Bijapur until 2014
+        "en": "Vijayapura", "kn": "ವಿಜಯಪುರ", "hi": "विजयपुरा", "ta": "விஜயபுரா", "lat": 16.83, "lon": 75.71,
+        "alias": ["vijayapura", "vijayapur", "bijapur"], "kn_stem": "ವಿಜಯಪುರ", "kn_alt": ["ಬಿಜಾಪುರ", "ವಿಜಾಪುರ"],
+        "hi_alt": ["विजयपुर", "बीजापुर", "बिजापुर"],
+        "ta_stem": ["விஜயபுர", "பீஜப்பூர", "பிஜப்பூர", "பீஜாப்பூர", "பிஜாப்பூர"]},
+    "vijayanagara": {                    # formed in 2021; headquarters Hosapete
+        "en": "Vijayanagara", "kn": "ವಿಜಯನಗರ", "hi": "विजयनगर", "ta": "விஜயநகரா", "lat": 15.27, "lon": 76.39,
+        "alias": ["vijayanagara", "vijayanagar", "hosapete", "hospet"], "kn_stem": "ವಿಜಯನಗರ", "kn_alt": ["ಹೊಸಪೇಟ"],
+        "hi_alt": ["विजयनगरा", "होसपेट", "होसपेटे"],
+        "ta_stem": ["விஜயநகர", "ஹோஸ்பேட", "ஹொசபேட"]},
+    "yadgir": {
+        "en": "Yadgir", "kn": "ಯಾದಗಿರಿ", "hi": "यादगीर", "ta": "யாத்கிர்", "lat": 16.77, "lon": 77.14,
+        "alias": ["yadgir", "yadgiri", "yadagiri"], "kn_stem": "ಯಾದಗಿರ", "kn_alt": ["ಯಾದಗೀರ"],
+        "hi_alt": ["यादगिरि", "यादगिर", "यादगिरी"],
+        "ta_stem": ["யாத்கிர", "யாதகிரி", "யாதகிர", "யாத்கீர"]},
 }
 
 # Crops.

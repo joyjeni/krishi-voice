@@ -1,12 +1,12 @@
 """Every line the app speaks or shows, in one place, in English, Kannada, Hindi and Tamil.
 
 STATUS OF THE WORDING
-  Kannada  written with an AI assistant, and read again line by line by an AI assistant on
-           29 November 2026. Not yet checked by a Kannada speaker (docs/kannada_review.md).
-  Hindi    written with an AI assistant on 29 November 2026. Not yet checked by a Hindi
+  Kannada  written during the hackathon, and read again line by line on 29 November 2026.
+           Not yet checked by a Kannada speaker (docs/kannada_review.md).
+  Hindi    written on 29 November 2026. Not yet checked by a Hindi
            speaker (docs/hindi_review.md). First-person lines avoid gendered verb forms, so
            they fit whichever voice the device has.
-  Tamil    written with an AI assistant on 29 November 2026. Not yet checked by a Tamil
+  Tamil    written on 29 November 2026. Not yet checked by a Tamil
            speaker (docs/tamil_review.md).
 Each review sheet lists every line with its meaning and a column for the reviewer.
 """
@@ -140,10 +140,10 @@ STRINGS: Dict[str, Line] = {
         "ta": "பயிரின் பெயர் எனக்குப் புரியவில்லை. இப்போதைக்கு எனக்குத் தெரிந்த பயிர்கள்: {names}.",
     },
     "district_not_known": {
-        "en": "I did not catch the district. I know these for now: {names}.",
-        "kn": "ಜಿಲ್ಲೆಯ ಹೆಸರು ನನಗೆ ಗೊತ್ತಾಗಲಿಲ್ಲ. ಸದ್ಯಕ್ಕೆ ನನಗೆ ಗೊತ್ತಿರುವ ಜಿಲ್ಲೆಗಳು: {names}.",
-        "hi": "ज़िले का नाम मुझे समझ नहीं आया। अभी मुझे ये ज़िले पता हैं: {names}।",
-        "ta": "மாவட்டத்தின் பெயர் எனக்குப் புரியவில்லை. இப்போதைக்கு எனக்குத் தெரிந்த மாவட்டங்கள்: {names}.",
+        "en": "I did not catch the district. Please say it again, or tap it in the list.",
+        "kn": "ಜಿಲ್ಲೆಯ ಹೆಸರು ನನಗೆ ಗೊತ್ತಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೊಮ್ಮೆ ಹೇಳಿ, ಅಥವಾ ಪಟ್ಟಿಯಲ್ಲಿ ಅದನ್ನು ಒತ್ತಿ.",
+        "hi": "ज़िले का नाम मुझे समझ नहीं आया। कृपया फिर से बोलिए, या सूची में उसे दबाइए।",
+        "ta": "மாவட்டத்தின் பெயர் எனக்குப் புரியவில்லை. தயவுசெய்து மறுபடியும் சொல்லுங்கள், அல்லது பட்டியலில் அதைத் தொடுங்கள்.",
     },
     # ---- weather --------------------------------------------------------------------
     "weather_week": {

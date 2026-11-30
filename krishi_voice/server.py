@@ -7,6 +7,7 @@ Standard library only, so the app starts with no installs and no keys.
     GET  /static/<file>  page files
     GET  /api/ui         page labels, the languages, the helpline number, the services and the test sentences
     POST /api/turn       one turn: {"session_id", "kind", "text", "confidence", "source", "choice"}
+                         (judge-mode switches: "simulated", "forecast_down", "new_question", "alone")
     POST /api/read       how one sentence is read, with no conversation: {"text"}
     GET  /api/health     {"ok": true}
     GET  /log            the test log: the turns held in memory (see LOG_PAGE below)
@@ -65,7 +66,8 @@ class App:
                                   choice=str(body.get("choice") or ""),
                                   simulated=body.get("simulated") is True,
                                   forecast_down=body.get("forecast_down") is True,
-                                  new_question=body.get("new_question") is True)
+                                  new_question=body.get("new_question") is True,
+                                  alone=body.get("alone") is True)
 
     def read(self, body: Dict[str, Any]) -> Dict[str, Any]:
         """How one sentence is read. Nothing is remembered and no conversation is touched."""
@@ -97,12 +99,14 @@ class App:
                 for t in s.log:
                     conf = "" if t["confidence"] is None else "%.2f" % t["confidence"]
                     cells = [s.id, t["n"], t["time"], t["input"], t["heard"], conf, t["state"], t["service"],
-                             t["outcome"], t["said"]]
+                             t["outcome"], t.get("route", ""), t["said"]]
+                    handed = "".join("<li>%s</li>" % e(str(item)) for item in t.get("handed_on", []))
                     steps = "".join("<li>%s</li>" % e(str(step)) for step in t.get("steps", []))
                     rows.append("<tr>" + "".join("<td>%s</td>" % e(str(c)) for c in cells)
-                                + "<td><ol>%s</ol></td></tr>" % steps)
+                                + "<td><ul>%s</ul></td><td><ol>%s</ol></td></tr>" % (handed, steps))
         head = ["Conversation", "Turn", "Time (IST)", "Input", "Text heard", "Confidence", "State", "Service chosen",
-                "What happened", "What the app said (English)", "How it decided"]
+                "What happened", "Routing rule", "What the app said (English)", "Taken from earlier turns",
+                "How it decided"]
         if only:
             scope = "The turns of one conversation, the one this link was opened from."
         elif self.log_all:

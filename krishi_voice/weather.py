@@ -23,6 +23,9 @@ from . import catalogue as cat
 API_URL = "https://api.open-meteo.com/v1/forecast"
 DAILY = "precipitation_sum,precipitation_probability_max,temperature_2m_max,temperature_2m_min"
 DAYS = 7
+# Open-Meteo starts its daily list at the UTC date. From midnight to 05:30 in India that is still
+# yesterday there, so one day more than is spoken is asked for, and summarise() drops the past day.
+FETCH_DAYS = DAYS + 1
 TIMEOUT_SECONDS = 6
 CACHE_SECONDS = 30 * 60
 RAIN_DAY_MM = 1.0           # a day counts as a rain day from this much rain
@@ -39,8 +42,13 @@ class WeatherUnavailable(Exception):
 
 def build_url(lat: float, lon: float) -> str:
     query = urllib.parse.urlencode({"latitude": lat, "longitude": lon, "daily": DAILY,
-                                    "timezone": "Asia/Kolkata", "forecast_days": DAYS})
+                                    "timezone": "Asia/Kolkata", "forecast_days": FETCH_DAYS})
     return API_URL + "?" + query
+
+
+def india_date(moment: dt.datetime) -> dt.date:
+    """The calendar date in India at this moment."""
+    return moment.astimezone(IST).date()
 
 
 def _system_context() -> Optional[ssl.SSLContext]:
@@ -107,8 +115,13 @@ def fetch_daily(lat: float, lon: float) -> Dict[str, Any]:
     return daily
 
 
-def summarise(daily: Dict[str, Any]) -> Dict[str, Any]:
+def summarise(daily: Dict[str, Any], today: Optional[dt.date] = None) -> Dict[str, Any]:
     """Turn the daily lists into the few facts the app speaks. Days with no value are left out.
+
+    `today` is the date in India. With it the days are read by their dates: days before today are
+    dropped, at most DAYS days are read, and "tomorrow" is the day after today. A place in the list
+    is not a day: the list starts at the UTC date, which between midnight and 05:30 in India is
+    still yesterday. Without `today` the list is read as it stands and "tomorrow" is its second day.
 
     Returns {"days", "rain_days", "total_mm", "wettest_date", "wettest_mm", "tomorrow"}, where
     "tomorrow" is {"date", "mm", "chance"} or None. Dates are ISO strings in Indian time.
@@ -118,14 +131,23 @@ def summarise(daily: Dict[str, Any]) -> Dict[str, Any]:
     chance = daily.get("precipitation_probability_max") or []
     if not isinstance(dates, list) or not isinstance(rain, list) or not dates or len(dates) != len(rain):
         raise WeatherUnavailable("the reply has no usable rain forecast")
-    known: List[Tuple[str, float]] = [(d, float(r)) for d, r in zip(dates, rain) if isinstance(r, (int, float))]
+    rows = [(d, r, chance[i] if i < len(chance) else None) for i, (d, r) in enumerate(zip(dates, rain))]
+    next_day = rows[1][0] if len(rows) > 1 else None
+    if today is not None:
+        first = today.isoformat()                  # ISO dates sort as text
+        rows = [row for row in rows if isinstance(row[0], str) and row[0] >= first][:DAYS]
+        if not rows:
+            raise WeatherUnavailable("the reply has no forecast for today or later")
+        next_day = (today + dt.timedelta(days=1)).isoformat()
+    known: List[Tuple[str, float]] = [(d, float(r)) for d, r, _ in rows if isinstance(r, (int, float))]
     if not known:
         raise WeatherUnavailable("the reply has no rain values")
     wettest = max(known, key=lambda dr: dr[1])
     tomorrow = None
-    if len(dates) > 1 and isinstance(rain[1], (int, float)):
-        c = chance[1] if len(chance) > 1 and isinstance(chance[1], (int, float)) else None
-        tomorrow = {"date": dates[1], "mm": float(rain[1]), "chance": c}
+    for d, r, c in rows:
+        if d == next_day and isinstance(r, (int, float)):
+            tomorrow = {"date": d, "mm": float(r), "chance": c if isinstance(c, (int, float)) else None}
+            break
     return {"days": len(known), "rain_days": sum(1 for _, r in known if r >= RAIN_DAY_MM),
             "total_mm": sum(r for _, r in known), "wettest_date": wettest[0], "wettest_mm": wettest[1],
             "tomorrow": tomorrow}
@@ -140,7 +162,10 @@ def millimetres(value: float) -> str:
 
 
 class Forecasts:
-    """Fetches, keeps each district's forecast for half an hour, and summarises it."""
+    """Fetches, keeps each district's forecast for half an hour, and summarises it for today's date.
+
+    The reply is what is kept, not its summary, so a copy that is still held when the day changes at
+    midnight is read again for the new day."""
 
     def __init__(self, fetch: Callable[[float, float], Dict[str, Any]] = fetch_daily,
                  clock: Optional[Callable[[], dt.datetime]] = None) -> None:
@@ -152,14 +177,16 @@ class Forecasts:
     def traced(self, district: str) -> Tuple[Dict[str, Any], dt.datetime, bool]:
         """(summary, time the forecast was fetched, True when it is the kept copy). Raises WeatherUnavailable."""
         now = self._clock()
+        today = india_date(now)
         with self._lock:
             held = self._cache.get(district)
         if held and (now - held[0]).total_seconds() < CACHE_SECONDS:
-            return held[1], held[0], True
+            return summarise(held[1], today), held[0], True
         place = cat.DISTRICTS[district]
-        summary = summarise(self._fetch(place["lat"], place["lon"]))
+        daily = self._fetch(place["lat"], place["lon"])
+        summary = summarise(daily, today)              # a reply that cannot be read is not kept
         with self._lock:
-            self._cache[district] = (now, summary)
+            self._cache[district] = (now, daily)
         return summary, now, False
 
     def for_district(self, district: str) -> Tuple[Dict[str, Any], dt.datetime]:

@@ -19,6 +19,18 @@ Every reply also carries "explain": what arrived, the words that counted, each s
 decision in plain English, and where the answer came from. The page shows it in judge mode
 ("How it decided") and the test log keeps it. The steps are written at the same lines of
 code that make the decision, so they cannot drift from what the app did.
+
+Three more parts of "explain" show how a conversation of several turns is handled:
+
+  ranking   all six services for the sentence, best first. Each has points from the words of
+            the sentence and points from the conversation (see _rank). _route() decides from
+            this table and from nothing else.
+  route     the rule that sent the sentence to a service, or the reason it was not sent.
+  evidence  every fact the answer rests on, and where each came from: this sentence, an
+            earlier turn of the conversation (with its number), a tap, or the named source.
+
+The conversation record is small: the district, the crop and the last service answered. Each
+is kept with the number of the turn it came from, so an answer that uses one can say so.
 """
 from __future__ import annotations
 
@@ -41,6 +53,28 @@ SURE_CONFIDENCE = 0.8     # below this: repeat the sentence back and ask yes or 
 MISSES_BEFORE_BUTTONS = 2
 MAX_LOG_TURNS = 200
 MAX_SESSIONS = 200
+CLEAR_SCORE = 2           # the points a service needs before the app answers without asking first
+CARRY_SERVICES = ("weather", "price")     # a follow-up with no service word can lean on these two
+
+# How a fact came into the conversation record, in the words of the judge panel.
+SAID, REPLIED, TAPPED = "said in the sentence", "given in reply to the app's question", "tapped on a button"
+
+# The routing rules, in the words of the judge panel. The code names the one it used at the line that uses it.
+ROUTES = {
+    "clear": "Clear match: the words of this sentence point to one service.",
+    "carried": "Carried over: no service word in this sentence, and it leans on the last question answered.",
+    "backed": "Backed by the conversation: a weak match that the question before this one supports.",
+    "safety": "Safety rule: a request for a chemical or a dose always gets the pest safety line.",
+    "tap": "Chosen by a tap on a service button.",
+    "yes": "Chosen by the farmer's yes to the app's question \"Is this about ...?\"",
+    "picked": "Chosen by the farmer between the two services the app offered.",
+    "tie": "Not routed: two services fit equally, so the app asks which one.",
+    "weak": "Not routed: only a weak hint of a service, so the app asks before answering.",
+    "no_topic": "Not routed: it reads like a follow-up and there is nothing to carry over, so the app asks for "
+                "the full question.",
+    "short": "Not routed: too little was said, so the app asks to say it again.",
+    "none": "Not routed: no word points to a service. The app gives the helpline and does not guess.",
+}
 
 # What the app is waiting for after it has asked something, in the words of the judge panel.
 WAITING = {
@@ -74,6 +108,9 @@ class Session:
     slow_asked: bool = False                      # "say it again, slowly" is asked only once per question
     buttons: bool = False                         # the four large buttons are showing
     log: List[Dict[str, Any]] = field(default_factory=list)
+    turns: int = 0                                # turns taken so far; the first turn is number 1
+    # Where each fact of the record came from: {"district": {"turn": 2, "how": "said in the sentence"}, ...}
+    origins: Dict[str, Dict[str, Any]] = field(default_factory=dict)
     started: float = field(default_factory=time.time)
     current: Dict[str, Any] = field(default_factory=dict)        # how this turn arrived and what was decided
     lock: Any = field(default_factory=threading.Lock, repr=False)  # one turn at a time per session
@@ -81,6 +118,7 @@ class Session:
     def forget(self) -> None:
         """Start over: forget the district, the crop and the last question. The test log is kept."""
         self.district = self.crop = self.last_service = self.last_question = self.pending = None
+        self.origins = {}
         self.misses = self.noes = 0
         self.slow_asked = self.buttons = False
 
@@ -130,6 +168,11 @@ def _options(prefix: str, table: Dict[str, Dict[str, Any]], keys: Optional[List[
 
 def _service_options(keys: List[str]) -> List[Dict[str, Any]]:
     return [{"id": "service:%s" % k, "label": _service_name(k)} for k in keys]
+
+
+def _district_options() -> List[Dict[str, Any]]:
+    """Every district as a button, in the order of the English names."""
+    return _options("district", cat.DISTRICTS, sorted(cat.DISTRICTS, key=lambda k: cat.DISTRICTS[k]["en"]))
 
 
 YES_NO = [{"id": "yes", "label": phrase("yes")}, {"id": "no", "label": phrase("no")}]
@@ -183,19 +226,24 @@ class Dialogue:
     # ------------------------------------------------------------------ one turn
     def turn(self, s: Session, kind: str, text: str = "", confidence: Optional[float] = None,
              source: str = "mic", choice: Optional[str] = None, simulated: bool = False,
-             forecast_down: bool = False, new_question: bool = False) -> Dict[str, Any]:
+             forecast_down: bool = False, new_question: bool = False, alone: bool = False) -> Dict[str, Any]:
         """kind: "start", "utterance", "silence" or "button". source: "mic" or "typed".
 
-        The last three are test switches for judge mode. Each one is written into the steps of the turn:
+        The last four are test switches for judge mode. Each one is written into the steps of the turn:
         simulated      this turn was sent in place of the microphone; the log says so
         forecast_down  treat the forecast service as unreachable for this turn
         new_question   drop a question the app is waiting on, so the sentence is read as a new question
+        alone          read this sentence on its own: the conversation record is emptied first, so nothing
+                       is handed on from earlier turns. A reply to a question the app has just asked is
+                       still taken as that reply.
         """
         with s.lock:
+            s.turns += 1
             arrived = source if kind == "utterance" else kind
             raw = (text or "").strip()[:500] if kind == "utterance" else (choice or "") if kind == "button" else ""
             s.current = {"input": arrived + (" (simulated)" if simulated else ""), "confidence": confidence,
-                         "raw": raw, "trail": [], "reading": None, "source": None,
+                         "raw": raw, "trail": [], "reading": None, "source": None, "ranking": None, "route": None,
+                         "evidence": [], "alone": bool(alone),
                          "forecast_down": bool(forecast_down), "started": time.perf_counter()}
             if simulated:
                 self._note(s, "Sent from judge mode in place of the microphone.")
@@ -203,6 +251,11 @@ class Dialogue:
                 s.pending = None
                 self._note(s, "Sent from the judge-mode list: the question the app was waiting on is dropped, so "
                               "this sentence is read as a new question.")
+            if alone and not s.pending and kind in ("utterance", "button"):
+                s.district = s.crop = s.last_service = s.last_question = None
+                s.origins = {}
+                self._note(s, "Judge-mode switch: this sentence is read on its own. The conversation record "
+                              "(district, crop, last service) was emptied first, so nothing is handed on.")
             return self._take(s, kind, text, confidence, source, choice)
 
     @staticmethod
@@ -215,6 +268,124 @@ class Dialogue:
         reading = understand(text)
         s.current["reading"] = reading
         return reading
+
+    # ------------------------------------------------------------------ the conversation record and the evidence
+    @staticmethod
+    def _remember(s: Session, what: str, key: str, how: str) -> None:
+        """Put the district or the crop into the conversation record, with the turn it came from.
+
+        A fact said in a sentence belongs to the turn that sentence was said in. That is this turn, unless
+        this turn is a reply that completes an earlier sentence (see _resume).
+        """
+        turn = s.current.get("sentence_turn", s.turns) if how == SAID else s.turns
+        if getattr(s, what) == key and s.origins.get(what, {}).get("turn") in (turn, s.turns):
+            return                                 # already noted for this sentence; keep how it was given
+        setattr(s, what, key)
+        s.origins[what] = {"turn": turn, "how": how}
+
+    @staticmethod
+    def _fact(s: Session, fact: str, value: str, origin: str, handed_on: bool = False) -> None:
+        """Note one fact the answer rests on and where it came from. handed_on: it came from an earlier turn."""
+        s.current["evidence"] = [e for e in s.current.get("evidence", []) if e["fact"] != fact]
+        s.current["evidence"].append({"fact": fact, "value": value, "origin": origin, "handed_on": handed_on})
+
+    def _known(self, s: Session, what: str, key: str) -> None:
+        """Note the district or the crop an answer uses: from this turn, from the sentence this turn
+        completes, or handed on from the record of an earlier question."""
+        table, label = (cat.DISTRICTS, "District") if what == "district" else (cat.CROPS, "Crop")
+        origin = s.origins.get(what, {})
+        turn, how = origin.get("turn"), origin.get("how", SAID)
+        if turn == s.turns:
+            self._fact(s, label, table[key]["en"], "this turn: %s" % how)
+        elif turn == s.current.get("sentence_turn"):
+            self._fact(s, label, table[key]["en"], "the sentence of turn %s, which this turn completes" % turn)
+        else:
+            self._fact(s, label, table[key]["en"], "the conversation record: %s in turn %s" % (how, turn),
+                       handed_on=True)
+
+    @staticmethod
+    def _routed(s: Session, rule: str, service: Optional[str] = None) -> None:
+        """Name the routing rule this turn used (one of ROUTES)."""
+        s.current["route"] = {"rule": rule, "label": ROUTES[rule], "turn": s.turns,
+                              "service": cat.SERVICES[service]["name"]["en"] if service else None}
+
+    @staticmethod
+    def _wait(s: Session, kind: str, **more: Any) -> None:
+        """Ask the farmer something and wait. The ranking and the route of the sentence are kept with the
+        question, so the turn that completes it can show them again."""
+        s.pending = dict(more, type=kind, turn=s.turns, ranking=s.current.get("ranking"),
+                         route=s.current.get("route"))
+
+    @staticmethod
+    def _resume(s: Session, p: Dict[str, Any]) -> None:
+        """A reply completes a question the app had asked: bring back that question's ranking and route,
+        and note which turn its sentence was said in."""
+        s.current["sentence_turn"] = p["turn"]
+        if p.get("ranking"):
+            s.current["ranking"] = p["ranking"]
+        if p.get("route"):
+            s.current["route"] = p["route"]
+
+    @staticmethod
+    def _leans(reading: Reading) -> str:
+        """Why a sentence with no service word reads like a follow-up, in a few words. "" when it does not."""
+        if reading.follow_up:
+            return "it has a follow-up word"
+        if reading.tomorrow:
+            return "it says tomorrow"
+        if reading.district or reading.district_choices:
+            return "it names a district"
+        if reading.crop:
+            return "it names a crop"
+        return ""
+
+    def _rank(self, s: Session, reading: Reading) -> List[Dict[str, Any]]:
+        """All six services for one sentence, best first.
+
+        Each service has two kinds of points:
+          words         the weights of its words found in this sentence (catalogue.py)
+          conversation  points this sentence gets from outside its own words, in three cases only:
+            carried  no service word at all, the sentence leans on the last question (a district, a crop,
+                     "tomorrow", "and ..."), and that question was about weather or price: that service
+                     gets CLEAR_SCORE points
+            backed   one service leads with a single weak word, and the question before this one was about
+                     the same service (or this is insurance straight after crop damage): it gets the point
+                     it lacks
+            safety   no service word, and the sentence asks for a chemical or a dose: the pest safety line
+                     gets CLEAR_SCORE points (a rule, not the conversation, but it is counted the same way)
+        Equal totals keep the catalogue order. Two services with equal words are never separated by the
+        conversation: the app asks which one.
+        """
+        words = reading.scores
+        last_turn = s.origins.get("last_service", {}).get("turn", "?")
+        extra: Dict[str, Any] = {}
+        if not words:
+            leans = self._leans(reading)
+            if reading.unsafe:
+                extra["pest"] = (CLEAR_SCORE, "safety", "safety rule: the sentence asks for a chemical or a dose")
+            elif leans and s.last_service in CARRY_SERVICES:
+                extra[s.last_service] = (CLEAR_SCORE, "carried", "carried over from turn %s: no service word "
+                                                                 "here, and %s" % (last_turn, leans))
+        else:
+            ranked = reading.ranked()
+            service, score = ranked[0]
+            leads = len(ranked) == 1 or ranked[1][1] < score
+            if leads and score < CLEAR_SCORE:
+                if s.last_service == service:
+                    extra[service] = (CLEAR_SCORE - score, "backed", "backed by turn %s, which was about the "
+                                                                      "same service" % last_turn)
+                elif service == "insurance" and s.last_service == "pest":
+                    extra[service] = (CLEAR_SCORE - score, "backed", "backed by turn %s, which was about crop "
+                                                                      "damage" % last_turn)
+        rows = []
+        for key, service in cat.SERVICES.items():
+            weights = dict(service["keywords"])
+            points, rule, why = extra.get(key, (0, "", ""))
+            rows.append({"id": key, "name": service["name"]["en"], "words": words.get(key, 0),
+                         "matched": [{"word": w, "weight": weights[w]} for w in reading.matched.get(key, [])],
+                         "conversation": points, "rule": rule, "why": why, "total": words.get(key, 0) + points})
+        rows.sort(key=lambda row: -row["total"])           # a stable sort: equal totals keep the catalogue order
+        return rows
 
     def _take(self, s: Session, kind: str, text: str, confidence: Optional[float], source: str,
               choice: Optional[str]) -> Dict[str, Any]:
@@ -253,7 +424,7 @@ class Dialogue:
                            % (confidence, LOW_CONFIDENCE))
                 return self._out(s, "LISTEN", [phrase("say_again_slowly")], heard=text, outcome="low confidence")
             if not known or confidence < SURE_CONFIDENCE:
-                s.pending = {"type": "confirm", "text": text}
+                self._wait(s, "confirm", text=text)
                 if known:
                     self._note(s, "The browser's confidence is %.2f, below %.2f: repeat the sentence back and wait "
                                   "for a yes or a no before doing anything with it." % (confidence, SURE_CONFIDENCE))
@@ -269,60 +440,80 @@ class Dialogue:
         return self._route(s, text, reading)
 
     def _route(self, s: Session, text: str, reading: Reading) -> Dict[str, Any]:
-        """Pick the service for a sentence the farmer has confirmed, or ask when it is not clear."""
+        """Pick the service for a sentence the farmer has confirmed, or ask when it is not clear.
+
+        The decision is read off the ranking of _rank(): the top total, and whether a second service ties it.
+        """
         if reading.crop:
-            s.crop = reading.crop
+            self._remember(s, "crop", reading.crop, SAID)
         if reading.district:
-            s.district = reading.district
-        ranked = reading.ranked()
-        if not ranked:
-            if reading.unsafe:                     # "which medicine, what dose" with no other word
-                self._note(s, "No service word matched, but the sentence asks for a chemical or a dose: the pest "
-                              "safety line answers.")
-                return self._answer(s, "pest", text, reading)
-            leans = (reading.follow_up or reading.tomorrow or reading.district or reading.district_choices
-                     or reading.crop)
-            if leans and s.last_service in ("weather", "price"):
-                self._note(s, "No service word matched. The sentence leans on the last question, so %s answers "
-                              "again." % _service_name(s.last_service)["en"])
-                return self._answer(s, s.last_service, text, reading)
-            if leans:
+            self._remember(s, "district", reading.district, SAID)
+        rows = self._rank(s, reading)
+        s.current["ranking"] = {"turn": s.current.get("sentence_turn", s.turns), "sentence": text,
+                                "needs": CLEAR_SCORE, "rows": rows}
+        top, second = rows[0], rows[1]
+        service, name = top["id"], top["name"]
+        last_turn = s.origins.get("last_service", {}).get("turn", "?")
+
+        if top["total"] == 0:                      # nothing points to a service
+            if self._leans(reading):
                 self._note(s, "No service word matched. It reads like a follow-up, and there is no earlier weather "
                               "or price question to reuse: ask for the full question.")
+                self._routed(s, "no_topic")
                 return self._miss(s, phrase("need_full_question"), heard=text, outcome="follow-up with no topic")
             if reading.words < 3 and not s.slow_asked:
                 s.slow_asked = True
                 self._note(s, "No service word matched and the sentence has fewer than three words: ask once to "
                               "say it again.")
+                self._routed(s, "short")
                 return self._out(s, "LISTEN", [phrase("say_again_slowly")], heard=text, outcome="too short")
             self._note(s, "No word in the lists points to a service. The app does not guess: it says so and gives "
                           "the helpline.")
+            self._routed(s, "none")
             return self._miss(s, phrase("not_sure", number=cat.HELPLINE_NUMBER), heard=text, helpline=True,
                               outcome="no service fits")
-        service, score = ranked[0]
-        if len(ranked) > 1 and ranked[1][1] == score:
-            a, b = service, ranked[1][0]
-            s.pending = {"type": "service", "choices": [a, b], "text": text}
+
+        if second["total"] == top["total"]:        # a tie; the conversation never breaks one
+            a, b = top["id"], second["id"]
             self._note(s, "%s and %s both score %d: ask which one, do not pick."
-                       % (_service_name(a)["en"], _service_name(b)["en"], score))
+                       % (_service_name(a)["en"], _service_name(b)["en"], top["total"]))
+            self._routed(s, "tie")
+            self._wait(s, "service", choices=[a, b], text=text)
             return self._out(s, "ASK", [phrase("which_service", a=_service_name(a), b=_service_name(b))], heard=text,
                              options=_service_options([a, b]), outcome="two services fit: %s, %s" % (a, b))
-        backed = s.last_service == service or (service == "insurance" and s.last_service == "pest")
-        if score < 2 and not backed:
-            s.pending = {"type": "service_yes_no", "service": service, "text": text}
-            self._note(s, "%s is the best match with a score of only %d (a clear match needs 2): ask before "
-                          "answering." % (_service_name(service)["en"], score))
+
+        if top["total"] < CLEAR_SCORE:             # one weak word, and the conversation does not back it
+            self._note(s, "%s is the best match with a score of only %d (a clear match needs %d): ask before "
+                          "answering." % (name, top["total"], CLEAR_SCORE))
+            self._routed(s, "weak")
+            self._wait(s, "service_yes_no", service=service, text=text)
             return self._out(s, "CONFIRM", [phrase("is_it_service", a=_service_name(service))], heard=text,
                              options=YES_NO, outcome="weak hint of %s" % service)
-        if len(ranked) > 1:
-            self._note(s, "%s fits with a score of %d, ahead of %s with %d."
-                       % (_service_name(service)["en"], score, _service_name(ranked[1][0])["en"], ranked[1][1]))
+
+        counted = ", ".join("%s (%d)" % (m["word"], m["weight"]) for m in top["matched"])
+        if top["rule"] == "safety":                # "which medicine, what dose" with no other word
+            self._note(s, "No service word matched, but the sentence asks for a chemical or a dose: the pest "
+                          "safety line answers.")
+            self._fact(s, "Service", name, "this sentence asks for a chemical or a dose (the safety rule)")
+        elif top["rule"] == "carried":
+            self._note(s, "No service word matched. The sentence leans on the last question, so %s answers "
+                          "again." % name)
+            self._fact(s, "Service", name, "the conversation record: the question answered in turn %s was about "
+                                           "it" % last_turn, handed_on=True)
         else:
-            self._note(s, "%s fits with a score of %d. No other service matched."
-                       % (_service_name(service)["en"], score))
-        if score < 2:
-            self._note(s, "The score is below 2, but the question before this one was about %s, so it is "
-                          "accepted without asking." % _service_name(s.last_service)["en"])
+            if second["words"]:
+                self._note(s, "%s fits with a score of %d, ahead of %s with %d."
+                           % (name, top["words"], second["name"], second["words"]))
+            else:
+                self._note(s, "%s fits with a score of %d. No other service matched." % (name, top["words"]))
+            if top["rule"] == "backed":
+                self._note(s, "The score is below %d, but the question before this one was about %s, so it is "
+                              "accepted without asking." % (CLEAR_SCORE, _service_name(s.last_service)["en"]))
+                self._fact(s, "Service", name, "this sentence: %s; and the conversation record: the question "
+                                               "answered in turn %s" % (counted, last_turn), handed_on=True)
+            else:
+                self._fact(s, "Service", name, "this sentence: %s" % counted)
+        self._routed(s, top["rule"] or "clear", service)
         return self._answer(s, service, text, reading)
 
     # ------------------------------------------------------------------ the app is waiting on a question it asked
@@ -335,6 +526,7 @@ class Dialogue:
             if yes_no == "yes":
                 s.pending, s.noes = None, 0
                 self._note(s, "The farmer said yes, so the sentence that was repeated back is now used.")
+                self._resume(s, p)
                 return self._route(s, p["text"], self._read(s, p["text"]))
             if yes_no == "no":
                 s.pending, s.noes = None, s.noes + 1
@@ -345,7 +537,7 @@ class Dialogue:
                 self._note(s, "The farmer said no: apologise and listen again.")
                 return self._out(s, "LISTEN", [phrase("sorry_again")], heard=text, outcome="said no")
             if reading.scores:                     # the farmer asked again instead of saying yes or no
-                p["text"] = text
+                p["text"], p["turn"] = text, s.turns
                 self._note(s, "Instead of yes or no, a new question was heard: it is repeated back in place of the "
                               "old one.")
                 return self._out(s, "CONFIRM", [_repeat_back(text)], heard=text, options=YES_NO,
@@ -358,9 +550,16 @@ class Dialogue:
             if yes_no == "yes":
                 s.pending = None
                 self._note(s, "The farmer said yes: %s answers." % _service_name(p["service"])["en"])
+                self._resume(s, p)
+                self._routed(s, "yes", p["service"])
+                self._fact(s, "Service", _service_name(p["service"])["en"],
+                           "this turn: the farmer's yes to the app's question about the sentence of turn %d"
+                           % p["turn"])
                 return self._answer(s, p["service"], p["text"], self._read(s, p["text"]))
             if yes_no == "no":
                 s.pending = None
+                self._resume(s, p)
+                self._routed(s, "none")
                 self._note(s, "The farmer said no. The app does not try a second guess: it gives the helpline.")
                 return self._miss(s, phrase("not_sure", number=cat.HELPLINE_NUMBER), heard=text, helpline=True,
                                   outcome="no service fits")
@@ -380,6 +579,11 @@ class Dialogue:
                 picked = a if sa > sb else b
                 self._note(s, "The reply points to %s, so the earlier sentence is answered there."
                            % _service_name(picked)["en"])
+                self._resume(s, p)
+                self._routed(s, "picked", picked)
+                self._fact(s, "Service", _service_name(picked)["en"],
+                           "this turn: the farmer's choice between the two services the app offered in turn %d"
+                           % p["turn"])
                 return self._answer(s, picked, p["text"], self._read(s, p["text"]))
             self._note(s, "The reply did not pick one of the two: ask again.")
             return self._miss(s, phrase("which_service", a=_service_name(a), b=_service_name(b)), heard=text,
@@ -390,15 +594,20 @@ class Dialogue:
             if found:
                 s.pending = None
                 again = self._read(s, p["text"])    # the first sentence, now with the missing piece filled in
+                how = TAPPED if s.current["input"].startswith("button") else REPLIED
+                self._remember(s, kind, found, how)
                 if kind == "district":
-                    s.district = again.district = found
+                    again.district = found
                     again.district_choices = []
                     s.current["district_noted"] = True
                     self._note(s, "District given: %s. The earlier sentence is answered with it."
                                % cat.DISTRICTS[found]["en"])
                 else:
-                    s.crop = again.crop = found
+                    again.crop = found
                     self._note(s, "Crop given: %s. The earlier sentence is answered with it." % cat.CROPS[found]["en"])
+                self._resume(s, p)                  # the ranking and the route of the sentence that was asked about
+                self._fact(s, "Service", _service_name(p["service"])["en"],
+                           "the question of turn %d, which this reply completes" % p["turn"])
                 return self._answer(s, p["service"], p["text"], again)
             if kind == "district" and reading.district_choices:
                 a, b = reading.district_choices
@@ -412,11 +621,15 @@ class Dialogue:
                 s.pending = None
                 self._note(s, "Instead of a %s, a new question was heard: it is taken as a new question." % kind)
                 return self._route(s, text, reading)
-            table = cat.DISTRICTS if kind == "district" else cat.CROPS
-            self._note(s, "No %s from the list was heard: the app names the ones it knows and offers them as "
-                          "buttons." % kind)
-            return self._miss(s, phrase(kind + "_not_known", names=_names(table)), heard=text,
-                              options=_options(kind, table), state="ASK", outcome="%s not heard" % kind)
+            if kind == "district":             # 31 names are too many to read aloud: they are offered as buttons
+                self._note(s, "No district from the list was heard: the app asks again and offers the districts "
+                              "as buttons.")
+                return self._miss(s, phrase("district_not_known"), heard=text, options=_district_options(),
+                                  state="ASK", outcome="district not heard")
+            self._note(s, "No crop from the list was heard: the app names the ones it knows and offers them as "
+                          "buttons.")
+            return self._miss(s, phrase("crop_not_known", names=_names(cat.CROPS)), heard=text,
+                              options=_options("crop", cat.CROPS), state="ASK", outcome="crop not heard")
 
         s.pending = None
         return self._route(s, text, reading)
@@ -438,9 +651,18 @@ class Dialogue:
             return self._waiting(s, label, Reading(text=label, words=1, crop=key))
         if group == "service" and key in cat.SERVICES:
             label = s.current["raw"] = cat.SERVICES[key]["name"]["en"]
-            text = s.pending["text"] if s.pending and s.pending["type"] == "service" else label
+            offered = s.pending if s.pending and s.pending["type"] == "service" else None
+            text = offered["text"] if offered else label
             s.pending = None
             self._note(s, "Tapped: %s. A tap is a clear choice, so that service answers." % label)
+            if offered:
+                self._resume(s, offered)
+                self._routed(s, "picked", key)
+                self._fact(s, "Service", label, "this turn: a tap on one of the two services the app offered in "
+                                                "turn %d" % offered["turn"])
+            else:
+                self._routed(s, "tap", key)
+                self._fact(s, "Service", label, "this turn: a tap on its button")
             return self._answer(s, key, text, self._read(s, text))
         self._note(s, "A button that does not fit the current question was tapped: ask for the problem again.")
         return self._out(s, "LISTEN", [phrase("ask_problem")], outcome="unknown button")
@@ -448,9 +670,9 @@ class Dialogue:
     # ------------------------------------------------------------------ answers
     def _answer(self, s: Session, service: str, text: str, reading: Reading) -> Dict[str, Any]:
         if reading.crop:
-            s.crop = reading.crop
+            self._remember(s, "crop", reading.crop, SAID)
         if reading.district:
-            s.district = reading.district
+            self._remember(s, "district", reading.district, SAID)
         now = self._clock()
         if service == "weather":
             return self._weather(s, text, reading)
@@ -471,6 +693,9 @@ class Dialogue:
             if after_damage:
                 self._note(s, "The question before this one was about crop damage, so this is taken as a claim for "
                               "that damage.")
+                self._fact(s, "What the claim is for", "the crop damage just described",
+                           "the conversation record: the question answered in turn %s was about a pest or a disease"
+                           % s.origins.get("last_service", {}).get("turn", "?"), handed_on=True)
             self._note(s, "Crop insurance gets a fixed line: who handles it and where to go. The app cannot see a "
                           "policy.")
             parts = ([phrase("insurance_context")] if after_damage else []) + [phrase("insurance_advice")]
@@ -488,19 +713,20 @@ class Dialogue:
         """Ask for the district if the sentence and the session do not give one. None when it is known."""
         if reading.district_choices:
             a, b = reading.district_choices
-            s.pending = {"type": "district", "service": service, "text": text}
+            self._wait(s, "district", service=service, text=text)
             self._note(s, "Two districts are possible (%s, %s): ask which."
                        % (cat.DISTRICTS[a]["en"], cat.DISTRICTS[b]["en"]))
             return self._out(s, "ASK", [phrase("which_district", a=_name(cat.DISTRICTS, a), b=_name(cat.DISTRICTS, b))],
                              heard=text, options=_options("district", cat.DISTRICTS, [a, b]), service=service,
                              outcome="two districts fit")
         if not (reading.district or s.district):
-            s.pending = {"type": "district", "service": service, "text": text}
+            self._wait(s, "district", service=service, text=text)
             self._note(s, "%s needs a district, and none is in the sentence or remembered: ask for it."
                        % _service_name(service)["en"])
-            return self._out(s, "ASK", [phrase("ask_district")], heard=text, options=_options("district", cat.DISTRICTS),
+            return self._out(s, "ASK", [phrase("ask_district")], heard=text, options=_district_options(),
                              service=service, outcome="district needed")
         district = reading.district or s.district
+        self._known(s, "district", district)
         if not s.current.get("district_noted"):
             self._note(s, "District: %s, %s." % (cat.DISTRICTS[district]["en"], "from the sentence"
                                                  if reading.district else "remembered from earlier in this "
@@ -530,6 +756,8 @@ class Dialogue:
         else:
             self._note(s, "Forecast for %s fetched from Open-Meteo for this question. No key is sent." % place["en"])
         tomorrow = w["tomorrow"] if reading.tomorrow else None
+        if reading.tomorrow:
+            self._fact(s, "Day", "tomorrow", "this sentence")
         if reading.tomorrow and not tomorrow:
             self._note(s, "The forecast has no value for tomorrow, so the week is summarised instead.")
         if tomorrow:
@@ -561,12 +789,13 @@ class Dialogue:
                               phrase("no_source"), now, helpline=True, outcome="no price file", kind="none")
         crop = reading.crop or s.crop
         if not crop:
-            s.pending = {"type": "crop", "service": "price", "text": text}
+            self._wait(s, "crop", service="price", text=text)
             self._note(s, "A price needs a crop, and none is in the sentence or remembered: ask for it.")
             return self._out(s, "ASK", [phrase("ask_crop")], heard=text, options=_options("crop", cat.CROPS),
                              service="price", outcome="crop needed")
         self._note(s, "Crop: %s, %s." % (cat.CROPS[crop]["en"], "from the sentence" if reading.crop
                                          else "remembered from earlier in this conversation"))
+        self._known(s, "crop", crop)
         ask = self._need_district(s, "price", text, reading)
         if ask:
             return ask
@@ -598,7 +827,10 @@ class Dialogue:
                 "source": phrase("source_line", source=source, time=time_words(when))}
         s.current["source"] = {"kind": kind, "how": SOURCE_KINDS[kind], "name": source["en"],
                                "time": time_words(when)["en"]}
+        self._fact(s, "Answer text", source["en"] if kind != "none" else "none",
+                   "%s; time on the card: %s" % (SOURCE_KINDS[kind], time_words(when)["en"]))
         s.last_service, s.last_question = service, text
+        s.origins["last_service"] = {"turn": s.turns, "how": "answered"}
         s.pending, s.misses, s.noes, s.slow_asked, s.buttons = None, 0, 0, False, False
         return self._out(s, "ANSWER", [answer, phrase("source_spoken", source=source), phrase("another_question")],
                          heard=text, card=card, message=phrase("another_question"), helpline=helpline,
@@ -624,8 +856,17 @@ class Dialogue:
         """How this turn was decided, for the judge panel. English only: it is a tool for testers."""
         now = s.current
         reading = now.get("reading")
+        record = []
+        for what, table, label in (("district", cat.DISTRICTS, "District"), ("crop", cat.CROPS, "Crop")):
+            if getattr(s, what):
+                origin = s.origins.get(what, {})
+                record.append({"fact": label, "value": table[getattr(s, what)]["en"], "turn": origin.get("turn"),
+                               "how": origin.get("how")})
+        if s.last_service:
+            record.append({"fact": "Last service answered", "value": cat.SERVICES[s.last_service]["name"]["en"],
+                           "turn": s.origins.get("last_service", {}).get("turn"), "how": "answered"})
         return {
-            "turn": len(s.log) + 1,
+            "turn": s.turns,
             "input": now.get("input", ""),                       # mic, typed, button, silence or start
             "confidence": now.get("confidence"),                 # as the browser gave it, or None
             "limits": {"say_again_below": LOW_CONFIDENCE, "repeat_back_below": SURE_CONFIDENCE},
@@ -637,6 +878,11 @@ class Dialogue:
             "service": cat.SERVICES[service]["name"]["en"] if service else None,
             "outcome": outcome,
             "source": now.get("source"),
+            "ranking": now.get("ranking"),                       # all six services for the sentence, best first
+            "route": now.get("route"),                           # the routing rule used, or why it was not routed
+            "evidence": list(now.get("evidence", [])),           # each fact the answer rests on, and its origin
+            "record": record,                                    # the conversation record after this turn
+            "alone": bool(now.get("alone")),                     # judge-mode switch: read with an empty record
             "memory": {"district": cat.DISTRICTS[s.district]["en"] if s.district else None,
                        "crop": cat.CROPS[s.crop]["en"] if s.crop else None,
                        "last_service": cat.SERVICES[s.last_service]["name"]["en"] if s.last_service else None},
@@ -665,10 +911,13 @@ class Dialogue:
             "remembered": remembered,                             # the same, as names the page can show
             "explain": explain,                                   # how this turn was decided (judge mode)
         }
-        s.log.append({"n": len(s.log) + 1, "time": self._clock().astimezone(IST).strftime("%Y-%m-%d %H:%M:%S"),
+        route = explain["route"]
+        handed = ["%s: %s (%s)" % (e["fact"], e["value"], e["origin"]) for e in explain["evidence"] if e["handed_on"]]
+        s.log.append({"n": s.turns, "time": self._clock().astimezone(IST).strftime("%Y-%m-%d %H:%M:%S"),
                       "input": s.current.get("input", ""), "heard": heard or "",
                       "confidence": s.current.get("confidence"),
                       "state": state, "service": service or "", "outcome": outcome, "said": say["en"],
+                      "route": route["label"] if route else "", "handed_on": handed,
                       "steps": explain["steps"]})
         del s.log[:-MAX_LOG_TURNS]
         return reply

@@ -43,6 +43,7 @@ _OUR_SCRIPTS = ((0x0900, 0x097F), (0x0B80, 0x0BFF), (0x0C80, 0x0CFF))
 
 FUZZY_CUTOFF = 0.84         # how close a misheard district name must be to a known one
 FUZZY_TIE = 0.06            # two districts closer than this to each other: ask which
+FUZZY_MIN_LETTERS = 5       # shorter words are never taken for a misheard district
 TAMIL_INSIDE = 4            # a Tamil keyword longer than this may also sit inside a compound word
 
 
@@ -256,30 +257,62 @@ def _skip_for_fuzzy() -> set:
 _SKIP = _skip_for_fuzzy()
 
 
+def _district_hits(d: Dict[str, object], s: _Sentence) -> List[str]:
+    """The names of one district that are in the sentence, each as it was looked for."""
+    hits: List[str] = []
+    for stem in [d["kn_stem"]] + d.get("kn_alt", []):
+        if _kannada_hit(stem, s.text, word_start=True):
+            hits.append(unicodedata.normalize("NFC", stem))
+    for name in [d["hi"]] + d.get("hi_alt", []):
+        if _hindi_hit(name, s.hindi):
+            hits.append(" ".join(_DEVANAGARI_WORD.findall(_hindi_norm(_norm(name)))))
+    for stem in d["ta_stem"]:
+        if _tamil_hit(stem, s.tamil, word_start=True):
+            hits.append(" ".join(_TAMIL_WORD.findall(unicodedata.normalize("NFC", stem))))
+    for alias in d["alias"]:
+        if (" " + alias + " ") in s.latin:
+            hits.append(alias)
+    return hits
+
+
+def _inside(short: List[str], longer: List[str]) -> bool:
+    """True if every name in the first list is a part of a longer name in the second."""
+    return all(any(a != b and a in b for b in longer) for a in short)
+
+
 def find_districts(text: Text) -> Tuple[Optional[str], List[str]]:
     """(district, []) when one district is clear, (None, [a, b]) when two are possible, else (None, [])."""
     s = _sentence(text)
-    tokens = _LATIN_WORD.findall(s.text)
-    exact: List[str] = []
+    found: Dict[str, List[str]] = {}
     for key, d in cat.DISTRICTS.items():
-        if (any(_kannada_hit(stem, s.text, word_start=True) for stem in [d["kn_stem"]] + d.get("kn_alt", []))
-                or any(_hindi_hit(name, s.hindi) for name in [d["hi"]] + d.get("hi_alt", []))
-                or any(_tamil_hit(stem, s.tamil, word_start=True) for stem in d["ta_stem"])
-                or any(a in tokens for a in d["alias"])):
-            exact.append(key)
+        hits = _district_hits(d, s)
+        if hits:
+            found[key] = hits
+    # A name that sits inside a longer name which was also heard is not a second district:
+    # "Bengaluru North" is one district, not Bengaluru and Bengaluru North.
+    exact = [key for key, hits in found.items()
+             if not any(other != key and _inside(hits, found[other]) for other in found)]
     if len(exact) == 1:
         return exact[0], []
     if len(exact) >= 2:
         return None, exact[:2]
-    # No exact name: look for a misheard one (names in Latin letters only).
+    # No exact name: look for a misheard one. Only names in Latin letters, only one-word names, and
+    # only a word that starts with the same letter as the name, so that a place the app does not
+    # know (Nellore) is not taken for one it does (Vellore would be the nearest spelling).
     best: Dict[str, float] = {}
-    for tok in tokens:
-        if len(tok) < 4 or tok in _SKIP:
+    for tok in _LATIN_WORD.findall(s.text):
+        if len(tok) < FUZZY_MIN_LETTERS or tok in _SKIP:
             continue
         for key, d in cat.DISTRICTS.items():
-            ratio = max(difflib.SequenceMatcher(None, tok, a).ratio() for a in d["alias"])
-            if ratio >= FUZZY_CUTOFF and ratio > best.get(key, 0.0):
-                best[key] = ratio
+            for alias in d["alias"]:
+                if " " in alias or alias[0] != tok[0]:
+                    continue
+                matcher = difflib.SequenceMatcher(None, tok, alias)
+                if matcher.real_quick_ratio() < FUZZY_CUTOFF or matcher.quick_ratio() < FUZZY_CUTOFF:
+                    continue
+                ratio = matcher.ratio()
+                if ratio >= FUZZY_CUTOFF and ratio > best.get(key, 0.0):
+                    best[key] = ratio
     if not best:
         return None, []
     ranked = sorted(best.items(), key=lambda kv: -kv[1])
