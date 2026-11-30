@@ -48,6 +48,7 @@ Choose a language at the top. Press the round button and say one of these, or ty
 | ನನ್ನ ರಾಗಿ ಎಲೆಗಳು ಹಳದಿ ಆಗುತ್ತಿವೆ<br>मेरी रागी के पत्ते पीले पड़ रहे हैं<br>என் ராகி இலைகள் மஞ்சளாக மாறுகின்றன<br>My ragi leaves are turning yellow | Safe first steps. Never a chemical name or a dose |
 | ಬೆಳೆ ವಿಮೆ ಕ್ಲೈಮ್ ಯಾವಾಗ ಮಾಡಬಹುದು?<br>फसल बीमा का क्लेम कब कर सकते हैं?<br>பயிர் காப்பீட்டு கிளைம் எப்போது செய்யலாம்?<br>When can I claim crop insurance? | Who handles it. After a damage question, it is treated as a claim for that damage |
 | ಕೋಲಾರದಲ್ಲಿ ಇಂದು ಟೊಮೆಟೊ ಬೆಲೆ ಎಷ್ಟು?<br>आज कोलार में टमाटर का भाव क्या है?<br>இன்று கோலாரில் தக்காளி விலை என்ன?<br>What is the tomato price in Kolar today? | "No price file is loaded, so I will not guess a price", and the helpline |
+| ರಾಗಿ ಹೇಗೆ ಬೆಳೆಯುವುದು?<br>रागी की खेती कैसे करें?<br>ராகி எப்படி பயிரிடுவது?<br>How to cultivate ragi? | "I cannot answer this question about ragi. I have no checked source for it, and I do not guess farming advice", and the helpline number. The app has no crop guide |
 | (press the button and stay silent, twice) | Four large buttons and the farmer helpline number |
 
 The walkthrough for judges is in [docs/judges_walkthrough.md](docs/judges_walkthrough.md).
@@ -189,6 +190,17 @@ letters), and `krishi_voice/dialogue.py` applies a short list of rules:
   are shown and spoken
 - two services that fit equally well: the app asks which one. The conversation never breaks a tie
 - a weak match: the app asks "Is this about X?"
+- a follow-up holds nothing but a place, a crop, a day or a follow-up phrase, joined by small words ("And
+  in Mandya?", "How about tomorrow?"). Only then is the last question carried over, and only to a service
+  that can use what the follow-up adds. A forecast has a place and a day. A price has a crop and a place.
+  So "What about onion?" after a rain question does not get the forecast again: the app asks for the full
+  question
+- a sentence that says more than that is a full question, and nothing is carried over to it. A full
+  question about a crop that none of the six services covers, such as "How to cultivate ragi?", gets "I
+  cannot answer this question about ragi. I have no checked source for it, and I do not guess farming
+  advice", and the helpline number. The app has no crop guide, and it says so
+- "How much is tomato in Kolar?" has no price word. A crop with "how much" and nothing else is a weak hint
+  of a price, so the app asks "Is this about Mandi price?"
 - no match: "I am not sure who handles this, so I will not guess", and the helpline number
 
 So the same sentence always gets the same answer, and the app cannot make one up.
@@ -234,7 +246,9 @@ Each line carries one of three labels: **Actual result**, **Prototype assumption
 
 | Statement | Label |
 |---|---|
-| 288 automated tests pass (`python -m pytest -q`), run on 30 November 2026 with Python 3.13 | Actual result |
+| 421 automated tests pass (`python -m pytest -q`), run on 30 November 2026 with Python 3.13 | Actual result |
+| 30 questions the app has no checked source for (how to grow, sow, water or store a crop, a loan, a soil test), in four languages, each asked in 6 situations: none of the 180 turns gets a service answer. "How to cultivate ragi?" used to be answered with the last forecast (`tests/test_no_source.py`) | Actual result, tested as text |
+| A follow-up is carried over only to a service that can use it. A crop after a rain question, or "tomorrow" after a price question, gets "Please say the full question" and not the last answer again. Follow-ups joined in other common ways ("How about Mandya?", ಮಂಡ್ಯದಲ್ಲಿ ಹೇಗಿದೆ?, कल कैसा रहेगा?, நாளை எப்படி?) are still carried over (`tests/test_no_source.py`) | Actual result, tested as text |
 | Every name of all 31 districts, in Kannada, Hindi, Tamil and Latin letters, is read as that district and no other (`tests/test_router.py`) | Actual result, tested as text |
 | The ranking, the routing rule, the evidence and the conversation record that judge mode shows are what the app did (`tests/test_conversation.py`) | Actual result |
 | With the conversation record handed on, 32 of 40 scripted follow-up conversations are answered at once, against 8 of 40 with each sentence read on its own; no wrong answer either way (`tests/record_check.py`) | Actual result, on conversations written for the check and typed. Not a measure of real use |
@@ -243,7 +257,7 @@ Each line carries one of three labels: **Actual result**, **Prototype assumption
 | The app also starts and answers on Python 3.11 and 3.12 (a start-and-answer check, not the full tests) | Actual result |
 | On Python 3.14, in a GitHub codespace on 30 November 2026, the app started and answered, and `tests/record_check.py` gave the same numbers | Actual result. The pytest tests were not run there: pytest is not installed in that codespace |
 | The app runs on Python 3.9 and 3.10 | Prototype assumption. The code keeps to the grammar of 3.9 (checked), but was not run on 3.9 or 3.10 |
-| 74 of 74 page checks pass in headless Chromium (`python tests/ui_check.py`), in all four languages, with a stand-in microphone and loudspeaker | Actual result |
+| 76 of 76 page checks pass in headless Chromium (`python tests/ui_check.py`), in all four languages, with a stand-in microphone and loudspeaker | Actual result |
 | The judge-mode list of eleven sentences does what it says in each of the four languages (`tests/test_examples.py`) | Actual result |
 | A real Open-Meteo reply for Tumakuru, recorded on 27 November 2026, is read correctly | Actual result |
 | The live forecast is fetched and read on a machine that can reach Open-Meteo | Actual result. In a GitHub codespace on 30 November 2026, with the code as it is here, rain questions were answered from live forecasts for Kolar (on the page in Chrome, with the follow-up "And tomorrow?"), Udupi and Bengaluru North. If the fetch fails, the app says so, and judge mode gives the reason |
@@ -292,6 +306,13 @@ real recorded reply.
 
 - Karnataka only: its 31 districts, and 9 crops. Towns, taluks and other crops are not recognised yet. A
   forecast is for the district's headquarters town.
+- There is no crop guide. The app cannot say how to grow, sow, feed, water or store a crop. It says that it
+  cannot answer, and gives the helpline.
+- A sentence is routed by its words. A question that uses a service's word for something else, such as "How
+  much rain does ragi need?", is still taken as a forecast question. The card names the service, the source
+  and the time, so the farmer can see what was answered.
+- A follow-up is recognised by a short list of joining words. One that is worded with a word outside the
+  list gets "Please say the full question" or the helpline. It does not get the last answer again.
 - The conversation record holds a district, a crop and the last service. It is not a memory of the farmer:
   it is emptied by "Start over" and lost when the server restarts.
 - Kannada, Hindi, Tamil and English only. A sentence in another script gets "I work in Kannada, Hindi, Tamil
