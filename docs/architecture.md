@@ -90,6 +90,14 @@ the panel is the one the decision was read from. Each fact an answer uses is not
 the line that uses it (`_fact()`, `_known()`). `tests/test_conversation.py` checks them, and
 [conversation_record.md](conversation_record.md) explains the three and gives the measured numbers.
 
+A question with no checked source is never answered from the nearest service. "How to cultivate ragi?"
+names a crop and has no service word. It is not a follow-up, because it says more than a place, a crop, a
+day and joining words (`spare_words()` in `krishi_voice/router.py`), so the last question is not carried
+over to it. The app has no crop guide, so it says "I cannot answer this question about ragi. I have no
+checked source for it", and gives the helpline. `tests/test_no_source.py` asks 30 such questions in 6
+situations each. A real follow-up is carried over only to a service that can use it (`_misfit()` in
+`krishi_voice/dialogue.py`): a crop is never carried to a forecast, and "tomorrow" never to a price.
+
 Four switches exist for testing, and each one writes itself into the steps and the log:
 
 | Sent with the turn | Effect |

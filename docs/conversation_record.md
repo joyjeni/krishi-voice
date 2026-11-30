@@ -24,16 +24,33 @@ Each sentence is scored against all six services, and the result is a ranking, b
 gets points from two places:
 
 - **Words.** The weights of its words found in this sentence. A strong word counts 2 ("rain"), a weak one
-  1 ("damage"). The lists are in `krishi_voice/catalogue.py`.
+  1 ("damage"). The lists are in `krishi_voice/catalogue.py`. "How much" beside a crop, with nothing else
+  in the sentence, counts 1 for Mandi price ("How much is tomato in Kolar?"), so the app asks before it
+  answers. With any other word ("How much water does sugarcane need?") it counts for nothing.
 - **Conversation.** Points that come from outside the sentence's own words, in three cases only:
 
 | Case | When | Points |
 |---|---|---|
-| Carried over | The sentence has no service word, it leans on the last question (it names a district or a crop, says "tomorrow", or has a follow-up word such as "and"), and that question was about weather or price | 2, to that service |
+| Carried over | The sentence has no service word, it is a follow-up (see below), the last question answered was about weather or price, and that service can use what the follow-up adds | 2, to that service |
 | Backed | One service leads with a single weak word, and the question before this one was about the same service, or this is insurance straight after a pest question | 1, the point it lacks |
 | Safety rule | The sentence has no service word and asks for a chemical or a dose | 2, to the pest safety line. This is a rule and not the conversation, but it is counted the same way |
 
 A service needs 2 points to answer without the app asking first.
+
+**What counts as a follow-up.** A follow-up holds nothing but a place, a crop, a day ("tomorrow", "next
+week"), a follow-up phrase ("what about", "and in") and small joining words ("and", "in", "how", "is",
+"district"): "And in Mandya?", "How about tomorrow?", "What about onion?", ಮಂಡ್ಯದಲ್ಲಿ ಹೇಗಿದೆ?. The joining
+words are a short list in `krishi_voice/catalogue.py`. A sentence with any other word is a full question,
+and nothing is carried over to it. "How to cultivate ragi?" names a crop, but "to" and "cultivate" are more
+than a follow-up holds. Until the afternoon of 30 November that sentence was taken for a follow-up, so
+after a weather question it was answered with the forecast again. Now it gets "I cannot answer this
+question about ragi. I have no checked source for it, and I do not guess farming advice", and the helpline
+number.
+
+**Carried only where it fits.** A follow-up is carried over only to a service that can use what it adds. A
+forecast has a place and a day, and no crop. A price has a crop and a place, and no later day. So "What
+about onion?" after a rain question, and "And tomorrow?" after a price question, get "I do not know what
+this is about. Please say the full question", and the step list says why.
 
 Two services with equal points from words are never separated by the conversation. The app asks which
 one. A wrong guess between crop insurance and pest advice costs the farmer more than one question does.
@@ -46,11 +63,11 @@ each turn names the rule it used:
 | Rule | What it means |
 |---|---|
 | Clear match | The words of this sentence point to one service |
-| Carried over | No service word, and the sentence leans on the last question answered |
+| Carried over | No service word, the sentence is a follow-up, and the last service answered can use what it adds |
 | Backed by the conversation | A weak match that the question before this one supports |
 | Safety rule | A request for a chemical or a dose always gets the pest safety line |
 | Chosen by a tap, by the farmer's yes, or between two services | The farmer decided, not the ranking |
-| Not routed | Two services tie (the app asks which), only a weak hint (the app asks first), a follow-up with nothing to carry over (the app asks for the full question), too little said, or nothing fits (the helpline) |
+| Not routed | Two services tie (the app asks which), only a weak hint (the app asks first), a follow-up with nothing to carry over or one the last service cannot use (the app asks for the full question), a full question about a crop that no service covers (the app says it has no checked source, and gives the helpline), too little said, or nothing fits (the helpline) |
 
 ## Evidence: where each fact of an answer came from
 

@@ -27,6 +27,12 @@ evidence shows the service and the district as handed on from turn 2. Tick "Read
 again: the second now gets "Please say the full question". The numbers behind this are in
 [conversation_record.md](conversation_record.md).
 
+For a question the app has no source for, ask "Will it rain in Kolar this week?" and then "How to cultivate
+ragi?" (ರಾಗಿ ಹೇಗೆ ಬೆಳೆಯುವುದು?, रागी की खेती कैसे करें?, ராகி எப்படி பயிரிடுவது?). The app has no crop guide. It is
+not taken for a follow-up, and the forecast is not shown again: the app says "I cannot answer this question
+about ragi. I have no checked source for it, and I do not guess farming advice", and gives the helpline.
+The panel names the rule: "Not routed: a full question about a crop that none of the six services covers".
+
 The same panel has **Try a sentence**: eleven sentences, one tap each, in the page's language. Going down
 the list shows the core flow and then each failure case, with the steps beside it. Switch the page to Hindi,
 Tamil or English and the list is in that language; the result is the same.
