@@ -349,6 +349,21 @@ def main(out):
         page.click("#send")
         settle()
 
+        page.fill("#heard", "How to cultivate ragi?")
+        page.click("#send")
+        settle()
+        facts = text("#judge-facts")
+        check("a question with no checked source is not answered with the last forecast: the app says it cannot answer",
+              text("#message").startswith("I cannot answer this question about ragi. I have no checked source for it")
+              and not page.is_visible("#card") and page.is_visible("#helpline")
+              and "Not routed: a full question about a crop that none of the six services covers" in facts
+              and "says more than a follow-up does (to, cultivate)" in facts, text("#message") + " | " + facts[:300])
+        last = page.locator("#judge-history button").last.inner_text()
+        check("the list of turns names that routing too", "Routing: no checked source for this crop question." in last, last)
+        page.fill("#heard", "Will it rain in Tumakuru this week?")
+        page.click("#send")
+        settle()
+
         page.click("#judge-try button >> nth=4")                     # "My crop is damaged"
         settle()
         check("a test sentence from the list is sent and explained", text("#message").startswith("Is this about Pest")
