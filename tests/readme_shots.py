@@ -93,9 +93,12 @@ def main(out):
         settle(phone)
         shot(phone, "4_buttons.png")
 
-        # 5: judge mode on a laptop screen, in English
-        wide = open_page(1280, 1000, 1.5, "/?lang=en&judge=1")
+        # 5: judge mode on a laptop screen, in English: the second turn of a conversation, so that the
+        #    ranking, the routing rule and the evidence show what was handed on from the first turn
+        wide = open_page(1280, 1960, 1.5, "/?lang=en&judge=1")
         hear(wide, "Will it rain in Tumakuru this week?", 0.92)
+        quiet(wide)
+        hear(wide, "And tomorrow?", 0.95)
         quiet(wide)
         shot(wide, "5_judge_mode.png", full=False)
 

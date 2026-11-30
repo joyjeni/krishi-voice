@@ -199,8 +199,11 @@ def test_weather_asks_for_the_district_and_remembers_it(ask, session):
 def test_a_district_the_app_does_not_know(ask):
     ask("Will it rain this week?")
     reply = ask("Paris")
-    assert reply["say"]["en"].startswith("I did not catch the district. I know these for now: Tumakuru, Kolar")
-    assert len(reply["options"]) == len(cat.DISTRICTS)
+    # 31 names are too many to read aloud, so the app asks again and offers them as buttons, in A to Z order.
+    assert reply["say"]["en"] == "I did not catch the district. Please say it again, or tap it in the list."
+    assert len(reply["options"]) == len(cat.DISTRICTS) == 31
+    labels = [option["label"]["en"] for option in reply["options"]]
+    assert labels == sorted(labels) and labels[:3] == ["Bagalkote", "Ballari", "Belagavi"]
 
 
 def test_two_districts_are_offered_as_a_choice(ask, dialogue, session):
@@ -350,3 +353,29 @@ def test_the_core_journey_dictated_in_hindi_with_latin_letters(session, ask):
     assert "I never give a pesticide name or a dose." in asks_for_a_chemical["card"]["answer"]["en"]
     price = ask("Kolar mein tamatar ka bhav kya hai")
     assert price["say"]["en"].startswith("No price file is loaded in this prototype, so I will not guess a price.")
+
+
+# --------------------------------------------------------------------------- just after midnight
+def test_just_after_midnight_tomorrow_is_the_day_after_today(weather, price_file):
+    # Seen live at 00:05 in India on 30 November 2026: the forecast service's list still began with the 29th
+    # (it starts at the UTC date), and the app called the 30th "tomorrow". The days are now read by date.
+    import datetime as dt
+    from krishi_voice.dialogue import Dialogue, Sessions
+    from krishi_voice.prices import PriceBook
+    from krishi_voice.weather import IST, Forecasts
+    weather.daily = {
+        "time": ["2026-11-29", "2026-11-30", "2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04", "2026-12-05",
+                 "2026-12-06"],
+        "precipitation_sum": [9.0, 0.0, 2.5, 1.7, 0.0, 0.0, 0.0, 4.0],
+        "precipitation_probability_max": [90, 0, 40, 30, 5, 5, 5, 60],
+    }
+    clock = lambda: dt.datetime(2026, 11, 30, 0, 5, tzinfo=IST)
+    talk = Dialogue(Forecasts(fetch=weather, clock=clock), PriceBook(str(price_file)), clock=clock)
+    session = Sessions().get(None)
+    week = talk.turn(session, "utterance", "Will it rain in Tumakuru this week?", source="typed")
+    assert week["card"]["answer"]["en"] == ("Tumakuru, next 7 days: rain is forecast on 3 of them, about 8.2 "
+                                            "millimetres in total. The wettest day is 6 December 2026.")
+    tomorrow = talk.turn(session, "utterance", "And tomorrow?", source="typed")
+    assert tomorrow["card"]["answer"]["en"] == ("Tumakuru, tomorrow, 1 December 2026: about 2.5 millimetres of "
+                                                "rain is forecast. Chance of rain: 40 percent.")
+    assert "ನಾಳೆ, 1 ಡಿಸೆಂಬರ್ 2026" in tomorrow["card"]["answer"]["kn"]

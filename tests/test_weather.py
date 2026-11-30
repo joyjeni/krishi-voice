@@ -4,7 +4,7 @@ import datetime as dt
 import pytest
 
 from krishi_voice import weather
-from krishi_voice.weather import Forecasts, WeatherUnavailable, build_url, millimetres, summarise
+from krishi_voice.weather import IST, Forecasts, WeatherUnavailable, build_url, millimetres, summarise
 
 from conftest import NOW, TEST_FORECAST
 
@@ -41,9 +41,52 @@ def test_the_request_asks_for_the_documented_fields():
     url = build_url(13.34, 77.10)
     assert url.startswith("https://api.open-meteo.com/v1/forecast?")
     for part in ("latitude=13.34", "longitude=77.1", "precipitation_sum", "timezone=Asia%2FKolkata",
-                 "forecast_days=7"):
+                 "forecast_days=8"):                # one day more than is spoken: see the next tests
         assert part in url
     assert "key" not in url.lower()                 # no key is sent
+
+
+# The reply api.open-meteo.com gave at 00:08 in India on 30 November 2026 began with the 29th: its list
+# starts at the UTC date, and it was still the 29th there. The app then called the 30th "tomorrow".
+AFTER_MIDNIGHT = {
+    "time": ["2026-11-29", "2026-11-30", "2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04", "2026-12-05",
+             "2026-12-06"],
+    "precipitation_sum": [9.0, 0.0, 2.5, 1.7, 0.0, 0.0, 0.0, 4.0],
+    "precipitation_probability_max": [90, 0, 40, 30, 5, 5, 5, 60],
+}
+
+
+def test_just_after_midnight_in_india_yesterday_is_dropped_and_tomorrow_is_the_day_after_today():
+    s = summarise(AFTER_MIDNIGHT, today=dt.date(2026, 11, 30))
+    assert s["days"] == 7                                               # 30 November to 6 December
+    assert s["tomorrow"] == {"date": "2026-12-01", "mm": 2.5, "chance": 40}
+    assert (s["wettest_date"], s["wettest_mm"]) == ("2026-12-06", 4.0)  # not the 9 mm that fell yesterday
+    assert s["rain_days"] == 3 and s["total_mm"] == pytest.approx(8.2)  # 2.5 + 1.7 + 4.0
+
+
+def test_in_the_daytime_the_extra_day_at_the_end_is_not_read():
+    daily = {"time": AFTER_MIDNIGHT["time"], "precipitation_sum": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 50.0]}
+    s = summarise(daily, today=dt.date(2026, 11, 29))                   # the list starts today
+    assert s["days"] == 7 and s["rain_days"] == 0 and s["total_mm"] == 0.0
+    assert s["tomorrow"] == {"date": "2026-11-30", "mm": 0.0, "chance": None}
+
+
+def test_a_reply_that_ends_before_today_gives_no_forecast():
+    daily = {"time": ["2026-11-28", "2026-11-29"], "precipitation_sum": [1.0, 2.0]}
+    with pytest.raises(WeatherUnavailable):
+        summarise(daily, today=dt.date(2026, 11, 30))
+
+
+def test_a_kept_forecast_is_read_again_for_the_new_day_when_midnight_passes(weather):
+    weather.daily = AFTER_MIDNIGHT
+    clock = {"now": dt.datetime(2026, 11, 29, 23, 50, tzinfo=IST)}
+    f = Forecasts(fetch=weather, clock=lambda: clock["now"])
+    before, _ = f.for_district("tumakuru")
+    clock["now"] = dt.datetime(2026, 11, 30, 0, 10, tzinfo=IST)
+    after, _ = f.for_district("tumakuru")
+    assert len(weather.calls) == 1                                      # the same kept reply, not a new fetch
+    assert before["tomorrow"]["date"] == "2026-11-30" and after["tomorrow"]["date"] == "2026-12-01"
+    assert before["days"] == 7 and after["days"] == 7
 
 
 def test_the_forecast_is_kept_for_half_an_hour_then_fetched_again(weather):

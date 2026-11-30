@@ -222,6 +222,48 @@ def main(out):
         check("start over clears the card, the box and what was remembered", page.locator("#card").is_hidden()
               and page.input_value("#heard") == "" and page.locator("#remembered").is_hidden())
 
+        # ------------------------------------------------------------ a second question in the box
+        # Typed with real key presses, as a person or a voice keyboard types. On the real page on
+        # 30 November 2026 a second question was added to the first and the two were read as one.
+        page.click("#lang-en")
+        page.click("#heard")
+        page.keyboard.type("Will it rain in Tumakuru this week?")
+        page.keyboard.press("Enter")
+        page.keyboard.type("And tomorrow?")                      # typed at once, while the reply is on its way
+        page.wait_for_function("document.getElementById('card-answer').textContent.indexOf('Tumakuru, next 7 days') === 0")
+        settle()
+        check("words typed while a reply is on its way replace the last question and are not overwritten",
+              page.input_value("#heard") == "And tomorrow?", page.input_value("#heard"))
+        page.keyboard.press("Enter")
+        page.wait_for_function("document.getElementById('card-answer').textContent.indexOf('Tumakuru, tomorrow') === 0")
+        settle()
+        check("the second question is read on its own, not added to the first",
+              text("#card-heard") == "You said: And tomorrow?", text("#card-heard"))
+        page.keyboard.type("My ragi leaves are turning yellow")  # typed after the reply came; the cursor never left the box
+        page.keyboard.press("Enter")
+        page.wait_for_function("document.getElementById('card-service').textContent === 'Pest and disease advisory'")
+        settle()
+        check("a question typed after the reply has come also replaces the last one",
+              text("#card-heard") == "You said: My ragi leaves are turning yellow", text("#card-heard"))
+        page.click("#tagline")                                   # the cursor leaves the box...
+        page.click("#heard")                                     # ...and a tap brings it back
+        page.wait_for_timeout(100)
+        page.keyboard.type("When can I claim crop insurance?")
+        page.keyboard.press("Enter")
+        page.wait_for_function("document.getElementById('card-service').textContent === 'Crop insurance'")
+        settle()
+        check("a tap into the box selects the old question, so the next one replaces it",
+              text("#card-heard") == "You said: When can I claim crop insurance?", text("#card-heard"))
+        page.click("#heard")                                     # a second tap puts the cursor in the words
+        page.keyboard.press("Control+End")
+        page.keyboard.type(" Soon?")
+        check("a second tap puts the cursor in the words, so they can be changed",
+              page.input_value("#heard") == "When can I claim crop insurance? Soon?", page.input_value("#heard"))
+        page.click("#restart")
+        page.wait_for_function("document.getElementById('message').textContent.indexOf('Tell me your problem') > 0")
+        page.click("#lang-kn")
+        page.wait_for_function("document.getElementById('message').textContent.indexOf('ನಮಸ್ಕಾರ') === 0")
+
         # ------------------------------------------------------------ every language at every width
         page.evaluate("window.__queue.push({ text: 'ನನ್ನ ಬೆಳೆ ಹಾಳಾಗಿದೆ', confidence: 0.95 })")   # brings up two option buttons
         page.click("#mic")
@@ -262,7 +304,50 @@ def main(out):
               page.locator("#judge-facts .steps li").count() >= 4 and "no repeat-back" in facts
               and "Open-Meteo forecast" in facts and "None. The words of the reply are fixed text" in facts, facts)
         check("the confidence scale is drawn for a microphone turn", page.locator("#judge-facts .scale-pin").count() == 1)
+        ranks = page.locator("#judge-facts .rank tr")
+        check("judge mode ranks all six services for the turn, best first, with the words and the conversation apart",
+              ranks.count() == 7 and "1. Weather and rain" in ranks.nth(1).inner_text()
+              and ranks.nth(1).locator("td").all_inner_texts()[1:] == ["2", "0", "2"]
+              and "Service" in ranks.nth(0).inner_text() and "Conversation" in ranks.nth(0).inner_text()
+              and page.locator("#judge-facts .rank-top").count() == 1, ranks.nth(1).inner_text())
+        check("the ranking table stays inside the panel on a phone",
+              page.evaluate("""() => { const t = document.querySelector('#judge-facts .rank').getBoundingClientRect();
+                  const s = document.querySelector('.slip').getBoundingClientRect();
+                  return t.left >= s.left && t.right <= s.right + 1; }"""))
+        check("judge mode names the routing rule and lists the evidence with where each fact came from",
+              "Clear match: the words of this sentence point to one service. Service: Weather and rain." in facts
+              and "District: Tumakuru" in facts and "this turn: said in the sentence" in facts
+              and "Answer text: Open-Meteo forecast" in facts and page.locator("#judge-facts .evidence li").count() == 3, facts)
         shot("09_judge_mode.png")
+
+        hear("And tomorrow?", 0.95)
+        facts = text("#judge-facts")
+        carried = page.locator("#judge-facts .rank tr").nth(1)
+        check("a follow-up is ranked by the conversation: carried over, with the turn it leans on",
+              carried.locator("td").all_inner_texts()[1:] == ["0", "+2", "2"] and "carried over from turn" in carried.inner_text()
+              and "Carried over: no service word in this sentence" in facts, carried.inner_text())
+        check("the evidence marks what was handed on from an earlier turn",
+              page.locator("#judge-facts .evidence .tag").count() == 2 and "the conversation record: said in the sentence in turn" in facts
+              and "Day: tomorrow" in facts and "Conversation record" in facts and "District: Tumakuru (turn" in facts, facts)
+        last = page.locator("#judge-history button").last.inner_text()
+        check("the list of turns says how each turn was routed and what it took from earlier turns",
+              "“And tomorrow?”" in last and "Routing: carried over from the last question." in last
+              and "From earlier turns: service (Weather and rain), district (Tumakuru)." in last, last)
+        shot("09b_judge_follow_up.png")
+
+        page.check("#judge-alone")
+        page.fill("#heard", "And tomorrow?")
+        page.click("#send")
+        settle()
+        facts = text("#judge-facts")
+        check("read on its own, the same follow-up has nothing to lean on, and the app asks for the full question",
+              text("#message") == "I do not know what this is about. Please say the full question."
+              and "read on its own" in facts and "Not routed: it reads like a follow-up" in facts
+              and "Empty after this turn." in facts and page.locator("#judge-facts .evidence").count() == 0, facts)
+        page.uncheck("#judge-alone")
+        page.fill("#heard", "Will it rain in Tumakuru this week?")
+        page.click("#send")
+        settle()
 
         page.click("#judge-try button >> nth=4")                     # "My crop is damaged"
         settle()

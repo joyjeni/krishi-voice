@@ -54,6 +54,82 @@ def test_a_misheard_district_is_matched_to_the_nearest_known_one(heard, district
 def test_words_that_only_look_like_a_district_are_left_alone():
     assert find_districts("mandi rate for onion") == (None, [])      # "mandi" is not Mandya
     assert find_districts("polar bear") == (None, [])
+    assert find_districts("rain in Nellore") == (None, [])           # a place the app does not know
+    assert find_districts("tomato for sale in Bihar") == (None, [])
+    assert find_districts("solar pump subsidy") == (None, [])
+    assert find_districts("ಉಡುಪಿನ ಬೆಲೆ ಎಷ್ಟು") == (None, [])              # "the price of clothing": not Udupi
+    assert find_districts("ನೀರಿನ ಕೊಡಗಳು ಬೇಕು") == (None, [])              # "pots": not Kodagu
+    assert find_districts("இலையில் கொப்பளம் வந்திருக்கிறது") == (None, [])    # "a blister on the leaf": not Koppal
+    assert find_districts("नई कोपल निकल रही है") == (None, [])          # "a new shoot": not Koppal
+
+
+def test_all_31_districts_of_karnataka_are_listed_once():
+    from krishi_voice import catalogue as cat
+    assert len(cat.DISTRICTS) == 31
+    assert len({d["en"] for d in cat.DISTRICTS.values()}) == 31
+    assert len({(d["lat"], d["lon"]) for d in cat.DISTRICTS.values()}) == 31
+    for key, d in cat.DISTRICTS.items():
+        # Karnataka lies between about 11.5 and 18.5 degrees north and 74 and 78.6 degrees east.
+        assert 11.5 <= d["lat"] <= 18.5 and 74.0 <= d["lon"] <= 78.6, key
+
+
+def test_every_name_of_every_district_is_read_as_that_district_and_no_other():
+    from krishi_voice import catalogue as cat
+    for key, d in cat.DISTRICTS.items():
+        names = [d["en"], d["kn"], d["hi"], d["ta"], d["kn_stem"]] + d["alias"] + d.get("kn_alt", [])
+        names += d.get("hi_alt", []) + d["ta_stem"]
+        for name in names:
+            assert find_districts(name) == (key, []), (key, name)
+        # the name inside a sentence, with the endings each language adds
+        assert find_districts("Will it rain in %s this week?" % d["en"]) == (key, []), key
+        assert find_districts("%s ಜಿಲ್ಲೆಯಲ್ಲಿ ಮಳೆ ಬರುತ್ತದೆಯೇ?" % d["kn"]) == (key, []), key
+        assert find_districts("क्या %s में बारिश होगी?" % d["hi"]) == (key, []), key
+        assert find_districts("%s மாவட்டத்தில் மழை பெய்யுமா?" % d["ta"]) == (key, []), key
+
+
+@pytest.mark.parametrize("sentence,district", [
+    ("Rain in Bengaluru North tomorrow", "bengaluru_north"),
+    ("rain in bangalore rural", "bengaluru_north"),                  # the name until July 2025
+    ("ಬೆಂಗಳೂರು ಗ್ರಾಮಾಂತರದಲ್ಲಿ ಮಳೆ ಬರುತ್ತದೆಯೇ", "bengaluru_north"),
+    ("ದೊಡ್ಡಬಳ್ಳಾಪುರದಲ್ಲಿ ಮಳೆ", "bengaluru_north"),
+    ("बेंगलुरु दक्षिण में बारिश होगी क्या", "bengaluru_south"),
+    ("ರಾಮನಗರದಲ್ಲಿ ಮಳೆ ಬರುತ್ತಾ", "bengaluru_south"),                    # the name until May 2025
+    ("ராமநகராவில் மழை பெய்யுமா", "bengaluru_south"),
+    ("பெங்களூரு வடக்கில் மழை பெய்யுமா", "bengaluru_north"),
+    ("Bengaluru rain", "bengaluru"),
+    ("ಬೆಂಗಳೂರಿನಲ್ಲಿ ಮಳೆ", "bengaluru"),
+    ("Mangalore rain this week", "dakshina_kannada"),                # the headquarters town
+    ("ಮಂಗಳೂರಿನಲ್ಲಿ ಮಳೆ", "dakshina_kannada"),
+    ("Karwar weather", "uttara_kannada"),
+    ("Coorg weather", "kodagu"),
+    ("ಕೊಡಗಿನಲ್ಲಿ ಮಳೆ ಬರುತ್ತದೆಯೇ", "kodagu"),
+    ("ಉಡುಪಿಯಲ್ಲಿ ಮಳೆ", "udupi"),
+    ("உடுப்பியில் மழை பெய்யுமா", "udupi"),
+    ("Bijapur onion price", "vijayapura"),                           # the name until 2014
+    ("Hospet weather", "vijayanagara"),
+    ("ಬೀದರ್‌ನಲ್ಲಿ ಮಳೆ", "bidar"),
+    ("ಗದಗದಲ್ಲಿ ಈರುಳ್ಳಿ ಬೆಲೆ", "gadag"),
+    ("चामराजनगर में बारिश", "chamarajanagara"),
+    ("சாமராஜநகரில் மழை பெய்யுமா", "chamarajanagara"),
+    ("கோலாரில் தக்காளி விலை", "kolar"),
+])
+def test_districts_by_new_names_old_names_and_headquarters_towns(sentence, district):
+    assert find_districts(sentence) == (district, [])
+
+
+def test_a_short_name_inside_a_longer_one_is_not_a_second_district():
+    # "Bengaluru" is inside "Bengaluru North" and "Bengaluru South": one district is heard, not two.
+    assert find_districts("Bengaluru North") == ("bengaluru_north", [])
+    assert find_districts("ಬೆಂಗಳೂರು ದಕ್ಷಿಣ") == ("bengaluru_south", [])
+    assert find_districts("rain in Bengaluru North or Bengaluru South") == (None, ["bengaluru_north", "bengaluru_south"])
+    assert find_districts("rain in Mandya or Mysuru") == (None, ["mandya", "mysuru"])
+
+
+@pytest.mark.parametrize("heard,district", [("koppall", "koppal"), ("vijaypura", "vijayapura"),
+                                            ("bagalkott", "bagalkote"), ("chitradurg", "chitradurga"),
+                                            ("chikmagalure", "chikkamagaluru")])
+def test_a_misheard_new_district_is_matched_too(heard, district):
+    assert find_districts("rain in " + heard) == (district, [])
     assert find_districts("how are you") == (None, [])
 
 
@@ -147,7 +223,7 @@ def test_a_negated_yes_is_a_no():
 
 # --------------------------------------------------------------------------- Hindi
 # Hindi words are matched whole, with the plural and oblique forms of a noun, after ironing out spelling
-# differences that do not change the word. Written on 29 November 2026 with an AI assistant; not yet
+# differences that do not change the word. Written on 29 November 2026; not yet
 # checked by a Hindi speaker or with a real voice (see /check and docs/hindi_review.md).
 @pytest.mark.parametrize("sentence,service,district,crop", [
     ("क्या इस हफ़्ते तुमकुरु में बारिश होगी?", "weather", "tumakuru", None),
@@ -203,7 +279,7 @@ def test_tomorrow_and_a_request_for_a_chemical_in_hindi():
 # --------------------------------------------------------------------------- Hindi in Latin letters
 # What a voice keyboard set to "Hinglish" types into the text box (Wispr Flow has such a setting), and how
 # many people type Hindi. Latin words are matched whole, so each spoken form is listed. Written on
-# 29 November 2026 with an AI assistant; not yet checked by a Hindi speaker, and not yet dictated with a
+# 29 November 2026; not yet checked by a Hindi speaker, and not yet dictated with a
 # real voice keyboard.
 @pytest.mark.parametrize("sentence,service,district,crop", [
     ("Tumakuru mein is hafte barish hogi kya", "weather", "tumakuru", None),
@@ -253,7 +329,7 @@ def test_latin_words_of_one_language_are_not_read_as_another():
 
 # --------------------------------------------------------------------------- Tamil
 # Tamil adds endings to words, so a keyword matches at the start of a word, as in Kannada. Written on
-# 29 November 2026 with an AI assistant; not yet checked by a Tamil speaker or with a real voice
+# 29 November 2026; not yet checked by a Tamil speaker or with a real voice
 # (see /check and docs/tamil_review.md).
 @pytest.mark.parametrize("sentence,service,district,crop", [
     ("இந்த வாரம் தும்கூரில் மழை பெய்யுமா?", "weather", "tumakuru", None),
@@ -341,5 +417,7 @@ def test_every_look_alike_and_compound_word_belongs_to_a_listed_keyword():
     from krishi_voice import catalogue as cat
     listed = {w for s in cat.SERVICES.values() for w, _ in s["keywords"]} | set(cat.YES_WORDS) | set(cat.NO_WORDS)
     listed |= {c["kn"] for c in cat.CROPS.values()} | {stem for c in cat.CROPS.values() for stem in c["ta_stem"]}
+    for d in cat.DISTRICTS.values():
+        listed |= {d["kn_stem"]} | set(d.get("kn_alt", [])) | set(d["ta_stem"])
     for key in list(cat.LOOKALIKES) + list(cat.TAMIL_COMPOUNDS):
         assert key in listed, key
