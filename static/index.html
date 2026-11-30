@@ -79,7 +79,9 @@
         <section id="judge" class="judge" lang="en" aria-labelledby="judge-title" hidden>
           <h2 id="judge-title">How it decided</h2>
           <p class="judge-lede">For testers and judges. Every answer is a fixed line or a number read from a named
-            source. No language model writes or chooses it, so each step below is a rule in the code.</p>
+            source. No language model writes or chooses it, so each step below is a rule in the code. For every turn
+            you can see the ranking of all six services, the routing rule that was used, and the evidence the answer
+            rests on, with the turn each fact came from.</p>
 
           <div class="slip">
             <p id="judge-empty">Ask something, by voice or from the list below. The steps of the decision appear here.</p>
@@ -89,7 +91,9 @@
             </div>
           </div>
 
-          <h3>This conversation</h3>
+          <h3>This conversation, turn by turn</h3>
+          <p class="hint">Each line shows what arrived, what the app did, how it was routed and what it took from
+            earlier turns. Tap a turn to see its ranking and evidence above.</p>
           <ol id="judge-history" class="history"></ol>
           <p class="judge-links"><a id="judge-log" href="/log">Open the test log for this conversation</a></p>
 
@@ -110,11 +114,14 @@
           <p class="switches">
             <button type="button" id="judge-silence" class="small">Send a silence</button>
             <label><input type="checkbox" id="judge-down"> Treat the forecast service as unreachable</label>
+            <label><input type="checkbox" id="judge-alone"> Read each sentence on its own</label>
             <label><input type="checkbox" id="judge-quiet"> Do not read replies aloud</label>
           </p>
-          <p class="hint">The stand-ins are marked in the steps and in the test log. The last switch only keeps the
-            page quiet while you test; Play again still reads the reply. To see how this browser really hears
-            Kannada, Hindi, Tamil or English, use the <a href="/check">listening check</a>.</p>
+          <p class="hint">The stand-ins are marked in the steps and in the test log. “Read each sentence on its own”
+            empties the conversation record before every new question, so nothing is handed on from earlier turns:
+            ask a rain question and then “And tomorrow?” with the switch off and on to see the difference. The last
+            switch only keeps the page quiet while you test; Play again still reads the reply. To see how this
+            browser really hears Kannada, Hindi, Tamil or English, use the <a href="/check">listening check</a>.</p>
         </section>
       </div>
     </div>

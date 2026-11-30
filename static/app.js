@@ -21,7 +21,8 @@
   var SPEECH = { kn: "kn-IN", hi: "hi-IN", ta: "ta-IN", en: "en-IN" };
 
   var app = { lang: "kn", session: null, ui: null, services: [], tries: [], last: null, recog: null, timer: null,
-              sent: false, busy: false, micState: "idle", notice: null, judge: false, turns: [], shown: -1 };
+              sent: false, busy: false, micState: "idle", notice: null, judge: false, turns: [], shown: -1,
+              boxAtSend: "" };
 
   function stored(key) { try { return localStorage.getItem(key); } catch (e) { return null; } }
   function store(key, value) { try { localStorage.setItem(key, value); } catch (e) { /* no storage */ } }
@@ -104,9 +105,11 @@
   function turn(body) {
     if (app.busy) { return; }
     app.busy = true;
+    app.boxAtSend = $("heard").value;                    // see show(): has the farmer typed on since?
     setMic("thinking");
     body.session_id = app.session;
     if (app.judge && $("judge-down").checked) { body.forecast_down = true; }
+    if (app.judge && $("judge-alone").checked) { body.alone = true; }   // hand nothing on from earlier turns
     fetch("/api/turn", { method: "POST", headers: { "Content-Type": "application/json" },
                          body: JSON.stringify(body) })
       .then(function (r) { if (!r.ok) { throw new Error("status " + r.status); } return r.json(); })
@@ -147,6 +150,18 @@
     turn(body);
   }
 
+  // ---------------------------------------------------------------- the box and the next question
+  // After a turn the box holds the last question. While the cursor is in the box those words are kept
+  // selected, the way a browser's address bar does it, so the next question replaces them whether it is
+  // typed, pasted or dictated with a voice keyboard. Before this, the new words were added to the old
+  // ones and the two questions were read as one. A second tap or click puts the cursor in the words.
+  function selectBox() {
+    var box = $("heard");
+    if (!box.value || document.activeElement !== box) { return; }
+    box.select();
+    try { box.setSelectionRange(0, box.value.length); } catch (e) { /* select() was enough */ }
+  }
+
   // ---------------------------------------------------------------- showing a reply
   function chips(holder, items) {
     holder.textContent = "";
@@ -181,8 +196,15 @@
     }
     $("replay").hidden = false;
     // The box shows what was heard or typed. A tap on a button is neither, so it leaves the box alone.
+    // So does a reply that arrives after the farmer has started on the next question: those new
+    // words are not overwritten.
     var byTap = reply.explain && reply.explain.input === "button";
-    if (!byTap && reply.heard !== null && reply.heard !== undefined && reply.heard !== "") { $("heard").value = reply.heard; }
+    var box = $("heard");
+    if (!byTap && reply.heard !== null && reply.heard !== undefined && reply.heard !== "" && box.value === app.boxAtSend) {
+      box.value = reply.heard;
+      app.boxAtSend = reply.heard;
+      selectBox();
+    }
 
     // What the app remembers of this conversation, so the farmer can see what a follow-up will lean on.
     var kept = (reply.remembered || []).map(pick);
@@ -353,10 +375,11 @@
     return box;
   }
 
-  function fact(list, label, value) {
-    var dd = el("dd");
+  // One row of the slip. wide: the value needs the full width (a table), so it goes under its label.
+  function fact(list, label, value, wide) {
+    var dd = el("dd", null, wide ? "wide" : "");
     if (typeof value === "string") { dd.textContent = value; } else { dd.appendChild(value); }
-    list.appendChild(el("dt", label));
+    list.appendChild(el("dt", label, wide ? "wide" : ""));
     list.appendChild(dd);
   }
 
@@ -366,6 +389,61 @@
     if (x.state === "BUTTONS") { return "No answer. The four buttons and the helpline are on screen."; }
     if (x.state === "GREET") { return "The greeting."; }
     return "No answer. The app listens again.";
+  }
+
+  // The routing rules in a few words, for the list of turns. The full wording comes from the server.
+  var ROUTE_SHORT = { clear: "clear match", carried: "carried over from the last question",
+                      backed: "weak match backed by the last question", safety: "safety rule",
+                      tap: "chosen by a tap", yes: "chosen by the farmer's yes", picked: "chosen by the farmer",
+                      tie: "two services tie, so the app asked which", weak: "weak hint, so the app asked first",
+                      no_topic: "a follow-up with nothing to carry over", short: "too short to route",
+                      none: "nothing fits" };
+
+  // All six services for the sentence, best first: points from its words, points from the conversation.
+  function rankingTable(x) {
+    var k = x.ranking;
+    var box = el("div");
+    if (k.turn !== x.turn) {
+      box.appendChild(el("p", "This is the ranking of the sentence of turn " + k.turn + ", which this turn completes."));
+    }
+    var table = el("table", null, "rank");
+    var head = el("tr");
+    ["Service", "Words", "Conversation", "Total"].forEach(function (name, i) {
+      var th = el("th", name);
+      th.scope = "col";
+      if (i) { th.className = "num"; }
+      head.appendChild(th);
+    });
+    table.appendChild(head);
+    k.rows.forEach(function (row, i) {
+      var tr = el("tr", null, row.total ? (i === 0 ? "rank-top" : "") : "rank-zero");
+      var name = el("td");
+      name.appendChild(el("span", (i + 1) + ". " + row.name, "scored-name"));
+      row.matched.forEach(function (w) { name.appendChild(el("span", w.word + " +" + w.weight, "word")); });
+      if (row.why) { name.appendChild(el("span", row.why, "rank-why")); }
+      tr.appendChild(name);
+      tr.appendChild(el("td", String(row.words), "num"));
+      tr.appendChild(el("td", row.conversation ? "+" + row.conversation : "0", "num"));
+      tr.appendChild(el("td", String(row.total), "num"));
+      table.appendChild(tr);
+    });
+    box.appendChild(table);
+    box.appendChild(el("p", "A service needs " + k.needs + " points to answer without the app asking first. " +
+                            "When two services have the same points the conversation does not choose between " +
+                            "them: the app asks which.", "scale-words"));
+    return box;
+  }
+
+  function evidenceList(x) {
+    var list = el("ul", null, "evidence");
+    x.evidence.forEach(function (e) {
+      var item = el("li");
+      item.appendChild(el("span", e.fact + ": " + e.value, "evidence-fact"));
+      item.appendChild(el("span", e.origin, "evidence-origin"));
+      if (e.handed_on) { item.appendChild(el("span", "handed on from an earlier turn", "tag")); }
+      list.appendChild(item);
+    });
+    return list;
   }
 
   function renderTurn(x) {
@@ -394,7 +472,7 @@
         s.words.forEach(function (w) { row.appendChild(el("span", w.word + " +" + w.weight, "word")); });
         words.appendChild(row);
       });
-      fact(list, "Words that counted", words);
+      if (!x.ranking) { fact(list, "Words that counted", words); }   // the ranking below shows the same words
 
       var also = [];
       if (r.district) { also.push("district " + r.district); }
@@ -404,6 +482,16 @@
       r.flags.forEach(function (f) { also.push("the sentence " + f); });
       if (also.length) { fact(list, "Also read", also.join("; ") + "."); }
     }
+
+    if (x.ranking) { fact(list, "Ranking", rankingTable(x), true); }
+    if (x.route) {
+      var routed = x.route.label + (x.route.service ? " Service: " + x.route.service + "." : "");
+      if (x.route.turn !== x.turn) {
+        routed += " Decided in turn " + x.route.turn + "; this turn gave what was still missing.";
+      }
+      fact(list, "Routing", routed);
+    }
+    if (x.evidence.length) { fact(list, "Evidence", evidenceList(x)); }
 
     var steps = el("ol", null, "steps");
     x.steps.forEach(function (s) { steps.appendChild(el("li", s)); });
@@ -415,11 +503,12 @@
         ? "Nothing: " + x.source.how + "."
         : x.source.name + ": " + x.source.how + ". Time on the card: " + x.source.time + ".");
     }
-    var kept = [];
-    if (x.memory.district) { kept.push("district " + x.memory.district); }
-    if (x.memory.crop) { kept.push("crop " + x.memory.crop); }
-    if (x.memory.last_service) { kept.push("last service " + x.memory.last_service); }
-    fact(list, "Remembered now", kept.length ? kept.join(", ") + "." : "Nothing yet.");
+    var kept = x.record.map(function (item) {
+      var how = item.how && item.how !== "answered" ? ", " + item.how : "";
+      return item.fact + ": " + item.value + " (turn " + item.turn + how + ")";
+    });
+    fact(list, "Conversation record", (x.alone ? "This sentence was read on its own: the record was emptied first. " : "") +
+                                      (kept.length ? "After this turn: " + kept.join("; ") + "." : "Empty after this turn."));
     fact(list, "Language model", x.model === "none"
       ? "None. The words of the reply are fixed text, or numbers read from the source named above."
       : x.model);
@@ -431,6 +520,17 @@
       : x.input.indexOf("silence") === 0 ? "silence" : x.input;
     if (x.input.indexOf("simulated") >= 0) { how += " (stand-in)"; }
     return how + ": " + x.outcome;
+  }
+
+  // What a turn took from the turns before it, for the list of turns.
+  function historyDetail(x) {
+    var parts = [];
+    if (x.route) { parts.push("Routing: " + ROUTE_SHORT[x.route.rule] + "."); }
+    var handed = x.evidence.filter(function (e) { return e.handed_on; })
+                           .map(function (e) { return e.fact.toLowerCase() + " (" + e.value + ")"; });
+    if (handed.length) { parts.push("From earlier turns: " + handed.join(", ") + "."); }
+    if (x.alone) { parts.push("Read on its own."); }
+    return parts.join(" ");
   }
 
   function paintJudge() {
@@ -449,8 +549,14 @@
     history.textContent = "";
     app.turns.forEach(function (turnExplained, i) {
       var item = el("li");
-      var go = el("button", historyLine(turnExplained), "history-go");
+      var said = turnExplained.input === "button" ? "Tap: " + turnExplained.arrived
+               : turnExplained.arrived ? "“" + turnExplained.arrived + "”" : "";
+      var go = el("button", null, "history-go");
       go.type = "button";
+      if (said) { go.appendChild(el("span", said, "history-said")); }
+      go.appendChild(el("span", historyLine(turnExplained), "history-did"));
+      var detail = historyDetail(turnExplained);
+      if (detail) { go.appendChild(el("span", detail, "history-took")); }
       if (i === app.shown) { go.setAttribute("aria-current", "true"); }
       go.addEventListener("click", function () { app.shown = i; paintJudge(); });
       item.appendChild(go);
@@ -486,9 +592,17 @@
     var text = $("heard").value.trim();
     if (!text) { return; }
     sendText(text, false);
+    selectBox();                                         // the next words typed replace this question
   });
   $("heard").addEventListener("keydown", function (event) {
     if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); $("ask").requestSubmit(); }
+  });
+  // Coming into the box selects what is in it. The short wait lets the tap or click that brought the
+  // cursor finish first; otherwise that same tap would put the cursor down and undo the selection.
+  // If words were typed during that wait, nothing is selected: they must not be replaced.
+  $("heard").addEventListener("focus", function () {
+    var box = this, was = box.value;
+    window.setTimeout(function () { if (box.value === was) { selectBox(); } }, 0);
   });
   $("replay").addEventListener("click", function () { if (app.last) { speak(app.last.say); } });
   $("restart").addEventListener("click", function () {
