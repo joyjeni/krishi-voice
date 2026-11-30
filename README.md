@@ -70,7 +70,14 @@ The walkthrough for judges is in [docs/judges_walkthrough.md](docs/judges_walkth
 - One conversation, one memory: the district given in Hindi is still remembered if the next question is in Tamil.
 - A sentence in a script the app does not serve (Telugu, Malayalam, Urdu and others) gets
   "I work in Kannada, Hindi, Tamil and English for now", and the helpline.
-- The districts are the same 12 Karnataka districts in every language.
+- All 31 districts of Karnataka are known in every language, under their current names and their older
+  ones: Bengaluru South is also understood as Ramanagara, Bengaluru North as Bengaluru Rural, Vijayapura as
+  Bijapur. Where a district is not named after its headquarters town, the town is understood too
+  (Mangaluru, Karwar, Madikeri).
+- Hindi and Tamil are there for farmers in Karnataka who speak them at home. About 2.1 million Tamils
+  live in Karnataka, by the 2011 Census as given in Wikipedia's "Karnataka Tamils", which names
+  Chamarajanagara, Kolar, Mandya and Mysuru among the places with many. The figure counts everyone, not
+  only farmers.
 
 Reading aloud uses the voices the device has. With no voice for the page's language, the answer stays on
 screen in that language, is read in English, and the page says so. See [docs/run_it.md](docs/run_it.md).
@@ -79,17 +86,26 @@ screen in that language, is read in English, and the page says so. See [docs/run
 
 Open **http://localhost:8000/?judge=1**, or press "How it decided" at the foot of the page.
 
-<img src="assets/5_judge_mode.png" width="760" alt="Judge mode on a laptop screen: the answer card on the right, and under it the panel that lists how the turn arrived, the confidence on a scale, the words that counted, the steps of the decision and the source of the answer">
+<img src="assets/5_judge_mode.png" width="760" alt="Judge mode on a laptop screen, for the follow-up And tomorrow: the answer card, and under it the panel with the confidence on a scale, the ranking of the six services with Weather and rain carried over by the conversation, the routing rule, the evidence with the service and the district marked as handed on from an earlier turn, and the steps of the decision">
 
 For every turn the panel shows:
 
 - how it arrived (microphone, typed, a tap, or silence) and the browser's confidence, on a scale with
   the two limits the rules use (below 0.50: say it again; below 0.80: repeat it back)
-- the words that counted, with their weights, and the district and crop that were read
+- **the ranking**: all six services, best first, each with its points from the words of the sentence and
+  its points from the conversation
+- **the routing rule** that was used (clear match, carried over, backed by the conversation, safety
+  rule, chosen by the farmer), or the reason the sentence was not routed
+- **the evidence**: each fact the answer rests on and where it came from, with the number of the turn
+  when it was handed on from earlier in the conversation
 - each step of the decision in plain English
 - where the answer came from: fetched live, a kept copy of a live fetch, the owner's price file, a
   fixed line, or nothing
-- what the app now remembers, and that no language model was used
+- the conversation record after the turn (district, crop, last service, each with its turn), and that no
+  language model was used
+
+Under the panel, "This conversation, turn by turn" lists every turn with how it was routed and what it
+took from earlier turns.
 
 The steps are written at the same lines of code that make the decision (`krishi_voice/dialogue.py`), so the
 panel cannot say one thing while the app does another. The test log at the foot of the page keeps the
@@ -102,14 +118,43 @@ Judge mode also has test tools, each marked in the steps and in the log when use
 - **Stand in for the microphone**: send a sentence as if it had been heard with confidence 0.95, 0.70,
   0.30 or none, or send a silence, to see the repeat-back and "say it again" rules without a noisy room
 - **Treat the forecast service as unreachable**: shows the network failure answer without pulling a cable
+- **Read each sentence on its own**: empties the conversation record before every new question, to show
+  what a follow-up such as "And tomorrow?" gets without it
 
 Judge mode is in English whatever the page language is. Farmers never see it unless they ask for it.
+
+### A conversation of several turns
+
+The app keeps a small record of the conversation: the district, the crop and the last service answered,
+each with the turn it came from. A follow-up leans on it:
+
+| Turn | The farmer says | Ranking | Routing | Taken from earlier turns |
+|---|---|---|---|---|
+| 2 | Will it rain in Kolar this week? | Weather and rain: 2 from words | Clear match | nothing |
+| 3 | And tomorrow? | Weather and rain: 0 from words, 2 from the conversation | Carried over | the service and the district, both from turn 2 |
+
+(Turn 1 is the app's greeting.)
+
+`python tests/record_check.py` plays 40 short conversations twice, with the record and with every sentence
+read on its own. Run on 30 November 2026:
+
+| At the last question of each conversation | Record handed on | Each sentence on its own |
+|---|---|---|
+| Answered at once | 32 | 8 |
+| Answered after the app asked 1 or 2 questions | 8 | 8 |
+| Not answered: the farmer has to say the whole question again | 0 | 24 |
+| Answered for the wrong service, district or crop | 0 | 0 |
+
+The conversations were written for this check and are typed text, so this measures the rules, not
+farmers. What it does and does not show is in [docs/conversation_record.md](docs/conversation_record.md).
 
 ## Two ways to speak
 
 1. **The round button.** The browser listens (Web Speech API) and the reply is read aloud by the browser.
 2. **The text box, with Wispr Flow or any voice keyboard.** Put the cursor in the box, speak with Flow, and
    the sentence lands in the box. Press Ask. Typing works too. The same word lists and rules read it.
+   A tap into the box selects the last question, so the next one replaces it; a second tap puts the
+   cursor in the words.
 
 ### With Wispr Flow
 
@@ -138,8 +183,11 @@ There is no language model in the answer path. `krishi_voice/router.py` matches 
 against fixed word lists in Kannada, Hindi, Tamil and English (and common words of each written in Latin
 letters), and `krishi_voice/dialogue.py` applies a short list of rules:
 
-- a clear match is answered from its source, and the source and time are shown and spoken
-- two services that fit equally well: the app asks which one
+- every sentence is ranked against all six services: points from its words, and, for a follow-up, points
+  from the conversation (the question before it)
+- a clear match (2 points or more, alone at the top) is answered from its source, and the source and time
+  are shown and spoken
+- two services that fit equally well: the app asks which one. The conversation never breaks a tie
 - a weak match: the app asks "Is this about X?"
 - no match: "I am not sure who handles this, so I will not guess", and the helpline number
 
@@ -186,21 +234,25 @@ Each line carries one of three labels: **Actual result**, **Prototype assumption
 
 | Statement | Label |
 |---|---|
-| 230 automated tests pass (`python -m pytest -q`), run on 29 November 2026 with Python 3.13 | Actual result |
+| 288 automated tests pass (`python -m pytest -q`), run on 30 November 2026 with Python 3.13 | Actual result |
+| Every name of all 31 districts, in Kannada, Hindi, Tamil and Latin letters, is read as that district and no other (`tests/test_router.py`) | Actual result, tested as text |
+| The ranking, the routing rule, the evidence and the conversation record that judge mode shows are what the app did (`tests/test_conversation.py`) | Actual result |
+| With the conversation record handed on, 32 of 40 scripted follow-up conversations are answered at once, against 8 of 40 with each sentence read on its own; no wrong answer either way (`tests/record_check.py`) | Actual result, on conversations written for the check and typed. Not a measure of real use |
 | Hindi written in Latin letters, as a voice keyboard set to Hinglish types it, reaches the right service, district and crop, and keeps the safety rules (`tests/test_router.py`, `tests/test_dialogue.py`) | Actual result, tested as text |
 | Dictating into the text box with Wispr Flow works in Kannada, Hindi, Hinglish and Tamil | Prototype assumption. Flow lists these languages; no sentence has been dictated into this prototype with Flow yet |
 | The app also starts and answers on Python 3.11 and 3.12 (a start-and-answer check, not the full tests) | Actual result |
 | The app runs on Python 3.9 and 3.10 | Prototype assumption. The code keeps to the grammar of 3.9 (checked), but was not run on 3.9 or 3.10 |
-| 62 of 62 page checks pass in headless Chromium (`python tests/ui_check.py`), in all four languages, with a stand-in microphone and loudspeaker | Actual result |
+| 74 of 74 page checks pass in headless Chromium (`python tests/ui_check.py`), in all four languages, with a stand-in microphone and loudspeaker | Actual result |
 | The judge-mode list of eleven sentences does what it says in each of the four languages (`tests/test_examples.py`) | Actual result |
 | A real Open-Meteo reply for Tumakuru, recorded on 27 November 2026, is read correctly | Actual result |
-| The live forecast is fetched when the app runs on a machine that can reach Open-Meteo | Prototype assumption. The AI assistant's workspace cannot reach Open-Meteo, so the live fetch itself was not run there; the reply above was fetched in a browser. If the fetch fails, the app says so, and judge mode gives the reason |
-| `docker compose up --build` built the image and started the app on 29 November 2026, with the code as it is here: the main screen, the other pages and turns in all four languages answered on port 8000. This was in the AI assistant's workspace, which cannot reach Docker Hub, so the base image was a stand-in made from Python 3.12.3 and tagged `python:3.12-slim`. The container had no internet, so the rain question got the "cannot reach the forecast" answer, with its reason | Actual result, on a stand-in base image |
-| The same command works with the real `python:3.12-slim` image on another machine | Prototype assumption, until someone runs it |
+| The live forecast is fetched and read on a machine that can reach Open-Meteo | Actual result. In a GitHub codespace on 30 November 2026 the rain questions for Tumakuru and Kolar were answered from live forecasts, on the page in Chrome and through Docker. If the fetch fails, the app says so, and judge mode gives the reason |
+| Just after midnight in India the forecast service's list still starts with yesterday, so "tomorrow" was a day early. The days are now read by their dates (`tests/test_weather.py`) | Actual result. Seen on the live page at 00:05 on 30 November 2026, then fixed |
+| A second question typed or dictated into the box replaces the first instead of being added to it (`tests/ui_check.py`) | Actual result. Seen on the live page on 30 November 2026, then fixed. Not yet tried with a voice keyboard |
+| `docker compose up --build` built the image on the real `python:3.12-slim` base and started the app, in a GitHub codespace on 30 November 2026: the main screen answered on port 8000 and a rain question was answered from a live forecast | Actual result |
 | The browser hears Kannada, Hindi, Tamil and English well enough for these sentences | Prototype assumption. Not yet tested on a real device. `/check` is the test |
 | The device has a voice for the language, to read answers aloud | Prototype assumption. If not, the app shows the text in the language and reads in English |
-| The Kannada wording is natural and correct | Prototype assumption. Read again by an AI assistant on 29 November 2026; not yet checked by a Kannada speaker |
-| The Hindi and Tamil wording, and the Hindi and Tamil word lists, are natural and complete | Prototype assumption. Written with an AI assistant on 29 November 2026; not yet checked by a speaker of either language |
+| The Kannada wording is natural and correct | Prototype assumption. Read again line by line on 29 November 2026; not yet checked by a Kannada speaker |
+| The Hindi and Tamil wording, and the Hindi and Tamil word lists, are natural and complete | Prototype assumption. Written on 29 November 2026; not yet checked by a speaker of either language |
 | Farmers reach the right service on the first try | Future pilot target. No farmer has used this |
 
 There are no user studies, survey results, pilot outcomes or accuracy figures for this prototype.
@@ -210,6 +262,7 @@ There are no user studies, survey results, pilot outcomes or accuracy figures fo
     python -m pytest -q            # needs only pytest
     python tests/ui_check.py       # needs Playwright; saves screenshots
     python tests/readme_shots.py   # needs Playwright; remakes the pictures in assets/
+    python tests/record_check.py   # 40 conversations, with and without the conversation record
 
 The forecast used in most tests is made-up test data, there to check the arithmetic. One test uses a
 real recorded reply.
@@ -221,21 +274,25 @@ real recorded reply.
     krishi_voice/catalogue.py     services, districts, crops and the words that point to them
     krishi_voice/strings.py       every line the app speaks or shows, in all four languages
     krishi_voice/router.py        reads one sentence: service, district, crop, yes or no
-    krishi_voice/dialogue.py      the conversation rules, turn by turn, and the steps judge mode shows
+    krishi_voice/dialogue.py      the conversation rules, turn by turn: ranking, routing, evidence, steps
     krishi_voice/examples.py      the test sentences of judge mode and of the listening check
     krishi_voice/weather.py       live forecast and its summary
     krishi_voice/prices.py        reads data/prices.csv
     krishi_voice/server.py        the web server, the test log and the listening check
     static/                       the pages (HTML, CSS, JavaScript; no libraries)
     data/prices.csv               the owner's price file (header only)
-    tests/                        automated tests, the page check and the screenshot script
-    docs/                         run it, architecture, demo script, judges' walkthrough, three review sheets
+    tests/                        automated tests, the page check, the record check and the screenshot script
+    docs/                         run it, architecture, the conversation record, demo script, judges'
+                                  walkthrough, three review sheets
     prompts/                      the Round 1 build prompt this prototype follows
     Dockerfile, docker-compose.yml, .env.example
 
 ## Limits you should know
 
-- 12 districts, all in Karnataka, and 9 crops are in the lists. Others are not recognised yet.
+- Karnataka only: its 31 districts, and 9 crops. Towns, taluks and other crops are not recognised yet. A
+  forecast is for the district's headquarters town.
+- The conversation record holds a district, a crop and the last service. It is not a memory of the farmer:
+  it is emptied by "Start over" and lost when the server restarts.
 - Kannada, Hindi, Tamil and English only. A sentence in another script gets "I work in Kannada, Hindi, Tamil
   and English for now".
 - The Hindi and Tamil are standard written forms with some loan words and spoken forms. Regional words are
@@ -251,5 +308,4 @@ real recorded reply.
 Weather data by [Open-Meteo.com](https://open-meteo.com/). The app names it in every weather answer.
 Open-Meteo's free service is for non-commercial use.
 
-Built during the hackathon by Jenisha T, with AI coding assistants used for code and documents.
-Problem choice, design decisions, device testing and the submission are the owner's.
+Built during the hackathon by Jenisha T.
