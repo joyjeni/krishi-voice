@@ -16,9 +16,16 @@ Chrome reads answers aloud after your first tap on the page.
 Open http://localhost:8000/?judge=1 (or press "How it decided" at the foot of the page).
 
 Under the answer, a panel shows how each turn was decided: how it arrived and how sure the browser
-was, the words that counted, each step of the decision, the source of the answer, and what the app
-now remembers. No language model is used, so every step is a rule in `krishi_voice/dialogue.py`.
-The panel is in English whatever the page language is.
+was, the ranking of all six services (points from the words, points from the conversation), the routing
+rule that was used, the evidence the answer rests on and where each fact came from, each step of the
+decision, the source of the answer, and the conversation record. No language model is used, so every
+step is a rule in `krishi_voice/dialogue.py`. The panel is in English whatever the page language is.
+
+For a conversation of several turns, ask "Will it rain in Kolar this week?" and then "And tomorrow?".
+The follow-up is ranked by the conversation ("carried over from turn 2"; the greeting is turn 1), and its
+evidence shows the service and the district as handed on from turn 2. Tick "Read each sentence on its own" and ask the two
+again: the second now gets "Please say the full question". The numbers behind this are in
+[conversation_record.md](conversation_record.md).
 
 The same panel has **Try a sentence**: eleven sentences, one tap each, in the page's language. Going down
 the list shows the core flow and then each failure case, with the steps beside it. Switch the page to Hindi,
@@ -102,7 +109,7 @@ decision. It shows one conversation at a time, the one whose id is in the link.
   only from a file the owner fills, which ships empty.
 - Not connected to insurance or PM-KISAN systems. Those answers say where to go.
 - Not tested with farmers. There are no accuracy or usage figures.
-- 12 districts, all in Karnataka, and 9 crops only.
+- Karnataka only: its 31 districts, and 9 crops.
 - The Kannada, Hindi and Tamil have not yet been checked by speakers of those languages. The sheets for
   that are `docs/kannada_review.md`, `docs/hindi_review.md` and `docs/tamil_review.md`.
 

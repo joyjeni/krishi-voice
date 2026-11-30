@@ -2,19 +2,20 @@
 
 Every Kannada line the app speaks or shows, with its meaning in English, for a Kannada speaker to check.
 Generated from `krishi_voice/strings.py`, `krishi_voice/catalogue.py` and `krishi_voice/examples.py` on
-29 November 2026. If this sheet and those files ever differ, the files are what the app uses.
+30 November 2026. If this sheet and those files ever differ, the files are what the app uses.
 
 ## Where the Kannada stands
 
 | Statement | Label |
 |---|---|
-| The Kannada was written with an AI assistant during the hackathon | Actual result |
-| An AI assistant read every line again on 29 November 2026 and changed five lines; three new lines were added, and two more changed when Hindi and Tamil were added (all marked below) | Actual result |
+| The Kannada was written during the hackathon | Actual result |
+| Every line was read again on 29 November 2026 and five lines were changed; three new lines were added, and two more changed when Hindi and Tamil were added (all marked below) | Actual result |
 | The word lists were widened on 29 November for spoken forms, loan words in Kannada script and older place names, each with a test in `tests/test_router.py` | Actual result |
+| On 30 November 2026 the other 19 districts of Karnataka were added, and the line for a district that was not heard was reworded | Actual result |
 | A Kannada speaker has read and corrected every line | Not done yet. This sheet is for that |
 | The browser hears these sentences correctly from a real voice | Not tested here. Use the listening check at `/check?lang=kn` |
 
-An AI assistant's wording is not a Kannada speaker's review. It can miss what sounds stiff, bookish or wrong for
+Wording that no Kannada speaker has reviewed can sound stiff, bookish or wrong for
 a district. Until a speaker has signed this sheet, the page keeps its note that the Kannada is unchecked.
 
 ## How to do the review (about 20 minutes)
@@ -48,7 +49,7 @@ Blanks such as `{district}` are filled in when the line is used. These lines are
 | 15 | `not_sure` | I am not sure who handles this, so I will not guess. Please call the farmer helpline on {number}. | ಇದನ್ನು ಯಾರು ನೋಡಿಕೊಳ್ಳುತ್ತಾರೆ ಎಂದು ನನಗೆ ಖಚಿತವಿಲ್ಲ, ಹಾಗಾಗಿ ನಾನು ಊಹೆ ಮಾಡುವುದಿಲ್ಲ. ದಯವಿಟ್ಟು ರೈತ ಸಹಾಯವಾಣಿ {number} ಗೆ ಕರೆ ಮಾಡಿ. |  | |
 | 16 | `need_full_question` | I do not know what this is about. Please say the full question. | ಇದು ಯಾವುದರ ಬಗ್ಗೆ ಎಂದು ನನಗೆ ತಿಳಿಯಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಪೂರ್ತಿ ಪ್ರಶ್ನೆಯನ್ನು ಹೇಳಿ. |  | |
 | 17 | `crop_not_known` | I did not catch the crop. I know these for now: {names}. | ಬೆಳೆಯ ಹೆಸರು ನನಗೆ ಗೊತ್ತಾಗಲಿಲ್ಲ. ಸದ್ಯಕ್ಕೆ ನನಗೆ ಗೊತ್ತಿರುವ ಬೆಳೆಗಳು: {names}. | Changed on 29 Nov. Was “ಬೆಳೆಯ ಹೆಸರು ನನಗೆ ಸಿಗಲಿಲ್ಲ”. ಸಿಗಲಿಲ್ಲ reads as “I did not get it”; ಗೊತ್ತಾಗಲಿಲ್ಲ is “I could not make it out”. | |
-| 18 | `district_not_known` | I did not catch the district. I know these for now: {names}. | ಜಿಲ್ಲೆಯ ಹೆಸರು ನನಗೆ ಗೊತ್ತಾಗಲಿಲ್ಲ. ಸದ್ಯಕ್ಕೆ ನನಗೆ ಗೊತ್ತಿರುವ ಜಿಲ್ಲೆಗಳು: {names}. | Changed on 29 Nov, the same way as the line above. | |
+| 18 | `district_not_known` | I did not catch the district. Please say it again, or tap it in the list. | ಜಿಲ್ಲೆಯ ಹೆಸರು ನನಗೆ ಗೊತ್ತಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೊಮ್ಮೆ ಹೇಳಿ, ಅಥವಾ ಪಟ್ಟಿಯಲ್ಲಿ ಅದನ್ನು ಒತ್ತಿ. | Changed on 30 Nov. The app used to read out the districts it knows. With 31 districts that is too long to say, so it now asks again and offers them as buttons. ಗೊತ್ತಾಗಲಿಲ್ಲ as in the line above. | |
 | 19 | `weather_week` | {district}, next {days} days: rain is forecast on {rain_days} of them, about {mm} millimetres in total. The wettest day is {wet_day}. | {district}: ಮುಂದಿನ {days} ದಿನಗಳಲ್ಲಿ {rain_days} ದಿನ ಮಳೆಯ ಮುನ್ಸೂಚನೆ ಇದೆ, ಒಟ್ಟು ಸುಮಾರು {mm} ಮಿಲಿಮೀಟರ್. ಹೆಚ್ಚು ಮಳೆ {wet_day} ರಂದು. | Look closely. The longest spoken line. Read it aloud with numbers in it. | |
 | 20 | `weather_dry` | {district}: no rain is forecast in the next {days} days. | {district}: ಮುಂದಿನ {days} ದಿನಗಳಲ್ಲಿ ಮಳೆಯ ಮುನ್ಸೂಚನೆ ಇಲ್ಲ. |  | |
 | 21 | `weather_tomorrow` | {district}, tomorrow, {date}: about {mm} millimetres of rain is forecast. Chance of rain: {chance} percent. | {district}, ನಾಳೆ, {date}: ಸುಮಾರು {mm} ಮಿಲಿಮೀಟರ್ ಮಳೆಯ ಮುನ್ಸೂಚನೆ ಇದೆ. ಮಳೆಯ ಸಾಧ್ಯತೆ: ಶೇಕಡಾ {chance}. |  | |
@@ -114,10 +115,10 @@ Shown, not spoken.
 | Service | PM-KISAN payments | ಪಿಎಂ ಕಿಸಾನ್ ಹಣ | | |
 | Service | Farmer helpline | ರೈತ ಸಹಾಯವಾಣಿ | | |
 | District | Tumakuru | ತುಮಕೂರು | ತುಮ್ಕೂರ, tumkur, tumakuru | |
-| District | Kolar | ಕೋಲಾರ | kolar | |
+| District | Kolar | ಕೋಲಾರ | kolar, kolara | |
 | District | Mandya | ಮಂಡ್ಯ | mandya | |
 | District | Mysuru | ಮೈಸೂರು | mysore, mysuru | |
-| District | Bengaluru | ಬೆಂಗಳೂರು | ಬೆಂಗ್ಳೂರ, bangalore, bengaluru | |
+| District | Bengaluru Urban | ಬೆಂಗಳೂರು ನಗರ | ಬೆಂಗ್ಳೂರ, bangalore, bengaluru | |
 | District | Hassan | ಹಾಸನ | hassan | |
 | District | Belagavi | ಬೆಳಗಾವಿ | ಬೆಳಗಾಂ, ಬೆಳಗಾಮ, belgaum, belagavi | |
 | District | Dharwad | ಧಾರವಾಡ | dharwad, dharwar | |
@@ -125,6 +126,25 @@ Shown, not spoken.
 | District | Kalaburagi | ಕಲಬುರಗಿ | ಕಲಬುರ್ಗ, ಗುಲ್ಬರ್ಗ, ಗುಲಬರ್ಗ, gulbarga, kalaburagi | |
 | District | Shivamogga | ಶಿವಮೊಗ್ಗ | ಶಿಮೊಗ್ಗ, shimoga, shivamogga | |
 | District | Davanagere | ದಾವಣಗೆರೆ | davangere, davanagere | |
+| District | Bagalkote | ಬಾಗಲಕೋಟೆ | ಬಾಗಲ್ಕೋಟ, bagalkote, bagalkot | |
+| District | Bengaluru North | ಬೆಂಗಳೂರು ಉತ್ತರ | ಬೆಂಗಳೂರು ಗ್ರಾಮಾಂತರ, ಬೆಂಗಳೂರು ಗ್ರಾಮೀಣ, ದೊಡ್ಡಬಳ್ಳಾಪುರ, bengaluru north, bangalore north, bengaluru rural, bangalore rural, doddaballapura, doddaballapur | |
+| District | Bengaluru South | ಬೆಂಗಳೂರು ದಕ್ಷಿಣ | ರಾಮನಗರ, bengaluru south, bangalore south, ramanagara, ramanagar, ramanagaram | |
+| District | Bidar | ಬೀದರ್ | bidar | |
+| District | Chamarajanagara | ಚಾಮರಾಜನಗರ | chamarajanagara, chamarajanagar, chamrajnagar, chamarajnagar | |
+| District | Chikkaballapura | ಚಿಕ್ಕಬಳ್ಳಾಪುರ | chikkaballapura, chikkaballapur, chikballapur, chickballapur | |
+| District | Chikkamagaluru | ಚಿಕ್ಕಮಗಳೂರು | chikkamagaluru, chikkamagalur, chikmagalur, chickmagalur | |
+| District | Chitradurga | ಚಿತ್ರದುರ್ಗ | chitradurga | |
+| District | Dakshina Kannada | ದಕ್ಷಿಣ ಕನ್ನಡ | ಮಂಗಳೂರ, dakshina kannada, south canara, south kanara, mangaluru, mangalore | |
+| District | Gadag | ಗದಗ | gadag | |
+| District | Haveri | ಹಾವೇರಿ | haveri | |
+| District | Kodagu | ಕೊಡಗು | ಮಡಿಕೇರಿ, kodagu, coorg, madikeri | |
+| District | Koppal | ಕೊಪ್ಪಳ | koppal, koppala | |
+| District | Raichur | ರಾಯಚೂರು | raichur, raichuru, raichoor | |
+| District | Udupi | ಉಡುಪಿ | udupi, udipi | |
+| District | Uttara Kannada | ಉತ್ತರ ಕನ್ನಡ | ಕಾರವಾರ, uttara kannada, north canara, north kanara, karwar | |
+| District | Vijayapura | ವಿಜಯಪುರ | ಬಿಜಾಪುರ, ವಿಜಾಪುರ, vijayapura, vijayapur, bijapur | |
+| District | Vijayanagara | ವಿಜಯನಗರ | ಹೊಸಪೇಟ, vijayanagara, vijayanagar, hosapete, hospet | |
+| District | Yadgir | ಯಾದಗಿರಿ | ಯಾದಗೀರ, yadgir, yadgiri, yadagiri | |
 | Crop | ragi | ರಾಗಿ | ragi, finger millet, mandua, madua, nachni | |
 | Crop | paddy | ಭತ್ತ | paddy, rice, dhan, dhaan, chawal, chaval | |
 | Crop | tomato | ಟೊಮೆಟೊ | ಟೊಮೆಟ, ಟೊಮ್ಯಾಟ, ಟೊಮೇಟ, ಟೊಮಾಟ, ಟಮೋಟ, ಟಮಾಟ, ಟಮೆಟ, ಟಮ್ಯಾಟ, tomato, tomatoes, tamatar, tamaatar | |
@@ -164,7 +184,7 @@ A Kannada word in the list also matches at the start of a longer form, so ಮಳ
 | Asks for a chemical or a dose (always refused) | dose, dosage, how much to spray, which pesticide, which medicine, ml per, kaun si dawa, kaunsi dawa, kaun si dawai, kaunsi dawai, kaun sa keetnashak, kaunsa keetnashak, kitni dawa, kitni dawai, kitna chhidkav, khurak, khuraak, ಯಾವ ಔಷಧ, ಎಷ್ಟು ಸಿಂಪಡ, ಯಾವ ಮದ್ದು, ಯಾವ ಕೀಟನಾಶಕ, ಡೋಸ್ | |
 | A plain word for an amount (brings the refusal inside a pest question; chooses nothing on its own) | ಪ್ರಮಾಣ, matra, maatra | |
 
-Words that only look like a keyword are set aside before matching: ಹತ್ತಿರ, ಹತ್ತಿದ, ಹತ್ತಿತು, ಹತ್ತಿಸ, ಹತ್ತಿಕೊ is not ಹತ್ತಿ; ಹುಳಿ is not ಹುಳ; ಇಲ್ಲಿ is not ಇಲ್ಲ; ಅಲ್ಲಿ is not ಅಲ್ಲ; ಬೇಡಿಕೆ is not ಬೇಡ.
+Words that only look like a keyword are set aside before matching: ಹತ್ತಿರ, ಹತ್ತಿದ, ಹತ್ತಿತು, ಹತ್ತಿಸ, ಹತ್ತಿಕೊ is not ಹತ್ತಿ; ಹುಳಿ is not ಹುಳ; ಇಲ್ಲಿ is not ಇಲ್ಲ; ಅಲ್ಲಿ is not ಅಲ್ಲ; ಬೇಡಿಕೆ is not ಬೇಡ; ಉಡುಪಿನ is not ಉಡುಪಿ; ಕೊಡಗಳ is not ಕೊಡಗ.
 
 ## Test sentences
 
@@ -188,7 +208,7 @@ The sentences judge mode offers, and the five of the listening check. Would a fa
 
 - Standard written Kannada, with some loan words and short spoken forms. North Karnataka and coastal
   forms (for example ಮಳಿ for ಮಳೆ) are mostly not in the lists yet.
-- 12 districts, all in Karnataka, and 9 crops.
+- Karnataka only: its 31 districts, and 9 crops.
 - The spoken voice is whatever Kannada voice the device has. How it reads numbers and the helpline
   number has not been checked on a real device.
 

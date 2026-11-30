@@ -76,7 +76,7 @@ long answer can be cut short.
 | 0:42 to 1:06 | Press. Sentence [3]. If it repeats the sentence back, press and say yes [Y] | "When the browser is not sure, the app repeats the sentence and waits for yes or no. The advice is one fixed safety line. It never names a chemical or a dose." |
 | 1:06 to 1:20 | Press. Sentence [4] | "It knows the last question was crop damage, so it treats this as a claim for that damage." |
 | 1:20 to 1:40 | Tap a second language at the top. Then press and say sentence [5] in that language | "Four languages: Kannada, Hindi, Tamil, English. The same answer is repainted, and the next question can be in the new language. There is no price data in this prototype, so it says so and does not guess a price." |
-| 1:40 to 2:00 | Tap English. Click "How it decided" at the foot of the page. Tick "Do not read replies aloud". Point at the panel | "This is judge mode. For every turn: what the browser heard and how sure it was, the words that counted, each step of the decision, and where the answer came from. No language model writes the answer, so every step is a rule in the code." |
+| 1:40 to 2:00 | Tap English. Click "How it decided" at the foot of the page. Tick "Do not read replies aloud". Point at the panel | "This is judge mode. For every turn: the ranking of all six services, with points from the words and points from the conversation; the routing rule that was used; and the evidence, each fact of the answer with the turn it came from. No language model writes the answer, so every step is a rule in the code." |
 | 2:00 to 2:25 | In "Try a sentence", tap "My crop is damaged". Tick "Treat the forecast service as unreachable" and tap the first sentence. Untick it. Press "Send a silence" twice | "When two services fit, it asks which. When the forecast cannot be reached, it says that and gives no numbers. And when voice fails twice, four large buttons and the helpline number come up. These last ones are sent from judge mode's stand-ins, and the log marks them as stand-ins." |
 | 2:25 to 2:42 | Scroll back to the top | "What is not done yet: speakers of Kannada, Hindi and Tamil have not reviewed the wording, and no farmer has used this. The next step is a pilot with farmers in two districts. This is a prototype of one flow, and it starts with one command and no keys." |
 | 2:42 to 2:46 | The start page | "Krishi Voice. It names its source, and it never guesses." |
@@ -94,7 +94,7 @@ box, so this part does not need the browser's microphone at all.
 3. Say: "Here I am dictating with Wispr Flow. Flow turns my speech into text, and Krishi Voice turns that
    text into an answer that names its source."
 
-That line is the point of the deck's tenth slide, "Why Wispr Flow matters". Do not say that without Flow a
+That line is the point of the deck's eleventh slide, "Why Wispr Flow matters". Do not say that without Flow a
 farmer has to type: in Chrome the round button listens with no Flow at all, and the video has just shown it.
 Typing is the fallback only in a browser that cannot listen. Take the time from the 2:00 part. The build requirements on the dashboard (read on 29 November) do not ask
 for Wispr Flow in the build, and nothing of Flow is in the repository: it is the speaker's own app.

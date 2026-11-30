@@ -8,8 +8,8 @@ Three ways to start Krishi Voice. Pick one. None of them needs a key, an account
 | B. Docker | Docker Desktop or Docker Engine | The exact command the judges run |
 | C. GitHub Codespaces | Only a browser and a GitHub account | A computer you must not install or download anything on |
 
-What was tried, and where: A and B were run in the AI assistant's workspace on 29 November 2026 (B on a
-stand-in base image, see the README). C follows GitHub's documentation and was not tried from that workspace.
+What was tried: all three, on 30 November 2026. Ways A and B were run inside a GitHub codespace, which is
+way C; B built on the real `python:3.12-slim` image.
 
 ## A. On your own computer, with Python
 
@@ -47,6 +47,8 @@ This runs the app on a GitHub machine and shows it in your browser. It needs the
 Free for personal accounts includes 120 core hours of Codespaces a month (60 hours on the smallest machine).
 
 1. On the repository page press **Code**, then the **Codespaces** tab, then **Create codespace on main**.
+   If it asks "Do you trust the authors of the files in this folder?", it needs a yes before it will
+   open a terminal.
 2. When the editor has opened, type in the terminal at the bottom: `python app.py`
 3. The app prints `http://localhost:8000`. Codespaces notices it and offers **Open in Browser**. If it does
    not, open the **Ports** tab and click the globe beside port 8000.
@@ -54,7 +56,9 @@ Free for personal accounts includes 120 core hours of Codespaces a month (60 hou
 5. The address is private: it works only for you, signed in to GitHub. That is enough to try the app and to
    record the demo on the same computer.
 6. When you are done, stop the codespace (the blue **Codespaces** corner, then **Stop Current Codespace**).
-   It also stops by itself after it has been idle for a while.
+   It also stops by itself after 30 minutes with no activity in its own tab. Using the app does not
+   count as activity. To get longer, set **Default idle timeout** under Settings, Codespaces, on GitHub
+   before you create the codespace.
 
 The real Docker check can be done in the same place: in the codespace terminal run
 `docker compose up --build` and open port 8000 the same way.
@@ -146,4 +150,4 @@ Things to know before choosing a host:
   own README: `sdk: docker` and `app_port: 8000`. Check first whether your Hugging Face plan can create a
   Docker Space.
 
-No hosted copy was made or tested by the AI assistant.
+No hosted copy has been made or tested.

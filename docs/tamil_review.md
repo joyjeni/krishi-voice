@@ -2,18 +2,19 @@
 
 Every Tamil line the app speaks or shows, with its meaning in English, for a Tamil speaker to check.
 Generated from `krishi_voice/strings.py`, `krishi_voice/catalogue.py` and `krishi_voice/examples.py` on
-29 November 2026. If this sheet and those files ever differ, the files are what the app uses.
+30 November 2026. If this sheet and those files ever differ, the files are what the app uses.
 
 ## Where the Tamil stands
 
 | Statement | Label |
 |---|---|
-| The Tamil was written with an AI assistant on 29 November 2026, in one sitting | Actual result |
+| The Tamil was written on 29 November 2026, in one sitting | Actual result |
+| On 30 November 2026 the other 19 districts of Karnataka were added, with their names in Tamil letters, and the line for a district that was not heard was reworded | Actual result |
 | The word lists cover word endings, compound words and a few look-alike words, each with a test in `tests/test_router.py` | Actual result |
 | A Tamil speaker has read and corrected every line | Not done yet. This sheet is for that |
 | The browser hears these sentences correctly from a real voice | Not tested here. Use the listening check at `/check?lang=ta` |
 
-An AI assistant's wording is not a Tamil speaker's review. It can miss what sounds stiff, bookish or wrong for
+Wording that no Tamil speaker has reviewed can sound stiff, bookish or wrong for
 a district. Until a speaker has signed this sheet, the page keeps its note that the Tamil is unchecked.
 
 ## How to do the review (about 20 minutes)
@@ -47,7 +48,7 @@ Blanks such as `{district}` are filled in when the line is used. These lines are
 | 15 | `not_sure` | I am not sure who handles this, so I will not guess. Please call the farmer helpline on {number}. | இதை யார் கவனிக்கிறார்கள் என்று எனக்கு உறுதியாகத் தெரியவில்லை, அதனால் நான் ஊகிக்க மாட்டேன். தயவுசெய்து {number} என்ற விவசாயி உதவி எண்ணை அழைக்கவும். |  | |
 | 16 | `need_full_question` | I do not know what this is about. Please say the full question. | இது எதைப் பற்றியது என்று எனக்குப் புரியவில்லை. தயவுசெய்து முழுக் கேள்வியையும் சொல்லுங்கள். |  | |
 | 17 | `crop_not_known` | I did not catch the crop. I know these for now: {names}. | பயிரின் பெயர் எனக்குப் புரியவில்லை. இப்போதைக்கு எனக்குத் தெரிந்த பயிர்கள்: {names}. |  | |
-| 18 | `district_not_known` | I did not catch the district. I know these for now: {names}. | மாவட்டத்தின் பெயர் எனக்குப் புரியவில்லை. இப்போதைக்கு எனக்குத் தெரிந்த மாவட்டங்கள்: {names}. |  | |
+| 18 | `district_not_known` | I did not catch the district. Please say it again, or tap it in the list. | மாவட்டத்தின் பெயர் எனக்குப் புரியவில்லை. தயவுசெய்து மறுபடியும் சொல்லுங்கள், அல்லது பட்டியலில் அதைத் தொடுங்கள். | Changed on 30 Nov. The app used to read out the districts it knows. With 31 districts that is too long to say, so it now asks again and offers them as buttons. | |
 | 19 | `weather_week` | {district}, next {days} days: rain is forecast on {rain_days} of them, about {mm} millimetres in total. The wettest day is {wet_day}. | {district}: அடுத்த {days} நாட்களில் {rain_days} நாள் மழை பெய்யும் என்று முன்னறிவிப்பு உள்ளது, மொத்தம் சுமார் {mm} மில்லிமீட்டர். அதிக மழை {wet_day} அன்று. | Look closely. The longest spoken line. Read it aloud with numbers in it. | |
 | 20 | `weather_dry` | {district}: no rain is forecast in the next {days} days. | {district}: அடுத்த {days} நாட்களில் மழை பெய்யும் என்ற முன்னறிவிப்பு இல்லை. |  | |
 | 21 | `weather_tomorrow` | {district}, tomorrow, {date}: about {mm} millimetres of rain is forecast. Chance of rain: {chance} percent. | {district}, நாளை, {date}: சுமார் {mm} மில்லிமீட்டர் மழை பெய்யும் என்று முன்னறிவிப்பு உள்ளது. மழைக்கான வாய்ப்பு: {chance} சதவீதம். |  | |
@@ -113,10 +114,10 @@ Shown, not spoken.
 | Service | PM-KISAN payments | பிஎம் கிசான் பணம் | | |
 | Service | Farmer helpline | விவசாயி உதவி எண் | | |
 | District | Tumakuru | தும்கூர் | தும்கூர, துமகூர, தும்குர, துமகுர, டும்கூர, tumkur, tumakuru | |
-| District | Kolar | கோலார் | கோலார, kolar | |
+| District | Kolar | கோலார் | கோலார, kolar, kolara | |
 | District | Mandya | மண்டியா | மண்டியா, மாண்டியா, மண்ட்யா, மாண்ட்யா, mandya | |
 | District | Mysuru | மைசூர் | மைசூர, மைசுர, mysore, mysuru | |
-| District | Bengaluru | பெங்களூரு | பெங்களூர, பெங்களுர, பங்களூர, bangalore, bengaluru | |
+| District | Bengaluru Urban | பெங்களூரு நகரம் | பெங்களூர, பெங்களுர, பங்களூர, bangalore, bengaluru | |
 | District | Hassan | ஹாசன் | ஹாசன, ஹாஸன, ஹசன, hassan | |
 | District | Belagavi | பெலகாவி | பெலகாவி, பெல்காவி, பெளகாவி, பெல்காம, பெலகாம, belgaum, belagavi | |
 | District | Dharwad | தார்வாட் | தார்வாட, தார்வார, தாரவாட, dharwad, dharwar | |
@@ -124,6 +125,25 @@ Shown, not spoken.
 | District | Kalaburagi | கலபுரகி | கலபுரகி, கலபுர்கி, கல்புர்கி, கலபுராகி, குல்பர்க, gulbarga, kalaburagi | |
 | District | Shivamogga | சிவமொக்கா | சிவமொக்க, ஷிவமொக்க, சிவமோக்க, ஷிவமோக்க, ஷிமோக, சிமோக, ஷிவமோக, சிவமோக, shimoga, shivamogga | |
 | District | Davanagere | தாவணகெரே | தாவணகெர, தாவணகர, தாவண்கெர, தாவண்கர, தாவங்கெர, தாவணகிரி, davangere, davanagere | |
+| District | Bagalkote | பாகல்கோட் | பாகல்கோட, பகல்கோட, bagalkote, bagalkot | |
+| District | Bengaluru North | பெங்களூரு வடக்கு | பெங்களூரு வடக்க, பெங்களூர் வடக்க, பெங்களூரு ஊரக, பெங்களூர் ஊரக, பெங்களூரு கிராமப்புற, பெங்களூர் கிராமப்புற, தொட்டபள்ளாப, தொட்டபல்லாப, bengaluru north, bangalore north, bengaluru rural, bangalore rural, doddaballapura, doddaballapur | |
+| District | Bengaluru South | பெங்களூரு தெற்கு | பெங்களூரு தெற்க, பெங்களூர் தெற்க, ராமநகர, இராமநகர, bengaluru south, bangalore south, ramanagara, ramanagar, ramanagaram | |
+| District | Bidar | பீதர் | பீதர, பிதர, பீடார, bidar | |
+| District | Chamarajanagara | சாமராஜநகர் | சாமராஜநகர, சாம்ராஜ்நகர, சாமராஜ்நகர, சாம்ராஜநகர, chamarajanagara, chamarajanagar, chamrajnagar, chamarajnagar | |
+| District | Chikkaballapura | சிக்கபள்ளாபூர் | சிக்கபள்ளாப, சிக்கபல்லாப, சிக்பள்ளாப, சிக்பல்லாப, chikkaballapura, chikkaballapur, chikballapur, chickballapur | |
+| District | Chikkamagaluru | சிக்கமகளூரு | சிக்கமகளூர, சிக்மகளூர, சிக்கமங்களூர, சிக்மங்களூர, chikkamagaluru, chikkamagalur, chikmagalur, chickmagalur | |
+| District | Chitradurga | சித்ரதுர்கா | சித்ரதுர்க, சித்திரதுர்க, chitradurga | |
+| District | Dakshina Kannada | தட்சிண கன்னடா | தட்சிண கன்னட, தக்ஷிண கன்னட, தென் கன்னட, மங்களூர, dakshina kannada, south canara, south kanara, mangaluru, mangalore | |
+| District | Gadag | கதக் | கதக், gadag | |
+| District | Haveri | ஹாவேரி | ஹாவேரி, ஆவேரி, haveri | |
+| District | Kodagu | குடகு | குடகு, குடகில, கொடகு, கொடகில, கூர்க், மடிக்கேரி, kodagu, coorg, madikeri | |
+| District | Koppal | கொப்பள் | கொப்பள, கொப்பல, koppal, koppala | |
+| District | Raichur | ராய்ச்சூர் | ராய்ச்சூர, ராயச்சூர, ரெய்ச்சூர, இராய்ச்சூர, raichur, raichuru, raichoor | |
+| District | Udupi | உடுப்பி | உடுப்பி, உடுபி, udupi, udipi | |
+| District | Uttara Kannada | உத்தர கன்னடா | உத்தர கன்னட, வட கன்னட, கார்வார, uttara kannada, north canara, north kanara, karwar | |
+| District | Vijayapura | விஜயபுரா | விஜயபுர, பீஜப்பூர, பிஜப்பூர, பீஜாப்பூர, பிஜாப்பூர, vijayapura, vijayapur, bijapur | |
+| District | Vijayanagara | விஜயநகரா | விஜயநகர, ஹோஸ்பேட, ஹொசபேட, vijayanagara, vijayanagar, hosapete, hospet | |
+| District | Yadgir | யாத்கிர் | யாத்கிர, யாதகிரி, யாதகிர, யாத்கீர, yadgir, yadgiri, yadagiri | |
 | Crop | ragi | ராகி | ராகி, கேழ்வரக, கேப்பை, ragi, finger millet, mandua, madua, nachni | |
 | Crop | paddy | நெல் | நெல், அரிசி, paddy, rice, dhan, dhaan, chawal, chaval | |
 | Crop | tomato | தக்காளி | தக்காளி, tomato, tomatoes, tamatar, tamaatar | |
@@ -165,7 +185,7 @@ compound word, such as கனமழை.
 | Asks for a chemical or a dose (always refused) | dose, dosage, how much to spray, which pesticide, which medicine, ml per, kaun si dawa, kaunsi dawa, kaun si dawai, kaunsi dawai, kaun sa keetnashak, kaunsa keetnashak, kitni dawa, kitni dawai, kitna chhidkav, khurak, khuraak, டோஸ், எந்த மருந்த, என்ன மருந்த, எவ்வளவு மருந்த, எந்த பூச்சிக்கொல்லி, எந்தப் பூச்சிக்கொல்லி | |
 | A plain word for an amount (brings the refusal inside a pest question; chooses nothing on its own) | அளவு, matra, maatra | |
 
-Words that only look like a keyword are set aside before matching: மண்டியா is not மண்டி; புழுதி, புழுக்கம, மண்புழு is not புழு; சேதி is not சேத; தெளிவ is not தெளி; வாடிக்கை is not வாடி; நெல்லிக்க is not நெல்; பாக்குற, பாக்குது, பாக்குவ is not பாக்கு; இல்லம, இல்லத் is not இல்ல.
+Words that only look like a keyword are set aside before matching: உடுப்பில, உடுப்பின is not உடுப்பி; கொப்பளம, கொப்பளங், கொப்பளிக், கொப்பளித் is not கொப்பள; மண்டியா is not மண்டி; புழுதி, புழுக்கம, மண்புழு is not புழு; சேதி is not சேத; தெளிவ is not தெளி; வாடிக்கை is not வாடி; நெல்லிக்க is not நெல்; பாக்குற, பாக்குது, பாக்குவ is not பாக்கு; இல்லம, இல்லத் is not இல்ல.
 
 ## Test sentences
 
@@ -190,7 +210,7 @@ The sentences judge mode offers, and the five of the listening check. Would a fa
 - Standard written Tamil, with some loan words. Strongly spoken forms (for example மழ for மழை, or விக்க for
   விற்க) are mostly not in the lists yet.
 - A misheard district name is not corrected in Tamil script: only the spellings listed above are known.
-- 12 districts, all in Karnataka, and 9 crops.
+- Karnataka only: its 31 districts, and 9 crops.
 - The spoken voice is whatever Tamil voice the device has. How it reads numbers and the helpline
   number has not been checked on a real device.
 

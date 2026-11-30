@@ -41,10 +41,10 @@
 | `static/app.js` | Listens, sends text to the server, shows the reply, reads it aloud, draws judge mode. Holds no answers |
 | `static/check.js` | The listening check at `/check`: what the browser heard for five test sentences |
 | `krishi_voice/server.py` | Serves the pages, `/api/turn`, `/api/read`, `/api/ui`, `/api/health` and the test log `/log` |
-| `krishi_voice/dialogue.py` | The conversation: repeat-back, questions, misses, buttons, answers, and the steps of each decision |
+| `krishi_voice/dialogue.py` | The conversation: repeat-back, questions, misses, buttons, answers. For each turn: the ranking of the six services, the routing rule, the evidence, the conversation record and the steps of the decision |
 | `krishi_voice/router.py` | Reads one sentence against the word lists |
 | `krishi_voice/languages.py` | The four languages: code, own name, and the tag the browser's speech tools use |
-| `krishi_voice/catalogue.py` | The lists: 6 services, 12 districts, 9 crops, yes and no words, look-alike words, each with its names and words in all four languages |
+| `krishi_voice/catalogue.py` | The lists: 6 services, the 31 districts of Karnataka, 9 crops, yes and no words, look-alike words, each with its names and words in all four languages |
 | `krishi_voice/examples.py` | The test sentences of judge mode and the listening check, in all four languages, with what each must do |
 | `krishi_voice/strings.py` | Every spoken or shown line, in all four languages |
 | `krishi_voice/weather.py` | Fetches the Open-Meteo forecast, keeps it 30 minutes, summarises it |
@@ -84,13 +84,20 @@ the code: if a rule changes, its sentence sits beside it. `tests/test_explain.py
 the main paths, and `tests/test_examples.py` checks that the eleven sentences judge mode offers do
 what the list says, in each of the four languages.
 
-Three switches exist for testing, and each one writes itself into the steps and the log:
+The ranking, the routing rule and the evidence follow the same principle. `_rank()` scores all six
+services for the sentence, and `_route()` decides from that table and from nothing else, so the table on
+the panel is the one the decision was read from. Each fact an answer uses is noted, with its origin, at
+the line that uses it (`_fact()`, `_known()`). `tests/test_conversation.py` checks them, and
+[conversation_record.md](conversation_record.md) explains the three and gives the measured numbers.
+
+Four switches exist for testing, and each one writes itself into the steps and the log:
 
 | Sent with the turn | Effect |
 |---|---|
 | `simulated: true` | The turn is recorded as a stand-in for the microphone ("mic (simulated)") |
 | `forecast_down: true` | The forecast is treated as unreachable for this one turn |
 | `new_question: true` | A question the app was waiting on is dropped, so the sentence is read as a new question |
+| `alone: true` | The conversation record is emptied before a new question, so the sentence is read on its own. A reply to a question the app has just asked still counts |
 
 None of them changes a rule. They only choose which rule is exercised.
 

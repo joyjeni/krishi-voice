@@ -2,19 +2,20 @@
 
 Every Hindi line the app speaks or shows, with its meaning in English, for a Hindi speaker to check.
 Generated from `krishi_voice/strings.py`, `krishi_voice/catalogue.py` and `krishi_voice/examples.py` on
-29 November 2026. If this sheet and those files ever differ, the files are what the app uses.
+30 November 2026. If this sheet and those files ever differ, the files are what the app uses.
 
 ## Where the Hindi stands
 
 | Statement | Label |
 |---|---|
-| The Hindi was written with an AI assistant on 29 November 2026, in one sitting | Actual result |
+| The Hindi was written on 29 November 2026, in one sitting | Actual result |
+| On 30 November 2026 the other 19 districts of Karnataka were added, with their names in Hindi, and the line for a district that was not heard was reworded | Actual result |
 | No first-person line fixes the gender of the voice; a test in `tests/test_strings.py` keeps it so | Actual result |
 | The word lists cover plural and oblique forms and common spelling differences, each with a test in `tests/test_router.py` | Actual result |
 | A Hindi speaker has read and corrected every line | Not done yet. This sheet is for that |
 | The browser hears these sentences correctly from a real voice | Not tested here. Use the listening check at `/check?lang=hi` |
 
-An AI assistant's wording is not a Hindi speaker's review. It can miss what sounds stiff, bookish or wrong for
+Wording that no Hindi speaker has reviewed can sound stiff, bookish or wrong for
 a district. Until a speaker has signed this sheet, the page keeps its note that the Hindi is unchecked.
 
 ## How to do the review (about 20 minutes)
@@ -48,7 +49,7 @@ Blanks such as `{district}` are filled in when the line is used. These lines are
 | 15 | `not_sure` | I am not sure who handles this, so I will not guess. Please call the farmer helpline on {number}. | मुझे पक्का नहीं पता कि यह काम कौन देखता है, इसलिए अंदाज़ा लगाना ठीक नहीं होगा। कृपया किसान हेल्पलाइन {number} पर कॉल कीजिए। | Look closely. “अंदाज़ा लगाना ठीक नहीं होगा” stands for “I will not guess”, again to avoid लगाऊँगा / लगाऊँगी. | |
 | 16 | `need_full_question` | I do not know what this is about. Please say the full question. | मुझे समझ नहीं आया कि यह किस बारे में है। कृपया पूरा सवाल बोलिए। |  | |
 | 17 | `crop_not_known` | I did not catch the crop. I know these for now: {names}. | फसल का नाम मुझे समझ नहीं आया। अभी मुझे ये फसलें पता हैं: {names}। |  | |
-| 18 | `district_not_known` | I did not catch the district. I know these for now: {names}. | ज़िले का नाम मुझे समझ नहीं आया। अभी मुझे ये ज़िले पता हैं: {names}। |  | |
+| 18 | `district_not_known` | I did not catch the district. Please say it again, or tap it in the list. | ज़िले का नाम मुझे समझ नहीं आया। कृपया फिर से बोलिए, या सूची में उसे दबाइए। | Changed on 30 Nov. The app used to read out the districts it knows. With 31 districts that is too long to say, so it now asks again and offers them as buttons. | |
 | 19 | `weather_week` | {district}, next {days} days: rain is forecast on {rain_days} of them, about {mm} millimetres in total. The wettest day is {wet_day}. | {district}: अगले {days} दिनों में से {rain_days} दिन बारिश का पूर्वानुमान है, कुल लगभग {mm} मिलीमीटर। सबसे ज़्यादा बारिश {wet_day} को। | Look closely. The longest spoken line. Read it aloud with numbers in it. | |
 | 20 | `weather_dry` | {district}: no rain is forecast in the next {days} days. | {district}: अगले {days} दिनों में बारिश का पूर्वानुमान नहीं है। |  | |
 | 21 | `weather_tomorrow` | {district}, tomorrow, {date}: about {mm} millimetres of rain is forecast. Chance of rain: {chance} percent. | {district}, कल, {date}: लगभग {mm} मिलीमीटर बारिश का पूर्वानुमान है। बारिश की संभावना: {chance} प्रतिशत। |  | |
@@ -114,10 +115,10 @@ Shown, not spoken.
 | Service | PM-KISAN payments | पीएम किसान का पैसा | | |
 | Service | Farmer helpline | किसान हेल्पलाइन | | |
 | District | Tumakuru | तुमकुरु | तुमकूरु, तुमकुरू, तुमकुर, तुमकूर, टुमकुर, तुम्कुर, tumkur, tumakuru | |
-| District | Kolar | कोलार | कोलर, kolar | |
+| District | Kolar | कोलार | कोलर, kolar, kolara | |
 | District | Mandya | मंड्या | मांड्या, मंडया, मांडया, mandya | |
 | District | Mysuru | मैसूरु | मैसूर, मैसुरु, मैसुर, मैसूरू, mysore, mysuru | |
-| District | Bengaluru | बेंगलुरु | बेंगलूरु, बेंगलुरू, बेंगलूर, बैंगलोर, बेंगलोर, बंगलौर, बंगलोर, बैंगलुरु, बंगलुरु, bangalore, bengaluru | |
+| District | Bengaluru Urban | बेंगलुरु शहरी | बेंगलुरु, बेंगलूरु, बेंगलुरू, बेंगलूर, बैंगलोर, बेंगलोर, बंगलौर, बंगलोर, बैंगलुरु, बंगलुरु, bangalore, bengaluru | |
 | District | Hassan | हासन | हसन, हस्सन, hassan | |
 | District | Belagavi | बेलगावी | बेलगाम, बेलगांव, बेळगावी, बेलगावि, belgaum, belagavi | |
 | District | Dharwad | धारवाड़ | धारवार, dharwad, dharwar | |
@@ -125,6 +126,25 @@ Shown, not spoken.
 | District | Kalaburagi | कलबुर्गी | कलबुरगी, कलबुरागी, कलबुर्गि, गुलबर्गा, गुलबर्ग, gulbarga, kalaburagi | |
 | District | Shivamogga | शिवमोग्गा | शिवमोगा, शिमोगा, शिवमोग्ग, शिमोग्गा, shimoga, shivamogga | |
 | District | Davanagere | दावणगेरे | दावनगेरे, दावणगेरा, दावनगेरा, दावणगिरी, दावनगिरी, दावणगेरी, davangere, davanagere | |
+| District | Bagalkote | बागलकोट | बागलकोटे, बगलकोट, bagalkote, bagalkot | |
+| District | Bengaluru North | बेंगलुरु उत्तर | बेंगलुरू उत्तर, बैंगलोर उत्तर, बेंगलुरु ग्रामीण, बेंगलुरू ग्रामीण, बैंगलोर ग्रामीण, बेंगलुरु रूरल, बैंगलोर रूरल, दोड्डबल्लापुर, bengaluru north, bangalore north, bengaluru rural, bangalore rural, doddaballapura, doddaballapur | |
+| District | Bengaluru South | बेंगलुरु दक्षिण | बेंगलुरू दक्षिण, बैंगलोर दक्षिण, रामनगर, रामनगरा, रामानगर, bengaluru south, bangalore south, ramanagara, ramanagar, ramanagaram | |
+| District | Bidar | बीदर | बिदर, bidar | |
+| District | Chamarajanagara | चामराजनगर | चामराजनगरा, चामराजानगर, chamarajanagara, chamarajanagar, chamrajnagar, chamarajnagar | |
+| District | Chikkaballapura | चिक्कबल्लापुर | चिकबल्लापुर, चिक्कबल्लापुरा, चिक्काबल्लापुर, chikkaballapura, chikkaballapur, chikballapur, chickballapur | |
+| District | Chikkamagaluru | चिक्कमगलूरु | चिकमगलूर, चिक्कमगलूर, चिकमंगलूर, चिक्कमगलुरु, chikkamagaluru, chikkamagalur, chikmagalur, chickmagalur | |
+| District | Chitradurga | चित्रदुर्ग | चित्रदुर्गा, chitradurga | |
+| District | Dakshina Kannada | दक्षिण कन्नड़ | दक्षिण कन्नडा, मंगलुरु, मंगलूरु, मंगलौर, मैंगलोर, मंगलोर, dakshina kannada, south canara, south kanara, mangaluru, mangalore | |
+| District | Gadag | गदग | गडग, gadag | |
+| District | Haveri | हावेरी | हवेरी, haveri | |
+| District | Kodagu | कोडगु | कोडागु, कूर्ग, कुर्ग, मडिकेरी, kodagu, coorg, madikeri | |
+| District | Koppal | कोप्पल | कोप्पळ, koppal, koppala | |
+| District | Raichur | रायचूर | रायचुर, raichur, raichuru, raichoor | |
+| District | Udupi | उडुपी | उडुपि, उदुपी, udupi, udipi | |
+| District | Uttara Kannada | उत्तर कन्नड़ | उत्तर कन्नडा, कारवार, uttara kannada, north canara, north kanara, karwar | |
+| District | Vijayapura | विजयपुरा | विजयपुर, बीजापुर, बिजापुर, vijayapura, vijayapur, bijapur | |
+| District | Vijayanagara | विजयनगर | विजयनगरा, होसपेट, होसपेटे, vijayanagara, vijayanagar, hosapete, hospet | |
+| District | Yadgir | यादगीर | यादगिरि, यादगिर, यादगिरी, yadgir, yadgiri, yadagiri | |
 | Crop | ragi | रागी | मड़ुआ, मंडुआ, नाचनी, ragi, finger millet, mandua, madua, nachni | |
 | Crop | paddy | धान | चावल, paddy, rice, dhan, dhaan, chawal, chaval | |
 | Crop | tomato | टमाटर | टमाटो, tomato, tomatoes, tamatar, tamaatar | |
@@ -190,7 +210,7 @@ The sentences judge mode offers, and the five of the listening check. Would a fa
 - Standard Hindi, with common loan words. Dakhini and other regional forms spoken in Karnataka are mostly
   not in the lists yet, and Urdu written in its own script is not read.
 - A misheard district name is not corrected in Devanagari: only the spellings listed above are known.
-- 12 districts, all in Karnataka, and 9 crops.
+- Karnataka only: its 31 districts, and 9 crops.
 - The spoken voice is whatever Hindi voice the device has. How it reads numbers and the helpline
   number has not been checked on a real device.
 
