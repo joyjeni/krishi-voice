@@ -396,7 +396,8 @@
                       backed: "weak match backed by the last question", safety: "safety rule",
                       tap: "chosen by a tap", yes: "chosen by the farmer's yes", picked: "chosen by the farmer",
                       tie: "two services tie, so the app asked which", weak: "weak hint, so the app asked first",
-                      no_topic: "a follow-up with nothing to carry over", short: "too short to route",
+                      no_topic: "a follow-up with nothing it can be carried over to", short: "too short to route",
+                      no_source: "no checked source for this crop question",
                       none: "nothing fits" };
 
   // All six services for the sentence, best first: points from its words, points from the conversation.
