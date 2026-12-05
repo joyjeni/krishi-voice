@@ -10,13 +10,13 @@ Build for Bharat). It extends the Round 1 idea. This is a prototype of one core 
 <p>
   <img src="assets/1_start.png" width="190" alt="The page as it opens, in Kannada: the four language buttons, one large round microphone button, a box that shows what was heard, and the list of services the farmer can ask about">
   <img src="assets/2_answer_hindi.png" width="190" alt="A rain question for Tumakuru asked and answered in Hindi, with the source and the time under the answer">
-  <img src="assets/3_repeat_back_tamil.png" width="190" alt="In Tamil, the app repeats a sentence it was not sure of and asks yes or no">
+  <img src="assets/3_said_back_tamil.png" width="190" alt="In Tamil, the app says back the question as it understood it and asks yes or no, before it answers">
   <img src="assets/4_buttons.png" width="190" alt="After two misses, in Kannada: four large buttons and the farmer helpline number">
 </p>
 
 From left to right: the page as it opens, in Kannada; a rain question asked and answered in Hindi, with its
-source and time; a sentence the app was not sure of, repeated back in Tamil for a yes or a no; and what comes
-up when voice fails twice. These pictures are made by `tests/readme_shots.py`. The page, the server and the
+source and time; a spoken question said back in Tamil as the app understood it, for a yes or a no, before any
+answer; and what comes up when voice fails twice. These pictures are made by `tests/readme_shots.py`. The page, the server and the
 forecast are real (the forecast is the reply Open-Meteo gave for Tumakuru on 27 November 2026). The
 microphone is a stand-in.
 
@@ -50,6 +50,11 @@ Choose a language at the top. Press the round button and say one of these, or ty
 | ಕೋಲಾರದಲ್ಲಿ ಇಂದು ಟೊಮೆಟೊ ಬೆಲೆ ಎಷ್ಟು?<br>आज कोलार में टमाटर का भाव क्या है?<br>இன்று கோலாரில் தக்காளி விலை என்ன?<br>What is the tomato price in Kolar today? | "No price file is loaded, so I will not guess a price", and the helpline |
 | ರಾಗಿ ಹೇಗೆ ಬೆಳೆಯುವುದು?<br>रागी की खेती कैसे करें?<br>ராகி எப்படி பயிரிடுவது?<br>How to cultivate ragi? | "I cannot answer this question about ragi. I have no checked source for it, and I do not guess farming advice", and the helpline number. The app has no crop guide |
 | (press the button and stay silent, twice) | Four large buttons and the farmer helpline number |
+
+Asked by voice, each of these is first said back as the app understood it: "I understood this: you want the
+rain forecast for Tumakuru district for the coming days. Is that right?" The answer comes after a yes
+(ಹೌದು ಸರಿ, हाँ, ஆம், or a tap on Yes). After a no, the app drops what it took from the question and asks again.
+Typed into the box, they are answered at once.
 
 The walkthrough for judges is in [docs/judges_walkthrough.md](docs/judges_walkthrough.md).
 
@@ -92,7 +97,8 @@ Open **http://localhost:8000/?judge=1**, or press "How it decided" at the foot o
 For every turn the panel shows:
 
 - how it arrived (microphone, typed, a tap, or silence) and the browser's confidence, on a scale with
-  the two limits the rules use (below 0.50: say it again; below 0.80: repeat it back)
+  the limit the rules use (below 0.50: say it again). Whatever the confidence, a spoken question is said
+  back before it is answered
 - **the ranking**: all six services, best first, each with its points from the words of the sentence and
   its points from the conversation
 - **the routing rule** that was used (clear match, carried over, backed by the conversation, safety
@@ -114,10 +120,11 @@ same steps for the whole conversation.
 
 Judge mode also has test tools, each marked in the steps and in the log when used:
 
-- **Try a sentence**: eleven sentences, one tap each, in the page's language, covering the core flow and the
-  failure cases
+- **Try a sentence**: thirteen sentences, one tap each, in the page's language, covering the core flow and
+  the failure cases
 - **Stand in for the microphone**: send a sentence as if it had been heard with confidence 0.95, 0.70,
-  0.30 or none, or send a silence, to see the repeat-back and "say it again" rules without a noisy room
+  0.30 or none, or send a silence, to see the "I understood this" check and the "say it again" rule
+  without a noisy room
 - **Treat the forecast service as unreachable**: shows the network failure answer without pulling a cable
 - **Read each sentence on its own**: empties the conversation record before every new question, to show
   what a follow-up such as "And tomorrow?" gets without it
@@ -168,12 +175,12 @@ or any other voice keyboard is the way to ask by voice instead of typing.
   Flow is in this repository, and the app needs no Flow key.
 - Flow's language list has Kannada, Hindi, Hinglish and Tamil. Choose the language in Flow yourself:
   it does not pick Tamil or Hinglish on its own.
-- Hinglish, which is Hindi written in Latin letters, is read across all six services and nine crops:
+- Hinglish, which is Hindi written in Latin letters, is read across all six services and the crops:
   "Tumakuru mein is hafte barish hogi kya", "meri ragi ke patte peele pad rahe hain", "aaj Kolar mein tamatar
   ka bhav kya hai". The safety rules hold there too: "kaun si dawa chhidkun" gets the refusal line.
 - If the browser cannot listen at all, the page says so and points to the box and a voice keyboard such
   as Wispr Flow.
-- Text from the box is not repeated back, because the speaker has already seen it there.
+- Text from the box is not said back before the answer, because the speaker has already seen it there.
 - Not done yet: no sentence has been dictated into this prototype with Flow. The Hinglish sentences are
   tested as text. Flow also has a speech API for apps, which Wispr gives by exclusive access; the
   prototype does not call it. With access it could be a second listener beside the browser's.
@@ -188,8 +195,19 @@ letters), and `krishi_voice/dialogue.py` applies a short list of rules:
   from the conversation (the question before it)
 - a clear match (2 points or more, alone at the top) is answered from its source, and the source and time
   are shown and spoken
-- two services that fit equally well: the app asks which one. The conversation never breaks a tie
+- **a question that came by voice is said back first**, as the app understood it: the service, and the
+  district, the crop and the day when the answer uses them. It is answered only after a yes. A no drops
+  the district and the crop the app took from it. The browser's confidence does not decide this: in the
+  voice tests a wrong word came with a confidence as high as 0.79
+- **one word is never answered straight away**: "rain" alone gets "Is this about Weather and rain?"
+- two services that fit equally well, or two that each have a clear word ("I have to spray; will it rain
+  tomorrow?"): the app asks which one. The conversation never breaks a tie
 - a weak match: the app asks "Is this about X?"
+- **a topic none of the six services covers** (fertilizer, seed and sowing, farm animals, loans and
+  subsidies, relief for crop loss, irrigation, machines, soil tests, other schemes): "I cannot answer
+  questions about fertilizer and nutrients. I have no checked source for it, and I do not guess", and the
+  helpline number. A cow with a disease is not sent to the plant pest line, and the price of urea is not
+  sent to the mandi price
 - a follow-up holds nothing but a place, a crop, a day or a follow-up phrase, joined by small words ("And
   in Mandya?", "How about tomorrow?"). Only then is the last question carried over, and only to a service
   that can use what the follow-up adds. A forecast has a place and a day. A price has a crop and a place.
@@ -246,7 +264,12 @@ Each line carries one of three labels: **Actual result**, **Prototype assumption
 
 | Statement | Label |
 |---|---|
-| 421 automated tests pass (`python -m pytest -q`), run on 30 November 2026 with Python 3.13 | Actual result |
+| 1,952 automated tests pass (`python -m pytest -q`), run on 5 December 2026 with Python 3.13. 1,393 of them are the spoken questions of the Karnataka set, one test each | Actual result |
+| A Karnataka-wide set of 1,393 spoken questions in Kannada: all 31 districts, all 55 crops, every service, topics the app does not cover, single words, everyday and north Karnataka speech, and 142 sentences and names as Chrome's speech recognition wrote them. No question was answered before the app had said it back, and the app never said back a different question from the one asked. Where a service covers the question and the words are in the lists, it said back the right question (service, district, crop, day) every time. See [docs/karnataka_test.md](docs/karnataka_test.md) (`tests/karnataka_set.py`, `tests/test_karnataka.py`) | Actual result, with the sentences sent as microphone input, not spoken. The sentences and the word lists were written by the same hand, so the set shows that the rules hold, not how well a farmer is understood. The Kannada has not been checked by a Kannada speaker |
+| What the voice test of 5 December 2026 changed. A district's name said alone was heard right 13 times in 31, and with ಜಿಲ್ಲೆ ("district") after it 30 times in 31: the app now asks for "Kolar district". ಹೌದು and ಇಲ್ಲ said alone were heard right 2 times in 4, while the two-word replies (ಹೌದು ಸರಿ, ಇಲ್ಲ ತಪ್ಪು and four others) were read correctly as a yes or a no 12 times in 12: the Kannada prompts now ask for the two words. A district cut short in hearing (ಕೋಲಾ for ಕೋಲಾರ) is taken as the nearest name and said back (`docs/karnataka_test.md`) | Actual result, with synthetic speech from one voice, one clip of each, in Chrome on a Mac |
+| 36 Kannada questions, 35 of them written from real Kisan Call Centre calls (data.gov.in). Typed, all 36 get the right result: 28 are answered by the right service, and 8 that nothing covers get a plain "I cannot answer". As submitted for Round 2 it was 30 right, with 2 that went to a wrong service (`tests/test_kannada_kcc.py`, `docs/kannada_voice_test.md`) | Actual result, tested as text. The Kannada wording has not been checked by a Kannada speaker |
+| The same 36 questions as Kannada voice clips, as Chrome's Kannada speech recognition wrote them on 4 December 2026, read with today's rules. Of the 28 a service covers: 24 are said back correctly and answered after a yes, 3 price questions that name no district get "Which district are you in?", and 1 gets "Which crop?" because the crop was misheard. The 8 that nothing covers are not answered. None is said back wrongly. With the code and the listening as submitted for Round 2: 23 right, 2 asked first, 9 not understood and 2 that went to a wrong service; 7 of the 36 sentences were cut short at a pause (`docs/kannada_voice_test.md`, `tests/test_karnataka.py`) | Actual result. The hearing is that of 4 December 2026, with synthetic speech from one voice; the rules applied to it are today's |
+| A pause in the middle of a sentence does not end listening. The page waits 2.5 seconds with nothing new, or for a second press of the button, and sends all it heard as one sentence (`tests/ui_check.py`) | Actual result with the stand-in microphone, and in the voice test above, where no sentence was cut and the answer came about 3.5 seconds after the last word. After a pause, more than 2.5 seconds said in one breath can still be cut. Not tried on a phone |
 | 30 questions the app has no checked source for (how to grow, sow, water or store a crop, a loan, a soil test), in four languages, each asked in 6 situations: none of the 180 turns gets a service answer. "How to cultivate ragi?" used to be answered with the last forecast (`tests/test_no_source.py`) | Actual result, tested as text |
 | A follow-up is carried over only to a service that can use it. A crop after a rain question, or "tomorrow" after a price question, gets "Please say the full question" and not the last answer again. Follow-ups joined in other common ways ("How about Mandya?", ಮಂಡ್ಯದಲ್ಲಿ ಹೇಗಿದೆ?, कल कैसा रहेगा?, நாளை எப்படி?) are still carried over (`tests/test_no_source.py`) | Actual result, tested as text |
 | Every name of all 31 districts, in Kannada, Hindi, Tamil and Latin letters, is read as that district and no other (`tests/test_router.py`) | Actual result, tested as text |
@@ -257,15 +280,15 @@ Each line carries one of three labels: **Actual result**, **Prototype assumption
 | The app also starts and answers on Python 3.11 and 3.12 (a start-and-answer check, not the full tests) | Actual result |
 | On Python 3.14, in a GitHub codespace on 30 November 2026, the app started and answered, and `tests/record_check.py` gave the same numbers | Actual result. The pytest tests were not run there: pytest is not installed in that codespace |
 | The app runs on Python 3.9 and 3.10 | Prototype assumption. The code keeps to the grammar of 3.9 (checked), but was not run on 3.9 or 3.10 |
-| 76 of 76 page checks pass in headless Chromium (`python tests/ui_check.py`), in all four languages, with a stand-in microphone and loudspeaker | Actual result |
-| The judge-mode list of eleven sentences does what it says in each of the four languages (`tests/test_examples.py`) | Actual result |
+| 85 of 85 page checks pass in headless Chromium (`python tests/ui_check.py`), in all four languages, with a stand-in microphone and loudspeaker | Actual result |
+| The judge-mode list of thirteen sentences does what it says in each of the four languages (`tests/test_examples.py`) | Actual result |
 | A real Open-Meteo reply for Tumakuru, recorded on 27 November 2026, is read correctly | Actual result |
-| The live forecast is fetched and read on a machine that can reach Open-Meteo | Actual result. In a GitHub codespace on 30 November 2026, with the code as it is here, rain questions were answered from live forecasts for Kolar (on the page in Chrome, with the follow-up "And tomorrow?"), Udupi and Bengaluru North. If the fetch fails, the app says so, and judge mode gives the reason |
+| The live forecast is fetched and read on a machine that can reach Open-Meteo | Actual result. In a GitHub codespace on the morning of 30 November 2026, rain questions were answered from live forecasts for Kolar (on the page in Chrome, with the follow-up "And tomorrow?"), Udupi and Bengaluru North. The weather code has not changed since; the conversation rules and the page's listening have. If the fetch fails, the app says so, and judge mode gives the reason |
 | Just after midnight in India the forecast service's list still starts with yesterday, so "tomorrow" was a day early. The days are now read by their dates (`tests/test_weather.py`) | Actual result. Seen on the live page at 00:05 on 30 November 2026, then fixed |
 | A second question typed or dictated into the box replaces the first instead of being added to it (`tests/ui_check.py`) | Actual result. Seen on the live page on 30 November 2026, then fixed. Not yet tried with a voice keyboard |
-| `docker compose up --build` built the image on the real `python:3.12-slim` base and started the app, in a GitHub codespace on 30 November 2026, with the code as it is here: the main screen answered on port 8000 and a rain question for Bengaluru North was answered from a live forecast | Actual result |
-| The browser hears Kannada, Hindi, Tamil and English well enough for these sentences | Prototype assumption. Not yet tested on a real device. `/check` is the test |
-| The device has a voice for the language, to read answers aloud | Prototype assumption. If not, the app shows the text in the language and reads in English |
+| `docker compose up --build` built the image on the real `python:3.12-slim` base and started the app, in a GitHub codespace on the morning of 30 November 2026: the main screen answered on port 8000 and a rain question for Bengaluru North was answered from a live forecast | Actual result for the code of that morning. The Docker files have not changed since, but the build has not been run again with the later changes to the conversation rules and the page |
+| The browser hears Hindi, Tamil and English well enough for these sentences, and hears Kannada spoken by a person through a microphone | Prototype assumption. Only Kannada has been tested, and only with synthetic speech (the two lines on the Kannada voice test above). `/check` is the test with a person |
+| The device has a voice for the language, to read answers aloud | Prototype assumption. If not, the app shows the text in the language and reads in English. On the Mac used for the voice test, Chrome lists a voice for each of the four languages; the spoken answers were not listened to in that test |
 | The Kannada wording is natural and correct | Prototype assumption. Read again line by line on 29 November 2026; not yet checked by a Kannada speaker |
 | The Hindi and Tamil wording, and the Hindi and Tamil word lists, are natural and complete | Prototype assumption. Written on 29 November 2026; not yet checked by a speaker of either language |
 | Farmers reach the right service on the first try | Future pilot target. No farmer has used this |
@@ -298,19 +321,34 @@ real recorded reply.
     data/prices.csv               the owner's price file (header only)
     tests/                        automated tests, the page check, the record check and the screenshot script
     docs/                         run it, architecture, the conversation record, demo script, judges'
-                                  walkthrough, three review sheets
+                                  walkthrough, three review sheets, the Kannada voice test, the Karnataka
+                                  test, open data sources
     prompts/                      the Round 1 build prompt this prototype follows
     Dockerfile, docker-compose.yml, .env.example
 
 ## Limits you should know
 
-- Karnataka only: its 31 districts, and 9 crops. Towns, taluks and other crops are not recognised yet. A
-  forecast is for the district's headquarters town.
+- Karnataka only: its 31 districts, and 55 crops. Towns and taluks are not recognised yet: the app asks
+  for the district. A forecast is for the district's headquarters town.
+- A spoken question takes one more turn than before: the app says it back and waits for a yes. This is
+  slower, and it is the price of not answering a misheard question. If the yes itself is not heard, the
+  app asks again; the Yes and No buttons on the screen always work.
+- Mandi prices, and schemes other than PM-KISAN and crop insurance, have no open source the app can read
+  today. [docs/data_sources.md](docs/data_sources.md) lists what was checked and what each would need.
 - There is no crop guide. The app cannot say how to grow, sow, feed, water or store a crop. It says that it
   cannot answer, and gives the helpline.
-- A sentence is routed by its words. A question that uses a service's word for something else, such as "How
-  much rain does ragi need?", is still taken as a forecast question. The card names the service, the source
-  and the time, so the farmer can see what was answered.
+- A sentence is routed by its words. A question that uses a service's word for something else can still be
+  taken for that service. One form is caught: "How much rain does ragi need?" (a crop, "how much", a weather
+  word, "need" and nothing else) is read as a question about the crop. The card names the service, the
+  source and the time, so the farmer can see what was answered.
+- The round button keeps listening through pauses, so that a pause does not cut the farmer off. It sends the
+  sentence 2.5 seconds after the browser last wrote something down, which in the voice test was about 3.5
+  seconds after the last word. A second press sends at once. The browser writes words down only at a pause,
+  so after a pause, more than 2.5 seconds said in one breath can still be cut. In a noisy room the browser
+  may keep hearing other voices; then the second press, or a limit of 20 seconds, ends listening. Not tested
+  with real noise.
+- The listening check (`/check`) still listens the old way, one sentence up to the first pause, so the
+  confidence it shows is somewhat higher than the main page gets.
 - A follow-up is recognised by a short list of joining words. One that is worded with a word outside the
   list gets "Please say the full question" or the helpline. It does not get the last answer again.
 - The conversation record holds a district, a crop and the last service. It is not a memory of the farmer:
