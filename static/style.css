@@ -281,3 +281,12 @@ body.check .lede a, .check-foot a { color: var(--blue); }
 .check-report { width: 100%; min-height: 12rem; margin-top: 0.6rem; padding: 0.7rem 0.8rem; background: var(--card);
   border: 2px solid var(--line); border-radius: 12px; font-size: 0.85rem; line-height: 1.5; }
 .check-foot { margin-top: 1.4rem; font-size: 0.9rem; color: var(--slate); }
+
+/* The mandi reports behind a price answer, as the source lists them. */
+.card .rows { margin-top: 0.8rem; overflow-x: auto; }
+.card .rows table { border-collapse: collapse; width: 100%; font-size: 0.95rem; }
+.card .rows caption { caption-side: bottom; text-align: left; padding-top: 0.4rem; color: var(--slate); font-size: 0.85rem; }
+.card .rows th, .card .rows td { padding: 0.35rem 0.6rem 0.35rem 0; text-align: left; border-bottom: 1px solid var(--line); }
+.card .rows th { font-weight: 600; color: var(--slate); }
+.card .rows td.num, .card .rows th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.flow-hint { margin: 0.5rem 0 0; color: var(--slate); font-size: 0.9rem; }

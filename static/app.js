@@ -75,6 +75,7 @@
     $("title").textContent = t("title");
     $("tagline").textContent = t("tagline");
     $("box-label").textContent = t("box_label");
+    $("flow-hint").textContent = t(app.flowEars ? "flow_ears" : "flow_hint");
     $("send").textContent = t("send");
     $("replay-label").textContent = t("play_again");
     $("restart").textContent = t("start_over");
@@ -88,7 +89,8 @@
   function paintMic() {
     var mic = $("mic");
     mic.dataset.state = app.micState;
-    if (!Recognition) {
+    mic.disabled = false;
+    if (!Recognition && !flowReady()) {
       mic.disabled = true;
       $("mic-label").textContent = t("mic_idle");
       notice("mic_missing");
@@ -113,6 +115,7 @@
     if (app.busy) { return; }
     app.busy = true;
     app.boxAtSend = $("heard").value;                    // see show(): has the farmer typed on since?
+    if (body.kind === "utterance") { app.dictationMode = body.heard_by === "dictation"; }
     setMic("thinking");
     body.session_id = app.session;
     if (app.judge && $("judge-down").checked) { body.forecast_down = true; }
@@ -128,8 +131,13 @@
         show(reply);
         paintJudge();
         if (body.kind !== "start") {
-          if (app.judge && $("judge-quiet").checked) { hush(); } else { speak(reply.say); }
+          if (app.judge && $("judge-quiet").checked) { hush(); }
+          else { speak(reply.say, replyExpected(reply, body) ? function () { listenForReply(reply); } : null); }
           reveal($("talk"));
+        }
+        if (body.heard_by === "dictation") {             // a voice keyboard is in use: keep the cursor where it types
+          $("heard").focus();
+          selectBox();
         }
       })
       .catch(function () { notice("server_down"); })
@@ -144,9 +152,14 @@
   }
 
   // Send a sentence that was typed, dictated, or tapped in the judge-mode list.
+  // Words a voice keyboard put in the box are spoken words: they go as the microphone's do, so the app says
+  // the question back before it answers.
   function sendText(text, fromList) {
     var body = { kind: "utterance", source: "typed", text: text };
     var as = app.judge ? sendAs() : "typed";
+    if (app.dictated && !fromList) { body.source = "mic"; body.confidence = null; body.heard_by = "dictation"; }
+    app.dictated = false;
+    clearTimeout(app.dictTimer);
     if (as !== "typed") {                              // a stand-in for the microphone
       body.source = "mic";
       body.simulated = true;
@@ -190,6 +203,7 @@
       $("card-service").textContent = pick(card.service);
       $("card-heard").textContent = said ? t("you_said") + ": " + said : "";
       $("card-answer").textContent = pick(card.answer);
+      paintRows(card.rows);
       $("card-source").textContent = pick(card.source);
     }
     $("message").textContent = pick(reply.message);
@@ -246,7 +260,30 @@
     speaking(false);
   }
 
-  function speak(say) {
+  // The mandi reports behind a price answer, in the source's own words.
+  function paintRows(rows) {
+    var holder = $("card-rows");
+    holder.textContent = "";
+    holder.hidden = !(rows && rows.length);
+    if (holder.hidden) { return; }
+    var table = el("table"), head = el("tr");
+    table.appendChild(el("caption", t("rows_unit")));
+    ["rows_market", "rows_variety", "rows_low", "rows_high", "rows_usual"].forEach(function (key, i) {
+      head.appendChild(el("th", t(key), i > 1 ? "num" : ""));
+    });
+    table.appendChild(head);
+    rows.forEach(function (r) {
+      var line = el("tr");
+      var kind = r.variety && r.variety !== r.commodity ? r.commodity + ", " + r.variety : r.commodity;
+      [r.market, kind, r.low, r.high, r.modal].forEach(function (cell, i) {
+        line.appendChild(el("td", cell, i > 1 ? "num" : ""));
+      });
+      table.appendChild(line);
+    });
+    holder.appendChild(table);
+  }
+
+  function speak(say, then) {
     if (!say) { return; }
     if (!synth || typeof SpeechSynthesisUtterance === "undefined") { notice("no_voice"); return; }
     hush();
@@ -265,7 +302,8 @@
     if (voice) { u.voice = voice; }
     u.rate = 0.95;
     u.onstart = function () { speaking(true); };
-    u.onend = u.onerror = function () { speaking(false); };
+    u.onerror = function () { speaking(false); };
+    u.onend = function () { speaking(false); if (then) { then(); } };
     synth.speak(u);
   }
 
@@ -274,6 +312,7 @@
     clearTimeout(app.timer);
     clearTimeout(app.cap);
     if (app.recog) { app.sent = true; try { app.recog.abort(); } catch (e) { /* already stopped */ } app.recog = null; }
+    if (app.rec) { app.rec.over = true; if (app.rec.close) { app.rec.close(); } app.rec = null; }
     app.done = null;
     if (app.micState === "listening") { setMic("idle"); }
   }
@@ -290,6 +329,7 @@
      the last pause, not from the last word. After a pause, a stretch of more than PAUSE_MS said in one breath
      can still be cut. A check of the microphone's own sound level would close this; it is not built yet. */
   function listen() {
+    if (flowReady()) { return listenWithFlow(); }
     if (!Recognition || app.busy) { return; }
     if (app.recog) { if (app.done) { app.done(); } return; }   // a second press: "I have finished"
     hush();                                              // do not let the app hear itself
@@ -299,7 +339,9 @@
     app.sent = false;
     r.lang = SPEECH[app.lang];
     r.interimResults = true;
-    r.continuous = true;
+    // A reply to the app's own question is a word or two: let the browser end at the first pause. In the voice
+    // test of 5 December that was as accurate for short replies and came back in 2 to 3 seconds, not 5 to 13.
+    r.continuous = !(app.last && (app.last.state === "CONFIRM" || app.last.state === "ASK"));
     r.maxAlternatives = 1;
     var heard = { text: "", confidence: null };          // all that was heard so far
     var stopping = false;
@@ -371,6 +413,179 @@
     try { r.start(); } catch (e) { finish(null); notice("mic_missing"); }
   }
 
+  // ---------------------------------------------------------------- the reply to the app's own question
+  // After the app has asked a question aloud, it listens for the reply by itself, once. The farmer does not
+  // have to find the button again. If nothing is heard, it does not start again on its own: the round button
+  // and the Yes and No buttons are still there.
+  function replyExpected(reply, body) {
+    return (reply.state === "CONFIRM" || reply.state === "ASK") && body.kind === "utterance"
+      && body.source === "mic" && !body.simulated && body.heard_by !== "dictation";
+  }
+  function listenForReply(reply) {
+    if (app.last !== reply || app.busy || app.recog || app.rec || app.micState !== "idle") { return; }
+    listen();
+  }
+
+  // ---------------------------------------------------------------- listening through Wispr Flow
+  // When the server holds a Wispr Flow API key, the round button records the farmer and the server sends the
+  // sound to Flow, with the names the farmer is likely to say (see krishi_voice/flow.py). The page itself
+  // hears when the farmer has stopped, from the microphone's own sound level, so no words are cut at a pause.
+  var FLOW_RATE = 16000;                      // Flow takes 16 kHz sound
+  var FLOW_END_MS = 1200;                     // a voice, then this long without one: the farmer has finished
+  var FLOW_REPLY_END_MS = 800;                // the same, for a short reply to the app's own question
+  var FLOW_VOICE = 0.012;                     // sound level (0 to 1) that counts as a voice in a quiet room
+  var FLOW_ROOM = 0.02;                       // the loudest the room itself is taken to be
+  var AudioCtx = window.AudioContext || window.webkitAudioContext;
+
+  function flowReady() {
+    return !!(app.flowEars && AudioCtx && navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+  }
+
+  function resample(samples, from, to) {
+    if (from === to) { return samples; }
+    var out = new Float32Array(Math.floor(samples.length * to / from));
+    for (var i = 0; i < out.length; i++) {
+      var at = i * from / to, low = Math.floor(at), high = Math.min(low + 1, samples.length - 1);
+      out[i] = samples[low] + (samples[high] - samples[low]) * (at - low);
+    }
+    return out;
+  }
+
+  // 16 kHz, 16-bit, one channel WAV, as base64.
+  function wavBase64(chunks, rate) {
+    var length = 0, at = 0, i;
+    chunks.forEach(function (c) { length += c.length; });
+    var all = new Float32Array(length);
+    chunks.forEach(function (c) { all.set(c, at); at += c.length; });
+    var samples = resample(all, rate, FLOW_RATE);
+    var view = new DataView(new ArrayBuffer(44 + samples.length * 2));
+    function word(offset, text) { for (var k = 0; k < text.length; k++) { view.setUint8(offset + k, text.charCodeAt(k)); } }
+    word(0, "RIFF"); view.setUint32(4, 36 + samples.length * 2, true); word(8, "WAVE"); word(12, "fmt ");
+    view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 1, true);
+    view.setUint32(24, FLOW_RATE, true); view.setUint32(28, FLOW_RATE * 2, true);
+    view.setUint16(32, 2, true); view.setUint16(34, 16, true); word(36, "data");
+    view.setUint32(40, samples.length * 2, true);
+    for (i = 0; i < samples.length; i++) {
+      var x = Math.max(-1, Math.min(1, samples[i]));
+      view.setInt16(44 + i * 2, x < 0 ? x * 0x8000 : x * 0x7FFF, true);
+    }
+    var bytes = new Uint8Array(view.buffer), text = "";
+    for (i = 0; i < bytes.length; i += 0x8000) { text += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000)); }
+    return window.btoa(text);
+  }
+
+  function listenWithFlow() {
+    if (app.busy) { return; }
+    if (app.rec) { if (app.done) { app.done(); } return; }     // a second press: "I have finished"
+    hush();                                              // do not let the app hear itself
+    if (app.notice !== "no_own_voice") { notice(null); }
+    var asked = app.last && (app.last.state === "CONFIRM" || app.last.state === "ASK");
+    var rec = { chunks: [], spoke: false, first: 0, quiet: 0, floor: null, over: false, began: Date.now(), rate: FLOW_RATE };
+    app.rec = rec;
+    setMic("listening");
+
+    function finish(voice) {
+      if (rec.over) { return; }
+      rec.over = true;
+      if (rec.close) { rec.close(); }
+      app.rec = null;
+      app.done = null;
+      if (voice === null) { setMic("idle"); return; }      // given up before any voice
+      if (!voice) { setMic("idle"); turn({ kind: "silence" }); return; }
+      app.busy = true;
+      setMic("thinking");
+      var said = app.last ? pick(app.last.message) || "" : "";
+      var sound = wavBase64(rec.chunks.slice(Math.max(0, rec.first - 3)), rec.rate);
+      fetch("/api/listen", { method: "POST", headers: { "Content-Type": "application/json" },
+                             body: JSON.stringify({ audio: sound, lang: app.lang, session_id: app.session,
+                                                    asked: asked ? said : "" }) })
+        .then(function (r) { if (!r.ok) { throw new Error("status " + r.status); } return r.json(); })
+        .then(function (heard) {
+          app.busy = false;
+          if (!heard.ok) {
+            if (heard.reason !== "busy") { app.flowEars = false; paintLabels(); }   // fall back to the browser
+            setMic("idle");
+            notice("flow_down");
+            return;
+          }
+          app.flowHeard = heard;
+          if (!heard.text) { turn({ kind: "silence" }); return; }
+          $("heard").value = heard.text;
+          turn({ kind: "utterance", source: "mic", text: heard.text, confidence: null, heard_by: "flow_api" });
+        })
+        .catch(function () { app.busy = false; setMic("idle"); notice("server_down"); });
+    }
+    app.done = function () { finish(rec.spoke ? true : null); };
+
+    navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true } })
+      .then(function (stream) {
+        var ctx;
+        try { ctx = new AudioCtx({ sampleRate: FLOW_RATE }); } catch (e) { ctx = new AudioCtx(); }
+        var source = ctx.createMediaStreamSource(stream);
+        var node = ctx.createScriptProcessor(2048, 1, 1);
+        rec.rate = ctx.sampleRate;
+        rec.close = function () {
+          node.onaudioprocess = null;
+          try { source.disconnect(); node.disconnect(); } catch (e) { /* already apart */ }
+          stream.getTracks().forEach(function (track) { track.stop(); });
+          try { ctx.close(); } catch (e) { /* already closed */ }
+        };
+        if (rec.over) { rec.close(); return; }
+        if (ctx.state === "suspended" && ctx.resume) { ctx.resume(); }
+        node.onaudioprocess = function (event) {
+          if (rec.over) { return; }
+          var data = event.inputBuffer.getChannelData(0), sum = 0, now = Date.now();
+          for (var i = 0; i < data.length; i++) { sum += data[i] * data[i]; }
+          var level = Math.sqrt(sum / data.length);
+          rec.chunks.push(new Float32Array(data));
+          // The quietest recent moment is the room. A voice is well above the room.
+          rec.floor = rec.floor === null ? level : Math.min(level, rec.floor * 1.03 + 0.00005);
+          // The room is never taken to be louder than FLOW_ROOM, so a farmer who starts speaking at once,
+          // before any quiet moment was heard, is still heard as a voice.
+          if (level > Math.max(FLOW_VOICE, Math.min(rec.floor, FLOW_ROOM) * 4)) {
+            if (!rec.spoke) { rec.spoke = true; rec.first = rec.chunks.length - 1; }
+            rec.quiet = 0;
+          } else if (rec.spoke && !rec.quiet) {
+            rec.quiet = now;
+          }
+          if (rec.spoke && rec.quiet && now - rec.quiet >= (asked ? FLOW_REPLY_END_MS : FLOW_END_MS)) { finish(true); }
+          else if (!rec.spoke && now - rec.began >= SILENCE_MS) { finish(false); }
+          else if (now - rec.began >= MAX_LISTEN_MS) { finish(rec.spoke); }
+        };
+        source.connect(node);
+        node.connect(ctx.destination);
+      })
+      .catch(function () { finish(null); notice("mic_blocked"); });
+  }
+
+  // ---------------------------------------------------------------- words from a voice keyboard (Wispr Flow)
+  // The Wispr Flow app types what was said into whichever box holds the cursor: on a computer as one paste,
+  // on a phone as its keyboard. Words that arrive many at once were not typed by hand. They are sent on their
+  // own after a short rest, with no button to find, and they go as spoken words.
+  var DICTATED_CHARS = 8;                     // this many characters in one step did not come from single keys
+  var DICTATION_REST_MS = 1300;               // nothing more for this long: the dictation is over
+  function sendDictated() {
+    var text = $("heard").value.trim();
+    if (!text || app.busy || !app.dictated) { return; }
+    sendText(text, false);
+  }
+  $("heard").addEventListener("compositionend", function () { app.composed = 0; });
+  $("heard").addEventListener("input", function (event) {
+    var kind = event.inputType || "", data = event.data || "", step = data.length;
+    if (kind === "insertCompositionText") { step = data.length - (app.composed || 0); app.composed = data.length; }
+    // A reply to the app's question is short ("Yes", "Kolar"). Once the question itself was dictated, any
+    // reply that arrives as more than one character in a step is taken as dictated too.
+    var replying = app.dictationMode && app.last && (app.last.state === "CONFIRM" || app.last.state === "ASK");
+    var burst = kind === "insertFromPaste" || kind === "insertFromDrop" || kind === "insertFromDictation"
+      || step >= (replying ? 2 : DICTATED_CHARS);
+    clearTimeout(app.dictTimer);
+    if (!this.value.trim()) { app.dictated = false; return; }
+    if (burst) {
+      app.dictated = true;
+      app.dictTimer = setTimeout(sendDictated, DICTATION_REST_MS);
+    }
+  });
+
   // ---------------------------------------------------------------- judge mode: how it decided
   function sendAs() {
     var picked = document.querySelector('input[name="send-as"]:checked');
@@ -382,12 +597,14 @@
     var conf = typeof x.confidence === "number" ? "confidence " + x.confidence.toFixed(2)
                                                 : "the browser gave no confidence";
     if (x.input.indexOf("mic") === 0) {
+      if (x.heard_by && x.heard_by.indexOf("Wispr Flow") === 0) { return "By microphone, written down by " + x.heard_by; }
+      if (x.heard_by && x.heard_by.indexOf("a voice keyboard") === 0) { return "Spoken to " + x.heard_by; }
       return (stand ? "A stand-in for the microphone, sent from judge mode, " : "By microphone, ") + conf;
     }
     if (x.input.indexOf("silence") === 0) {
       return stand ? "A silence sent from judge mode" : "Silence: the microphone heard nothing";
     }
-    if (x.input === "typed") { return "Typed or dictated into the box"; }
+    if (x.input === "typed") { return "Typed into the box"; }
     if (x.input === "button") { return "A tap on the button “" + x.arrived + "”"; }
     return "The page opened, or Start over was pressed";
   }
@@ -689,6 +906,7 @@
     (data.languages || []).forEach(function (l) { SPEECH[l.code] = l.speech; });
     app.services = data.services || [];
     app.tries = data.try || [];
+    app.flowEars = !!(data.flow && data.flow.ears);
     paintLabels();
     turn({ kind: "start" });
   }).catch(function () {
