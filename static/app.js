@@ -13,6 +13,13 @@
   "use strict";
 
   var SILENCE_MS = 6000;                      // nothing heard for this long counts as silence
+  var PAUSE_MS = 2500;                        // once something is heard: this long with nothing new, and the farmer has finished
+  var MAX_LISTEN_MS = 20000;                  // one sentence is never listened to for longer than this
+  var SPEAKING_MS = 12000;                    // speech has begun, but the browser has written nothing yet: wait this long
+  // The same wait when the app has asked for a short reply (yes or no, a district, a crop). In the voice test
+  // of 5 December 2026 Chrome heard a short word begin and then wrote nothing, three times in 51. Each time the
+  // page sat silent for 12 seconds. A short reply is over long before that.
+  var REPLY_SPEAKING_MS = 5000;
   var $ = function (id) { return document.getElementById(id); };
   var Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
   var synth = window.speechSynthesis || null;
@@ -21,7 +28,7 @@
   var SPEECH = { kn: "kn-IN", hi: "hi-IN", ta: "ta-IN", en: "en-IN" };
 
   var app = { lang: "kn", session: null, ui: null, services: [], tries: [], last: null, recog: null, timer: null,
-              sent: false, busy: false, micState: "idle", notice: null, judge: false, turns: [], shown: -1,
+              cap: null, done: null, sent: false, busy: false, micState: "idle", notice: null, judge: false, turns: [], shown: -1,
               boxAtSend: "" };
 
   function stored(key) { try { return localStorage.getItem(key); } catch (e) { return null; } }
@@ -265,13 +272,26 @@
   // ---------------------------------------------------------------- listening
   function stopListening() {
     clearTimeout(app.timer);
+    clearTimeout(app.cap);
     if (app.recog) { app.sent = true; try { app.recog.abort(); } catch (e) { /* already stopped */ } app.recog = null; }
+    app.done = null;
     if (app.micState === "listening") { setMic("idle"); }
   }
 
+  /* One sentence from the microphone.
+
+     The browser is asked to keep listening through pauses (continuous). A farmer who stops for a moment in
+     the middle of a sentence is not cut off: in a test with Kannada speech, listening that ended at the
+     first pause lost the rest of the sentence after a pause of half a second. The page decides when the
+     sentence is over: nothing new for PAUSE_MS after something was heard, or a second press of the button.
+     Then it asks the browser for its final words and sends all of them as one sentence.
+
+     Known weak spot: Chrome writes words down only when it finds a pause, so "nothing new" is measured from
+     the last pause, not from the last word. After a pause, a stretch of more than PAUSE_MS said in one breath
+     can still be cut. A check of the microphone's own sound level would close this; it is not built yet. */
   function listen() {
     if (!Recognition || app.busy) { return; }
-    if (app.recog) { stopListening(); return; }          // a second press stops listening
+    if (app.recog) { if (app.done) { app.done(); } return; }   // a second press: "I have finished"
     hush();                                              // do not let the app hear itself
     if (app.notice !== "no_own_voice") { notice(null); }
     var r = new Recognition();
@@ -279,49 +299,75 @@
     app.sent = false;
     r.lang = SPEECH[app.lang];
     r.interimResults = true;
-    r.continuous = false;
+    r.continuous = true;
     r.maxAlternatives = 1;
+    var heard = { text: "", confidence: null };          // all that was heard so far
+    var stopping = false;
 
     function finish(body) {
       if (app.sent) { return; }
       app.sent = true;
       clearTimeout(app.timer);
+      clearTimeout(app.cap);
       app.recog = null;
+      app.done = null;
       try { r.abort(); } catch (e) { /* already stopped */ }
       setMic("idle");
       if (body) { turn(body); }
     }
-    function silenceClock() {
-      clearTimeout(app.timer);
-      app.timer = setTimeout(function () { finish({ kind: "silence" }); }, SILENCE_MS);
+    function send() {                                    // what was heard, or a silence
+      finish(heard.text ? { kind: "utterance", source: "mic", text: heard.text, confidence: heard.confidence }
+        : { kind: "silence" });
     }
+    function stop() {                                    // the sentence is over: get the final words, then send
+      if (stopping) { return; }
+      stopping = true;
+      clearTimeout(app.timer);
+      app.timer = setTimeout(send, 1500);                // in case the browser does not answer
+      try { r.stop(); } catch (e) { send(); }
+    }
+    app.done = function () { if (heard.text) { stop(); } else { stopListening(); } };
 
     r.onresult = function (event) {
-      silenceClock();
-      var text = "", confidence = null, final = false;
+      var text = "", lowest = null, known = true;
       for (var i = 0; i < event.results.length; i++) {
         var alt = event.results[i][0];
-        text += alt.transcript;
-        if (event.results[i].isFinal) { final = true; confidence = alt.confidence; }
+        text += alt.transcript + " ";
+        if (event.results[i].isFinal) {
+          // Some browsers report 0 when they give no confidence; the server takes that as "not given".
+          if (alt.confidence > 0) { lowest = lowest === null ? alt.confidence : Math.min(lowest, alt.confidence); }
+          else { known = false; }
+        }
       }
-      $("heard").value = text.trim();
-      if (final) {
-        // Some browsers report 0 when they give no confidence; the server then repeats the sentence back.
-        finish({ kind: "utterance", source: "mic", text: text.trim(),
-                 confidence: confidence > 0 ? confidence : null });
+      heard.text = text.replace(/\s+/g, " ").trim();
+      heard.confidence = known ? lowest : null;          // the least sure part decides
+      $("heard").value = heard.text;
+      if (!stopping) {
+        clearTimeout(app.timer);
+        app.timer = setTimeout(stop, PAUSE_MS);
+      }
+    };
+    r.onspeechstart = function () {
+      // While it keeps listening, Chrome writes words down only at a pause. A sentence said in one breath shows
+      // nothing until it is over, so once speech has begun the silence clock is given more time.
+      if (!heard.text && !stopping) {
+        var asked = app.last && (app.last.state === "CONFIRM" || app.last.state === "ASK");
+        clearTimeout(app.timer);
+        app.timer = setTimeout(function () { finish({ kind: "silence" }); }, asked ? REPLY_SPEAKING_MS : SPEAKING_MS);
       }
     };
     r.onerror = function (event) {
-      if (event.error === "no-speech") { finish({ kind: "silence" }); return; }
+      if (event.error === "no-speech") { send(); return; }
       if (event.error === "aborted") { return; }
       finish(null);
       notice(event.error === "not-allowed" || event.error === "service-not-allowed" ? "mic_blocked"
         : event.error === "network" ? "mic_network" : "mic_missing");
     };
-    r.onend = function () { finish({ kind: "silence" }); };   // ended with nothing final
+    r.onend = send;                                      // the browser stopped: send what there is
 
     setMic("listening");
-    silenceClock();
+    app.timer = setTimeout(function () { finish({ kind: "silence" }); }, SILENCE_MS);
+    app.cap = setTimeout(stop, MAX_LISTEN_MS);
     try { r.start(); } catch (e) { finish(null); notice("mic_missing"); }
   }
 
@@ -346,16 +392,17 @@
     return "The page opened, or Start over was pressed";
   }
 
-  // A 0 to 1 scale with the two limits the rules use, and a pin where this turn's confidence fell.
+  // A 0 to 1 scale with the limit the rules use, and a pin where this turn's confidence fell.
   function scale(conf, limits) {
-    var low = limits.say_again_below, sure = limits.repeat_back_below;
-    var words = "Below " + low.toFixed(2) + " the app asks to say it again. Below " + sure.toFixed(2) +
-                " it repeats the sentence back. From " + sure.toFixed(2) + " it goes on.";
+    var low = limits.say_again_below;
+    var words = "Below " + low.toFixed(2) + " the app asks to say it again. From " + low.toFixed(2) +
+                " it reads the sentence. Whatever the confidence, a spoken question is said back as the app " +
+                "understood it, and is answered only after a yes.";
     var box = el("div", null, "scale");
     var track = el("div", null, "scale-track");
     track.setAttribute("role", "img");
     track.setAttribute("aria-label", "Confidence " + conf.toFixed(2) + " on a scale from 0 to 1.");
-    [[low, "zone-low"], [sure - low, "zone-mid"], [1 - sure, "zone-sure"]].forEach(function (zone) {
+    [[low, "zone-low"], [1 - low, "zone-sure"]].forEach(function (zone) {
       var part = el("span", null, "zone " + zone[1]);
       part.style.width = (zone[0] * 100) + "%";
       track.appendChild(part);
@@ -365,7 +412,7 @@
     track.appendChild(pin);
     box.appendChild(track);
     var ends = el("div", null, "scale-ends");
-    [["0", 0], [low.toFixed(1), low], [sure.toFixed(1), sure], ["1", 1]].forEach(function (mark) {
+    [["0", 0], [low.toFixed(1), low], ["1", 1]].forEach(function (mark) {
       var label = el("span", mark[0]);
       label.style.left = (mark[1] * 100) + "%";
       ends.appendChild(label);
@@ -395,7 +442,9 @@
   var ROUTE_SHORT = { clear: "clear match", carried: "carried over from the last question",
                       backed: "weak match backed by the last question", safety: "safety rule",
                       tap: "chosen by a tap", yes: "chosen by the farmer's yes", picked: "chosen by the farmer",
-                      tie: "two services tie, so the app asked which", weak: "weak hint, so the app asked first",
+                      tie: "two services fit, so the app asked which", weak: "weak hint, so the app asked first",
+                      one_word: "one word only, so the app asked first",
+                      not_covered: "a topic no service covers",
                       no_topic: "a follow-up with nothing it can be carried over to", short: "too short to route",
                       no_source: "no checked source for this crop question",
                       none: "nothing fits" };
