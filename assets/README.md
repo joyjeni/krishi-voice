@@ -6,7 +6,7 @@ The pictures the README shows. `python tests/readme_shots.py` makes them again.
 |---|---|
 | `1_start.png` | The page as it opens, in Kannada, at phone width, with the four language buttons |
 | `2_answer_hindi.png` | A rain question for Tumakuru, asked and answered in Hindi |
-| `3_repeat_back_tamil.png` | A sentence the app was not sure of, repeated back in Tamil for a yes or a no |
+| `3_said_back_tamil.png` | A spoken question said back in Tamil as the app understood it, for a yes or a no, before any answer |
 | `4_buttons.png` | After two misses, in Kannada: four large buttons and the helpline |
 | `5_judge_mode.png` | Judge mode on a laptop screen, in English |
 | `6_laptop.png` | The farmer's page on a laptop screen, in Kannada |
