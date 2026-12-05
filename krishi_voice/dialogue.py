@@ -50,6 +50,7 @@ from . import catalogue as cat
 from .prices import PriceBook
 from .router import Reading, guess_district, spare_words, understand
 from .languages import CODES, Line
+from .mandi import NAMED_FORMS
 from .strings import date_words, join, phrase
 from .weather import IST, Forecasts, WeatherUnavailable, millimetres
 
@@ -106,6 +107,7 @@ SOURCE_KINDS = {
     "live": "fetched from the live service for this question",
     "copy": "the kept copy of a live fetch (each district is kept for 30 minutes)",
     "file": "a row of the owner's price file",
+    "report": "dated rows of the official mandi price reports, kept in data/mandi",
     "fixed": "a fixed line written into the app",
     "none": "no source could be used, so no answer is given",
 }
@@ -241,9 +243,10 @@ def reading_view(reading: Reading) -> Dict[str, Any]:
 
 class Dialogue:
     def __init__(self, forecasts: Forecasts, prices: PriceBook,
-                 clock: Optional[Callable[[], dt.datetime]] = None) -> None:
+                 clock: Optional[Callable[[], dt.datetime]] = None, mandi: Optional[Any] = None) -> None:
         self.forecasts = forecasts
         self.prices = prices
+        self.mandi = mandi          # a mandi.MandiBook: the official price reports. None: only the owner's file.
         self._clock = clock or (lambda: dt.datetime.now(IST))
 
     # ------------------------------------------------------------------ one turn
@@ -1002,7 +1005,7 @@ class Dialogue:
                           kind="copy" if kept else "live")
 
     def _price(self, s: Session, text: str, reading: Reading, now: dt.datetime) -> Dict[str, Any]:
-        if not self.prices.has_rows():
+        if not self.prices.has_rows() and not (self.mandi and self.mandi.has_rows()):
             self._note(s, "The price file (data/prices.csv) has no rows. The app has no other place to take a price "
                           "from, so it gives none.")
             return self._card(s, "price", text, [phrase("price_no_file", number=cat.HELPLINE_NUMBER)],
@@ -1024,6 +1027,15 @@ class Dialogue:
         if check:
             return check
         district = reading.district or s.district
+        if self.mandi:
+            found = self.mandi.latest(district, crop, now.astimezone(IST).date())
+            if self.mandi.last_error:
+                self._note(s, "The live price service was asked and could not be read (%s). Only the dated files "
+                              "in data/mandi were used." % self.mandi.last_error)
+            if found:
+                return self._mandi(s, text, crop, district, found, now)
+            self._note(s, "The mandi price reports have nothing for %s in %s on or before today."
+                       % (cat.CROPS[crop]["en"], cat.DISTRICTS[district]["en"]))
         row = self.prices.latest(district, crop)
         if not row:
             self._note(s, "The price file has no row for %s in %s, so no price is given."
@@ -1042,13 +1054,58 @@ class Dialogue:
         return self._card(s, "price", text, [line], phrase("price_source", date=date_words(date)), now,
                           outcome="price for %s in %s, row of %s" % (crop, district, date), kind="file")
 
+    def _mandi(self, s: Session, text: str, crop: str, district: str, found: Dict[str, Any],
+               now: dt.datetime) -> Dict[str, Any]:
+        """An answer built only from dated mandi reports: every number in it is a number of a report."""
+        reports, date = found["reports"], found["date"]
+        age = (now.astimezone(IST).date() - dt.date.fromisoformat(date)).days
+        amount = lambda n: str(int(n)) if n == int(n) else "%.2f" % n
+        names = dict(district=_name(cat.DISTRICTS, district), date=date_words(date))
+        groups: Dict[str, List[Any]] = {}                    # one line for each commodity the source lists
+        for r in reports:
+            groups.setdefault(r.commodity, []).append(r)
+        parts = []
+        for commodity, group in groups.items():
+            crop_name = _name(cat.CROPS, crop)
+            if len(groups) > 1 or commodity.lower() in NAMED_FORMS:   # dry chilli is not green chilli: name it
+                crop_name = {lang: "%s (%s)" % (crop_name[lang], commodity) for lang in CODES}
+            if len(group) == 1:
+                r = group[0]
+                parts.append(phrase("mandi_one", crop=crop_name, market=r.market, modal=amount(r.modal),
+                                    low=amount(r.low), high=amount(r.high), **names))
+            else:
+                first, last = group[0], group[-1]            # sorted by the usual price, lowest first
+                parts.append(phrase("mandi_many", crop=crop_name, count=str(len(group)),
+                                    from_price=amount(first.modal), from_market=first.market,
+                                    to_price=amount(last.modal), to_market=last.market, **names))
+        if age == 1:
+            parts.append(phrase("mandi_yesterday"))
+        elif age > 1:
+            parts.append(phrase("mandi_days_old", days=str(age)))
+        for r in reports:
+            self._note(s, "Report used: %s, %s, commodity \"%s\", variety \"%s\", grade \"%s\", %s: lowest %s, "
+                          "highest %s, usual (modal) %s rupees per quintal."
+                       % (cat.DISTRICTS[district]["en"], r.market, r.commodity, r.variety, r.grade,
+                          date_words(date)["en"], amount(r.low), amount(r.high), amount(r.modal)))
+        if age:
+            self._note(s, "The newest report is %d day%s old, and the answer says so." % (age, "" if age == 1 else "s"))
+        rows = [{"market": r.market, "commodity": r.commodity, "variety": r.variety, "grade": r.grade,
+                 "low": amount(r.low), "high": amount(r.high), "modal": amount(r.modal)} for r in reports]
+        return self._card(s, "price", text, parts, phrase("mandi_source", date=date_words(date)), now,
+                          outcome="price for %s in %s, %d report%s of %s"
+                                  % (crop, district, len(reports), "" if len(reports) == 1 else "s", date),
+                          kind="live" if found["live"] else "report", rows=rows)
+
     # ------------------------------------------------------------------ building replies
     def _card(self, s: Session, service: str, text: str, parts: List[Line], source: Line, when: dt.datetime,
-              helpline: bool = False, outcome: str = "", kind: str = "fixed") -> Dict[str, Any]:
+              helpline: bool = False, outcome: str = "", kind: str = "fixed",
+              rows: Optional[List[Dict[str, str]]] = None) -> Dict[str, Any]:
         """An answer card. kind says where its text came from: one of SOURCE_KINDS."""
         answer = join(*parts)
         card = {"service": _service_name(service), "answer": answer,
                 "source": phrase("source_line", source=source, time=time_words(when))}
+        if rows:
+            card["rows"] = rows
         s.current["source"] = {"kind": kind, "how": SOURCE_KINDS[kind], "name": source["en"],
                                "time": time_words(when)["en"]}
         self._fact(s, "Answer text", source["en"] if kind != "none" else "none",

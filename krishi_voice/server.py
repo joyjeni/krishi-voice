@@ -9,15 +9,21 @@ Standard library only, so the app starts with no installs and no keys.
     POST /api/turn       one turn: {"session_id", "kind", "text", "confidence", "source", "choice"}
                          (judge-mode switches: "simulated", "forecast_down", "new_question", "alone")
     POST /api/read       how one sentence is read, with no conversation: {"text"}
+    POST /api/listen     one recorded sentence, sent to Wispr Flow to be written down: {"audio", "lang",
+                         "session_id", "asked"}. Only when WISPR_FLOW_API_KEY is set (see krishi_voice/flow.py).
     GET  /api/health     {"ok": true}
     GET  /log            the test log: the turns held in memory (see LOG_PAGE below)
 
 Settings, all optional (see .env.example):
     LOG_PAGE  "own" (default): /log shows one conversation, the one whose id is in the link.
               "all": /log shows every conversation the server holds. For the owner's own machine.
+    WISPR_FLOW_API_KEY   the owner's Wispr Flow API key: the microphone button then listens through Flow.
+    DATA_GOV_IN_API_KEY  the owner's data.gov.in key: mandi prices are then read live, newest day first.
 """
 from __future__ import annotations
 
+import base64
+import binascii
 import html
 import json
 import os
@@ -29,7 +35,9 @@ from . import __version__
 from . import catalogue as cat
 from .dialogue import Dialogue, Sessions, reading_view
 from .examples import FIVE, TRY
+from .flow import Ears, FlowError
 from .languages import CODES, DEFAULT, LANGUAGES
+from .mandi import MandiBook
 from .prices import PriceBook
 from .router import understand
 from .strings import UI
@@ -41,15 +49,23 @@ TYPES = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=u
          ".css": "text/css; charset=utf-8", ".svg": "image/svg+xml", ".png": "image/png",
          ".ico": "image/x-icon"}
 MAX_BODY = 8 * 1024
+MAX_SOUND_BODY = 1400 * 1024      # one sentence of at most 30 seconds, as base64, with room for the other fields
 KINDS = ("start", "utterance", "silence", "button")
+HEARD_BY = {"flow_api": "Wispr Flow (Voice Interface API), from the microphone button",
+            "dictation": "a voice keyboard typing into the box (Wispr Flow or another), sent on its own",
+            "browser": "the browser's own speech recognition"}
 
 
 class App:
     """Everything the handlers share."""
 
-    def __init__(self, dialogue: Optional[Dialogue] = None, log_page: Optional[str] = None) -> None:
+    def __init__(self, dialogue: Optional[Dialogue] = None, log_page: Optional[str] = None,
+                 ears: Optional[Ears] = None) -> None:
         self.sessions = Sessions()
-        self.dialogue = dialogue or Dialogue(Forecasts(), PriceBook(os.path.join(ROOT, "data", "prices.csv")))
+        self.ears = ears or Ears(os.environ.get("WISPR_FLOW_API_KEY"), os.environ.get("WISPR_FLOW_API_URL"))
+        self.dialogue = dialogue or Dialogue(
+            Forecasts(), PriceBook(os.path.join(ROOT, "data", "prices.csv")),
+            mandi=MandiBook(os.path.join(ROOT, "data", "mandi"), key=os.environ.get("DATA_GOV_IN_API_KEY")))
         chosen = (log_page if log_page is not None else os.environ.get("LOG_PAGE", "own")).strip().lower()
         self.log_all = chosen == "all"
 
@@ -61,13 +77,40 @@ class App:
         if not isinstance(confidence, (int, float)) or isinstance(confidence, bool):
             confidence = None
         session = self.sessions.get(body.get("session_id") if isinstance(body.get("session_id"), str) else None)
-        return self.dialogue.turn(session, kind, text=str(body.get("text") or ""), confidence=confidence,
-                                  source="typed" if body.get("source") == "typed" else "mic",
-                                  choice=str(body.get("choice") or ""),
-                                  simulated=body.get("simulated") is True,
-                                  forecast_down=body.get("forecast_down") is True,
-                                  new_question=body.get("new_question") is True,
-                                  alone=body.get("alone") is True)
+        reply = self.dialogue.turn(session, kind, text=str(body.get("text") or ""), confidence=confidence,
+                                   source="typed" if body.get("source") == "typed" else "mic",
+                                   choice=str(body.get("choice") or ""),
+                                   simulated=body.get("simulated") is True,
+                                   forecast_down=body.get("forecast_down") is True,
+                                   new_question=body.get("new_question") is True,
+                                   alone=body.get("alone") is True)
+        heard_by = body.get("heard_by")
+        if kind == "utterance" and body.get("source") != "typed" and isinstance(reply.get("explain"), dict):
+            # Who wrote the spoken words down. Words from a voice keyboard are spoken words: they are said back.
+            reply["explain"]["heard_by"] = HEARD_BY.get(heard_by if isinstance(heard_by, str) else "",
+                                                        HEARD_BY["browser"])
+        return reply
+
+    def listen(self, body: Dict[str, Any]) -> Dict[str, Any]:
+        """One recorded sentence -> words, through Wispr Flow. {"ok": False, "reason"} when it cannot be done."""
+        if not self.ears.on:
+            return {"ok": False, "reason": "off"}
+        lang = body.get("lang")
+        if lang not in CODES:
+            raise ValueError("lang must be one of: " + ", ".join(CODES))
+        try:
+            wav = base64.b64decode(str(body.get("audio") or ""), validate=True)
+        except (binascii.Error, ValueError):
+            raise ValueError("audio must be base64") from None
+        sid = body.get("session_id") if isinstance(body.get("session_id"), str) else None
+        session = self.sessions.find(sid) if sid else None
+        waiting_for = session.pending["type"] if session and session.pending else None
+        try:
+            heard = self.ears.hear(wav, lang, waiting_for, asked=str(body.get("asked") or ""),
+                                   conversation_id=sid or "")
+        except FlowError as exc:
+            return {"ok": False, "reason": exc.reason}
+        return dict(heard, ok=True, waiting_for=waiting_for)
 
     def read(self, body: Dict[str, Any]) -> Dict[str, Any]:
         """How one sentence is read. Nothing is remembered and no conversation is touched."""
@@ -82,6 +125,7 @@ class App:
         names = lambda table, key: table[key]["en"] if key else None
         said = lambda item: {lang: item[lang] for lang in CODES}
         return {"ui": UI, "helpline": cat.HELPLINE_NUMBER, "version": __version__,
+                "flow": {"ears": self.ears.on},
                 "languages": [dict(LANGUAGES[code], code=code) for code in CODES], "default_language": DEFAULT,
                 "services": [{"id": k, "name": v["name"], "mode": v["mode"]} for k, v in cat.SERVICES.items()],
                 "try": [dict(said(t), id=t["id"], shows=t["shows"]) for t in TRY],
@@ -173,19 +217,26 @@ def make_handler(app: App):
 
         def do_POST(self) -> None:
             path = urlparse(self.path).path
-            if path not in ("/api/turn", "/api/read"):
+            if path not in ("/api/turn", "/api/read", "/api/listen"):
                 return self._json(404, {"error": "not found"})
             try:
                 length = int(self.headers.get("Content-Length") or 0)
             except ValueError:
                 length = -1
-            if length < 0 or length > MAX_BODY:
+            if length < 0 or length > (MAX_SOUND_BODY if path == "/api/listen" else MAX_BODY):
+                left = length if 0 < length <= 4 * MAX_SOUND_BODY else 0
+                while left > 0:                          # take what is being sent, so the refusal can be read
+                    chunk = self.rfile.read(min(left, 64 * 1024))
+                    if not chunk:
+                        break
+                    left -= len(chunk)
                 return self._json(413, {"error": "request too large"})
             try:
                 body = json.loads(self.rfile.read(length).decode("utf-8") or "{}")
                 if not isinstance(body, dict):
                     raise ValueError("the request must be a JSON object")
-                reply = app.turn(body) if path == "/api/turn" else app.read(body)
+                reply = (app.turn(body) if path == "/api/turn" else app.listen(body) if path == "/api/listen"
+                         else app.read(body))
             except (ValueError, UnicodeDecodeError) as exc:
                 return self._json(400, {"error": str(exc)})
             self._json(200, reply)

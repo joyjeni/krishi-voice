@@ -368,6 +368,48 @@ STRINGS: Dict[str, Line] = {
         "ta": "இந்த முன்மாதிரியில் விலைக் கோப்பு இல்லை, அதனால் நான் விலையை ஊகிக்க மாட்டேன். உங்கள் ஏபிஎம்சி "
               "சந்தையில் கேளுங்கள், அல்லது {number} என்ற விவசாயி உதவி எண்ணை அழைக்கவும்.",
     },
+    "mandi_one": {
+        "en": "{crop} at {market} in {district} district on {date}: the usual price was {modal} rupees a quintal. "
+              "Lowest {low}, highest {high}.",
+        "kn": "{date} ರಂದು {district} ಜಿಲ್ಲೆಯ {market} ಮಾರುಕಟ್ಟೆಯಲ್ಲಿ {crop}: ಸಾಮಾನ್ಯ ಬೆಲೆ ಕ್ವಿಂಟಾಲ್‌ಗೆ {modal} ರೂಪಾಯಿ. "
+              "ಕನಿಷ್ಠ {low}, ಗರಿಷ್ಠ {high}.",
+        "hi": "{date} को {district} ज़िले की {market} मंडी में {crop}: आम भाव {modal} रुपये प्रति क्विंटल रहा। "
+              "सबसे कम {low}, सबसे ज़्यादा {high}।",
+        "ta": "{date} அன்று {district} மாவட்டத்தின் {market} சந்தையில் {crop}: வழக்கமான விலை ஒரு குவிண்டாலுக்கு "
+              "{modal} ரூபாய். குறைந்தது {low}, அதிகபட்சம் {high}.",
+    },
+    "mandi_many": {
+        "en": "{count} price reports for {crop} in {district} district on {date}. The usual price ran from "
+              "{from_price} rupees a quintal at {from_market} to {to_price} rupees at {to_market}. Prices differ by "
+              "variety and market. The list is on the screen.",
+        "kn": "{date} ರಂದು {district} ಜಿಲ್ಲೆಯಲ್ಲಿ {crop} ಗೆ {count} ಬೆಲೆ ವರದಿಗಳಿವೆ. ಸಾಮಾನ್ಯ ಬೆಲೆ {from_market} ನಲ್ಲಿ "
+              "ಕ್ವಿಂಟಾಲ್‌ಗೆ {from_price} ರೂಪಾಯಿಯಿಂದ {to_market} ನಲ್ಲಿ {to_price} ರೂಪಾಯಿವರೆಗೆ ಇತ್ತು. ತಳಿ ಮತ್ತು ಮಾರುಕಟ್ಟೆಗೆ "
+              "ತಕ್ಕಂತೆ ಬೆಲೆ ಬೇರೆ ಬೇರೆ. ಪಟ್ಟಿ ಪರದೆಯ ಮೇಲಿದೆ.",
+        "hi": "{date} को {district} ज़िले में {crop} के {count} भाव दर्ज हैं। आम भाव {from_market} में {from_price} "
+              "रुपये प्रति क्विंटल से {to_market} में {to_price} रुपये तक रहा। किस्म और मंडी के हिसाब से भाव अलग हैं। "
+              "सूची स्क्रीन पर है।",
+        "ta": "{date} அன்று {district} மாவட்டத்தில் {crop} க்கு {count} விலைப் பதிவுகள் உள்ளன. வழக்கமான விலை "
+              "{from_market} சந்தையில் ஒரு குவிண்டாலுக்கு {from_price} ரூபாய் முதல் {to_market} சந்தையில் {to_price} "
+              "ரூபாய் வரை இருந்தது. ரகத்தையும் சந்தையையும் பொறுத்து விலை மாறும். பட்டியல் திரையில் உள்ளது.",
+    },
+    "mandi_yesterday": {
+        "en": "This is yesterday's price, not today's.",
+        "kn": "ಇದು ನಿನ್ನೆಯ ಬೆಲೆ, ಇಂದಿನದಲ್ಲ.",
+        "hi": "यह कल का भाव है, आज का नहीं।",
+        "ta": "இது நேற்றைய விலை, இன்றைய விலை அல்ல.",
+    },
+    "mandi_days_old": {
+        "en": "This price is {days} days old. It is not today's price.",
+        "kn": "ಈ ಬೆಲೆ {days} ದಿನ ಹಳೆಯದು. ಇದು ಇಂದಿನ ಬೆಲೆಯಲ್ಲ.",
+        "hi": "यह भाव {days} दिन पुराना है। यह आज का भाव नहीं है।",
+        "ta": "இந்த விலை {days} நாள் பழையது. இது இன்றைய விலை அல்ல.",
+    },
+    "mandi_source": {
+        "en": "AGMARKNET through data.gov.in, prices reported for {date}",
+        "kn": "ಅಗ್‌ಮಾರ್ಕ್‌ನೆಟ್ (data.gov.in ಮೂಲಕ), {date} ರ ಬೆಲೆ ವರದಿ",
+        "hi": "एगमार्कनेट (data.gov.in के ज़रिए), {date} के दर्ज भाव",
+        "ta": "அக்மார்க்நெட் (data.gov.in வழியாக), {date} அன்று பதிவான விலை",
+    },
     "price_source": {
         "en": "price file supplied by the app owner, row dated {date}",
         "kn": "ಆ್ಯಪ್ ಮಾಲೀಕರು ನೀಡಿದ ಬೆಲೆ ಕಡತ, ದಿನಾಂಕ {date}",
@@ -437,6 +479,33 @@ UI: Dict[str, Line] = {
         "hi": "सुनने के लिए इंटरनेट चाहिए, और वह अभी नहीं मिल रहा है। नीचे का बॉक्स इस्तेमाल कीजिए।",
         "ta": "கேட்பதற்கு இணையம் தேவை, அது இப்போது கிடைக்கவில்லை. கீழே உள்ள பெட்டியைப் பயன்படுத்துங்கள்.",
     },
+    "flow_hint": {
+        "en": "Using Wispr Flow? Put the cursor in the box and dictate. Your words are sent on their own.",
+        "kn": "Wispr Flow ಬಳಸುತ್ತಿದ್ದೀರಾ? ಕರ್ಸರ್ ಅನ್ನು ಈ ಪೆಟ್ಟಿಗೆಯಲ್ಲಿ ಇಟ್ಟು ಮಾತನಾಡಿ. ನಿಮ್ಮ ಮಾತು ತಾನಾಗಿಯೇ ಹೋಗುತ್ತದೆ.",
+        "hi": "Wispr Flow इस्तेमाल कर रहे हैं? कर्सर इस बॉक्स में रखकर बोलिए। आपकी बात अपने आप भेज दी जाएगी।",
+        "ta": "Wispr Flow பயன்படுத்துகிறீர்களா? கர்சரை இந்தப் பெட்டியில் வைத்துப் பேசுங்கள். உங்கள் சொற்கள் தானாக "
+              "அனுப்பப்படும்.",
+    },
+    "flow_ears": {
+        "en": "The microphone button listens through Wispr Flow.",
+        "kn": "ಮೈಕ್ ಬಟನ್ Wispr Flow ಮೂಲಕ ಕೇಳುತ್ತದೆ.",
+        "hi": "माइक बटन Wispr Flow के ज़रिए सुनता है।",
+        "ta": "மைக் பொத்தான் Wispr Flow வழியாகக் கேட்கிறது.",
+    },
+    "flow_down": {
+        "en": "Wispr Flow could not be reached, so I am listening with the browser. Please press and speak again.",
+        "kn": "Wispr Flow ಸಿಗುತ್ತಿಲ್ಲ, ಹಾಗಾಗಿ ಬ್ರೌಸರ್ ಮೂಲಕ ಕೇಳುತ್ತೇನೆ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಒತ್ತಿ ಮಾತನಾಡಿ.",
+        "hi": "Wispr Flow से संपर्क नहीं हो पाया, इसलिए अब ब्राउज़र से सुना जाएगा। कृपया दोबारा दबाकर बोलिए।",
+        "ta": "Wispr Flow-ஐ அணுக முடியவில்லை, அதனால் உலாவி வழியாகக் கேட்கிறேன். தயவுசெய்து மீண்டும் அழுத்திப் "
+              "பேசுங்கள்.",
+    },
+    "rows_market": {"en": "Market", "kn": "ಮಾರುಕಟ್ಟೆ", "hi": "मंडी", "ta": "சந்தை"},
+    "rows_variety": {"en": "Variety", "kn": "ತಳಿ", "hi": "किस्म", "ta": "ரகம்"},
+    "rows_low": {"en": "Lowest", "kn": "ಕನಿಷ್ಠ", "hi": "सबसे कम", "ta": "குறைந்தது"},
+    "rows_high": {"en": "Highest", "kn": "ಗರಿಷ್ಠ", "hi": "सबसे ज़्यादा", "ta": "அதிகபட்சம்"},
+    "rows_usual": {"en": "Usual price", "kn": "ಸಾಮಾನ್ಯ ಬೆಲೆ", "hi": "आम भाव", "ta": "வழக்கமான விலை"},
+    "rows_unit": {"en": "Rupees per quintal", "kn": "ಕ್ವಿಂಟಾಲ್‌ಗೆ ರೂಪಾಯಿ", "hi": "रुपये प्रति क्विंटल",
+                  "ta": "ஒரு குவிண்டாலுக்கு ரூபாய்"},
     "box_label": {
         "en": "What I heard. You can also type or dictate here.",
         "kn": "ನನಗೆ ಕೇಳಿಸಿದ್ದು. ಇಲ್ಲಿ ಟೈಪ್ ಮಾಡಬಹುದು ಅಥವಾ ಧ್ವನಿಯಿಂದ ಬರೆಯಬಹುದು.",
