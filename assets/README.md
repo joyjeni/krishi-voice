@@ -10,11 +10,16 @@ The pictures the README shows. `python tests/readme_shots.py` makes them again.
 | `4_buttons.png` | After two misses, in Kannada: four large buttons and the helpline |
 | `5_judge_mode.png` | Judge mode on a laptop screen, in English |
 | `6_laptop.png` | The farmer's page on a laptop screen, in Kannada |
+| `7_price_through_flow.png` | A Kannada price question that came in through the Wispr Flow path, answered from the AGMARKNET report of 4 December 2026 |
 
 What is real in them: the page, the server, the rules, and the forecast, which is the reply
 api.open-meteo.com gave for Tumakuru on 27 November 2026 (`tests/recorded_open_meteo_reply.json`), with
 the clock set to that day. What is not: the microphone and the loudspeaker are stand-ins. So the
 pictures show the layout and the wording, not how well a browser hears any of the four languages.
 
-The screenshots that `tests/ui_check.py` saves (into `ui_check_output/`) use a made-up test forecast.
+`7_price_through_flow.png` is the one picture that `tests/ui_check.py` makes, not `readme_shots.py`. In it the
+price row is real (data.gov.in, 4 December 2026) and the clock is set to 5 December 2026. A stand-in takes the
+place of Wispr Flow and of the microphone, so it shows what the app does with Flow's words, not how Flow hears.
+
+The other screenshots that `tests/ui_check.py` saves (into `ui_check_output/`) use a made-up test forecast.
 Do not present those as real answers.
