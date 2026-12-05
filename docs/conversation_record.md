@@ -156,7 +156,7 @@ sentence of turn 1 and not from a guess. `tests/test_conversation.py` holds the 
   record. How often real farmer conversations contain such follow-ups is not known.
 - The sentences are the app's own example sentences and the names of districts and crops, as typed text.
   No speech and no farmer is involved.
-- The price rows in the check are made-up test rows. The real price file ships empty.
+- The price rows in the check are made-up test rows. The owner's price file ships empty; real answers come from the dated reports in `data/mandi`.
 - The forecast in the check is a fixed stand-in, so the check needs no network.
 
 This is a measurement of the rules, not of how well farmers are served. That needs a pilot.

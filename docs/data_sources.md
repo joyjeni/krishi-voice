@@ -24,13 +24,11 @@ own copy of the open-source server. This matters for the start-up plan, not for 
 
 | Source | What it gives | What is needed | Note |
 |---|---|---|---|
-| data.gov.in mandi prices: [Current Daily Price of Various Commodities from Various Markets (Mandi)](https://data.gov.in/resource/current-daily-price-various-commodities-various-markets-mandi) and [Variety-wise Daily Market Prices Data of Commodity](https://www.data.gov.in/resource/variety-wise-daily-market-prices-data-commodity) | Minimum, maximum and modal price by market, commodity and day, from AGMARKNET | A data.gov.in account and its API key | On 5 December the page of the first one said that its API does not exist and offered "Request API". The second names AGMARKNET as its source; whether its API answers has to be checked while signed in. Not confirmed. |
+| data.gov.in mandi prices: [Variety-wise Daily Market Prices Data of Commodity](https://www.data.gov.in/resource/variety-wise-daily-market-prices-data-commodity) | Minimum, maximum and modal price by market, commodity, variety and day, from AGMARKNET (Directorate of Marketing and Inspection). Government Open Data License - India | A data.gov.in account and its API key for regular use | **Used since 5 December 2026.** Its API answers: for Karnataka on 4 December 2026 it held 544 rows (420 distinct) from 64 markets in 28 districts. The 293 rows whose commodity the app has a crop for are in `data/mandi/karnataka_2026-12-04.csv`. They were read on 5 December with the public sample key the page itself gives, which returns 10 rows a call. With the owner's own key in `DATA_GOV_IN_API_KEY` the app reads the newest day live (`krishi_voice/mandi.py`). The other price page, "Current Daily Price of Various Commodities from Various Markets (Mandi)", said on 5 December that its API does not exist. |
 | [India Meteorological Department APIs](https://api.imd.gov.in/public/api_reference.html) | City forecast for 7 days, district nowcast, district rainfall, district warnings | A [request to IMD](https://city.imd.gov.in/citywx/api_request.php) to allow the server's address | The national forecaster. With it, a weather answer could be checked against IMD, and district warnings could be read out. |
 | [Bhashini](https://bhashini.gov.in/) | Speech recognition, text to speech and translation for Indian languages, Kannada included | Registration and an API key | Would replace the browser's speech recognition, which works only in Chrome and cannot be tuned. |
 
-The price file of the app (`data/prices.csv`) is built for this: once a data.gov.in key exists, a
-small job can write the day's Karnataka rows into it, and the app answers from the file and names
-the day. `krishi_voice/prices.py` already reads AGMARKNET-style crop names.
+The app reads these reports two ways: dated files in `data/mandi`, and the live API when a key is set. An answer is only ever a report read back: market, lowest, highest and usual price, the date, and how many days old it is.
 
 ## Official, but no way in for a program
 
@@ -50,7 +48,7 @@ re-use, and reading them by program would be scraping. The app does not use them
 
 ## What follows for the app
 
-1. Prices stay "no data" until there is a data.gov.in key. This needs the owner's own account.
+1. Prices are answered from the dated file of 4 December 2026 until the owner's data.gov.in key is set; then from the newest day the live service has. Either way the answer says the date.
 2. Schemes: the app keeps the two fixed lines it has (PM-KISAN, crop insurance) and says it cannot
    answer on other schemes. There is no open list to read "today's schemes" from.
 3. Checking an answer against a second source is possible for weather only, and only after IMD

@@ -1,4 +1,4 @@
-# The Karnataka test: 1,393 spoken questions in Kannada
+# The Karnataka test: 1,423 spoken questions in Kannada
 
 Run on 5 December 2026. This page says what the test is, what came out, what was changed because of it,
 and what it cannot show.
@@ -65,12 +65,12 @@ A result is one of:
 | One word | A service word, a district or a crop said alone. The app must ask, not answer | 52 | 0 | 10 | 0 | 42 | 0 | 0 |
 | Heard by Chrome: a district said alone | A district's name in reply to "Which district?", as Chrome wrote it on 5 December | 30 | 20 | 0 | 10 | 0 | 0 | 0 |
 | Heard by Chrome: a district said with the word district | The same with ಜಿಲ್ಲೆ after the name | 31 | 30 | 0 | 1 | 0 | 0 | 0 |
-| Heard by Chrome: sentences of this set | Nine sentences of this set, as Chrome wrote them on 5 December | 9 | 9 | 0 | 0 | 0 | 0 | 0 |
+| Heard by Chrome: sentences of this set | 39 sentences of this set, as Chrome wrote them on 5 December | 39 | 26 | 4 | 0 | 9 | 0 | 0 |
 | Heard by Chrome | The 36 Kisan Call Centre questions, as Chrome wrote them in two runs on 4 December | 72 | 43 | 3 | 5 | 21 | 0 | 0 |
-| **All** | | **1393** | **1054** | **22** | **30** | **287** | **0** | **0** |
+| **All** | | **1423** | **1071** | **26** | **30** | **296** | **0** | **0** |
 
 Every one of the 31 districts is the right answer of at least 23 questions, and every one of the 55 crops of
-at least 6.
+at least 7.
 
 What the table says:
 
@@ -178,8 +178,11 @@ name is never guessed, because no check follows it.
 
 ### Sentences
 
-42 sentences of this set were also spoken. The browser went out of reach before the results of the last 33 were
-read back, so only 9 are known. All 9 were heard well enough for the app to say back the right question:
+42 sentences of this set were also spoken. 39 were written down by Chrome; for 2 the browser's speech service
+gave a network error and for 1 it heard nothing. Read with today's rules, of the 39: 26 are said back as the
+question that was meant, 4 get a question first ("Which crop?", or which of two services), and 9 are not
+answered. Five of those 9 are topics the app does not cover, so not answering is the right outcome; the other
+4 were real questions lost to hearing errors. None is said back as a different question.
 
 | Heard | Confidence |
 |---|---|
@@ -192,9 +195,40 @@ read back, so only 9 are known. All 9 were heard well enough for the app to say 
 | ಗೊಬ್ಬರ ಹಾಕಬೇಕು ಮಂಡ್ಯದಲ್ಲಿ ಈ ವಾರ ಮಳೆ ಬರುತ್ತಾ | 0.72 |
 | ಬೆಳಗಾನಲ್ಲಿ ಈ ವಾರ ಮಳೆ ಬರುತ್ತಾ | 0.69 |
 | ತುಮ್ಕೂರಲ್ಲಿ ಈ ಮಾರ ಮಳೆ ಬರುತ್ತಾ | 0.78 |
+| ನಾಳೆ ಮಂಗಳೂರಿನಲ್ಲಿ ಮಳೆ ಆಗುತ್ತಾ | 0.79 |
+| ಬಳ್ಳಾರಿಯಲ್ಲಿ ಇಂದು ಜೋಳ ಬೆಲೆ ಎಷ್ಟು | 0.72 |
+| ವಿಜಯನಗರ ಮಾರುಕಟ್ಟೆಯಲ್ಲಿ ತೊಗರಿ ಧರ ತಿಳಿಸಿ | 0.76 |
+| ಚಾಮರಾಜನಗರದಲ್ಲಿ ಇಂದು ರೇಷ್ಮೆ ಗೂಡು ಬೆಲೆ ಎಷ್ಟು | 0.78 |
+| ದಕ್ಷಿಣ ಕನ್ನಡದಲ್ಲಿ ಇಂದು ಚೆಂದು ಹೂ ಬೆಲೆ ಎಷ್ಟು | 0.76 |
+| ಚಿಕ್ಕಬಳ್ಳಾಪುರದಲ್ಲಿ ಇಂದು ನುಗ್ಗೆಕಾಯಿ ಬೆಲೆ ಎಷ್ಟು | 0.78 |
+| ಭಕ್ತ ಎಲೆಗಳು ಹಳದಿ ಆಗುತ್ತಿವೆ | 0.71 |
+| ಬಿಳಿ ಜೋಳ ಎಲೆಗಳು ಹಳದಿ ಆಗುತ್ತಿವೆ | 0.79 |
+| ಕೂಸು ಬಿ ಬೆಳೆಗೆ ರೋಗ ಬಂದಿದೆ ಏನು ಮಾಡಬೇಕು | 0.69 |
+| ನನ್ನ ಎಲೆಕೋಸು ಬೆಳಗ್ಗೆ ಹೂಡು ಬಿದ್ದಿದೆ | 0.72 |
+| ಗಚ್ಚರಿ ಬೆಳೆಯಲ್ಲಿ ಹಿತದ ಕಾಟ ಜಾಸ್ತಿ ಆಗಿದೆ | 0.76 |
+| ಪಿಎನ್ ಕಿಸಾನ್ ಹಣ ಇನ್ನೂ ಬಂದಿಲ್ಲ | 0.70 |
+| ಕಿಸಾನ್ ಸಮ್ಮಾನ್ ಯೋಜನೆಯ ಕಂತು ಯಾವಾಗ ಜಮಾ ಆಗುತ್ತದೆ | 0.76 |
+| ಬೆಳೆ ವಿಮೆ ಮಾಡಿಸುವುದು ಹೇಗೆ | 0.76 |
+| ಫಸಲ್ ಭೀಮಾ ಯೋಜನೆಗೆ ಕೊನೆಯ ದಿನಾಂಕ ಯಾವ | 0.79 |
+| ರೈತ ಸಹಾಯವಾಣಿ ಸಂಖ್ಯೆ ಕೊಡಿ | 0.79 |
+| ಇಸಾನ್ ಖಾನ್ ಸೆಂಡ್ ಅಟ್ ನಂಬರ್ ಏನು | 0.70 |
+| ನಾಗಿ ಬೆಳಗೆ ಯಾವ ಗೊಬ್ಬರ ಹಾಕಬೇಕು | 0.70 |
+| ಭತ್ತ ಯಾವತ್ತಲೇ ಒಳ್ಳೆಯದು | 0.70 |
+| ಕಡಲೆ ಬೆಳೆಗೆ ಎಷ್ಟು ಯೂರಿಯಾ ಕೊಡಬೇಕು | 0.75 |
+| ಹಸುವಿಗೆ ಜ್ವರ ಬಂದಿದೆ | 0.75 |
+| ಬೇಳೆ ಹಾನಿ ಪರಿಹಾರ ಹಣ ಯಾವಾಗ ಬರುತ್ತೆ | 0.74 |
+| ಧಾರವಾಡದಾಗ ಈ ವಾರ ಬಳಿ ಭಾರತದಲ್ಲಿ | 0.77 |
+| ಬೆಳಗಾವಿಯಾಗ ನಾಳೆ ಮಳಿ ಆಗ್ತದೆ ದೇರ್ | 0.67 |
+| ಧಾರವಾಡದಾಗ ಯುವತ ಜ್ವಾಳದ ದರಗೆಸ್ಟರಿ | 0.74 |
+| ಗದಗದಾಗ ಕಳ್ಳಿ ರೇಟು ಎಷ್ಟೈತಿ | 0.65 |
+| ಜ್ವಾಳಕ್ಕ ಹುಳ ಬಿದ್ದೈತಿ ಏನ್ ಮಾಡಬೇಕು | 0.68 |
+| ಕಡ್ಲಿಗೆ ಯಾವ ಔಷಧ ಹೊಡಿಬೇಕೇ | 0.70 |
+| ಔಷಧಿ ಸಿಂಪಡಿಸಬೇಕು ಕೋಲಾರದಲ್ಲಿ ನಾಳೆ ಮಳೆ ಬರುತ್ತಾ | 0.78 |
+| ಹುಳು ಬಿದ್ದು ಟೊಮೇಟೊ ಬೆಲೆ ಕಡಿಮೆ ಆಗಿದೆ | 0.67 |
 
-Two hearing errors are in them: ಈ ಮಾರ for ಈ ವಾರ ("this week"), which changes nothing, and ಬೆಳಗಾನಲ್ಲಿ for ಬೆಳಗಾಂನಲ್ಲಿ
-("in Belgaum"), which is now a listed spelling.
+Hearing errors are in many of them. Some change nothing (ಈ ಮಾರ for ಈ ವಾರ, "this week"). Some lose the crop
+(ಭಕ್ತ for ಭತ್ತ, paddy), and then the app asks "Which crop?" or does not answer. ಬೆಳಗಾನಲ್ಲಿ for ಬೆಳಗಾಂನಲ್ಲಿ ("in Belgaum")
+is now a listed spelling.
 
 ## What was changed in the app on 5 December
 
@@ -211,9 +245,9 @@ Two hearing errors are in them: ಈ ಮಾರ for ಈ ವಾರ ("this week"), w
 
 ## What this test cannot show
 
-- **How well a farmer is understood.** Most of the 1,393 sentences were written for this test, by the same hand
+- **How well a farmer is understood.** Most of the 1,423 sentences were written for this test, by the same hand
   that wrote the app's word lists. They show that the rules hold over every district and crop. They do not
-  show what share of real questions the app understands. Only the 142 sentences and names "heard by Chrome" came
+  show what share of real questions the app understands. Only the 172 sentences and names "heard by Chrome" came
   through a speech recogniser, and those were spoken by a synthetic voice.
 - **Whether the Kannada is natural.** It has not been read by a Kannada speaker. Some sentences are plain rather
   than idiomatic ("ಭತ್ತ ಎಲೆಗಳು" where a speaker would say "ಭತ್ತದ ಎಲೆಗಳು").

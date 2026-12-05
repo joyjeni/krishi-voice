@@ -75,7 +75,9 @@ Python standard library only. No framework, no database, no build step.
    No: it drops the district and the crop it took from that question, and asks again. The browser's
    confidence does not decide this. In the voice tests, sentences with a wrong word came with a confidence
    of up to 0.79 (`docs/kannada_voice_test.md`, `docs/karnataka_test.md`).
-   Typed or dictated text is not said back, because the farmer has already seen it in the box. A reply
+   Typed text is not said back, because the farmer has already seen it in the box. Words that a voice
+   keyboard such as Wispr Flow put in the box, and words Wispr Flow's API wrote down, are spoken words:
+   they are said back like the microphone's (`docs/wispr_flow.md`). A reply
    that gives no answer ("I have no price for that", "I cannot answer questions about fertilizer") is not
    held back by the check.
    Because the district is said back, a spoken district that was cut short in hearing (ಕೋಲಾ for ಕೋಲಾರ) is
@@ -170,7 +172,7 @@ key, with the answers still coming from the same sources. That is not built, and
 |---|---|
 | Speech unclear | Asks once to say it again slowly. Any spoken question is said back as the app understood it, and answered only after a yes |
 | Wrong language | "I work in Kannada, Hindi, Tamil and English for now", and the helpline |
-| No data available | "No price file is loaded, so I will not guess a price", and the helpline |
+| No data available | "I have no price for that crop and market, so I will not guess", and the helpline |
 | Network failure | "I cannot reach the weather forecast right now, so I will not guess". Judge mode adds the reason, and the terminal prints the full error |
 | Ambiguous request | "Is this about Pest and disease advisory or Crop insurance?" with two buttons. The same when two services each have a clear word. One word alone: "Is this about Weather and rain?" |
 | Follow-up lacks context | "I do not know what this is about. Please say the full question." |

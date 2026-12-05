@@ -78,12 +78,17 @@ Blanks such as `{district}` are filled in when the line is used. These lines are
 | 44 | `price_old` | No price was reported today. The latest I have for {crop} in {market} market is {price} rupees per quintal, from {date}. | आज का भाव दर्ज नहीं है। {market} मंडी में {crop} का जो सबसे नया भाव मेरे पास है, वह {price} रुपये प्रति क्विंटल है, {date} का। |  | |
 | 45 | `price_none` | I have no price for that crop and market, so I will not guess. Ask at your APMC market, or call the farmer helpline on {number}. | उस फसल और मंडी का भाव मेरे पास नहीं है, इसलिए अंदाज़ा लगाना ठीक नहीं होगा। अपनी एपीएमसी मंडी में पूछिए, या किसान हेल्पलाइन {number} पर कॉल कीजिए। |  | |
 | 46 | `price_no_file` | No price file is loaded in this prototype, so I will not guess a price. Ask at your APMC market, or call the farmer helpline on {number}. | इस प्रोटोटाइप में भाव की फ़ाइल नहीं है, इसलिए भाव का अंदाज़ा लगाना ठीक नहीं होगा। अपनी एपीएमसी मंडी में पूछिए, या किसान हेल्पलाइन {number} पर कॉल कीजिए। | Look closely. प्रोटोटाइप and फ़ाइल: would a farmer understand them? | |
-| 47 | `price_source` | price file supplied by the app owner, row dated {date} | ऐप के मालिक की दी हुई भाव फ़ाइल, {date} की पंक्ति |  | |
-| 48 | `source_line` | Source: {source}, {time} | स्रोत: {source}, {time} |  | |
-| 49 | `source_spoken` | Source: {source}. | स्रोत: {source}। |  | |
-| 50 | `no_source` | no source available, so no answer is given | कोई स्रोत उपलब्ध नहीं है, इसलिए जवाब नहीं दिया गया |  | |
-| 51 | `yes` | Yes | हाँ |  | |
-| 52 | `no` | No | नहीं |  | |
+| 47 | `mandi_one` | {crop} at {market} in {district} district on {date}: the usual price was {modal} rupees a quintal. Lowest {low}, highest {high}. | {date} को {district} ज़िले की {market} मंडी में {crop}: आम भाव {modal} रुपये प्रति क्विंटल रहा। सबसे कम {low}, सबसे ज़्यादा {high}। |  | |
+| 48 | `mandi_many` | {count} price reports for {crop} in {district} district on {date}. The usual price ran from {from_price} rupees a quintal at {from_market} to {to_price} rupees at {to_market}. Prices differ by variety and market. The list is on the screen. | {date} को {district} ज़िले में {crop} के {count} भाव दर्ज हैं। आम भाव {from_market} में {from_price} रुपये प्रति क्विंटल से {to_market} में {to_price} रुपये तक रहा। किस्म और मंडी के हिसाब से भाव अलग हैं। सूची स्क्रीन पर है। |  | |
+| 49 | `mandi_yesterday` | This is yesterday's price, not today's. | यह कल का भाव है, आज का नहीं। |  | |
+| 50 | `mandi_days_old` | This price is {days} days old. It is not today's price. | यह भाव {days} दिन पुराना है। यह आज का भाव नहीं है। |  | |
+| 51 | `mandi_source` | AGMARKNET through data.gov.in, prices reported for {date} | एगमार्कनेट (data.gov.in के ज़रिए), {date} के दर्ज भाव |  | |
+| 52 | `price_source` | price file supplied by the app owner, row dated {date} | ऐप के मालिक की दी हुई भाव फ़ाइल, {date} की पंक्ति |  | |
+| 53 | `source_line` | Source: {source}, {time} | स्रोत: {source}, {time} |  | |
+| 54 | `source_spoken` | Source: {source}. | स्रोत: {source}। |  | |
+| 55 | `no_source` | no source available, so no answer is given | कोई स्रोत उपलब्ध नहीं है, इसलिए जवाब नहीं दिया गया |  | |
+| 56 | `yes` | Yes | हाँ |  | |
+| 57 | `no` | No | नहीं |  | |
 
 ## Labels on the page
 
@@ -99,20 +104,29 @@ Shown, not spoken.
 | 6 | `mic_missing` | This browser cannot listen. Use the box below with a voice keyboard such as Wispr Flow, or open this page in Chrome. | यह ब्राउज़र सुन नहीं सकता। नीचे के बॉक्स में विस्पर फ़्लो जैसे वॉइस कीबोर्ड से लिखिए, या यह पेज क्रोम में खोलिए। |  | |
 | 7 | `mic_blocked` | The microphone is blocked. Allow it in the browser, or use the box below. | माइक्रोफ़ोन बंद है। ब्राउज़र में इसकी अनुमति दीजिए, या नीचे का बॉक्स इस्तेमाल कीजिए। |  | |
 | 8 | `mic_network` | Listening needs the internet and I cannot reach it. Use the box below. | सुनने के लिए इंटरनेट चाहिए, और वह अभी नहीं मिल रहा है। नीचे का बॉक्स इस्तेमाल कीजिए। |  | |
-| 9 | `box_label` | What I heard. You can also type or dictate here. | मुझे जो सुनाई दिया। यहाँ टाइप भी कर सकते हैं, या बोलकर लिखवा सकते हैं। |  | |
-| 10 | `send` | Ask | पूछिए |  | |
-| 11 | `you_said` | You said | आपने कहा |  | |
-| 12 | `play_again` | Play again | फिर से सुनाइए | Look closely. The label of the link that reads the answer again. | |
-| 13 | `start_over` | Start over | नए सिरे से शुरू कीजिए |  | |
-| 14 | `call_helpline` | Call the farmer helpline | किसान हेल्पलाइन पर कॉल कीजिए |  | |
-| 15 | `no_own_voice` | This device has no voice for this language, so the answer is read in English. | इस डिवाइस में हिंदी आवाज़ नहीं है, इसलिए जवाब अंग्रेज़ी में पढ़ा जा रहा है। | Shown when the device has no Hindi voice. | |
-| 16 | `no_voice` | This device cannot read answers aloud. Please read the answer on the screen. | यह डिवाइस जवाब बोलकर नहीं सुना सकता। कृपया स्क्रीन पर जवाब पढ़िए। |  | |
-| 17 | `server_down` | I cannot reach the app right now. Please try again. | अभी ऐप से संपर्क नहीं हो पा रहा है। कृपया दोबारा कोशिश कीजिए। |  | |
-| 18 | `test_log` | Test log | टेस्ट लॉग |  | |
-| 19 | `how_decided` | How it decided | फ़ैसला कैसे हुआ? | The label of the link that opens judge mode. | |
-| 20 | `remembered` | I remember | मुझे याद है |  | |
-| 21 | `can_ask` | You can ask about | आप इनके बारे में पूछ सकते हैं |  | |
-| 22 | `prototype_note` | Prototype. The Kannada, Hindi and Tamil text has not yet been checked by speakers of those languages. | यह प्रोटोटाइप है। हिंदी पाठ की जाँच अभी किसी हिंदी जानकार ने नहीं की है। | Shorten to “यह प्रोटोटाइप है।” once this review is done. | |
+| 9 | `flow_hint` | Using Wispr Flow? Put the cursor in the box and dictate. Your words are sent on their own. | Wispr Flow इस्तेमाल कर रहे हैं? कर्सर इस बॉक्स में रखकर बोलिए। आपकी बात अपने आप भेज दी जाएगी। |  | |
+| 10 | `flow_ears` | The microphone button listens through Wispr Flow. | माइक बटन Wispr Flow के ज़रिए सुनता है। |  | |
+| 11 | `flow_down` | Wispr Flow could not be reached, so I am listening with the browser. Please press and speak again. | Wispr Flow से संपर्क नहीं हो पाया, इसलिए अब ब्राउज़र से सुना जाएगा। कृपया दोबारा दबाकर बोलिए। |  | |
+| 12 | `rows_market` | Market | मंडी |  | |
+| 13 | `rows_variety` | Variety | किस्म |  | |
+| 14 | `rows_low` | Lowest | सबसे कम |  | |
+| 15 | `rows_high` | Highest | सबसे ज़्यादा |  | |
+| 16 | `rows_usual` | Usual price | आम भाव |  | |
+| 17 | `rows_unit` | Rupees per quintal | रुपये प्रति क्विंटल |  | |
+| 18 | `box_label` | What I heard. You can also type or dictate here. | मुझे जो सुनाई दिया। यहाँ टाइप भी कर सकते हैं, या बोलकर लिखवा सकते हैं। |  | |
+| 19 | `send` | Ask | पूछिए |  | |
+| 20 | `you_said` | You said | आपने कहा |  | |
+| 21 | `play_again` | Play again | फिर से सुनाइए | Look closely. The label of the link that reads the answer again. | |
+| 22 | `start_over` | Start over | नए सिरे से शुरू कीजिए |  | |
+| 23 | `call_helpline` | Call the farmer helpline | किसान हेल्पलाइन पर कॉल कीजिए |  | |
+| 24 | `no_own_voice` | This device has no voice for this language, so the answer is read in English. | इस डिवाइस में हिंदी आवाज़ नहीं है, इसलिए जवाब अंग्रेज़ी में पढ़ा जा रहा है। | Shown when the device has no Hindi voice. | |
+| 25 | `no_voice` | This device cannot read answers aloud. Please read the answer on the screen. | यह डिवाइस जवाब बोलकर नहीं सुना सकता। कृपया स्क्रीन पर जवाब पढ़िए। |  | |
+| 26 | `server_down` | I cannot reach the app right now. Please try again. | अभी ऐप से संपर्क नहीं हो पा रहा है। कृपया दोबारा कोशिश कीजिए। |  | |
+| 27 | `test_log` | Test log | टेस्ट लॉग |  | |
+| 28 | `how_decided` | How it decided | फ़ैसला कैसे हुआ? | The label of the link that opens judge mode. | |
+| 29 | `remembered` | I remember | मुझे याद है |  | |
+| 30 | `can_ask` | You can ask about | आप इनके बारे में पूछ सकते हैं |  | |
+| 31 | `prototype_note` | Prototype. The Kannada, Hindi and Tamil text has not yet been checked by speakers of those languages. | यह प्रोटोटाइप है। हिंदी पाठ की जाँच अभी किसी हिंदी जानकार ने नहीं की है। | Shorten to “यह प्रोटोटाइप है।” once this review is done. | |
 
 ## Names
 

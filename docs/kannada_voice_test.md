@@ -129,7 +129,8 @@ forecast question and asked for the district.
 - The listening check (`/check`) still listens the submitted way.
 - A district said alone was heard wrongly once ("ಕೊಪ್ಪಳ" came back as "ದುಡ್ಡು"). "ಕೊಪ್ಪಳ ಜಿಲ್ಲೆ" was heard
   correctly. The four large buttons remain the way out when a short answer is not heard.
-- Price questions reach the price service, which still says that no price file is loaded.
+- Price questions reach the price service. On 4 December it had no prices; since 5 December it answers from
+  dated AGMARKNET reports (`data/mandi`).
 
 ## Every question
 

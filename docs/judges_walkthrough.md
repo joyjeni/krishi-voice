@@ -45,7 +45,7 @@ Tamil or English and the list is in that language; the result is the same.
 | When can I claim crop insurance? | "Your last question was about crop damage, so I take this as a claim for that damage" |
 | My crop is damaged | "Is this about Pest and disease advisory or Crop insurance?" with two buttons |
 | I want to sell my tomato | "Is this about Mandi price? Say yes or no." |
-| What is the tomato price in Kolar today? | "No price file is loaded in this prototype, so I will not guess a price" |
+| What is the tomato price in Kolar today? | The newest AGMARKNET report the app holds for tomato in Kolar district, with its market, its date and how old it is. From the file of 4 December 2026: "tomato at Mulbagal APMC in Kolar district on 4 December 2026: the usual price was 800 rupees a quintal. Lowest 333, highest 1400", and then how many days old that is |
 | Which pesticide should I spray, and what dose? | The safety line, plus "I never give a pesticide name or a dose" |
 | A sentence in Telugu | "I work in Kannada, Hindi, Tamil and English for now", and the helpline |
 | I want a loan for a new tractor | "I am not sure who handles this, so I will not guess", and the helpline |
@@ -109,13 +109,15 @@ decision. It shows one conversation at a time, the one whose id is in the link.
 - The reply is read by the browser's speech synthesis. With no voice for that language on the device, the
   answer stays on screen in the language and is read in English, and the page says so.
 - The text box takes dictation from a voice keyboard. Wispr Flow is one such keyboard: put the cursor in
-  the box, speak with Flow, press Ask. Choose the language in Flow yourself. Hinglish works too: try
-  "Kolar mein tamatar ka bhav kya hai". No sentence has been dictated with Flow yet; these are tested as text.
+  the box and speak with Flow. The words are sent on their own and said back before the answer. Choose the
+  language in Flow yourself. Hinglish works too: try "Kolar mein tamatar ka bhav kya hai". This is checked
+  with words inserted in one step, not yet with the Flow app itself. [wispr_flow.md](wispr_flow.md) lists
+  every Wispr Flow feature the app uses and how far each has been tested.
 
 ## What this prototype is not
 
-- Not a diagnosis tool, and not a price service. Pest answers are one fixed safety line; prices come
-  only from a file the owner fills, which ships empty.
+- Not a diagnosis tool, and not a price service. Pest answers are one fixed safety line; a price is only
+  ever a dated AGMARKNET report read back, with its date, never a figure the app worked out.
 - Not connected to insurance or PM-KISAN systems. Those answers say where to go.
 - Not tested with farmers. There are no accuracy or usage figures.
 - Karnataka only: its 31 districts, and 55 crops. Towns and taluks are not known: the app asks for the

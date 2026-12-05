@@ -78,12 +78,17 @@ Blanks such as `{district}` are filled in when the line is used. These lines are
 | 44 | `price_old` | No price was reported today. The latest I have for {crop} in {market} market is {price} rupees per quintal, from {date}. | ಇಂದು ಬೆಲೆ ವರದಿಯಾಗಿಲ್ಲ. {market} ಮಾರುಕಟ್ಟೆಯಲ್ಲಿ {crop} ಗೆ ನನ್ನ ಬಳಿ ಇರುವ ಇತ್ತೀಚಿನ ಬೆಲೆ ಕ್ವಿಂಟಾಲ್‌ಗೆ {price} ರೂಪಾಯಿ, ದಿನಾಂಕ {date}. |  | |
 | 45 | `price_none` | I have no price for that crop and market, so I will not guess. Ask at your APMC market, or call the farmer helpline on {number}. | ಆ ಬೆಳೆ ಮತ್ತು ಮಾರುಕಟ್ಟೆಗೆ ನನ್ನ ಬಳಿ ಬೆಲೆ ಇಲ್ಲ, ಹಾಗಾಗಿ ನಾನು ಊಹೆ ಮಾಡುವುದಿಲ್ಲ. ನಿಮ್ಮ ಎಪಿಎಂಸಿ ಮಾರುಕಟ್ಟೆಯಲ್ಲಿ ಕೇಳಿ, ಅಥವಾ ರೈತ ಸಹಾಯವಾಣಿ {number} ಗೆ ಕರೆ ಮಾಡಿ. |  | |
 | 46 | `price_no_file` | No price file is loaded in this prototype, so I will not guess a price. Ask at your APMC market, or call the farmer helpline on {number}. | ಈ ಮಾದರಿಯಲ್ಲಿ ಬೆಲೆ ಕಡತ ಇಲ್ಲ, ಹಾಗಾಗಿ ನಾನು ಬೆಲೆಯನ್ನು ಊಹಿಸುವುದಿಲ್ಲ. ನಿಮ್ಮ ಎಪಿಎಂಸಿ ಮಾರುಕಟ್ಟೆಯಲ್ಲಿ ಕೇಳಿ, ಅಥವಾ ರೈತ ಸಹಾಯವಾಣಿ {number} ಗೆ ಕರೆ ಮಾಡಿ. | Look closely. ಮಾದರಿ for “prototype” and ಕಡತ for “file”. | |
-| 47 | `price_source` | price file supplied by the app owner, row dated {date} | ಆ್ಯಪ್ ಮಾಲೀಕರು ನೀಡಿದ ಬೆಲೆ ಕಡತ, ದಿನಾಂಕ {date} |  | |
-| 48 | `source_line` | Source: {source}, {time} | ಮೂಲ: {source}, {time} |  | |
-| 49 | `source_spoken` | Source: {source}. | ಮೂಲ: {source}. |  | |
-| 50 | `no_source` | no source available, so no answer is given | ಮೂಲ ಲಭ್ಯವಿಲ್ಲ, ಹಾಗಾಗಿ ಉತ್ತರ ನೀಡಿಲ್ಲ |  | |
-| 51 | `yes` | Yes | ಹೌದು |  | |
-| 52 | `no` | No | ಇಲ್ಲ |  | |
+| 47 | `mandi_one` | {crop} at {market} in {district} district on {date}: the usual price was {modal} rupees a quintal. Lowest {low}, highest {high}. | {date} ರಂದು {district} ಜಿಲ್ಲೆಯ {market} ಮಾರುಕಟ್ಟೆಯಲ್ಲಿ {crop}: ಸಾಮಾನ್ಯ ಬೆಲೆ ಕ್ವಿಂಟಾಲ್‌ಗೆ {modal} ರೂಪಾಯಿ. ಕನಿಷ್ಠ {low}, ಗರಿಷ್ಠ {high}. |  | |
+| 48 | `mandi_many` | {count} price reports for {crop} in {district} district on {date}. The usual price ran from {from_price} rupees a quintal at {from_market} to {to_price} rupees at {to_market}. Prices differ by variety and market. The list is on the screen. | {date} ರಂದು {district} ಜಿಲ್ಲೆಯಲ್ಲಿ {crop} ಗೆ {count} ಬೆಲೆ ವರದಿಗಳಿವೆ. ಸಾಮಾನ್ಯ ಬೆಲೆ {from_market} ನಲ್ಲಿ ಕ್ವಿಂಟಾಲ್‌ಗೆ {from_price} ರೂಪಾಯಿಯಿಂದ {to_market} ನಲ್ಲಿ {to_price} ರೂಪಾಯಿವರೆಗೆ ಇತ್ತು. ತಳಿ ಮತ್ತು ಮಾರುಕಟ್ಟೆಗೆ ತಕ್ಕಂತೆ ಬೆಲೆ ಬೇರೆ ಬೇರೆ. ಪಟ್ಟಿ ಪರದೆಯ ಮೇಲಿದೆ. |  | |
+| 49 | `mandi_yesterday` | This is yesterday's price, not today's. | ಇದು ನಿನ್ನೆಯ ಬೆಲೆ, ಇಂದಿನದಲ್ಲ. |  | |
+| 50 | `mandi_days_old` | This price is {days} days old. It is not today's price. | ಈ ಬೆಲೆ {days} ದಿನ ಹಳೆಯದು. ಇದು ಇಂದಿನ ಬೆಲೆಯಲ್ಲ. |  | |
+| 51 | `mandi_source` | AGMARKNET through data.gov.in, prices reported for {date} | ಅಗ್‌ಮಾರ್ಕ್‌ನೆಟ್ (data.gov.in ಮೂಲಕ), {date} ರ ಬೆಲೆ ವರದಿ |  | |
+| 52 | `price_source` | price file supplied by the app owner, row dated {date} | ಆ್ಯಪ್ ಮಾಲೀಕರು ನೀಡಿದ ಬೆಲೆ ಕಡತ, ದಿನಾಂಕ {date} |  | |
+| 53 | `source_line` | Source: {source}, {time} | ಮೂಲ: {source}, {time} |  | |
+| 54 | `source_spoken` | Source: {source}. | ಮೂಲ: {source}. |  | |
+| 55 | `no_source` | no source available, so no answer is given | ಮೂಲ ಲಭ್ಯವಿಲ್ಲ, ಹಾಗಾಗಿ ಉತ್ತರ ನೀಡಿಲ್ಲ |  | |
+| 56 | `yes` | Yes | ಹೌದು |  | |
+| 57 | `no` | No | ಇಲ್ಲ |  | |
 
 ## Labels on the page
 
@@ -99,20 +104,29 @@ Shown, not spoken.
 | 6 | `mic_missing` | This browser cannot listen. Use the box below with a voice keyboard such as Wispr Flow, or open this page in Chrome. | ಈ ಬ್ರೌಸರ್‌ಗೆ ಕೇಳಲು ಆಗುವುದಿಲ್ಲ. ಕೆಳಗಿನ ಬಾಕ್ಸ್‌ನಲ್ಲಿ ವಿಸ್ಪರ್ ಫ್ಲೋ ತರಹದ ಧ್ವನಿ ಕೀಬೋರ್ಡ್ ಬಳಸಿ, ಅಥವಾ ಈ ಪುಟವನ್ನು ಕ್ರೋಮ್‌ನಲ್ಲಿ ತೆರೆಯಿರಿ. |  | |
 | 7 | `mic_blocked` | The microphone is blocked. Allow it in the browser, or use the box below. | ಮೈಕ್ರೊಫೋನ್ ತಡೆಯಲಾಗಿದೆ. ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಅನುಮತಿ ನೀಡಿ, ಅಥವಾ ಕೆಳಗಿನ ಬಾಕ್ಸ್ ಬಳಸಿ. |  | |
 | 8 | `mic_network` | Listening needs the internet and I cannot reach it. Use the box below. | ಕೇಳಲು ಇಂಟರ್ನೆಟ್ ಬೇಕು, ಅದು ಈಗ ಸಿಗುತ್ತಿಲ್ಲ. ಕೆಳಗಿನ ಬಾಕ್ಸ್ ಬಳಸಿ. |  | |
-| 9 | `box_label` | What I heard. You can also type or dictate here. | ನನಗೆ ಕೇಳಿಸಿದ್ದು. ಇಲ್ಲಿ ಟೈಪ್ ಮಾಡಬಹುದು ಅಥವಾ ಧ್ವನಿಯಿಂದ ಬರೆಯಬಹುದು. | Changed on 29 Nov. Was “ನಾನು ಕೇಳಿದ್ದು”, which can also mean “what I asked”. ನನಗೆ ಕೇಳಿಸಿದ್ದು is “what I heard”, and matches ನನಗೆ ಕೇಳಿಸಲಿಲ್ಲ in the line for silence. | |
-| 10 | `send` | Ask | ಕೇಳಿ |  | |
-| 11 | `you_said` | You said | ನೀವು ಹೇಳಿದ್ದು |  | |
-| 12 | `play_again` | Play again | ಮತ್ತೆ ಕೇಳಿಸಿ | Changed on 29 Nov. Was “ಮತ್ತೆ ಕೇಳಿ”, which can also mean “ask again”, and the Ask button beside the box is ಕೇಳಿ. ಕೇಳಿಸಿ is “let me hear it”. | |
-| 13 | `start_over` | Start over | ಮೊದಲಿನಿಂದ ಶುರು ಮಾಡಿ |  | |
-| 14 | `call_helpline` | Call the farmer helpline | ರೈತ ಸಹಾಯವಾಣಿಗೆ ಕರೆ ಮಾಡಿ |  | |
-| 15 | `no_own_voice` | This device has no voice for this language, so the answer is read in English. | ಈ ಸಾಧನದಲ್ಲಿ ಕನ್ನಡ ಧ್ವನಿ ಇಲ್ಲ, ಹಾಗಾಗಿ ಉತ್ತರವನ್ನು ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿ ಓದಲಾಗುತ್ತದೆ. | Shown when the device has no Kannada voice. | |
-| 16 | `no_voice` | This device cannot read answers aloud. Please read the answer on the screen. | ಈ ಸಾಧನಕ್ಕೆ ಉತ್ತರವನ್ನು ಗಟ್ಟಿಯಾಗಿ ಓದಲು ಆಗುವುದಿಲ್ಲ. ದಯವಿಟ್ಟು ಪರದೆಯ ಮೇಲಿನ ಉತ್ತರ ಓದಿ. |  | |
-| 17 | `server_down` | I cannot reach the app right now. Please try again. | ಈಗ ಆ್ಯಪ್ ಸಿಗುತ್ತಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ. |  | |
-| 18 | `test_log` | Test log | ಪರೀಕ್ಷಾ ದಾಖಲೆ |  | |
-| 19 | `how_decided` | How it decided | ಹೇಗೆ ನಿರ್ಧರಿಸಿತು? | New on 29 Nov. The label of the link that opens judge mode. | |
-| 20 | `remembered` | I remember | ನನಗೆ ನೆನಪಿದೆ | New on 29 Nov. Shown as, for example, “ನನಗೆ ನೆನಪಿದೆ: ತುಮಕೂರು, ರಾಗಿ”. | |
-| 21 | `can_ask` | You can ask about | ಇವುಗಳ ಬಗ್ಗೆ ಕೇಳಬಹುದು | New on 29 Nov. Shown on the greeting, followed by the six service names. | |
-| 22 | `prototype_note` | Prototype. The Kannada, Hindi and Tamil text has not yet been checked by speakers of those languages. | ಇದು ಮಾದರಿ. ಕನ್ನಡ ಪಠ್ಯವನ್ನು ಕನ್ನಡ ಬಲ್ಲವರು ಇನ್ನೂ ಪರಿಶೀಲಿಸಿಲ್ಲ. | Shorten to “ಇದು ಮಾದರಿ.” once this review is done. | |
+| 9 | `flow_hint` | Using Wispr Flow? Put the cursor in the box and dictate. Your words are sent on their own. | Wispr Flow ಬಳಸುತ್ತಿದ್ದೀರಾ? ಕರ್ಸರ್ ಅನ್ನು ಈ ಪೆಟ್ಟಿಗೆಯಲ್ಲಿ ಇಟ್ಟು ಮಾತನಾಡಿ. ನಿಮ್ಮ ಮಾತು ತಾನಾಗಿಯೇ ಹೋಗುತ್ತದೆ. |  | |
+| 10 | `flow_ears` | The microphone button listens through Wispr Flow. | ಮೈಕ್ ಬಟನ್ Wispr Flow ಮೂಲಕ ಕೇಳುತ್ತದೆ. |  | |
+| 11 | `flow_down` | Wispr Flow could not be reached, so I am listening with the browser. Please press and speak again. | Wispr Flow ಸಿಗುತ್ತಿಲ್ಲ, ಹಾಗಾಗಿ ಬ್ರೌಸರ್ ಮೂಲಕ ಕೇಳುತ್ತೇನೆ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಒತ್ತಿ ಮಾತನಾಡಿ. |  | |
+| 12 | `rows_market` | Market | ಮಾರುಕಟ್ಟೆ |  | |
+| 13 | `rows_variety` | Variety | ತಳಿ |  | |
+| 14 | `rows_low` | Lowest | ಕನಿಷ್ಠ |  | |
+| 15 | `rows_high` | Highest | ಗರಿಷ್ಠ |  | |
+| 16 | `rows_usual` | Usual price | ಸಾಮಾನ್ಯ ಬೆಲೆ |  | |
+| 17 | `rows_unit` | Rupees per quintal | ಕ್ವಿಂಟಾಲ್‌ಗೆ ರೂಪಾಯಿ |  | |
+| 18 | `box_label` | What I heard. You can also type or dictate here. | ನನಗೆ ಕೇಳಿಸಿದ್ದು. ಇಲ್ಲಿ ಟೈಪ್ ಮಾಡಬಹುದು ಅಥವಾ ಧ್ವನಿಯಿಂದ ಬರೆಯಬಹುದು. | Changed on 29 Nov. Was “ನಾನು ಕೇಳಿದ್ದು”, which can also mean “what I asked”. ನನಗೆ ಕೇಳಿಸಿದ್ದು is “what I heard”, and matches ನನಗೆ ಕೇಳಿಸಲಿಲ್ಲ in the line for silence. | |
+| 19 | `send` | Ask | ಕೇಳಿ |  | |
+| 20 | `you_said` | You said | ನೀವು ಹೇಳಿದ್ದು |  | |
+| 21 | `play_again` | Play again | ಮತ್ತೆ ಕೇಳಿಸಿ | Changed on 29 Nov. Was “ಮತ್ತೆ ಕೇಳಿ”, which can also mean “ask again”, and the Ask button beside the box is ಕೇಳಿ. ಕೇಳಿಸಿ is “let me hear it”. | |
+| 22 | `start_over` | Start over | ಮೊದಲಿನಿಂದ ಶುರು ಮಾಡಿ |  | |
+| 23 | `call_helpline` | Call the farmer helpline | ರೈತ ಸಹಾಯವಾಣಿಗೆ ಕರೆ ಮಾಡಿ |  | |
+| 24 | `no_own_voice` | This device has no voice for this language, so the answer is read in English. | ಈ ಸಾಧನದಲ್ಲಿ ಕನ್ನಡ ಧ್ವನಿ ಇಲ್ಲ, ಹಾಗಾಗಿ ಉತ್ತರವನ್ನು ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿ ಓದಲಾಗುತ್ತದೆ. | Shown when the device has no Kannada voice. | |
+| 25 | `no_voice` | This device cannot read answers aloud. Please read the answer on the screen. | ಈ ಸಾಧನಕ್ಕೆ ಉತ್ತರವನ್ನು ಗಟ್ಟಿಯಾಗಿ ಓದಲು ಆಗುವುದಿಲ್ಲ. ದಯವಿಟ್ಟು ಪರದೆಯ ಮೇಲಿನ ಉತ್ತರ ಓದಿ. |  | |
+| 26 | `server_down` | I cannot reach the app right now. Please try again. | ಈಗ ಆ್ಯಪ್ ಸಿಗುತ್ತಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ. |  | |
+| 27 | `test_log` | Test log | ಪರೀಕ್ಷಾ ದಾಖಲೆ |  | |
+| 28 | `how_decided` | How it decided | ಹೇಗೆ ನಿರ್ಧರಿಸಿತು? | New on 29 Nov. The label of the link that opens judge mode. | |
+| 29 | `remembered` | I remember | ನನಗೆ ನೆನಪಿದೆ | New on 29 Nov. Shown as, for example, “ನನಗೆ ನೆನಪಿದೆ: ತುಮಕೂರು, ರಾಗಿ”. | |
+| 30 | `can_ask` | You can ask about | ಇವುಗಳ ಬಗ್ಗೆ ಕೇಳಬಹುದು | New on 29 Nov. Shown on the greeting, followed by the six service names. | |
+| 31 | `prototype_note` | Prototype. The Kannada, Hindi and Tamil text has not yet been checked by speakers of those languages. | ಇದು ಮಾದರಿ. ಕನ್ನಡ ಪಠ್ಯವನ್ನು ಕನ್ನಡ ಬಲ್ಲವರು ಇನ್ನೂ ಪರಿಶೀಲಿಸಿಲ್ಲ. | Shorten to “ಇದು ಮಾದರಿ.” once this review is done. | |
 
 ## Names
 

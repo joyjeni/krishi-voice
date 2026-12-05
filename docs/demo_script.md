@@ -92,9 +92,10 @@ Worth showing if Flow is on the device you record on. The phone app is enough: F
 box, so this part does not need the browser's microphone at all.
 
 1. Before recording, choose the language in Flow yourself: Kannada, Hindi, Tamil, or Hinglish. Flow does
-   not pick Tamil or Hinglish on its own. Try one sentence first; no sentence has been dictated into this
-   prototype with Flow yet.
-2. After the 1:20 part, tap in the text box, dictate sentence [1] for another district (Kolar), and press Ask.
+   not pick Tamil or Hinglish on its own. Try one sentence first: the page has been checked with words
+   inserted in one step, not yet with the Flow app itself.
+2. After the 1:20 part, tap in the text box and dictate sentence [1] for another district (Kolar). Do not
+   press Ask: the words are sent on their own, and the app says the question back. Dictate "Yes".
    In Hinglish that is: "Kolar mein is hafte barish hogi kya".
 3. Say: "Here I am dictating with Wispr Flow. Flow turns my speech into text, and Krishi Voice turns that
    text into an answer that names its source."
@@ -119,7 +120,7 @@ The order on screen:
 
 1. Sentences [1], [2], [3] (then [Y] if it asks), [4], in your main language
 2. Tap the second language, then sentence [5] in it
-   (with Wispr Flow: tap the box, dictate sentence [1] for Kolar, press Ask)
+   (with Wispr Flow: tap the box, dictate sentence [1] for Kolar; it is sent on its own)
 3. Tap English, "How it decided", tick "Do not read replies aloud"
 4. Tap: My crop is damaged
 5. Tick forecast unreachable, tap the rain sentence, untick

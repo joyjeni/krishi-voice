@@ -77,12 +77,17 @@ Blanks such as `{district}` are filled in when the line is used. These lines are
 | 44 | `price_old` | No price was reported today. The latest I have for {crop} in {market} market is {price} rupees per quintal, from {date}. | இன்று விலை பதிவாகவில்லை. {market} சந்தையில் {crop}: என்னிடம் உள்ள சமீபத்திய விலை ஒரு குவிண்டாலுக்கு {price} ரூபாய், {date} அன்று பதிவானது. |  | |
 | 45 | `price_none` | I have no price for that crop and market, so I will not guess. Ask at your APMC market, or call the farmer helpline on {number}. | அந்தப் பயிருக்கும் சந்தைக்கும் என்னிடம் விலை இல்லை, அதனால் நான் ஊகிக்க மாட்டேன். உங்கள் ஏபிஎம்சி சந்தையில் கேளுங்கள், அல்லது {number} என்ற விவசாயி உதவி எண்ணை அழைக்கவும். |  | |
 | 46 | `price_no_file` | No price file is loaded in this prototype, so I will not guess a price. Ask at your APMC market, or call the farmer helpline on {number}. | இந்த முன்மாதிரியில் விலைக் கோப்பு இல்லை, அதனால் நான் விலையை ஊகிக்க மாட்டேன். உங்கள் ஏபிஎம்சி சந்தையில் கேளுங்கள், அல்லது {number} என்ற விவசாயி உதவி எண்ணை அழைக்கவும். | Look closely. முன்மாதிரி for “prototype” and கோப்பு for “file”. | |
-| 47 | `price_source` | price file supplied by the app owner, row dated {date} | ஆப் உரிமையாளர் கொடுத்த விலைக் கோப்பு, {date} தேதியிட்ட வரி |  | |
-| 48 | `source_line` | Source: {source}, {time} | மூலம்: {source}, {time} | Look closely. மூலம் is used for “Source”. It can also mean “through”. | |
-| 49 | `source_spoken` | Source: {source}. | மூலம்: {source}. |  | |
-| 50 | `no_source` | no source available, so no answer is given | மூலம் கிடைக்கவில்லை, அதனால் பதில் தரப்படவில்லை |  | |
-| 51 | `yes` | Yes | ஆம் |  | |
-| 52 | `no` | No | இல்லை |  | |
+| 47 | `mandi_one` | {crop} at {market} in {district} district on {date}: the usual price was {modal} rupees a quintal. Lowest {low}, highest {high}. | {date} அன்று {district} மாவட்டத்தின் {market} சந்தையில் {crop}: வழக்கமான விலை ஒரு குவிண்டாலுக்கு {modal} ரூபாய். குறைந்தது {low}, அதிகபட்சம் {high}. |  | |
+| 48 | `mandi_many` | {count} price reports for {crop} in {district} district on {date}. The usual price ran from {from_price} rupees a quintal at {from_market} to {to_price} rupees at {to_market}. Prices differ by variety and market. The list is on the screen. | {date} அன்று {district} மாவட்டத்தில் {crop} க்கு {count} விலைப் பதிவுகள் உள்ளன. வழக்கமான விலை {from_market} சந்தையில் ஒரு குவிண்டாலுக்கு {from_price} ரூபாய் முதல் {to_market} சந்தையில் {to_price} ரூபாய் வரை இருந்தது. ரகத்தையும் சந்தையையும் பொறுத்து விலை மாறும். பட்டியல் திரையில் உள்ளது. |  | |
+| 49 | `mandi_yesterday` | This is yesterday's price, not today's. | இது நேற்றைய விலை, இன்றைய விலை அல்ல. |  | |
+| 50 | `mandi_days_old` | This price is {days} days old. It is not today's price. | இந்த விலை {days} நாள் பழையது. இது இன்றைய விலை அல்ல. |  | |
+| 51 | `mandi_source` | AGMARKNET through data.gov.in, prices reported for {date} | அக்மார்க்நெட் (data.gov.in வழியாக), {date} அன்று பதிவான விலை |  | |
+| 52 | `price_source` | price file supplied by the app owner, row dated {date} | ஆப் உரிமையாளர் கொடுத்த விலைக் கோப்பு, {date} தேதியிட்ட வரி |  | |
+| 53 | `source_line` | Source: {source}, {time} | மூலம்: {source}, {time} | Look closely. மூலம் is used for “Source”. It can also mean “through”. | |
+| 54 | `source_spoken` | Source: {source}. | மூலம்: {source}. |  | |
+| 55 | `no_source` | no source available, so no answer is given | மூலம் கிடைக்கவில்லை, அதனால் பதில் தரப்படவில்லை |  | |
+| 56 | `yes` | Yes | ஆம் |  | |
+| 57 | `no` | No | இல்லை |  | |
 
 ## Labels on the page
 
@@ -98,20 +103,29 @@ Shown, not spoken.
 | 6 | `mic_missing` | This browser cannot listen. Use the box below with a voice keyboard such as Wispr Flow, or open this page in Chrome. | இந்த உலாவியால் கேட்க முடியாது. கீழே உள்ள பெட்டியில் விஸ்பர் ஃப்ளோ போன்ற குரல் விசைப்பலகையைப் பயன்படுத்துங்கள், அல்லது இந்தப் பக்கத்தை குரோமில் திறக்கவும். | Look closely. உலாவி for “browser”, குரல் விசைப்பலகை for “voice keyboard”. | |
 | 7 | `mic_blocked` | The microphone is blocked. Allow it in the browser, or use the box below. | மைக்ரோஃபோன் தடுக்கப்பட்டுள்ளது. உலாவியில் அனுமதி கொடுங்கள், அல்லது கீழே உள்ள பெட்டியைப் பயன்படுத்துங்கள். |  | |
 | 8 | `mic_network` | Listening needs the internet and I cannot reach it. Use the box below. | கேட்பதற்கு இணையம் தேவை, அது இப்போது கிடைக்கவில்லை. கீழே உள்ள பெட்டியைப் பயன்படுத்துங்கள். |  | |
-| 9 | `box_label` | What I heard. You can also type or dictate here. | எனக்குக் கேட்டது. இங்கே தட்டச்சு செய்யலாம், அல்லது குரலால் எழுதலாம். |  | |
-| 10 | `send` | Ask | கேளுங்கள் | The Ask button. It can also mean “listen”. | |
-| 11 | `you_said` | You said | நீங்கள் சொன்னது |  | |
-| 12 | `play_again` | Play again | மீண்டும் ஒலிக்க | Look closely. மீண்டும் ஒலிக்க is used so that it differs from கேளுங்கள், the Ask button. | |
-| 13 | `start_over` | Start over | முதலிலிருந்து தொடங்குங்கள் |  | |
-| 14 | `call_helpline` | Call the farmer helpline | விவசாயி உதவி எண்ணை அழைக்கவும் |  | |
-| 15 | `no_own_voice` | This device has no voice for this language, so the answer is read in English. | இந்தச் சாதனத்தில் தமிழ்க் குரல் இல்லை, அதனால் பதில் ஆங்கிலத்தில் படிக்கப்படுகிறது. | Shown when the device has no Tamil voice. | |
-| 16 | `no_voice` | This device cannot read answers aloud. Please read the answer on the screen. | இந்தச் சாதனத்தால் பதிலை உரக்கப் படிக்க முடியாது. தயவுசெய்து திரையில் உள்ள பதிலைப் படியுங்கள். |  | |
-| 17 | `server_down` | I cannot reach the app right now. Please try again. | இப்போது ஆப்பை அணுக முடியவில்லை. தயவுசெய்து மீண்டும் முயற்சிக்கவும். |  | |
-| 18 | `test_log` | Test log | சோதனைப் பதிவு |  | |
-| 19 | `how_decided` | How it decided | எப்படி முடிவு செய்தது? | The label of the link that opens judge mode. | |
-| 20 | `remembered` | I remember | எனக்கு நினைவிருப்பது |  | |
-| 21 | `can_ask` | You can ask about | இவற்றைப் பற்றிக் கேட்கலாம் |  | |
-| 22 | `prototype_note` | Prototype. The Kannada, Hindi and Tamil text has not yet been checked by speakers of those languages. | இது முன்மாதிரி. தமிழ் உரையைத் தமிழ் அறிந்தவர் இன்னும் சரிபார்க்கவில்லை. | Shorten to “இது முன்மாதிரி.” once this review is done. | |
+| 9 | `flow_hint` | Using Wispr Flow? Put the cursor in the box and dictate. Your words are sent on their own. | Wispr Flow பயன்படுத்துகிறீர்களா? கர்சரை இந்தப் பெட்டியில் வைத்துப் பேசுங்கள். உங்கள் சொற்கள் தானாக அனுப்பப்படும். |  | |
+| 10 | `flow_ears` | The microphone button listens through Wispr Flow. | மைக் பொத்தான் Wispr Flow வழியாகக் கேட்கிறது. |  | |
+| 11 | `flow_down` | Wispr Flow could not be reached, so I am listening with the browser. Please press and speak again. | Wispr Flow-ஐ அணுக முடியவில்லை, அதனால் உலாவி வழியாகக் கேட்கிறேன். தயவுசெய்து மீண்டும் அழுத்திப் பேசுங்கள். |  | |
+| 12 | `rows_market` | Market | சந்தை |  | |
+| 13 | `rows_variety` | Variety | ரகம் |  | |
+| 14 | `rows_low` | Lowest | குறைந்தது |  | |
+| 15 | `rows_high` | Highest | அதிகபட்சம் |  | |
+| 16 | `rows_usual` | Usual price | வழக்கமான விலை |  | |
+| 17 | `rows_unit` | Rupees per quintal | ஒரு குவிண்டாலுக்கு ரூபாய் |  | |
+| 18 | `box_label` | What I heard. You can also type or dictate here. | எனக்குக் கேட்டது. இங்கே தட்டச்சு செய்யலாம், அல்லது குரலால் எழுதலாம். |  | |
+| 19 | `send` | Ask | கேளுங்கள் | The Ask button. It can also mean “listen”. | |
+| 20 | `you_said` | You said | நீங்கள் சொன்னது |  | |
+| 21 | `play_again` | Play again | மீண்டும் ஒலிக்க | Look closely. மீண்டும் ஒலிக்க is used so that it differs from கேளுங்கள், the Ask button. | |
+| 22 | `start_over` | Start over | முதலிலிருந்து தொடங்குங்கள் |  | |
+| 23 | `call_helpline` | Call the farmer helpline | விவசாயி உதவி எண்ணை அழைக்கவும் |  | |
+| 24 | `no_own_voice` | This device has no voice for this language, so the answer is read in English. | இந்தச் சாதனத்தில் தமிழ்க் குரல் இல்லை, அதனால் பதில் ஆங்கிலத்தில் படிக்கப்படுகிறது. | Shown when the device has no Tamil voice. | |
+| 25 | `no_voice` | This device cannot read answers aloud. Please read the answer on the screen. | இந்தச் சாதனத்தால் பதிலை உரக்கப் படிக்க முடியாது. தயவுசெய்து திரையில் உள்ள பதிலைப் படியுங்கள். |  | |
+| 26 | `server_down` | I cannot reach the app right now. Please try again. | இப்போது ஆப்பை அணுக முடியவில்லை. தயவுசெய்து மீண்டும் முயற்சிக்கவும். |  | |
+| 27 | `test_log` | Test log | சோதனைப் பதிவு |  | |
+| 28 | `how_decided` | How it decided | எப்படி முடிவு செய்தது? | The label of the link that opens judge mode. | |
+| 29 | `remembered` | I remember | எனக்கு நினைவிருப்பது |  | |
+| 30 | `can_ask` | You can ask about | இவற்றைப் பற்றிக் கேட்கலாம் |  | |
+| 31 | `prototype_note` | Prototype. The Kannada, Hindi and Tamil text has not yet been checked by speakers of those languages. | இது முன்மாதிரி. தமிழ் உரையைத் தமிழ் அறிந்தவர் இன்னும் சரிபார்க்கவில்லை. | Shorten to “இது முன்மாதிரி.” once this review is done. | |
 
 ## Names
 
