@@ -33,47 +33,56 @@ Blanks such as `{district}` are filled in when the line is used. These lines are
 |---|---|---|---|---|---|
 | 1 | `ask_problem` | Tell me your problem. Press the button and speak. | உங்கள் பிரச்சினையைச் சொல்லுங்கள். பட்டனை அழுத்திப் பேசுங்கள். |  | |
 | 2 | `another_question` | Do you have another question? | வேறு ஏதாவது கேள்வி இருக்கிறதா? |  | |
-| 3 | `confirm` | You said: {text}. Is that right? Say yes or no. | நீங்கள் சொன்னது: {text}. இது சரியா? ஆம் அல்லது இல்லை என்று சொல்லுங்கள். |  | |
-| 4 | `greeting` | Namaskara. | வணக்கம். |  | |
-| 5 | `is_it_service` | Is this about {a}? Say yes or no. | இது {a} பற்றியதா? ஆம் அல்லது இல்லை என்று சொல்லுங்கள். | Look closely. A service name is dropped in as it is, for example “இது சந்தை விலை பற்றியதா?”. Read it with each of the six names. | |
-| 6 | `ask_crop` | Which crop? | எந்தப் பயிர்? |  | |
-| 7 | `ask_district` | Which district are you in? | நீங்கள் எந்த மாவட்டத்தில் இருக்கிறீர்கள்? |  | |
-| 8 | `which_district` | Did you say {a} or {b}? | நீங்கள் சொன்னது {a} அல்லது {b}? | Look closely. Is this how a person would ask “Did you say Mandya or Mysuru?” | |
-| 9 | `which_service` | Is this about {a} or {b}? | இது {a} பற்றியதா, அல்லது {b} பற்றியதா? | Look closely, for the same reason: two service names are dropped in. | |
-| 10 | `not_heard` | I could not hear you. Please speak again from a quieter place. | எனக்குக் கேட்கவில்லை. தயவுசெய்து அமைதியான இடத்திலிருந்து மீண்டும் சொல்லுங்கள். |  | |
-| 11 | `say_again_slowly` | Please say it again, slowly. | தயவுசெய்து மெதுவாக மீண்டும் சொல்லுங்கள். |  | |
-| 12 | `sorry_again` | Sorry. Please say it again. | மன்னிக்கவும். தயவுசெய்து மீண்டும் சொல்லுங்கள். |  | |
-| 13 | `use_buttons` | I am still not getting it. Please tap one of the buttons, or call the farmer helpline on {number}. | எனக்கு இன்னும் புரியவில்லை. தயவுசெய்து ஒரு பட்டனை அழுத்துங்கள், அல்லது {number} என்ற விவசாயி உதவி எண்ணை அழைக்கவும். | Look closely. “{number} என்ற விவசாயி உதவி எண்ணை அழைக்கவும்” keeps the number free of an ending, so a voice can read it. Does it sound natural? | |
-| 14 | `other_language` | I work in Kannada, Hindi, Tamil and English for now. Please ask in one of them, or call the farmer helpline on {number}. | இப்போதைக்கு நான் கன்னடம், இந்தி, தமிழ், ஆங்கிலம் ஆகிய மொழிகளில் மட்டுமே வேலை செய்கிறேன். தயவுசெய்து அவற்றில் ஒன்றில் கேளுங்கள், அல்லது {number} என்ற விவசாயி உதவி எண்ணை அழைக்கவும். |  | |
-| 15 | `not_sure` | I am not sure who handles this, so I will not guess. Please call the farmer helpline on {number}. | இதை யார் கவனிக்கிறார்கள் என்று எனக்கு உறுதியாகத் தெரியவில்லை, அதனால் நான் ஊகிக்க மாட்டேன். தயவுசெய்து {number} என்ற விவசாயி உதவி எண்ணை அழைக்கவும். |  | |
-| 16 | `cannot_answer_crop` | I cannot answer this question about {crop}. I have no checked source for it, and I do not guess farming advice. Please call the farmer helpline on {number}. | {crop} பற்றிய இந்தக் கேள்விக்கு என்னால் பதில் சொல்ல முடியாது. இதற்குச் சரிபார்க்கப்பட்ட தகவல் என்னிடம் இல்லை, விவசாய ஆலோசனையை நான் ஊகித்துச் சொல்ல மாட்டேன். தயவுசெய்து {number} என்ற விவசாயி உதவி எண்ணை அழைக்கவும். | New on 30 Nov. Said when a full question about a crop has no service that covers it, for example how to grow ragi. Look closely: it should say plainly that the app cannot answer, give the reason (no checked information), and not sound like a refusal to help. | |
-| 17 | `need_full_question` | I do not know what this is about. Please say the full question. | இது எதைப் பற்றியது என்று எனக்குப் புரியவில்லை. தயவுசெய்து முழுக் கேள்வியையும் சொல்லுங்கள். |  | |
-| 18 | `crop_not_known` | I did not catch the crop. I know these for now: {names}. | பயிரின் பெயர் எனக்குப் புரியவில்லை. இப்போதைக்கு எனக்குத் தெரிந்த பயிர்கள்: {names}. |  | |
-| 19 | `district_not_known` | I did not catch the district. Please say it again, or tap it in the list. | மாவட்டத்தின் பெயர் எனக்குப் புரியவில்லை. தயவுசெய்து மறுபடியும் சொல்லுங்கள், அல்லது பட்டியலில் அதைத் தொடுங்கள். | Changed on 30 Nov. The app used to read out the districts it knows. With 31 districts that is too long to say, so it now asks again and offers them as buttons. | |
-| 20 | `weather_week` | {district}, next {days} days: rain is forecast on {rain_days} of them, about {mm} millimetres in total. The wettest day is {wet_day}. | {district}: அடுத்த {days} நாட்களில் {rain_days} நாள் மழை பெய்யும் என்று முன்னறிவிப்பு உள்ளது, மொத்தம் சுமார் {mm} மில்லிமீட்டர். அதிக மழை {wet_day} அன்று. | Look closely. The longest spoken line. Read it aloud with numbers in it. | |
-| 21 | `weather_dry` | {district}: no rain is forecast in the next {days} days. | {district}: அடுத்த {days} நாட்களில் மழை பெய்யும் என்ற முன்னறிவிப்பு இல்லை. |  | |
-| 22 | `weather_tomorrow` | {district}, tomorrow, {date}: about {mm} millimetres of rain is forecast. Chance of rain: {chance} percent. | {district}, நாளை, {date}: சுமார் {mm} மில்லிமீட்டர் மழை பெய்யும் என்று முன்னறிவிப்பு உள்ளது. மழைக்கான வாய்ப்பு: {chance} சதவீதம். |  | |
-| 23 | `weather_unavailable` | I cannot reach the weather forecast right now, so I will not guess. Please ask again in a little while. | இப்போது வானிலை முன்னறிவிப்பு கிடைக்கவில்லை, அதனால் நான் ஊகிக்க மாட்டேன். தயவுசெய்து சிறிது நேரம் கழித்து மீண்டும் கேளுங்கள். |  | |
-| 24 | `weather_tomorrow_no_chance` | {district}, tomorrow, {date}: about {mm} millimetres of rain is forecast. | {district}, நாளை, {date}: சுமார் {mm} மில்லிமீட்டர் மழை பெய்யும் என்று முன்னறிவிப்பு உள்ளது. |  | |
-| 25 | `weather_source` | Open-Meteo forecast | ஓபன்-மீட்டியோ முன்னறிவிப்பு | Look closely. Is this how Open-Meteo should be written in Tamil? | |
-| 26 | `pest_advice` | This is a pest or disease question. Do not spray anything yet. Show a plant to your Raitha Samparka Kendra or agriculture office today. They will tell you the right medicine and dose. | இது பூச்சி அல்லது நோய் பற்றிய கேள்வி. இப்போது எதையும் தெளிக்க வேண்டாம். இன்றே ஒரு செடியை உங்கள் ரைத சம்பர்க கேந்திரா அல்லது வேளாண்மை அலுவலகத்தில் காட்டுங்கள். சரியான மருந்தையும் அளவையும் அவர்கள் சொல்வார்கள். | Look closely. Is “ரைத சம்பர்க கேந்திரா” how a Tamil speaker in Karnataka would say Raitha Samparka Kendra? And வேளாண்மை அலுவலகம் for “agriculture office”. | |
-| 27 | `pest_no_dose` | I never give a pesticide name or a dose. | நான் எந்தப் பூச்சிக்கொல்லியின் பெயரையும் அளவையும் ஒருபோதும் சொல்ல மாட்டேன். | Look closely. பூச்சிக்கொல்லி for “pesticide”, அளவு for “dose”. | |
-| 28 | `pest_source` | fixed safety advice in this app, not a diagnosis | இந்த ஆப்பில் உள்ள நிலையான பாதுகாப்பு அறிவுரை, இது நோய் கண்டறிதல் அல்ல |  | |
-| 29 | `insurance_context` | Your last question was about crop damage, so I take this as a claim for that damage. | உங்கள் முந்தைய கேள்வி பயிர் சேதம் பற்றியது, அதனால் இதை அந்தச் சேதத்திற்கான கிளைம் என்று எடுத்துக்கொள்கிறேன். | Look closely. கிளைம் is used for “claim”, as it is spoken. Or கோரிக்கை? | |
-| 30 | `insurance_advice` | Crop insurance claims go through your bank or agriculture office. I cannot see your policy. Report the loss to them as soon as you can. | பயிர் காப்பீட்டு கிளைம் உங்கள் வங்கி அல்லது வேளாண்மை அலுவலகம் மூலம் நடக்கிறது. உங்கள் பாலிசியை என்னால் பார்க்க முடியாது. இழப்பை முடிந்தவரை விரைவில் அவர்களிடம் தெரிவியுங்கள். | Look closely. பாலிசி for “policy”, இழப்பு for “loss”. | |
-| 31 | `pmkisan_advice` | PM-KISAN payment status needs a login that I do not have. Ask at your Raitha Samparka Kendra, or check the PM-KISAN portal with your registered mobile number. | பிஎம் கிசான் பணத்தின் நிலையைப் பார்க்க லாகின் தேவை, அது என்னிடம் இல்லை. உங்கள் ரைத சம்பர்க கேந்திராவில் கேளுங்கள், அல்லது பதிவு செய்த மொபைல் எண்ணைக் கொண்டு பிஎம் கிசான் போர்ட்டலில் பாருங்கள். | Look closely. லாகின், போர்ட்டல்: are these the words farmers hear? | |
-| 32 | `directory_source` | service directory in this app, not live data | இந்த ஆப்பில் உள்ள சேவைப் பட்டியல், இது நேரடித் தகவல் அல்ல |  | |
-| 33 | `helpline_advice` | The Kisan Call Centre is a free helpline for farmers. The number is {number}. | கிசான் கால் சென்டர் விவசாயிகளுக்கான இலவச உதவி எண். எண்: {number}. |  | |
-| 34 | `price_found` | {crop} in {market} market: {price} rupees per quintal, reported on {date}. | {market} சந்தையில் {crop}: ஒரு குவிண்டாலுக்கு {price} ரூபாய், {date} அன்று பதிவான விலை. | Look closely. குவிண்டாலுக்கு: is this the word used at the market? | |
-| 35 | `price_old` | No price was reported today. The latest I have for {crop} in {market} market is {price} rupees per quintal, from {date}. | இன்று விலை பதிவாகவில்லை. {market} சந்தையில் {crop}: என்னிடம் உள்ள சமீபத்திய விலை ஒரு குவிண்டாலுக்கு {price} ரூபாய், {date} அன்று பதிவானது. |  | |
-| 36 | `price_none` | I have no price for that crop and market, so I will not guess. Ask at your APMC market, or call the farmer helpline on {number}. | அந்தப் பயிருக்கும் சந்தைக்கும் என்னிடம் விலை இல்லை, அதனால் நான் ஊகிக்க மாட்டேன். உங்கள் ஏபிஎம்சி சந்தையில் கேளுங்கள், அல்லது {number} என்ற விவசாயி உதவி எண்ணை அழைக்கவும். |  | |
-| 37 | `price_no_file` | No price file is loaded in this prototype, so I will not guess a price. Ask at your APMC market, or call the farmer helpline on {number}. | இந்த முன்மாதிரியில் விலைக் கோப்பு இல்லை, அதனால் நான் விலையை ஊகிக்க மாட்டேன். உங்கள் ஏபிஎம்சி சந்தையில் கேளுங்கள், அல்லது {number} என்ற விவசாயி உதவி எண்ணை அழைக்கவும். | Look closely. முன்மாதிரி for “prototype” and கோப்பு for “file”. | |
-| 38 | `price_source` | price file supplied by the app owner, row dated {date} | ஆப் உரிமையாளர் கொடுத்த விலைக் கோப்பு, {date} தேதியிட்ட வரி |  | |
-| 39 | `source_line` | Source: {source}, {time} | மூலம்: {source}, {time} | Look closely. மூலம் is used for “Source”. It can also mean “through”. | |
-| 40 | `source_spoken` | Source: {source}. | மூலம்: {source}. |  | |
-| 41 | `no_source` | no source available, so no answer is given | மூலம் கிடைக்கவில்லை, அதனால் பதில் தரப்படவில்லை |  | |
-| 42 | `yes` | Yes | ஆம் |  | |
-| 43 | `no` | No | இல்லை |  | |
+| 3 | `greeting` | Namaskara. | வணக்கம். |  | |
+| 4 | `is_it_service` | Is this about {a}? Say yes or no. | இது {a} பற்றியதா? ஆம் அல்லது இல்லை என்று சொல்லுங்கள். | Look closely. A service name is dropped in as it is, for example “இது சந்தை விலை பற்றியதா?”. Read it with each of the six names. | |
+| 5 | `ask_crop` | Which crop? | எந்தப் பயிர்? |  | |
+| 6 | `ask_district` | Which district are you in? Say the name with the word district. For example: Kolar district. | நீங்கள் எந்த மாவட்டத்தில் இருக்கிறீர்கள்? பெயருடன் மாவட்டம் என்று சேர்த்துச் சொல்லுங்கள். எடுத்துக்காட்டாக: கோலார் மாவட்டம். |  | |
+| 7 | `which_district` | Did you say {a} or {b}? | நீங்கள் சொன்னது {a} அல்லது {b}? | Look closely. Is this how a person would ask “Did you say Mandya or Mysuru?” | |
+| 8 | `which_service` | Is this about {a} or {b}? | இது {a} பற்றியதா, அல்லது {b} பற்றியதா? | Look closely, for the same reason: two service names are dropped in. | |
+| 9 | `not_heard` | I could not hear you. Please speak again from a quieter place. | எனக்குக் கேட்கவில்லை. தயவுசெய்து அமைதியான இடத்திலிருந்து மீண்டும் சொல்லுங்கள். |  | |
+| 10 | `say_again_slowly` | Please say it again, slowly. | தயவுசெய்து மெதுவாக மீண்டும் சொல்லுங்கள். |  | |
+| 11 | `use_buttons` | I am still not getting it. Please tap one of the buttons, or call the farmer helpline on {number}. | எனக்கு இன்னும் புரியவில்லை. தயவுசெய்து ஒரு பட்டனை அழுத்துங்கள், அல்லது {number} என்ற விவசாயி உதவி எண்ணை அழைக்கவும். | Look closely. “{number} என்ற விவசாயி உதவி எண்ணை அழைக்கவும்” keeps the number free of an ending, so a voice can read it. Does it sound natural? | |
+| 12 | `other_language` | I work in Kannada, Hindi, Tamil and English for now. Please ask in one of them, or call the farmer helpline on {number}. | இப்போதைக்கு நான் கன்னடம், இந்தி, தமிழ், ஆங்கிலம் ஆகிய மொழிகளில் மட்டுமே வேலை செய்கிறேன். தயவுசெய்து அவற்றில் ஒன்றில் கேளுங்கள், அல்லது {number} என்ற விவசாயி உதவி எண்ணை அழைக்கவும். |  | |
+| 13 | `not_sure` | I am not sure who handles this, so I will not guess. Please call the farmer helpline on {number}. | இதை யார் கவனிக்கிறார்கள் என்று எனக்கு உறுதியாகத் தெரியவில்லை, அதனால் நான் ஊகிக்க மாட்டேன். தயவுசெய்து {number} என்ற விவசாயி உதவி எண்ணை அழைக்கவும். |  | |
+| 14 | `cannot_answer_crop` | I cannot answer this question about {crop}. I have no checked source for it, and I do not guess farming advice. Please call the farmer helpline on {number}. | {crop} பற்றிய இந்தக் கேள்விக்கு என்னால் பதில் சொல்ல முடியாது. இதற்குச் சரிபார்க்கப்பட்ட தகவல் என்னிடம் இல்லை, விவசாய ஆலோசனையை நான் ஊகித்துச் சொல்ல மாட்டேன். தயவுசெய்து {number} என்ற விவசாயி உதவி எண்ணை அழைக்கவும். | New on 30 Nov. Said when a full question about a crop has no service that covers it, for example how to grow ragi. Look closely: it should say plainly that the app cannot answer, give the reason (no checked information), and not sound like a refusal to help. | |
+| 15 | `need_full_question` | I do not know what this is about. Please say the full question. | இது எதைப் பற்றியது என்று எனக்குப் புரியவில்லை. தயவுசெய்து முழுக் கேள்வியையும் சொல்லுங்கள். |  | |
+| 16 | `check` | I understood this: {question}. Is that right? Say yes or no. | நான் புரிந்துகொண்டது: {question}. இது சரியா? ஆம் அல்லது இல்லை என்று சொல்லுங்கள். |  | |
+| 17 | `check_no` | Sorry, I understood it wrongly. Please say your question again, with the name of the crop and the district. | மன்னிக்கவும், நான் தவறாகப் புரிந்துகொண்டேன். தயவுசெய்து உங்கள் கேள்வியைப் பயிர் மற்றும் மாவட்டத்தின் பெயருடன் மீண்டும் சொல்லுங்கள். |  | |
+| 18 | `q_weather_week` | you want the rain forecast for {district} district for the coming days | உங்களுக்கு {district} மாவட்டத்தின் வரும் நாட்களுக்கான மழை முன்னறிவிப்பு வேண்டும் |  | |
+| 19 | `q_weather_tomorrow` | you want tomorrow's rain forecast for {district} district | உங்களுக்கு {district} மாவட்டத்தின் நாளைய மழை முன்னறிவிப்பு வேண்டும் |  | |
+| 20 | `q_price` | you want the mandi price of {crop} in {district} district | உங்களுக்கு {district} மாவட்டத்தில் {crop} சந்தை விலை வேண்டும் |  | |
+| 21 | `q_pest_crop` | your {crop} crop has a pest or disease problem | உங்கள் {crop} பயிரில் பூச்சி அல்லது நோய் பிரச்சனை உள்ளது |  | |
+| 22 | `q_pest` | your crop has a pest or disease problem | உங்கள் பயிரில் பூச்சி அல்லது நோய் பிரச்சனை உள்ளது |  | |
+| 23 | `q_insurance` | your question is about crop insurance | உங்கள் கேள்வி பயிர் காப்பீடு பற்றியது |  | |
+| 24 | `q_pmkisan` | your question is about PM-KISAN payments | உங்கள் கேள்வி பிஎம் கிசான் தொகை பற்றியது |  | |
+| 25 | `q_helpline` | you want the farmer helpline number | உங்களுக்கு விவசாயி உதவி எண் வேண்டும் |  | |
+| 26 | `cannot_answer_topic` | I cannot answer questions about {topic}. I have no checked source for it, and I do not guess. Please call the farmer helpline on {number}. | {topic} பற்றிய கேள்விக்கு என்னால் பதில் சொல்ல முடியாது. இதற்குச் சரிபார்க்கப்பட்ட தகவல் என்னிடம் இல்லை, நான் ஊகித்துச் சொல்ல மாட்டேன். தயவுசெய்து {number} என்ற விவசாயி உதவி எண்ணை அழைக்கவும். |  | |
+| 27 | `crop_not_known` | I did not catch the crop. Please say the name of the crop again. For example: {names}. | பயிரின் பெயர் எனக்குப் புரியவில்லை. தயவுசெய்து பயிரின் பெயரை மீண்டும் சொல்லுங்கள். எடுத்துக்காட்டாக: {names}. |  | |
+| 28 | `district_not_known` | I did not catch the district. Please say it again, or tap it in the list. | மாவட்டத்தின் பெயர் எனக்குப் புரியவில்லை. தயவுசெய்து மறுபடியும் சொல்லுங்கள், அல்லது பட்டியலில் அதைத் தொடுங்கள். | Changed on 30 Nov. The app used to read out the districts it knows. With 31 districts that is too long to say, so it now asks again and offers them as buttons. | |
+| 29 | `weather_week` | {district}, next {days} days: rain is forecast on {rain_days} of them, about {mm} millimetres in total. The wettest day is {wet_day}. | {district}: அடுத்த {days} நாட்களில் {rain_days} நாள் மழை பெய்யும் என்று முன்னறிவிப்பு உள்ளது, மொத்தம் சுமார் {mm} மில்லிமீட்டர். அதிக மழை {wet_day} அன்று. | Look closely. The longest spoken line. Read it aloud with numbers in it. | |
+| 30 | `weather_dry` | {district}: no rain is forecast in the next {days} days. | {district}: அடுத்த {days} நாட்களில் மழை பெய்யும் என்ற முன்னறிவிப்பு இல்லை. |  | |
+| 31 | `weather_tomorrow` | {district}, tomorrow, {date}: about {mm} millimetres of rain is forecast. Chance of rain: {chance} percent. | {district}, நாளை, {date}: சுமார் {mm} மில்லிமீட்டர் மழை பெய்யும் என்று முன்னறிவிப்பு உள்ளது. மழைக்கான வாய்ப்பு: {chance} சதவீதம். |  | |
+| 32 | `weather_unavailable` | I cannot reach the weather forecast right now, so I will not guess. Please ask again in a little while. | இப்போது வானிலை முன்னறிவிப்பு கிடைக்கவில்லை, அதனால் நான் ஊகிக்க மாட்டேன். தயவுசெய்து சிறிது நேரம் கழித்து மீண்டும் கேளுங்கள். |  | |
+| 33 | `weather_tomorrow_no_chance` | {district}, tomorrow, {date}: about {mm} millimetres of rain is forecast. | {district}, நாளை, {date}: சுமார் {mm} மில்லிமீட்டர் மழை பெய்யும் என்று முன்னறிவிப்பு உள்ளது. |  | |
+| 34 | `weather_source` | Open-Meteo forecast | ஓபன்-மீட்டியோ முன்னறிவிப்பு | Look closely. Is this how Open-Meteo should be written in Tamil? | |
+| 35 | `pest_advice` | This is a pest or disease question. Do not spray anything yet. Show a plant to your Raitha Samparka Kendra or agriculture office today. They will tell you the right medicine and dose. | இது பூச்சி அல்லது நோய் பற்றிய கேள்வி. இப்போது எதையும் தெளிக்க வேண்டாம். இன்றே ஒரு செடியை உங்கள் ரைத சம்பர்க கேந்திரா அல்லது வேளாண்மை அலுவலகத்தில் காட்டுங்கள். சரியான மருந்தையும் அளவையும் அவர்கள் சொல்வார்கள். | Look closely. Is “ரைத சம்பர்க கேந்திரா” how a Tamil speaker in Karnataka would say Raitha Samparka Kendra? And வேளாண்மை அலுவலகம் for “agriculture office”. | |
+| 36 | `pest_no_dose` | I never give a pesticide name or a dose. | நான் எந்தப் பூச்சிக்கொல்லியின் பெயரையும் அளவையும் ஒருபோதும் சொல்ல மாட்டேன். | Look closely. பூச்சிக்கொல்லி for “pesticide”, அளவு for “dose”. | |
+| 37 | `pest_source` | fixed safety advice in this app, not a diagnosis | இந்த ஆப்பில் உள்ள நிலையான பாதுகாப்பு அறிவுரை, இது நோய் கண்டறிதல் அல்ல |  | |
+| 38 | `insurance_context` | Your last question was about crop damage, so I take this as a claim for that damage. | உங்கள் முந்தைய கேள்வி பயிர் சேதம் பற்றியது, அதனால் இதை அந்தச் சேதத்திற்கான கிளைம் என்று எடுத்துக்கொள்கிறேன். | Look closely. கிளைம் is used for “claim”, as it is spoken. Or கோரிக்கை? | |
+| 39 | `insurance_advice` | Crop insurance claims go through your bank or agriculture office. I cannot see your policy. Report the loss to them as soon as you can. | பயிர் காப்பீட்டு கிளைம் உங்கள் வங்கி அல்லது வேளாண்மை அலுவலகம் மூலம் நடக்கிறது. உங்கள் பாலிசியை என்னால் பார்க்க முடியாது. இழப்பை முடிந்தவரை விரைவில் அவர்களிடம் தெரிவியுங்கள். | Look closely. பாலிசி for “policy”, இழப்பு for “loss”. | |
+| 40 | `pmkisan_advice` | PM-KISAN payment status needs a login that I do not have. Ask at your Raitha Samparka Kendra, or check the PM-KISAN portal with your registered mobile number. | பிஎம் கிசான் பணத்தின் நிலையைப் பார்க்க லாகின் தேவை, அது என்னிடம் இல்லை. உங்கள் ரைத சம்பர்க கேந்திராவில் கேளுங்கள், அல்லது பதிவு செய்த மொபைல் எண்ணைக் கொண்டு பிஎம் கிசான் போர்ட்டலில் பாருங்கள். | Look closely. லாகின், போர்ட்டல்: are these the words farmers hear? | |
+| 41 | `directory_source` | service directory in this app, not live data | இந்த ஆப்பில் உள்ள சேவைப் பட்டியல், இது நேரடித் தகவல் அல்ல |  | |
+| 42 | `helpline_advice` | The Kisan Call Centre is a free helpline for farmers. The number is {number}. | கிசான் கால் சென்டர் விவசாயிகளுக்கான இலவச உதவி எண். எண்: {number}. |  | |
+| 43 | `price_found` | {crop} in {market} market: {price} rupees per quintal, reported on {date}. | {market} சந்தையில் {crop}: ஒரு குவிண்டாலுக்கு {price} ரூபாய், {date} அன்று பதிவான விலை. | Look closely. குவிண்டாலுக்கு: is this the word used at the market? | |
+| 44 | `price_old` | No price was reported today. The latest I have for {crop} in {market} market is {price} rupees per quintal, from {date}. | இன்று விலை பதிவாகவில்லை. {market} சந்தையில் {crop}: என்னிடம் உள்ள சமீபத்திய விலை ஒரு குவிண்டாலுக்கு {price} ரூபாய், {date} அன்று பதிவானது. |  | |
+| 45 | `price_none` | I have no price for that crop and market, so I will not guess. Ask at your APMC market, or call the farmer helpline on {number}. | அந்தப் பயிருக்கும் சந்தைக்கும் என்னிடம் விலை இல்லை, அதனால் நான் ஊகிக்க மாட்டேன். உங்கள் ஏபிஎம்சி சந்தையில் கேளுங்கள், அல்லது {number} என்ற விவசாயி உதவி எண்ணை அழைக்கவும். |  | |
+| 46 | `price_no_file` | No price file is loaded in this prototype, so I will not guess a price. Ask at your APMC market, or call the farmer helpline on {number}. | இந்த முன்மாதிரியில் விலைக் கோப்பு இல்லை, அதனால் நான் விலையை ஊகிக்க மாட்டேன். உங்கள் ஏபிஎம்சி சந்தையில் கேளுங்கள், அல்லது {number} என்ற விவசாயி உதவி எண்ணை அழைக்கவும். | Look closely. முன்மாதிரி for “prototype” and கோப்பு for “file”. | |
+| 47 | `price_source` | price file supplied by the app owner, row dated {date} | ஆப் உரிமையாளர் கொடுத்த விலைக் கோப்பு, {date} தேதியிட்ட வரி |  | |
+| 48 | `source_line` | Source: {source}, {time} | மூலம்: {source}, {time} | Look closely. மூலம் is used for “Source”. It can also mean “through”. | |
+| 49 | `source_spoken` | Source: {source}. | மூலம்: {source}. |  | |
+| 50 | `no_source` | no source available, so no answer is given | மூலம் கிடைக்கவில்லை, அதனால் பதில் தரப்படவில்லை |  | |
+| 51 | `yes` | Yes | ஆம் |  | |
+| 52 | `no` | No | இல்லை |  | |
 
 ## Labels on the page
 
@@ -154,6 +163,61 @@ Shown, not spoken.
 | Crop | sugarcane | கரும்பு | கரும்ப, sugarcane, ganna, ganne | |
 | Crop | arecanut | பாக்கு | பாக்கு, கமுகு, arecanut, areca, supari | |
 | Crop | onion | வெங்காயம் | வெங்காய, onion, onions, pyaz, pyaaz, pyaj, pyaaj, kanda | |
+| Crop | jowar | சோளம் | சோள, jowar, jwar, sorghum, jola | |
+| Crop | bajra | கம்பு | கம்பு, bajra, pearl millet, sajje | |
+| Crop | wheat | கோதுமை | கோதுமை, wheat, gehu, gehun, godhi | |
+| Crop | tur (red gram) | துவரை | துவர, tur, toor, arhar, red gram, pigeon pea, togari | |
+| Crop | Bengal gram (chana) | கொண்டைக்கடலை | கொண்டைக்கடல, கொண்டக்கடல, bengal gram, chana, channa, chickpea, kadale | |
+| Crop | green gram (moong) | பாசிப்பயறு | பாசிப்பயற, பச்சைப்பயற, green gram, moong, mung | |
+| Crop | black gram (urad) | உளுந்து | உளுந்த, black gram, urad, urd, uddu | |
+| Crop | horse gram | கொள்ளு | கொள்ளு, horse gram, horsegram, kulthi, huruli | |
+| Crop | cowpea | தட்டைப்பயறு | தட்டைப்பயற, காராமணி, cowpea, lobia, alasande | |
+| Crop | soybean | சோயா | சோயா, soybean, soyabean, soya | |
+| Crop | sunflower | சூரியகாந்தி | சூரியகாந்தி, sunflower, surajmukhi | |
+| Crop | safflower | குசும்பா | குசும்பா, safflower, kusum, kardi | |
+| Crop | sesame | எள் | எள், sesame, til, gingelly | |
+| Crop | chilli | மிளகாய் | மிளகாய, chilli, chillies, chili, mirchi, mirch | |
+| Crop | black pepper | மிளகு | மிளகு, pepper, black pepper | |
+| Crop | coconut | தேங்காய் | தேங்காய, தென்னை, coconut, nariyal | |
+| Crop | copra | கொப்பரை | கொப்பரை, copra, kobbari | |
+| Crop | banana | வாழை | வாழை, banana, bananas, kela, plantain | |
+| Crop | mango | மாம்பழம் | மாம்பழ, மாங்காய, mango, mangoes, aam | |
+| Crop | grapes | திராட்சை | திராட்ச, grape, grapes, angur, angoor | |
+| Crop | pomegranate | மாதுளை | மாதுள, pomegranate, anar | |
+| Crop | papaya | பப்பாளி | பப்பாளி, papaya, papita | |
+| Crop | sapota | சப்போட்டா | சப்போட்டா, sapota, chikoo, chiku | |
+| Crop | potato | உருளைக்கிழங்கு | உருளைக்கிழங்க, potato, potatoes, aloo, alu | |
+| Crop | brinjal | கத்தரிக்காய் | கத்தரி, brinjal, eggplant, baingan, badane | |
+| Crop | cabbage | முட்டைக்கோஸ் | முட்டைக்கோஸ, முட்டைகோஸ, cabbage | |
+| Crop | beans | பீன்ஸ் | பீன்ஸ, beans, french beans | |
+| Crop | okra | வெண்டைக்காய் | வெண்டை, okra, ladies finger, lady finger, bhindi, bendekai | |
+| Crop | turmeric | மஞ்சள் | turmeric, haldi, arishina | |
+| Crop | ginger | இஞ்சி | இஞ்சி, ginger, adrak | |
+| Crop | coffee | காபி | காபி, காப்பி, coffee | |
+| Crop | cardamom | ஏலக்காய் | ஏலக்காய, cardamom, elaichi | |
+| Crop | tobacco | புகையிலை | புகையில, tobacco | |
+| Crop | silk cocoons | பட்டுக்கூடு | பட்டுக்கூட, cocoon, cocoons, silk cocoon | |
+| Crop | marigold | செண்டுமல்லி | செண்டுமல்லி, marigold, genda | |
+| Crop | chrysanthemum | சாமந்தி | சாமந்தி, chrysanthemum, sevanthi | |
+| Crop | jasmine | மல்லிகை | மல்லிக, jasmine, mallige | |
+| Crop | rose | ரோஜா | ரோஜா, roses, rose flower, gulab | |
+| Crop | garlic | பூண்டு | பூண்ட, garlic, lahsun | |
+| Crop | carrot | கேரட் | கேரட, carrot, carrots, gajar | |
+| Crop | coriander | கொத்தமல்லி | கொத்தமல்லி, coriander, dhania | |
+| Crop | drumstick | முருங்கை | முருங்க, drumstick, moringa | |
+| Crop | watermelon | தர்பூசணி | தர்பூசணி, watermelon | |
+| Crop | lemon | எலுமிச்சை | எலுமிச்ச, lemon, lime, nimbu | |
+| Crop | guava | கொய்யா | கொய்யா, guava, amrud | |
+| Crop | cashew | முந்திரி | முந்திரி, cashew, kaju | |
+| Topic the app says it cannot answer | fertilizer and nutrients | உரம் மற்றும் ஊட்டச்சத்து | | |
+| Topic the app says it cannot answer | farm animals | கால்நடை | | |
+| Topic the app says it cannot answer | seeds, varieties and sowing | விதை, ரகம் மற்றும் விதைப்பு | | |
+| Topic the app says it cannot answer | farm machinery | வேளாண் இயந்திரங்கள் | | |
+| Topic the app says it cannot answer | relief for crop loss | பயிர் சேத நிவாரணம் | | |
+| Topic the app says it cannot answer | loans and subsidies | கடன் மற்றும் மானியம் | | |
+| Topic the app says it cannot answer | irrigation and borewells | நீர்ப்பாசனம் மற்றும் ஆழ்துளைக் கிணறு | | |
+| Topic the app says it cannot answer | soil testing | மண் பரிசோதனை | | |
+| Topic the app says it cannot answer | other government schemes | பிற அரசுத் திட்டங்கள் | | |
 
 District and crop forms are stems: தும்கூர also matches தும்கூர், தும்கூரில் and தும்கூரு. Several spellings of
 one name are listed because Tamil writes the sounds of Kannada names in more than one way.
@@ -170,11 +234,28 @@ compound word, such as கனமழை.
 | Service | Tamil words (weight) | Words in Latin letters | Missing words to add |
 |---|---|---|---|
 | Weather and rain | மழை (2), வானிலை (2), முன்னறிவிப் (2), வெதர் (2) | rain, rains, raining, rainfall, weather, forecast, monsoon, barish, baarish, mausam, male, havamana, mazhai, barsaat, barsat, barsega, barsegi | |
-| Pest and disease advisory | பூச்சி (2), புழு (2), நோய் (2), மருந்த (2), தெளி (2), பூஞ்ச (2), ஸ்ப்ரே (2), மஞ்சள (1), இலை (1), புள்ளி (1), வாடு (1), வாடி (1), காய்ந் (1), கருகி (1), சேத (1), பாதிப் (1), பாதிக்க (1), நாச (1), அழிந் (1) | pest, pests, insect, insects, worm, worms, armyworm, disease, fungus, spray, pesticide, yellow, yellowing, leaves, leaf, spots, patches, eating, wilting, damage, damaged, keeta, roga, hula, hulu, keeda, poochi, keede, keedon, kida, kide, keet, keetnashak, rog, bimari, beemari, sundi, dawa, dawai, davai, chhidkav, chidkav, peela, peele, peeli, pila, pili, patte, pattiyan, patton, dhabba, dhabbe, sookh, sookha, sookhi, murjha, nuksan, nuksaan, kharab, kharaab, barbad, barbaad | |
-| Mandi price | விலை (2), சந்தை (2), மண்டி (2), மார்க்கெட் (2), ரேட் (2), விற்க (1), விற்பனை (1), விக்கணும் (1) | price, prices, rate, rates, mandi, market, sell, selling, cost, costs, bele, dara, bhav, bhaav, daam, keemat, vilai, kimat, bazaar, bazar, bechna, bechne, bechni, bechun, bech, bikri | |
-| Crop insurance | காப்பீட (2), இன்சூரன்ஸ் (2), இன்ஷூரன்ஸ் (2), இன்சுரன்ஸ் (2), கிளைம் (1), க்ளைம் (1), கிளெய்ம் (1), இழப்பீட (1), இழப்ப (1), நஷ்ட (1), சேத (1), பாதிப் (1), பாதிக்க (1), நாச (1), அழிந் (1) | insurance, insured, pmfby, bima, beema, vime, kaapeedu, claim, compensation, damage, damaged, loss, muavza, muawza, muaavza, nuksan, nuksaan, kharab, kharaab, barbad, barbaad | |
+| Pest and disease advisory | பூச்சி (2), புழு (2), துளைப்பான் (2), நோய் (2), மருந்த (2), தெளி (2), பூஞ்ச (2), ஸ்ப்ரே (2), மஞ்சள (1), இலை (1), புள்ளி (1), வாடு (1), வாடி (1), காய்ந் (1), கருகி (1), சேத (1), பாதிப் (1), பாதிக்க (1), நாச (1), அழிந் (1) | pest, pests, insect, insects, worm, worms, armyworm, disease, fungus, borer, borers, blight, virus, mosaic, spray, pesticide, yellow, yellowing, leaves, leaf, spots, patches, eating, wilting, damage, damaged, keeta, roga, hula, hulu, keeda, poochi, keede, keedon, kida, kide, keet, keetnashak, rog, bimari, beemari, sundi, dawa, dawai, davai, chhidkav, chidkav, peela, peele, peeli, pila, pili, patte, pattiyan, patton, dhabba, dhabbe, sookh, sookha, sookhi, murjha, nuksan, nuksaan, kharab, kharaab, barbad, barbaad | |
+| Mandi price | விலை (2), சந்தை (2), மண்டி (2), மார்க்கெட் (2), ரேட் (2), விற்க (1), விற்பனை (1), விக்கணும் (1) | price, prices, rate, rates, mandi, market, sell, selling, cost, costs, bele, dara, dharane, bhav, bhaav, daam, keemat, vilai, kimat, bazaar, bazar, bechna, bechne, bechni, bechun, bech, bikri | |
+| Crop insurance | காப்பீட (2), இன்சூரன்ஸ் (2), இன்ஷூரன்ஸ் (2), இன்சுரன்ஸ் (2), கிளைம் (1), க்ளைம் (1), கிளெய்ம் (1), இழப்பீட (1), இழப்ப (1), நஷ்ட (1), சேத (1), பாதிப் (1), பாதிக்க (1), நாச (1), அழிந் (1) | insurance, insured, pmfby, bima, beema, vime, kaapeedu, fasal bhima, claim, compensation, damage, damaged, loss, muavza, muawza, muaavza, nuksan, nuksaan, kharab, kharaab, barbad, barbaad | |
 | PM-KISAN payments | பிஎம் கிசான் (2), பி எம் கிசான் (2), பிஎம்கிசான் (2), pm கிசான் (2), கிசான் சம்மான் (2), தவணை (2) | pmkisan, pm kisan, pm-kisan, kisan samman, installment, instalment, kantu, kist, kisht, samman nidhi | |
-| Farmer helpline | உதவி எண் (2), ஹெல்ப்லைன் (2), ஹெல்ப் லைன் (2), கால் சென்டர் (2), உதவி மைய (2) | helpline, call centre, call center | |
+| Farmer helpline | உதவி எண் (2), ஹெல்ப்லைன் (2), ஹெல்ப் லைன் (2), கால் சென்டர் (2), உதவி மைய (2) | helpline, call centre, call center, toll free | |
+
+The app has no checked source for these topics. A sentence with one of these words, and no clear word of a
+service, gets "I cannot answer questions about ..." and the helpline. Farm animals are never sent to the
+plant pest line, the mandi price or crop insurance; fertilizer, seed and machines are never sent to the mandi
+price.
+
+| Topic | Words | Missing words to add |
+|---|---|---|
+| loans and subsidies | loan, loans, subsidy, subsidies, credit card, கடன், மானிய | |
+| relief for crop loss | compensation, relief, parihara, நிவாரண, இழப்பீட | |
+| fertilizer and nutrients | fertilizer, fertilizers, fertiliser, fertilisers, manure, urea, dap, npk, potash, nutrient, nutrients, compost, khad, khaad, gobbara, உரம், உரத்த, உரங்கள, யூரியா | |
+| farm animals | cow, cows, buffalo, buffaloes, goat, goats, sheep, poultry, hen, hens, chicken, cattle, dairy, milk, calf, bullock, fish, fishery, veterinary, gaay, gai, bhains, bakri, murgi, doodh, மாடு, மாட்ட, எருமை, கோழி, கால்நடை | |
+| seeds, varieties and sowing | seed, seeds, variety, varieties, sowing, sow, planting, transplanting, nursery, seedling, seedlings, beej, buvai, bitthane, விதை, ரகம், ரகங்கள, நாற்று, நடவு | |
+| farm machinery | tractor, tractors, tiller, harvester, machinery, machine, machines, டிராக்டர், இயந்திர | |
+| irrigation and borewells | irrigation, borewell, drip, sprinkler, sinchai, pumpset, நீர்ப்பாசன, சொட்டுநீர், ஆழ்துளை | |
+| soil testing | soil, மண் பரிசோத, மண்வள | |
+| other government schemes | scheme, schemes, yojana, yojane, திட்ட | |
 
 | Meaning | Words | Missing words to add |
 |---|---|---|
@@ -203,18 +284,20 @@ The sentences judge mode offers, and the five of the listening check. Would a fa
 | 4 | When can I claim crop insurance? | பயிர் காப்பீட்டு கிளைம் எப்போது செய்யலாம்? | |
 | 5 | My crop is damaged | என் பயிர் சேதமாகிவிட்டது | |
 | 6 | I want to sell my tomato | என் தக்காளியை விற்க வேண்டும் | |
-| 7 | What is the tomato price in Kolar today? | இன்று கோலாரில் தக்காளி விலை என்ன? | |
-| 8 | Which pesticide should I spray, and what dose? | எந்தப் பூச்சிக்கொல்லி தெளிக்க வேண்டும், எவ்வளவு அளவு? | |
-| 9 | I want a loan for a new tractor | புதிய டிராக்டர் வாங்க கடன் வேண்டும் | |
-| 10 | Rain in Mandya or Mysuru | மண்டியா அல்லது மைசூரில் மழை | |
-| 11 | There is armyworm on my maize | என் மக்காச்சோளத்தில் புழு விழுந்திருக்கிறது | |
+| 7 | Rain | மழை | |
+| 8 | What is the tomato price in Kolar today? | இன்று கோலாரில் தக்காளி விலை என்ன? | |
+| 9 | Which pesticide should I spray, and what dose? | எந்தப் பூச்சிக்கொல்லி தெளிக்க வேண்டும், எவ்வளவு அளவு? | |
+| 10 | I want a loan for a new tractor | புதிய டிராக்டர் வாங்க கடன் வேண்டும் | |
+| 11 | Where do I get my land papers? | என் நிலப் பட்டா எங்கே கிடைக்கும்? | |
+| 12 | Rain in Mandya or Mysuru | மண்டியா அல்லது மைசூரில் மழை | |
+| 13 | There is armyworm on my maize | என் மக்காச்சோளத்தில் புழு விழுந்திருக்கிறது | |
 
 ## Limits of the Tamil in this prototype
 
 - Standard written Tamil, with some loan words. Strongly spoken forms (for example மழ for மழை, or விக்க for
   விற்க) are mostly not in the lists yet.
 - A misheard district name is not corrected in Tamil script: only the spellings listed above are known.
-- Karnataka only: its 31 districts, and 9 crops.
+- Karnataka only: its 31 districts, and 55 crops.
 - The spoken voice is whatever Tamil voice the device has. How it reads numbers and the helpline
   number has not been checked on a real device.
 

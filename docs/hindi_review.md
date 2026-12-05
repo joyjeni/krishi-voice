@@ -34,47 +34,56 @@ Blanks such as `{district}` are filled in when the line is used. These lines are
 |---|---|---|---|---|---|
 | 1 | `ask_problem` | Tell me your problem. Press the button and speak. | अपनी समस्या बताइए। बटन दबाकर बोलिए। |  | |
 | 2 | `another_question` | Do you have another question? | क्या आपका कोई और सवाल है? |  | |
-| 3 | `confirm` | You said: {text}. Is that right? Say yes or no. | आपने कहा: {text}। क्या यह सही है? हाँ या नहीं बोलिए। |  | |
-| 4 | `greeting` | Namaskara. | नमस्ते। |  | |
-| 5 | `is_it_service` | Is this about {a}? Say yes or no. | क्या यह {a} के बारे में है? हाँ या नहीं बोलिए। | Look closely. A service name is dropped in as it is, for example “क्या यह मंडी भाव के बारे में है?”. Read it with each of the six names. | |
-| 6 | `ask_crop` | Which crop? | कौन सी फसल? |  | |
-| 7 | `ask_district` | Which district are you in? | आप किस ज़िले में हैं? |  | |
-| 8 | `which_district` | Did you say {a} or {b}? | आपने {a} कहा या {b}? | Look closely. Is this how a person would ask “Did you say Mandya or Mysuru?” | |
-| 9 | `which_service` | Is this about {a} or {b}? | क्या यह {a} के बारे में है, या {b} के बारे में? | Look closely, for the same reason: two service names are dropped in. | |
-| 10 | `not_heard` | I could not hear you. Please speak again from a quieter place. | मुझे आपकी आवाज़ सुनाई नहीं दी। कृपया किसी शांत जगह से दोबारा बोलिए। |  | |
-| 11 | `say_again_slowly` | Please say it again, slowly. | कृपया धीरे-धीरे दोबारा बोलिए। |  | |
-| 12 | `sorry_again` | Sorry. Please say it again. | माफ़ कीजिए। कृपया दोबारा बोलिए। |  | |
-| 13 | `use_buttons` | I am still not getting it. Please tap one of the buttons, or call the farmer helpline on {number}. | मुझे अब भी समझ नहीं आ रहा है। कृपया कोई एक बटन दबाइए, या किसान हेल्पलाइन {number} पर कॉल कीजिए। | Look closely. Written without “मैं … रहा/रही हूँ” so that it fits a man's or a woman's voice. Does it still sound natural? | |
-| 14 | `other_language` | I work in Kannada, Hindi, Tamil and English for now. Please ask in one of them, or call the farmer helpline on {number}. | अभी यह ऐप सिर्फ़ कन्नड़, हिंदी, तमिल और अंग्रेज़ी में काम करता है। कृपया इनमें से किसी एक भाषा में पूछिए, या किसान हेल्पलाइन {number} पर कॉल कीजिए। | Look closely. “यह ऐप … काम करता है” is used in place of “मैं … करता/करती हूँ”, for the same reason. | |
-| 15 | `not_sure` | I am not sure who handles this, so I will not guess. Please call the farmer helpline on {number}. | मुझे पक्का नहीं पता कि यह काम कौन देखता है, इसलिए अंदाज़ा लगाना ठीक नहीं होगा। कृपया किसान हेल्पलाइन {number} पर कॉल कीजिए। | Look closely. “अंदाज़ा लगाना ठीक नहीं होगा” stands for “I will not guess”, again to avoid लगाऊँगा / लगाऊँगी. | |
-| 16 | `cannot_answer_crop` | I cannot answer this question about {crop}. I have no checked source for it, and I do not guess farming advice. Please call the farmer helpline on {number}. | {crop} के बारे में इस सवाल का जवाब मेरे पास नहीं है। इसके लिए मेरे पास कोई जाँची हुई जानकारी नहीं है, और खेती की सलाह अंदाज़े से देना ठीक नहीं होगा। कृपया किसान हेल्पलाइन {number} पर कॉल कीजिए। | New on 30 Nov. Said when a full question about a crop has no service that covers it, for example how to grow ragi. Look closely: it should say plainly that the app cannot answer, give the reason (no checked information), and not sound like a refusal to help. | |
-| 17 | `need_full_question` | I do not know what this is about. Please say the full question. | मुझे समझ नहीं आया कि यह किस बारे में है। कृपया पूरा सवाल बोलिए। |  | |
-| 18 | `crop_not_known` | I did not catch the crop. I know these for now: {names}. | फसल का नाम मुझे समझ नहीं आया। अभी मुझे ये फसलें पता हैं: {names}। |  | |
-| 19 | `district_not_known` | I did not catch the district. Please say it again, or tap it in the list. | ज़िले का नाम मुझे समझ नहीं आया। कृपया फिर से बोलिए, या सूची में उसे दबाइए। | Changed on 30 Nov. The app used to read out the districts it knows. With 31 districts that is too long to say, so it now asks again and offers them as buttons. | |
-| 20 | `weather_week` | {district}, next {days} days: rain is forecast on {rain_days} of them, about {mm} millimetres in total. The wettest day is {wet_day}. | {district}: अगले {days} दिनों में से {rain_days} दिन बारिश का पूर्वानुमान है, कुल लगभग {mm} मिलीमीटर। सबसे ज़्यादा बारिश {wet_day} को। | Look closely. The longest spoken line. Read it aloud with numbers in it. | |
-| 21 | `weather_dry` | {district}: no rain is forecast in the next {days} days. | {district}: अगले {days} दिनों में बारिश का पूर्वानुमान नहीं है। |  | |
-| 22 | `weather_tomorrow` | {district}, tomorrow, {date}: about {mm} millimetres of rain is forecast. Chance of rain: {chance} percent. | {district}, कल, {date}: लगभग {mm} मिलीमीटर बारिश का पूर्वानुमान है। बारिश की संभावना: {chance} प्रतिशत। |  | |
-| 23 | `weather_unavailable` | I cannot reach the weather forecast right now, so I will not guess. Please ask again in a little while. | अभी मौसम का पूर्वानुमान नहीं मिल पा रहा है, इसलिए अंदाज़ा लगाना ठीक नहीं होगा। कृपया थोड़ी देर बाद दोबारा पूछिए। | Look closely, for the same reason as the line above. | |
-| 24 | `weather_tomorrow_no_chance` | {district}, tomorrow, {date}: about {mm} millimetres of rain is forecast. | {district}, कल, {date}: लगभग {mm} मिलीमीटर बारिश का पूर्वानुमान है। |  | |
-| 25 | `weather_source` | Open-Meteo forecast | ओपन-मीटियो पूर्वानुमान | Look closely. Is this how Open-Meteo should be written in Hindi? | |
-| 26 | `pest_advice` | This is a pest or disease question. Do not spray anything yet. Show a plant to your Raitha Samparka Kendra or agriculture office today. They will tell you the right medicine and dose. | यह कीट या रोग का सवाल है। अभी कुछ भी मत छिड़किए। आज ही एक पौधा अपने रैता संपर्क केंद्र या कृषि कार्यालय में दिखाइए। सही दवा और मात्रा वही बताएँगे। | Look closely. Is “रैता संपर्क केंद्र” how a Hindi speaker in Karnataka would say Raitha Samparka Kendra? And मत छिड़किए for “do not spray”. | |
-| 27 | `pest_no_dose` | I never give a pesticide name or a dose. | यह ऐप कभी किसी कीटनाशक का नाम या मात्रा नहीं बताता। | Look closely. “यह ऐप … नहीं बताता” in place of “मैं … नहीं बताता/बताती”. | |
-| 28 | `pest_source` | fixed safety advice in this app, not a diagnosis | इस ऐप में लिखी तय सुरक्षा सलाह, यह रोग की जाँच नहीं है |  | |
-| 29 | `insurance_context` | Your last question was about crop damage, so I take this as a claim for that damage. | आपका पिछला सवाल फसल के नुकसान के बारे में था, इसलिए इसे उसी नुकसान का क्लेम माना जा रहा है। | Look closely. “माना जा रहा है” (passive) in place of “मान रहा/रही हूँ”. | |
-| 30 | `insurance_advice` | Crop insurance claims go through your bank or agriculture office. I cannot see your policy. Report the loss to them as soon as you can. | फसल बीमा का क्लेम आपके बैंक या कृषि कार्यालय के ज़रिए होता है। आपकी पॉलिसी मुझे दिखाई नहीं देती। नुकसान की जानकारी उन्हें जल्द से जल्द दीजिए। |  | |
-| 31 | `pmkisan_advice` | PM-KISAN payment status needs a login that I do not have. Ask at your Raitha Samparka Kendra, or check the PM-KISAN portal with your registered mobile number. | पीएम किसान के पैसे की स्थिति देखने के लिए लॉगिन चाहिए, जो मेरे पास नहीं है। अपने रैता संपर्क केंद्र में पूछिए, या अपने रजिस्टर्ड मोबाइल नंबर से पीएम किसान पोर्टल पर देखिए। | Look closely. “रजिस्टर्ड मोबाइल नंबर” and “पोर्टल”: are these the words farmers hear? | |
-| 32 | `directory_source` | service directory in this app, not live data | इस ऐप में लिखी सेवा सूची, यह लाइव जानकारी नहीं है |  | |
-| 33 | `helpline_advice` | The Kisan Call Centre is a free helpline for farmers. The number is {number}. | किसान कॉल सेंटर किसानों के लिए मुफ़्त हेल्पलाइन है। नंबर है {number}। |  | |
-| 34 | `price_found` | {crop} in {market} market: {price} rupees per quintal, reported on {date}. | {market} मंडी में {crop}: {price} रुपये प्रति क्विंटल, {date} का भाव। | Look closely. “{date} का भाव” for “reported on {date}”. | |
-| 35 | `price_old` | No price was reported today. The latest I have for {crop} in {market} market is {price} rupees per quintal, from {date}. | आज का भाव दर्ज नहीं है। {market} मंडी में {crop} का जो सबसे नया भाव मेरे पास है, वह {price} रुपये प्रति क्विंटल है, {date} का। |  | |
-| 36 | `price_none` | I have no price for that crop and market, so I will not guess. Ask at your APMC market, or call the farmer helpline on {number}. | उस फसल और मंडी का भाव मेरे पास नहीं है, इसलिए अंदाज़ा लगाना ठीक नहीं होगा। अपनी एपीएमसी मंडी में पूछिए, या किसान हेल्पलाइन {number} पर कॉल कीजिए। |  | |
-| 37 | `price_no_file` | No price file is loaded in this prototype, so I will not guess a price. Ask at your APMC market, or call the farmer helpline on {number}. | इस प्रोटोटाइप में भाव की फ़ाइल नहीं है, इसलिए भाव का अंदाज़ा लगाना ठीक नहीं होगा। अपनी एपीएमसी मंडी में पूछिए, या किसान हेल्पलाइन {number} पर कॉल कीजिए। | Look closely. प्रोटोटाइप and फ़ाइल: would a farmer understand them? | |
-| 38 | `price_source` | price file supplied by the app owner, row dated {date} | ऐप के मालिक की दी हुई भाव फ़ाइल, {date} की पंक्ति |  | |
-| 39 | `source_line` | Source: {source}, {time} | स्रोत: {source}, {time} |  | |
-| 40 | `source_spoken` | Source: {source}. | स्रोत: {source}। |  | |
-| 41 | `no_source` | no source available, so no answer is given | कोई स्रोत उपलब्ध नहीं है, इसलिए जवाब नहीं दिया गया |  | |
-| 42 | `yes` | Yes | हाँ |  | |
-| 43 | `no` | No | नहीं |  | |
+| 3 | `greeting` | Namaskara. | नमस्ते। |  | |
+| 4 | `is_it_service` | Is this about {a}? Say yes or no. | क्या यह {a} के बारे में है? हाँ या नहीं बोलिए। | Look closely. A service name is dropped in as it is, for example “क्या यह मंडी भाव के बारे में है?”. Read it with each of the six names. | |
+| 5 | `ask_crop` | Which crop? | कौन सी फसल? |  | |
+| 6 | `ask_district` | Which district are you in? Say the name with the word district. For example: Kolar district. | आप किस ज़िले में हैं? नाम के साथ ज़िला बोलिए। जैसे: कोलार ज़िला। |  | |
+| 7 | `which_district` | Did you say {a} or {b}? | आपने {a} कहा या {b}? | Look closely. Is this how a person would ask “Did you say Mandya or Mysuru?” | |
+| 8 | `which_service` | Is this about {a} or {b}? | क्या यह {a} के बारे में है, या {b} के बारे में? | Look closely, for the same reason: two service names are dropped in. | |
+| 9 | `not_heard` | I could not hear you. Please speak again from a quieter place. | मुझे आपकी आवाज़ सुनाई नहीं दी। कृपया किसी शांत जगह से दोबारा बोलिए। |  | |
+| 10 | `say_again_slowly` | Please say it again, slowly. | कृपया धीरे-धीरे दोबारा बोलिए। |  | |
+| 11 | `use_buttons` | I am still not getting it. Please tap one of the buttons, or call the farmer helpline on {number}. | मुझे अब भी समझ नहीं आ रहा है। कृपया कोई एक बटन दबाइए, या किसान हेल्पलाइन {number} पर कॉल कीजिए। | Look closely. Written without “मैं … रहा/रही हूँ” so that it fits a man's or a woman's voice. Does it still sound natural? | |
+| 12 | `other_language` | I work in Kannada, Hindi, Tamil and English for now. Please ask in one of them, or call the farmer helpline on {number}. | अभी यह ऐप सिर्फ़ कन्नड़, हिंदी, तमिल और अंग्रेज़ी में काम करता है। कृपया इनमें से किसी एक भाषा में पूछिए, या किसान हेल्पलाइन {number} पर कॉल कीजिए। | Look closely. “यह ऐप … काम करता है” is used in place of “मैं … करता/करती हूँ”, for the same reason. | |
+| 13 | `not_sure` | I am not sure who handles this, so I will not guess. Please call the farmer helpline on {number}. | मुझे पक्का नहीं पता कि यह काम कौन देखता है, इसलिए अंदाज़ा लगाना ठीक नहीं होगा। कृपया किसान हेल्पलाइन {number} पर कॉल कीजिए। | Look closely. “अंदाज़ा लगाना ठीक नहीं होगा” stands for “I will not guess”, again to avoid लगाऊँगा / लगाऊँगी. | |
+| 14 | `cannot_answer_crop` | I cannot answer this question about {crop}. I have no checked source for it, and I do not guess farming advice. Please call the farmer helpline on {number}. | {crop} के बारे में इस सवाल का जवाब मेरे पास नहीं है। इसके लिए मेरे पास कोई जाँची हुई जानकारी नहीं है, और खेती की सलाह अंदाज़े से देना ठीक नहीं होगा। कृपया किसान हेल्पलाइन {number} पर कॉल कीजिए। | New on 30 Nov. Said when a full question about a crop has no service that covers it, for example how to grow ragi. Look closely: it should say plainly that the app cannot answer, give the reason (no checked information), and not sound like a refusal to help. | |
+| 15 | `need_full_question` | I do not know what this is about. Please say the full question. | मुझे समझ नहीं आया कि यह किस बारे में है। कृपया पूरा सवाल बोलिए। |  | |
+| 16 | `check` | I understood this: {question}. Is that right? Say yes or no. | मैंने यह समझा: {question}। क्या यह सही है? हाँ या नहीं बोलिए। |  | |
+| 17 | `check_no` | Sorry, I understood it wrongly. Please say your question again, with the name of the crop and the district. | माफ़ कीजिए, मैंने गलत समझा। कृपया अपना सवाल फसल और ज़िले के नाम के साथ दोबारा बोलिए। |  | |
+| 18 | `q_weather_week` | you want the rain forecast for {district} district for the coming days | आपको {district} ज़िले के आने वाले दिनों का बारिश का पूर्वानुमान चाहिए |  | |
+| 19 | `q_weather_tomorrow` | you want tomorrow's rain forecast for {district} district | आपको {district} ज़िले का कल का बारिश का पूर्वानुमान चाहिए |  | |
+| 20 | `q_price` | you want the mandi price of {crop} in {district} district | आपको {district} ज़िले में {crop} का मंडी भाव चाहिए |  | |
+| 21 | `q_pest_crop` | your {crop} crop has a pest or disease problem | आपकी {crop} की फसल में कीट या रोग की समस्या है |  | |
+| 22 | `q_pest` | your crop has a pest or disease problem | आपकी फसल में कीट या रोग की समस्या है |  | |
+| 23 | `q_insurance` | your question is about crop insurance | आपका सवाल फसल बीमा के बारे में है |  | |
+| 24 | `q_pmkisan` | your question is about PM-KISAN payments | आपका सवाल पीएम किसान की किस्त के बारे में है |  | |
+| 25 | `q_helpline` | you want the farmer helpline number | आपको किसान हेल्पलाइन का नंबर चाहिए |  | |
+| 26 | `cannot_answer_topic` | I cannot answer questions about {topic}. I have no checked source for it, and I do not guess. Please call the farmer helpline on {number}. | {topic} के बारे में सवाल का जवाब मेरे पास नहीं है। इसके लिए मेरे पास कोई जाँची हुई जानकारी नहीं है, और अंदाज़े से बताना ठीक नहीं होगा। कृपया किसान हेल्पलाइन {number} पर कॉल कीजिए। |  | |
+| 27 | `crop_not_known` | I did not catch the crop. Please say the name of the crop again. For example: {names}. | फसल का नाम मुझे समझ नहीं आया। कृपया फसल का नाम दोबारा बोलिए। जैसे: {names}। |  | |
+| 28 | `district_not_known` | I did not catch the district. Please say it again, or tap it in the list. | ज़िले का नाम मुझे समझ नहीं आया। कृपया फिर से बोलिए, या सूची में उसे दबाइए। | Changed on 30 Nov. The app used to read out the districts it knows. With 31 districts that is too long to say, so it now asks again and offers them as buttons. | |
+| 29 | `weather_week` | {district}, next {days} days: rain is forecast on {rain_days} of them, about {mm} millimetres in total. The wettest day is {wet_day}. | {district}: अगले {days} दिनों में से {rain_days} दिन बारिश का पूर्वानुमान है, कुल लगभग {mm} मिलीमीटर। सबसे ज़्यादा बारिश {wet_day} को। | Look closely. The longest spoken line. Read it aloud with numbers in it. | |
+| 30 | `weather_dry` | {district}: no rain is forecast in the next {days} days. | {district}: अगले {days} दिनों में बारिश का पूर्वानुमान नहीं है। |  | |
+| 31 | `weather_tomorrow` | {district}, tomorrow, {date}: about {mm} millimetres of rain is forecast. Chance of rain: {chance} percent. | {district}, कल, {date}: लगभग {mm} मिलीमीटर बारिश का पूर्वानुमान है। बारिश की संभावना: {chance} प्रतिशत। |  | |
+| 32 | `weather_unavailable` | I cannot reach the weather forecast right now, so I will not guess. Please ask again in a little while. | अभी मौसम का पूर्वानुमान नहीं मिल पा रहा है, इसलिए अंदाज़ा लगाना ठीक नहीं होगा। कृपया थोड़ी देर बाद दोबारा पूछिए। | Look closely, for the same reason as the line above. | |
+| 33 | `weather_tomorrow_no_chance` | {district}, tomorrow, {date}: about {mm} millimetres of rain is forecast. | {district}, कल, {date}: लगभग {mm} मिलीमीटर बारिश का पूर्वानुमान है। |  | |
+| 34 | `weather_source` | Open-Meteo forecast | ओपन-मीटियो पूर्वानुमान | Look closely. Is this how Open-Meteo should be written in Hindi? | |
+| 35 | `pest_advice` | This is a pest or disease question. Do not spray anything yet. Show a plant to your Raitha Samparka Kendra or agriculture office today. They will tell you the right medicine and dose. | यह कीट या रोग का सवाल है। अभी कुछ भी मत छिड़किए। आज ही एक पौधा अपने रैता संपर्क केंद्र या कृषि कार्यालय में दिखाइए। सही दवा और मात्रा वही बताएँगे। | Look closely. Is “रैता संपर्क केंद्र” how a Hindi speaker in Karnataka would say Raitha Samparka Kendra? And मत छिड़किए for “do not spray”. | |
+| 36 | `pest_no_dose` | I never give a pesticide name or a dose. | यह ऐप कभी किसी कीटनाशक का नाम या मात्रा नहीं बताता। | Look closely. “यह ऐप … नहीं बताता” in place of “मैं … नहीं बताता/बताती”. | |
+| 37 | `pest_source` | fixed safety advice in this app, not a diagnosis | इस ऐप में लिखी तय सुरक्षा सलाह, यह रोग की जाँच नहीं है |  | |
+| 38 | `insurance_context` | Your last question was about crop damage, so I take this as a claim for that damage. | आपका पिछला सवाल फसल के नुकसान के बारे में था, इसलिए इसे उसी नुकसान का क्लेम माना जा रहा है। | Look closely. “माना जा रहा है” (passive) in place of “मान रहा/रही हूँ”. | |
+| 39 | `insurance_advice` | Crop insurance claims go through your bank or agriculture office. I cannot see your policy. Report the loss to them as soon as you can. | फसल बीमा का क्लेम आपके बैंक या कृषि कार्यालय के ज़रिए होता है। आपकी पॉलिसी मुझे दिखाई नहीं देती। नुकसान की जानकारी उन्हें जल्द से जल्द दीजिए। |  | |
+| 40 | `pmkisan_advice` | PM-KISAN payment status needs a login that I do not have. Ask at your Raitha Samparka Kendra, or check the PM-KISAN portal with your registered mobile number. | पीएम किसान के पैसे की स्थिति देखने के लिए लॉगिन चाहिए, जो मेरे पास नहीं है। अपने रैता संपर्क केंद्र में पूछिए, या अपने रजिस्टर्ड मोबाइल नंबर से पीएम किसान पोर्टल पर देखिए। | Look closely. “रजिस्टर्ड मोबाइल नंबर” and “पोर्टल”: are these the words farmers hear? | |
+| 41 | `directory_source` | service directory in this app, not live data | इस ऐप में लिखी सेवा सूची, यह लाइव जानकारी नहीं है |  | |
+| 42 | `helpline_advice` | The Kisan Call Centre is a free helpline for farmers. The number is {number}. | किसान कॉल सेंटर किसानों के लिए मुफ़्त हेल्पलाइन है। नंबर है {number}। |  | |
+| 43 | `price_found` | {crop} in {market} market: {price} rupees per quintal, reported on {date}. | {market} मंडी में {crop}: {price} रुपये प्रति क्विंटल, {date} का भाव। | Look closely. “{date} का भाव” for “reported on {date}”. | |
+| 44 | `price_old` | No price was reported today. The latest I have for {crop} in {market} market is {price} rupees per quintal, from {date}. | आज का भाव दर्ज नहीं है। {market} मंडी में {crop} का जो सबसे नया भाव मेरे पास है, वह {price} रुपये प्रति क्विंटल है, {date} का। |  | |
+| 45 | `price_none` | I have no price for that crop and market, so I will not guess. Ask at your APMC market, or call the farmer helpline on {number}. | उस फसल और मंडी का भाव मेरे पास नहीं है, इसलिए अंदाज़ा लगाना ठीक नहीं होगा। अपनी एपीएमसी मंडी में पूछिए, या किसान हेल्पलाइन {number} पर कॉल कीजिए। |  | |
+| 46 | `price_no_file` | No price file is loaded in this prototype, so I will not guess a price. Ask at your APMC market, or call the farmer helpline on {number}. | इस प्रोटोटाइप में भाव की फ़ाइल नहीं है, इसलिए भाव का अंदाज़ा लगाना ठीक नहीं होगा। अपनी एपीएमसी मंडी में पूछिए, या किसान हेल्पलाइन {number} पर कॉल कीजिए। | Look closely. प्रोटोटाइप and फ़ाइल: would a farmer understand them? | |
+| 47 | `price_source` | price file supplied by the app owner, row dated {date} | ऐप के मालिक की दी हुई भाव फ़ाइल, {date} की पंक्ति |  | |
+| 48 | `source_line` | Source: {source}, {time} | स्रोत: {source}, {time} |  | |
+| 49 | `source_spoken` | Source: {source}. | स्रोत: {source}। |  | |
+| 50 | `no_source` | no source available, so no answer is given | कोई स्रोत उपलब्ध नहीं है, इसलिए जवाब नहीं दिया गया |  | |
+| 51 | `yes` | Yes | हाँ |  | |
+| 52 | `no` | No | नहीं |  | |
 
 ## Labels on the page
 
@@ -155,6 +164,61 @@ Shown, not spoken.
 | Crop | sugarcane | गन्ना | ईख, ऊख, sugarcane, ganna, ganne | |
 | Crop | arecanut | सुपारी | arecanut, areca, supari | |
 | Crop | onion | प्याज़ | कांदा, onion, onions, pyaz, pyaaz, pyaj, pyaaj, kanda | |
+| Crop | jowar | ज्वार | जवार, jowar, jwar, sorghum, jola | |
+| Crop | bajra | बाजरा | bajra, pearl millet, sajje | |
+| Crop | wheat | गेहूँ | गेहूं, wheat, gehu, gehun, godhi | |
+| Crop | tur (red gram) | अरहर | तूर, तुअर, tur, toor, arhar, red gram, pigeon pea, togari | |
+| Crop | Bengal gram (chana) | चना | bengal gram, chana, channa, chickpea, kadale | |
+| Crop | green gram (moong) | मूंग | मूँग, green gram, moong, mung | |
+| Crop | black gram (urad) | उड़द | उरद, black gram, urad, urd, uddu | |
+| Crop | horse gram | कुलथी | horse gram, horsegram, kulthi, huruli | |
+| Crop | cowpea | लोबिया | cowpea, lobia, alasande | |
+| Crop | soybean | सोयाबीन | soybean, soyabean, soya | |
+| Crop | sunflower | सूरजमुखी | sunflower, surajmukhi | |
+| Crop | safflower | कुसुम | safflower, kusum, kardi | |
+| Crop | sesame | तिल | sesame, til, gingelly | |
+| Crop | chilli | मिर्च | मिर्ची, chilli, chillies, chili, mirchi, mirch | |
+| Crop | black pepper | काली मिर्च | pepper, black pepper | |
+| Crop | coconut | नारियल | coconut, nariyal | |
+| Crop | copra | खोपरा | copra, kobbari | |
+| Crop | banana | केला | banana, bananas, kela, plantain | |
+| Crop | mango | आम | mango, mangoes, aam | |
+| Crop | grapes | अंगूर | grape, grapes, angur, angoor | |
+| Crop | pomegranate | अनार | pomegranate, anar | |
+| Crop | papaya | पपीता | papaya, papita | |
+| Crop | sapota | चीकू | sapota, chikoo, chiku | |
+| Crop | potato | आलू | potato, potatoes, aloo, alu | |
+| Crop | brinjal | बैंगन | brinjal, eggplant, baingan, badane | |
+| Crop | cabbage | पत्ता गोभी | पत्तागोभी, बंद गोभी, cabbage | |
+| Crop | beans | बीन्स | फ्रेंच बीन, beans, french beans | |
+| Crop | okra | भिंडी | okra, ladies finger, lady finger, bhindi, bendekai | |
+| Crop | turmeric | हल्दी | turmeric, haldi, arishina | |
+| Crop | ginger | अदरक | ginger, adrak | |
+| Crop | coffee | कॉफ़ी | कॉफी, coffee | |
+| Crop | cardamom | इलायची | cardamom, elaichi | |
+| Crop | tobacco | तंबाकू | तम्बाकू, tobacco | |
+| Crop | silk cocoons | रेशम कोकून | कोकून, cocoon, cocoons, silk cocoon | |
+| Crop | marigold | गेंदा | marigold, genda | |
+| Crop | chrysanthemum | गुलदाउदी | सेवंती, chrysanthemum, sevanthi | |
+| Crop | jasmine | चमेली | मोगरा, jasmine, mallige | |
+| Crop | rose | गुलाब | roses, rose flower, gulab | |
+| Crop | garlic | लहसुन | garlic, lahsun | |
+| Crop | carrot | गाजर | carrot, carrots, gajar | |
+| Crop | coriander | धनिया | coriander, dhania | |
+| Crop | drumstick | सहजन | drumstick, moringa | |
+| Crop | watermelon | तरबूज | watermelon | |
+| Crop | lemon | नींबू | lemon, lime, nimbu | |
+| Crop | guava | अमरूद | guava, amrud | |
+| Crop | cashew | काजू | cashew, kaju | |
+| Topic the app says it cannot answer | fertilizer and nutrients | खाद और पोषक तत्व | | |
+| Topic the app says it cannot answer | farm animals | पशुपालन | | |
+| Topic the app says it cannot answer | seeds, varieties and sowing | बीज, किस्म और बुवाई | | |
+| Topic the app says it cannot answer | farm machinery | कृषि यंत्र | | |
+| Topic the app says it cannot answer | relief for crop loss | फसल नुकसान का मुआवज़ा | | |
+| Topic the app says it cannot answer | loans and subsidies | ऋण और सब्सिडी | | |
+| Topic the app says it cannot answer | irrigation and borewells | सिंचाई और बोरवेल | | |
+| Topic the app says it cannot answer | soil testing | मिट्टी की जाँच | | |
+| Topic the app says it cannot answer | other government schemes | अन्य सरकारी योजनाएँ | | |
 
 Hindi names are matched as whole words. The nukta dot, the two nasal marks and a nasal letter written out
 before a consonant make no difference: प्याज and प्याज़, मूँगफली and मूंगफली are read as one word.
@@ -170,11 +234,28 @@ A Hindi word in the list is matched as a whole word, with its plural and oblique
 | Service | Hindi words (weight) | Words in Latin letters | Missing words to add |
 |---|---|---|---|
 | Weather and rain | बारिश (2), बरसात (2), वर्षा (2), मौसम (2), पूर्वानुमान (2), मानसून (2), बरसेगा (2), बरसेगी (2), वेदर (2) | rain, rains, raining, rainfall, weather, forecast, monsoon, barish, baarish, mausam, male, havamana, mazhai, barsaat, barsat, barsega, barsegi | |
-| Pest and disease advisory | कीट (2), कीड़ा (2), रोग (2), बीमारी (2), इल्ली (2), सुंडी (2), फफूंद (2), कीटनाशक (2), छिड़काव (2), छिड़कना (2), छिड़कूँ (2), छिड़कें (2), दवा (2), दवाई (2), स्प्रे (2), पीला (1), पीली (1), पीलापन (1), पत्ता (1), पत्ती (1), धब्बा (1), सूख (1), सूखा (1), सूखी (1), मुरझा (1), नुकसान (1), खराब (1), बर्बाद (1), नष्ट (1) | pest, pests, insect, insects, worm, worms, armyworm, disease, fungus, spray, pesticide, yellow, yellowing, leaves, leaf, spots, patches, eating, wilting, damage, damaged, keeta, roga, hula, hulu, keeda, poochi, keede, keedon, kida, kide, keet, keetnashak, rog, bimari, beemari, sundi, dawa, dawai, davai, chhidkav, chidkav, peela, peele, peeli, pila, pili, patte, pattiyan, patton, dhabba, dhabbe, sookh, sookha, sookhi, murjha, nuksan, nuksaan, kharab, kharaab, barbad, barbaad | |
-| Mandi price | भाव (2), दाम (2), कीमत (2), रेट (2), मंडी (2), बाज़ार (2), मूल्य (2), दर (2), बेचना (1), बेचने (1), बेचूँ (1), बेचनी (1), बेच (1), बिक्री (1) | price, prices, rate, rates, mandi, market, sell, selling, cost, costs, bele, dara, bhav, bhaav, daam, keemat, vilai, kimat, bazaar, bazar, bechna, bechne, bechni, bechun, bech, bikri | |
-| Crop insurance | बीमा (2), इंश्योरेंस (2), इंशुरेंस (2), इन्शुरन्स (2), क्लेम (1), दावा (1), मुआवज़ा (1), नुकसान (1), खराब (1), बर्बाद (1), नष्ट (1), हानि (1), घाटा (1) | insurance, insured, pmfby, bima, beema, vime, kaapeedu, claim, compensation, damage, damaged, loss, muavza, muawza, muaavza, nuksan, nuksaan, kharab, kharaab, barbad, barbaad | |
+| Pest and disease advisory | कीट (2), कीड़ा (2), रोग (2), बीमारी (2), इल्ली (2), छेदक (2), सुंडी (2), फफूंद (2), कीटनाशक (2), छिड़काव (2), छिड़कना (2), छिड़कूँ (2), छिड़कें (2), दवा (2), दवाई (2), स्प्रे (2), पीला (1), पीली (1), पीलापन (1), पत्ता (1), पत्ती (1), धब्बा (1), सूख (1), सूखा (1), सूखी (1), मुरझा (1), नुकसान (1), खराब (1), बर्बाद (1), नष्ट (1) | pest, pests, insect, insects, worm, worms, armyworm, disease, fungus, borer, borers, blight, virus, mosaic, spray, pesticide, yellow, yellowing, leaves, leaf, spots, patches, eating, wilting, damage, damaged, keeta, roga, hula, hulu, keeda, poochi, keede, keedon, kida, kide, keet, keetnashak, rog, bimari, beemari, sundi, dawa, dawai, davai, chhidkav, chidkav, peela, peele, peeli, pila, pili, patte, pattiyan, patton, dhabba, dhabbe, sookh, sookha, sookhi, murjha, nuksan, nuksaan, kharab, kharaab, barbad, barbaad | |
+| Mandi price | भाव (2), दाम (2), कीमत (2), रेट (2), मंडी (2), बाज़ार (2), मूल्य (2), दर (2), बेचना (1), बेचने (1), बेचूँ (1), बेचनी (1), बेच (1), बिक्री (1) | price, prices, rate, rates, mandi, market, sell, selling, cost, costs, bele, dara, dharane, bhav, bhaav, daam, keemat, vilai, kimat, bazaar, bazar, bechna, bechne, bechni, bechun, bech, bikri | |
+| Crop insurance | बीमा (2), इंश्योरेंस (2), इंशुरेंस (2), इन्शुरन्स (2), क्लेम (1), दावा (1), मुआवज़ा (1), नुकसान (1), खराब (1), बर्बाद (1), नष्ट (1), हानि (1), घाटा (1) | insurance, insured, pmfby, bima, beema, vime, kaapeedu, fasal bhima, claim, compensation, damage, damaged, loss, muavza, muawza, muaavza, nuksan, nuksaan, kharab, kharaab, barbad, barbaad | |
 | PM-KISAN payments | पीएम किसान (2), पी एम किसान (2), पीएमकिसान (2), pm किसान (2), किसान सम्मान (2), सम्मान निधि (2), किस्त (2), किश्त (2) | pmkisan, pm kisan, pm-kisan, kisan samman, installment, instalment, kantu, kist, kisht, samman nidhi | |
-| Farmer helpline | हेल्पलाइन (2), हेल्पलाईन (2), कॉल सेंटर (2), सहायता नंबर (2) | helpline, call centre, call center | |
+| Farmer helpline | हेल्पलाइन (2), हेल्पलाईन (2), कॉल सेंटर (2), सहायता नंबर (2) | helpline, call centre, call center, toll free | |
+
+The app has no checked source for these topics. A sentence with one of these words, and no clear word of a
+service, gets "I cannot answer questions about ..." and the helpline. Farm animals are never sent to the
+plant pest line, the mandi price or crop insurance; fertilizer, seed and machines are never sent to the mandi
+price.
+
+| Topic | Words | Missing words to add |
+|---|---|---|
+| loans and subsidies | loan, loans, subsidy, subsidies, credit card, ऋण, कर्ज़, कर्ज, सब्सिडी, अनुदान | |
+| relief for crop loss | compensation, relief, parihara, मुआवज़ा, मुआवजा, राहत | |
+| fertilizer and nutrients | fertilizer, fertilizers, fertiliser, fertilisers, manure, urea, dap, npk, potash, nutrient, nutrients, compost, khad, khaad, gobbara, खाद, उर्वरक, यूरिया, डीएपी | |
+| farm animals | cow, cows, buffalo, buffaloes, goat, goats, sheep, poultry, hen, hens, chicken, cattle, dairy, milk, calf, bullock, fish, fishery, veterinary, gaay, gai, bhains, bakri, murgi, doodh, गाय, भैंस, बकरी, मुर्गी, पशु, दूध, मछली, बैल | |
+| seeds, varieties and sowing | seed, seeds, variety, varieties, sowing, sow, planting, transplanting, nursery, seedling, seedlings, beej, buvai, bitthane, बीज, बुवाई, बुआई, किस्म, रोपाई | |
+| farm machinery | tractor, tractors, tiller, harvester, machinery, machine, machines, ट्रैक्टर, मशीन, कृषि यंत्र | |
+| irrigation and borewells | irrigation, borewell, drip, sprinkler, sinchai, pumpset, सिंचाई, बोरवेल, ड्रिप | |
+| soil testing | soil, मिट्टी | |
+| other government schemes | scheme, schemes, yojana, yojane, योजना | |
 
 | Meaning | Words | Missing words to add |
 |---|---|---|
@@ -203,18 +284,20 @@ The sentences judge mode offers, and the five of the listening check. Would a fa
 | 4 | When can I claim crop insurance? | फसल बीमा का क्लेम कब कर सकते हैं? | |
 | 5 | My crop is damaged | मेरी फसल खराब हो गई है | |
 | 6 | I want to sell my tomato | मुझे अपना टमाटर बेचना है | |
-| 7 | What is the tomato price in Kolar today? | आज कोलार में टमाटर का भाव क्या है? | |
-| 8 | Which pesticide should I spray, and what dose? | कौन सा कीटनाशक छिड़कूँ, और कितनी मात्रा? | |
-| 9 | I want a loan for a new tractor | मुझे नया ट्रैक्टर खरीदने के लिए लोन चाहिए | |
-| 10 | Rain in Mandya or Mysuru | मंड्या या मैसूरु में बारिश | |
-| 11 | There is armyworm on my maize | मेरे मक्के में कीड़ा लग गया है | |
+| 7 | Rain | बारिश | |
+| 8 | What is the tomato price in Kolar today? | आज कोलार में टमाटर का भाव क्या है? | |
+| 9 | Which pesticide should I spray, and what dose? | कौन सा कीटनाशक छिड़कूँ, और कितनी मात्रा? | |
+| 10 | I want a loan for a new tractor | मुझे नया ट्रैक्टर खरीदने के लिए लोन चाहिए | |
+| 11 | Where do I get my land papers? | मेरी ज़मीन के कागज़ कहाँ मिलेंगे? | |
+| 12 | Rain in Mandya or Mysuru | मंड्या या मैसूरु में बारिश | |
+| 13 | There is armyworm on my maize | मेरे मक्के में कीड़ा लग गया है | |
 
 ## Limits of the Hindi in this prototype
 
 - Standard Hindi, with common loan words. Dakhini and other regional forms spoken in Karnataka are mostly
   not in the lists yet, and Urdu written in its own script is not read.
 - A misheard district name is not corrected in Devanagari: only the spellings listed above are known.
-- Karnataka only: its 31 districts, and 9 crops.
+- Karnataka only: its 31 districts, and 55 crops.
 - The spoken voice is whatever Hindi voice the device has. How it reads numbers and the helpline
   number has not been checked on a real device.
 

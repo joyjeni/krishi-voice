@@ -63,6 +63,11 @@ editor on a phone).
 
 ## The script
 
+This script is the one the Round 2 video was recorded from. Since 5 December 2026 every spoken question is
+first said back by the app ("I understood this: ... Is that right?") and answered after a yes. For a new
+recording, add "press and say yes [Y]" after each spoken sentence, and allow about ten seconds more for
+each. In Kannada, say ಹೌದು ಸರಿ: in the voice test the two words were heard more reliably than ಹೌದು alone.
+
 "Do" is what you do on screen. A number in brackets is a sentence from the cue card below, spoken to
 the app after pressing the round button. "Say" is the commentary, spoken between turns, never while
 the round button is listening. The app stops reading as soon as the round button is pressed, so a
@@ -73,7 +78,7 @@ long answer can be cut short.
 | 0:00 to 0:12 | The start page, in your main language | "Picture Gouramma, a ragi farmer in Tumakuru, with three questions: will it rain, why are her ragi leaves turning yellow, and can she claim insurance. Three different doors. Krishi Voice is one door, opened by voice, in her own language." |
 | 0:12 to 0:32 | Press. Sentence [1]. Let the whole answer play | (after it) "A live forecast, read aloud. The card names the source and the time it was fetched." |
 | 0:32 to 0:42 | Press. Sentence [2] | "One word is enough. It remembered the district; you can see it under the box." |
-| 0:42 to 1:06 | Press. Sentence [3]. If it repeats the sentence back, press and say yes [Y] | "When the browser is not sure, the app repeats the sentence and waits for yes or no. The advice is one fixed safety line. It never names a chemical or a dose." |
+| 0:42 to 1:06 | Press. Sentence [3]. The app says back what it understood: press and say yes [Y] | "Before it answers a spoken question, the app says back what it understood and waits for yes or no. The advice is one fixed safety line. It never names a chemical or a dose." |
 | 1:06 to 1:20 | Press. Sentence [4] | "It knows the last question was crop damage, so it treats this as a claim for that damage." |
 | 1:20 to 1:40 | Tap a second language at the top. Then press and say sentence [5] in that language | "Four languages: Kannada, Hindi, Tamil, English. The same answer is repainted, and the next question can be in the new language. There is no price data in this prototype, so it says so and does not guess a price." |
 | 1:40 to 2:00 | Tap English. Click "How it decided" at the foot of the page. Tick "Do not read replies aloud". Point at the panel | "This is judge mode. For every turn: the ranking of all six services, with points from the words and points from the conversation; the routing rule that was used; and the evidence, each fact of the answer with the turn it came from. No language model writes the answer, so every step is a rule in the code." |
@@ -132,9 +137,10 @@ The order on screen:
 ## If something goes wrong while recording
 
 - The answer is not read aloud: press "Play again". Chrome needs one tap on the page before it will speak.
-- The box shows the wrong words: say no at the repeat-back (ಇಲ್ಲ, नहीं, இல்லை), then ask again. That is the
+- The app says back the wrong question: say no (ಇಲ್ಲ ತಪ್ಪು, नहीं, இல்லை), then ask again. That is the
   correction step working, and it is fine to keep in the video.
-- The app asks "Which district are you in?": the district was not heard. Say the district, or tap it.
+- The app asks "Which district are you in?": the district was not heard. Say the district with the word
+  district after it (ಕೋಲಾರ ಜಿಲ್ಲೆ), or tap it.
 - The forecast is not reachable: that is the network failure case. Keep it in the video, or see
   [docs/run_it.md](run_it.md), "If the rain answer says the forecast cannot be reached", and record again.
 - The round button is greyed out: the browser has no speech recognition. Use Chrome.

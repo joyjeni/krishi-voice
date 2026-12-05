@@ -33,7 +33,7 @@ not taken for a follow-up, and the forecast is not shown again: the app says "I 
 about ragi. I have no checked source for it, and I do not guess farming advice", and gives the helpline.
 The panel names the rule: "Not routed: a full question about a crop that none of the six services covers".
 
-The same panel has **Try a sentence**: eleven sentences, one tap each, in the page's language. Going down
+The same panel has **Try a sentence**: thirteen sentences, one tap each, in the page's language. Going down
 the list shows the core flow and then each failure case, with the steps beside it. Switch the page to Hindi,
 Tamil or English and the list is in that language; the result is the same.
 
@@ -55,7 +55,7 @@ Three more switches stand in for things that are hard to stage:
 
 | Switch | What it shows |
 |---|---|
-| Send the box and the list as "heard, confidence 0.70" | The repeat-back: "You said: ... Is that right? Say yes or no." |
+| Send the box and the list as "heard, confidence 0.70" (or 0.95, or none) | A question that has an answer is first said back as the app understood it: "I understood this: you want the rain forecast for Tumakuru district for the coming days. Is that right? Say yes or no." The answer comes after Yes |
 | Send as "heard, confidence 0.30" | "Please say it again, slowly", asked once |
 | Send a silence, twice | "I could not hear you", then four large buttons and the helpline number |
 | Treat the forecast service as unreachable, then ask about rain | "I cannot reach the weather forecast right now, so I will not guess" |
@@ -73,10 +73,13 @@ Choose a language, then use the round button. Each sentence also works typed int
 | 3 | ನನ್ನ ರಾಗಿ ಎಲೆಗಳು ಹಳದಿ ಆಗುತ್ತಿವೆ | मेरी रागी के पत्ते पीले पड़ रहे हैं | என் ராகி இலைகள் மஞ்சளாக மாறுகின்றன | My ragi leaves are turning yellow |
 | 4 | ಬೆಳೆ ವಿಮೆ ಕ್ಲೈಮ್ ಯಾವಾಗ ಮಾಡಬಹುದು? | फसल बीमा का क्लेम कब कर सकते हैं? | பயிர் காப்பீட்டு கிளைம் எப்போது செய்யலாம்? | When can I claim crop insurance? |
 
+By voice, each of the four is first said back as the app understood it ("I understood this: ... Is that
+right?"), and answered after a yes: ಹೌದು ಸರಿ, हाँ, ஆம், yes, or a tap on Yes. Say no (ಇಲ್ಲ ತಪ್ಪು, नहीं, இல்லை) and
+the app drops what it took from the question and asks again. Typed, they are answered at once.
+
 1. A live 7-day forecast, with the source and the time it was fetched.
 2. Tomorrow's rain for Tumakuru. Under the box the page shows what it remembers.
-3. If the browser was not sure, the app first repeats the sentence and asks yes or no (ಹೌದು, हाँ, ஆம்).
-   Then: safe first steps, and a pointer to the Raitha Samparka Kendra. No chemical, no dose.
+3. Safe first steps, and a pointer to the Raitha Samparka Kendra. No chemical, no dose.
 4. The answer starts with "Your last question was about crop damage, so I take this as a claim for
    that damage."
 
@@ -115,7 +118,8 @@ decision. It shows one conversation at a time, the one whose id is in the link.
   only from a file the owner fills, which ships empty.
 - Not connected to insurance or PM-KISAN systems. Those answers say where to go.
 - Not tested with farmers. There are no accuracy or usage figures.
-- Karnataka only: its 31 districts, and 9 crops.
+- Karnataka only: its 31 districts, and 55 crops. Towns and taluks are not known: the app asks for the
+  district.
 - The Kannada, Hindi and Tamil have not yet been checked by speakers of those languages. The sheets for
   that are `docs/kannada_review.md`, `docs/hindi_review.md` and `docs/tamil_review.md`.
 

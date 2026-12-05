@@ -41,10 +41,10 @@
 | `static/app.js` | Listens, sends text to the server, shows the reply, reads it aloud, draws judge mode. Holds no answers |
 | `static/check.js` | The listening check at `/check`: what the browser heard for five test sentences |
 | `krishi_voice/server.py` | Serves the pages, `/api/turn`, `/api/read`, `/api/ui`, `/api/health` and the test log `/log` |
-| `krishi_voice/dialogue.py` | The conversation: repeat-back, questions, misses, buttons, answers. For each turn: the ranking of the six services, the routing rule, the evidence, the conversation record and the steps of the decision |
+| `krishi_voice/dialogue.py` | The conversation: the check of what was understood, questions, misses, buttons, answers. For each turn: the ranking of the six services, the routing rule, the evidence, the conversation record and the steps of the decision |
 | `krishi_voice/router.py` | Reads one sentence against the word lists |
 | `krishi_voice/languages.py` | The four languages: code, own name, and the tag the browser's speech tools use |
-| `krishi_voice/catalogue.py` | The lists: 6 services, the 31 districts of Karnataka, 9 crops, yes and no words, look-alike words, each with its names and words in all four languages |
+| `krishi_voice/catalogue.py` | The lists: 6 services, the 31 districts of Karnataka, 55 crops, the topics no service covers, yes and no words, look-alike words, each with its names and words in all four languages |
 | `krishi_voice/examples.py` | The test sentences of judge mode and the listening check, in all four languages, with what each must do |
 | `krishi_voice/strings.py` | Every spoken or shown line, in all four languages |
 | `krishi_voice/weather.py` | Fetches the Open-Meteo forecast, keeps it 30 minutes, summarises it |
@@ -59,13 +59,28 @@ Python standard library only. No framework, no database, no build step.
 2. Nothing heard: "I could not hear you." Two misses in a row bring up four large buttons and the helpline.
 3. A sentence in a script the app does not serve (Telugu, Malayalam, Urdu and others): "I work in Kannada,
    Hindi, Tamil and English for now", and the helpline.
-4. From the microphone only: confidence below 0.5 gets "Please say it again, slowly" once. Confidence
-   below 0.8, or none given by the browser, gets a repeat-back: "You said: ... Is that right?"
-   Typed or dictated text is not repeated back, because the farmer has already seen it in the box.
+4. From the microphone only: confidence below 0.5 gets "Please say it again, slowly" once.
+   The page keeps listening through pauses and sends the whole sentence 2.5 seconds after the last word, or
+   on a second press of the button. A sentence heard in several parts carries the lowest confidence of its
+   parts.
 5. The router scores each service by the words it finds, in any of the four languages. Strong words
    count 2, weak words count 1.
 6. The rules in `dialogue.py` then pick one of: answer, ask which of two, ask "Is this about X?",
-   ask for the district or crop, ask for the full question, or say "I am not sure" with the helpline.
+   ask for the district or crop, ask for the full question, say "I cannot answer questions about X" for a
+   topic no service covers, or say "I am not sure" with the helpline. One word is never answered straight
+   away: the app asks "Is this about X?" first.
+   **A question that came by microphone is never answered before the farmer has said yes to it.** When the
+   service, and the district and the crop it needs, are known, the app says back what it understood: "I
+   understood this: you want the mandi price of tomato in Kolar district. Is that right?" Yes: it answers.
+   No: it drops the district and the crop it took from that question, and asks again. The browser's
+   confidence does not decide this. In the voice tests, sentences with a wrong word came with a confidence
+   of up to 0.79 (`docs/kannada_voice_test.md`, `docs/karnataka_test.md`).
+   Typed or dictated text is not said back, because the farmer has already seen it in the box. A reply
+   that gives no answer ("I have no price for that", "I cannot answer questions about fertilizer") is not
+   held back by the check.
+   Because the district is said back, a spoken district that was cut short in hearing (ಕೋಲಾ for ಕೋಲಾರ) is
+   taken as the nearest name, when one name is clearly nearest (`router.guess_district`). A typed one is
+   never guessed.
 7. The reply carries the spoken text, the answer card with its source line, and any buttons, each in all
    four languages. The page shows and speaks the one chosen at the top. Every turn is added to the test log.
 8. The reply also carries `explain`: how the turn arrived, the reading of the sentence (each service's
@@ -81,7 +96,7 @@ arrives when the last service is still remembered.
 Each step shown in judge mode is written by a call to `_note()` at the line of `krishi_voice/dialogue.py` where
 that decision is made. There is no second description of the rules that could fall out of step with
 the code: if a rule changes, its sentence sits beside it. `tests/test_explain.py` checks the steps for
-the main paths, and `tests/test_examples.py` checks that the eleven sentences judge mode offers do
+the main paths, and `tests/test_examples.py` checks that the thirteen sentences judge mode offers do
 what the list says, in each of the four languages.
 
 The ranking, the routing rule and the evidence follow the same principle. `_rank()` scores all six
@@ -153,11 +168,11 @@ key, with the answers still coming from the same sources. That is not built, and
 
 | Case | What the app does |
 |---|---|
-| Speech unclear | Asks once to say it again slowly, then repeats the sentence back for a yes or no |
+| Speech unclear | Asks once to say it again slowly. Any spoken question is said back as the app understood it, and answered only after a yes |
 | Wrong language | "I work in Kannada, Hindi, Tamil and English for now", and the helpline |
 | No data available | "No price file is loaded, so I will not guess a price", and the helpline |
 | Network failure | "I cannot reach the weather forecast right now, so I will not guess". Judge mode adds the reason, and the terminal prints the full error |
-| Ambiguous request | "Is this about Pest and disease advisory or Crop insurance?" with two buttons |
+| Ambiguous request | "Is this about Pest and disease advisory or Crop insurance?" with two buttons. The same when two services each have a clear word. One word alone: "Is this about Weather and rain?" |
 | Follow-up lacks context | "I do not know what this is about. Please say the full question." |
 | Hallucination risk | Nothing is generated. A request for a chemical or a dose gets "I never give a pesticide name or a dose" |
 | Source unavailable | The card says "Source: no source available, so no answer is given" |

@@ -34,47 +34,56 @@ Blanks such as `{district}` are filled in when the line is used. These lines are
 |---|---|---|---|---|---|
 | 1 | `ask_problem` | Tell me your problem. Press the button and speak. | ನಿಮ್ಮ ಸಮಸ್ಯೆ ಹೇಳಿ. ಬಟನ್ ಒತ್ತಿ ಮಾತನಾಡಿ. |  | |
 | 2 | `another_question` | Do you have another question? | ಇನ್ನೊಂದು ಪ್ರಶ್ನೆ ಇದೆಯೇ? |  | |
-| 3 | `confirm` | You said: {text}. Is that right? Say yes or no. | ನೀವು ಹೇಳಿದ್ದು: {text}. ಸರಿಯೇ? ಹೌದು ಅಥವಾ ಇಲ್ಲ ಎಂದು ಹೇಳಿ. |  | |
-| 4 | `greeting` | Namaskara. | ನಮಸ್ಕಾರ. |  | |
-| 5 | `is_it_service` | Is this about {a}? Say yes or no. | ಇದು {a} ಬಗ್ಗೆಯೇ? ಹೌದು ಅಥವಾ ಇಲ್ಲ ಎಂದು ಹೇಳಿ. | Look closely. A service name is dropped in as it is. Read it with each of the six names, for example “ಇದು ಮಾರುಕಟ್ಟೆ ಬೆಲೆ ಬಗ್ಗೆಯೇ?”. | |
-| 6 | `ask_crop` | Which crop? | ಯಾವ ಬೆಳೆ? |  | |
-| 7 | `ask_district` | Which district are you in? | ನೀವು ಯಾವ ಜಿಲ್ಲೆಯಲ್ಲಿ ಇದ್ದೀರಿ? |  | |
-| 8 | `which_district` | Did you say {a} or {b}? | ನೀವು ಹೇಳಿದ್ದು {a} ಅಥವಾ {b}? | Look closely. Is this how a person would ask “Did you say Mandya or Mysuru?” | |
-| 9 | `which_service` | Is this about {a} or {b}? | ಇದು {a} ಬಗ್ಗೆಯೇ ಅಥವಾ {b} ಬಗ್ಗೆಯೇ? | Look closely, for the same reason: two service names are dropped in. | |
-| 10 | `not_heard` | I could not hear you. Please speak again from a quieter place. | ನನಗೆ ಕೇಳಿಸಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಶಾಂತವಾದ ಜಾಗದಿಂದ ಮತ್ತೆ ಹೇಳಿ. |  | |
-| 11 | `say_again_slowly` | Please say it again, slowly. | ದಯವಿಟ್ಟು ನಿಧಾನವಾಗಿ ಮತ್ತೆ ಹೇಳಿ. |  | |
-| 12 | `sorry_again` | Sorry. Please say it again. | ಕ್ಷಮಿಸಿ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಹೇಳಿ. |  | |
-| 13 | `use_buttons` | I am still not getting it. Please tap one of the buttons, or call the farmer helpline on {number}. | ನನಗೆ ಇನ್ನೂ ಅರ್ಥವಾಗುತ್ತಿಲ್ಲ. ದಯವಿಟ್ಟು ಒಂದು ಬಟನ್ ಒತ್ತಿ, ಅಥವಾ ರೈತ ಸಹಾಯವಾಣಿ {number} ಗೆ ಕರೆ ಮಾಡಿ. |  | |
-| 14 | `other_language` | I work in Kannada, Hindi, Tamil and English for now. Please ask in one of them, or call the farmer helpline on {number}. | ಸದ್ಯಕ್ಕೆ ನಾನು ಕನ್ನಡ, ಹಿಂದಿ, ತಮಿಳು ಮತ್ತು ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿ ಮಾತ್ರ ಕೆಲಸ ಮಾಡುತ್ತೇನೆ. ದಯವಿಟ್ಟು ಅವುಗಳಲ್ಲಿ ಒಂದರಲ್ಲಿ ಕೇಳಿ, ಅಥವಾ ರೈತ ಸಹಾಯವಾಣಿ {number} ಗೆ ಕರೆ ಮಾಡಿ. | Changed on 29 Nov: Hindi and Tamil were added to the languages it names. | |
-| 15 | `not_sure` | I am not sure who handles this, so I will not guess. Please call the farmer helpline on {number}. | ಇದನ್ನು ಯಾರು ನೋಡಿಕೊಳ್ಳುತ್ತಾರೆ ಎಂದು ನನಗೆ ಖಚಿತವಿಲ್ಲ, ಹಾಗಾಗಿ ನಾನು ಊಹೆ ಮಾಡುವುದಿಲ್ಲ. ದಯವಿಟ್ಟು ರೈತ ಸಹಾಯವಾಣಿ {number} ಗೆ ಕರೆ ಮಾಡಿ. |  | |
-| 16 | `cannot_answer_crop` | I cannot answer this question about {crop}. I have no checked source for it, and I do not guess farming advice. Please call the farmer helpline on {number}. | {crop} ಬಗ್ಗೆ ಇರುವ ಈ ಪ್ರಶ್ನೆಗೆ ನಾನು ಉತ್ತರ ಹೇಳಲಾರೆ. ಇದಕ್ಕೆ ಪರಿಶೀಲಿಸಿದ ಮಾಹಿತಿ ನನ್ನ ಬಳಿ ಇಲ್ಲ, ಮತ್ತು ಕೃಷಿ ಸಲಹೆಯನ್ನು ನಾನು ಊಹೆ ಮಾಡಿ ಹೇಳುವುದಿಲ್ಲ. ದಯವಿಟ್ಟು ರೈತ ಸಹಾಯವಾಣಿ {number} ಗೆ ಕರೆ ಮಾಡಿ. | New on 30 Nov. Said when a full question about a crop has no service that covers it, for example how to grow ragi. Look closely: it should say plainly that the app cannot answer, give the reason (no checked information), and not sound like a refusal to help. | |
-| 17 | `need_full_question` | I do not know what this is about. Please say the full question. | ಇದು ಯಾವುದರ ಬಗ್ಗೆ ಎಂದು ನನಗೆ ತಿಳಿಯಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಪೂರ್ತಿ ಪ್ರಶ್ನೆಯನ್ನು ಹೇಳಿ. |  | |
-| 18 | `crop_not_known` | I did not catch the crop. I know these for now: {names}. | ಬೆಳೆಯ ಹೆಸರು ನನಗೆ ಗೊತ್ತಾಗಲಿಲ್ಲ. ಸದ್ಯಕ್ಕೆ ನನಗೆ ಗೊತ್ತಿರುವ ಬೆಳೆಗಳು: {names}. | Changed on 29 Nov. Was “ಬೆಳೆಯ ಹೆಸರು ನನಗೆ ಸಿಗಲಿಲ್ಲ”. ಸಿಗಲಿಲ್ಲ reads as “I did not get it”; ಗೊತ್ತಾಗಲಿಲ್ಲ is “I could not make it out”. | |
-| 19 | `district_not_known` | I did not catch the district. Please say it again, or tap it in the list. | ಜಿಲ್ಲೆಯ ಹೆಸರು ನನಗೆ ಗೊತ್ತಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೊಮ್ಮೆ ಹೇಳಿ, ಅಥವಾ ಪಟ್ಟಿಯಲ್ಲಿ ಅದನ್ನು ಒತ್ತಿ. | Changed on 30 Nov. The app used to read out the districts it knows. With 31 districts that is too long to say, so it now asks again and offers them as buttons. ಗೊತ್ತಾಗಲಿಲ್ಲ as in the line above. | |
-| 20 | `weather_week` | {district}, next {days} days: rain is forecast on {rain_days} of them, about {mm} millimetres in total. The wettest day is {wet_day}. | {district}: ಮುಂದಿನ {days} ದಿನಗಳಲ್ಲಿ {rain_days} ದಿನ ಮಳೆಯ ಮುನ್ಸೂಚನೆ ಇದೆ, ಒಟ್ಟು ಸುಮಾರು {mm} ಮಿಲಿಮೀಟರ್. ಹೆಚ್ಚು ಮಳೆ {wet_day} ರಂದು. | Look closely. The longest spoken line. Read it aloud with numbers in it. | |
-| 21 | `weather_dry` | {district}: no rain is forecast in the next {days} days. | {district}: ಮುಂದಿನ {days} ದಿನಗಳಲ್ಲಿ ಮಳೆಯ ಮುನ್ಸೂಚನೆ ಇಲ್ಲ. |  | |
-| 22 | `weather_tomorrow` | {district}, tomorrow, {date}: about {mm} millimetres of rain is forecast. Chance of rain: {chance} percent. | {district}, ನಾಳೆ, {date}: ಸುಮಾರು {mm} ಮಿಲಿಮೀಟರ್ ಮಳೆಯ ಮುನ್ಸೂಚನೆ ಇದೆ. ಮಳೆಯ ಸಾಧ್ಯತೆ: ಶೇಕಡಾ {chance}. |  | |
-| 23 | `weather_unavailable` | I cannot reach the weather forecast right now, so I will not guess. Please ask again in a little while. | ಈಗ ಹವಾಮಾನ ಮುನ್ಸೂಚನೆ ಸಿಗುತ್ತಿಲ್ಲ, ಹಾಗಾಗಿ ನಾನು ಊಹೆ ಮಾಡುವುದಿಲ್ಲ. ದಯವಿಟ್ಟು ಸ್ವಲ್ಪ ಸಮಯದ ನಂತರ ಮತ್ತೆ ಕೇಳಿ. |  | |
-| 24 | `weather_tomorrow_no_chance` | {district}, tomorrow, {date}: about {mm} millimetres of rain is forecast. | {district}, ನಾಳೆ, {date}: ಸುಮಾರು {mm} ಮಿಲಿಮೀಟರ್ ಮಳೆಯ ಮುನ್ಸೂಚನೆ ಇದೆ. |  | |
-| 25 | `weather_source` | Open-Meteo forecast | ಓಪನ್-ಮೀಟಿಯೊ ಮುನ್ಸೂಚನೆ | Look closely. Is this how Open-Meteo should be written in Kannada? | |
-| 26 | `pest_advice` | This is a pest or disease question. Do not spray anything yet. Show a plant to your Raitha Samparka Kendra or agriculture office today. They will tell you the right medicine and dose. | ಇದು ಕೀಟ ಅಥವಾ ರೋಗದ ಪ್ರಶ್ನೆ. ಈಗ ಏನನ್ನೂ ಸಿಂಪಡಿಸಬೇಡಿ. ಇಂದೇ ಒಂದು ಗಿಡವನ್ನು ನಿಮ್ಮ ರೈತ ಸಂಪರ್ಕ ಕೇಂದ್ರ ಅಥವಾ ಕೃಷಿ ಕಚೇರಿಯಲ್ಲಿ ತೋರಿಸಿ. ಸರಿಯಾದ ಔಷಧಿ ಮತ್ತು ಪ್ರಮಾಣವನ್ನು ಅವರು ಹೇಳುತ್ತಾರೆ. | Changed on 29 Nov. Was “…ಕೃಷಿ ಕಚೇರಿಗೆ ತೋರಿಸಿ”; now “…ಕೃಷಿ ಕಚೇರಿಯಲ್ಲಿ ತೋರಿಸಿ” (show it at the office). | |
-| 27 | `pest_no_dose` | I never give a pesticide name or a dose. | ನಾನು ಯಾವುದೇ ಕೀಟನಾಶಕದ ಹೆಸರು ಅಥವಾ ಪ್ರಮಾಣವನ್ನು ಹೇಳುವುದಿಲ್ಲ. |  | |
-| 28 | `pest_source` | fixed safety advice in this app, not a diagnosis | ಈ ಆ್ಯಪ್‌ನಲ್ಲಿರುವ ಸ್ಥಿರ ಸುರಕ್ಷತಾ ಸಲಹೆ, ಇದು ರೋಗನಿರ್ಣಯ ಅಲ್ಲ | Look closely. Would a farmer understand ಸ್ಥಿರ ಸುರಕ್ಷತಾ ಸಲಹೆ and ರೋಗನಿರ್ಣಯ? | |
-| 29 | `insurance_context` | Your last question was about crop damage, so I take this as a claim for that damage. | ನಿಮ್ಮ ಹಿಂದಿನ ಪ್ರಶ್ನೆ ಬೆಳೆ ಹಾನಿಯ ಬಗ್ಗೆ ಇತ್ತು, ಹಾಗಾಗಿ ಇದನ್ನು ಆ ಹಾನಿಯ ಕ್ಲೈಮ್ ಎಂದು ತೆಗೆದುಕೊಳ್ಳುತ್ತೇನೆ. |  | |
-| 30 | `insurance_advice` | Crop insurance claims go through your bank or agriculture office. I cannot see your policy. Report the loss to them as soon as you can. | ಬೆಳೆ ವಿಮೆ ಕ್ಲೈಮ್ ನಿಮ್ಮ ಬ್ಯಾಂಕ್ ಅಥವಾ ಕೃಷಿ ಕಚೇರಿಯ ಮೂಲಕ ಆಗುತ್ತದೆ. ನಿಮ್ಮ ಪಾಲಿಸಿ ನನಗೆ ಕಾಣುವುದಿಲ್ಲ. ನಷ್ಟವನ್ನು ಆದಷ್ಟು ಬೇಗ ಅವರಿಗೆ ತಿಳಿಸಿ. |  | |
-| 31 | `pmkisan_advice` | PM-KISAN payment status needs a login that I do not have. Ask at your Raitha Samparka Kendra, or check the PM-KISAN portal with your registered mobile number. | ಪಿಎಂ ಕಿಸಾನ್ ಹಣದ ಸ್ಥಿತಿ ನೋಡಲು ಲಾಗಿನ್ ಬೇಕು, ಅದು ನನ್ನ ಬಳಿ ಇಲ್ಲ. ನಿಮ್ಮ ರೈತ ಸಂಪರ್ಕ ಕೇಂದ್ರದಲ್ಲಿ ಕೇಳಿ, ಅಥವಾ ನೋಂದಾಯಿತ ಮೊಬೈಲ್ ಸಂಖ್ಯೆಯಿಂದ ಪಿಎಂ ಕಿಸಾನ್ ಪೋರ್ಟಲ್‌ನಲ್ಲಿ ನೋಡಿ. |  | |
-| 32 | `directory_source` | service directory in this app, not live data | ಈ ಆ್ಯಪ್‌ನಲ್ಲಿರುವ ಸೇವಾ ಪಟ್ಟಿ, ಇದು ಲೈವ್ ಮಾಹಿತಿ ಅಲ್ಲ | Look closely. Would a farmer understand ಸೇವಾ ಪಟ್ಟಿ and ಲೈವ್ ಮಾಹಿತಿ? | |
-| 33 | `helpline_advice` | The Kisan Call Centre is a free helpline for farmers. The number is {number}. | ಕಿಸಾನ್ ಕಾಲ್ ಸೆಂಟರ್ ರೈತರಿಗಾಗಿ ಇರುವ ಉಚಿತ ಸಹಾಯವಾಣಿ. ಸಂಖ್ಯೆ {number}. |  | |
-| 34 | `price_found` | {crop} in {market} market: {price} rupees per quintal, reported on {date}. | {market} ಮಾರುಕಟ್ಟೆಯಲ್ಲಿ {crop}: ಕ್ವಿಂಟಾಲ್‌ಗೆ {price} ರೂಪಾಯಿ, ವರದಿಯಾದ ದಿನಾಂಕ {date}. | Look closely. ಕ್ವಿಂಟಾಲ್‌ಗೆ: is this the word used at the mandi? | |
-| 35 | `price_old` | No price was reported today. The latest I have for {crop} in {market} market is {price} rupees per quintal, from {date}. | ಇಂದು ಬೆಲೆ ವರದಿಯಾಗಿಲ್ಲ. {market} ಮಾರುಕಟ್ಟೆಯಲ್ಲಿ {crop} ಗೆ ನನ್ನ ಬಳಿ ಇರುವ ಇತ್ತೀಚಿನ ಬೆಲೆ ಕ್ವಿಂಟಾಲ್‌ಗೆ {price} ರೂಪಾಯಿ, ದಿನಾಂಕ {date}. |  | |
-| 36 | `price_none` | I have no price for that crop and market, so I will not guess. Ask at your APMC market, or call the farmer helpline on {number}. | ಆ ಬೆಳೆ ಮತ್ತು ಮಾರುಕಟ್ಟೆಗೆ ನನ್ನ ಬಳಿ ಬೆಲೆ ಇಲ್ಲ, ಹಾಗಾಗಿ ನಾನು ಊಹೆ ಮಾಡುವುದಿಲ್ಲ. ನಿಮ್ಮ ಎಪಿಎಂಸಿ ಮಾರುಕಟ್ಟೆಯಲ್ಲಿ ಕೇಳಿ, ಅಥವಾ ರೈತ ಸಹಾಯವಾಣಿ {number} ಗೆ ಕರೆ ಮಾಡಿ. |  | |
-| 37 | `price_no_file` | No price file is loaded in this prototype, so I will not guess a price. Ask at your APMC market, or call the farmer helpline on {number}. | ಈ ಮಾದರಿಯಲ್ಲಿ ಬೆಲೆ ಕಡತ ಇಲ್ಲ, ಹಾಗಾಗಿ ನಾನು ಬೆಲೆಯನ್ನು ಊಹಿಸುವುದಿಲ್ಲ. ನಿಮ್ಮ ಎಪಿಎಂಸಿ ಮಾರುಕಟ್ಟೆಯಲ್ಲಿ ಕೇಳಿ, ಅಥವಾ ರೈತ ಸಹಾಯವಾಣಿ {number} ಗೆ ಕರೆ ಮಾಡಿ. | Look closely. ಮಾದರಿ for “prototype” and ಕಡತ for “file”. | |
-| 38 | `price_source` | price file supplied by the app owner, row dated {date} | ಆ್ಯಪ್ ಮಾಲೀಕರು ನೀಡಿದ ಬೆಲೆ ಕಡತ, ದಿನಾಂಕ {date} |  | |
-| 39 | `source_line` | Source: {source}, {time} | ಮೂಲ: {source}, {time} |  | |
-| 40 | `source_spoken` | Source: {source}. | ಮೂಲ: {source}. |  | |
-| 41 | `no_source` | no source available, so no answer is given | ಮೂಲ ಲಭ್ಯವಿಲ್ಲ, ಹಾಗಾಗಿ ಉತ್ತರ ನೀಡಿಲ್ಲ |  | |
-| 42 | `yes` | Yes | ಹೌದು |  | |
-| 43 | `no` | No | ಇಲ್ಲ |  | |
+| 3 | `greeting` | Namaskara. | ನಮಸ್ಕಾರ. |  | |
+| 4 | `is_it_service` | Is this about {a}? Say yes or no. | ಇದು {a} ಬಗ್ಗೆಯೇ? ಸರಿ ಇದ್ದರೆ ಹೌದು ಸರಿ ಎನ್ನಿ. ತಪ್ಪಿದ್ದರೆ ಇಲ್ಲ ತಪ್ಪು ಎನ್ನಿ. | Look closely. A service name is dropped in as it is. Read it with each of the six names, for example “ಇದು ಮಾರುಕಟ್ಟೆ ಬೆಲೆ ಬಗ್ಗೆಯೇ?”. | |
+| 5 | `ask_crop` | Which crop? | ಯಾವ ಬೆಳೆ? |  | |
+| 6 | `ask_district` | Which district are you in? Say the name with the word district. For example: Kolar district. | ನೀವು ಯಾವ ಜಿಲ್ಲೆಯಲ್ಲಿ ಇದ್ದೀರಿ? ಹೆಸರಿನ ಜೊತೆ ಜಿಲ್ಲೆ ಎಂದು ಸೇರಿಸಿ ಹೇಳಿ. ಉದಾಹರಣೆಗೆ: ಕೋಲಾರ ಜಿಲ್ಲೆ. |  | |
+| 7 | `which_district` | Did you say {a} or {b}? | ನೀವು ಹೇಳಿದ್ದು {a} ಅಥವಾ {b}? | Look closely. Is this how a person would ask “Did you say Mandya or Mysuru?” | |
+| 8 | `which_service` | Is this about {a} or {b}? | ಇದು {a} ಬಗ್ಗೆಯೇ ಅಥವಾ {b} ಬಗ್ಗೆಯೇ? | Look closely, for the same reason: two service names are dropped in. | |
+| 9 | `not_heard` | I could not hear you. Please speak again from a quieter place. | ನನಗೆ ಕೇಳಿಸಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಶಾಂತವಾದ ಜಾಗದಿಂದ ಮತ್ತೆ ಹೇಳಿ. |  | |
+| 10 | `say_again_slowly` | Please say it again, slowly. | ದಯವಿಟ್ಟು ನಿಧಾನವಾಗಿ ಮತ್ತೆ ಹೇಳಿ. |  | |
+| 11 | `use_buttons` | I am still not getting it. Please tap one of the buttons, or call the farmer helpline on {number}. | ನನಗೆ ಇನ್ನೂ ಅರ್ಥವಾಗುತ್ತಿಲ್ಲ. ದಯವಿಟ್ಟು ಒಂದು ಬಟನ್ ಒತ್ತಿ, ಅಥವಾ ರೈತ ಸಹಾಯವಾಣಿ {number} ಗೆ ಕರೆ ಮಾಡಿ. |  | |
+| 12 | `other_language` | I work in Kannada, Hindi, Tamil and English for now. Please ask in one of them, or call the farmer helpline on {number}. | ಸದ್ಯಕ್ಕೆ ನಾನು ಕನ್ನಡ, ಹಿಂದಿ, ತಮಿಳು ಮತ್ತು ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿ ಮಾತ್ರ ಕೆಲಸ ಮಾಡುತ್ತೇನೆ. ದಯವಿಟ್ಟು ಅವುಗಳಲ್ಲಿ ಒಂದರಲ್ಲಿ ಕೇಳಿ, ಅಥವಾ ರೈತ ಸಹಾಯವಾಣಿ {number} ಗೆ ಕರೆ ಮಾಡಿ. | Changed on 29 Nov: Hindi and Tamil were added to the languages it names. | |
+| 13 | `not_sure` | I am not sure who handles this, so I will not guess. Please call the farmer helpline on {number}. | ಇದನ್ನು ಯಾರು ನೋಡಿಕೊಳ್ಳುತ್ತಾರೆ ಎಂದು ನನಗೆ ಖಚಿತವಿಲ್ಲ, ಹಾಗಾಗಿ ನಾನು ಊಹೆ ಮಾಡುವುದಿಲ್ಲ. ದಯವಿಟ್ಟು ರೈತ ಸಹಾಯವಾಣಿ {number} ಗೆ ಕರೆ ಮಾಡಿ. |  | |
+| 14 | `cannot_answer_crop` | I cannot answer this question about {crop}. I have no checked source for it, and I do not guess farming advice. Please call the farmer helpline on {number}. | {crop} ಬಗ್ಗೆ ಇರುವ ಈ ಪ್ರಶ್ನೆಗೆ ನಾನು ಉತ್ತರ ಹೇಳಲಾರೆ. ಇದಕ್ಕೆ ಪರಿಶೀಲಿಸಿದ ಮಾಹಿತಿ ನನ್ನ ಬಳಿ ಇಲ್ಲ, ಮತ್ತು ಕೃಷಿ ಸಲಹೆಯನ್ನು ನಾನು ಊಹೆ ಮಾಡಿ ಹೇಳುವುದಿಲ್ಲ. ದಯವಿಟ್ಟು ರೈತ ಸಹಾಯವಾಣಿ {number} ಗೆ ಕರೆ ಮಾಡಿ. | New on 30 Nov. Said when a full question about a crop has no service that covers it, for example how to grow ragi. Look closely: it should say plainly that the app cannot answer, give the reason (no checked information), and not sound like a refusal to help. | |
+| 15 | `need_full_question` | I do not know what this is about. Please say the full question. | ಇದು ಯಾವುದರ ಬಗ್ಗೆ ಎಂದು ನನಗೆ ತಿಳಿಯಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಪೂರ್ತಿ ಪ್ರಶ್ನೆಯನ್ನು ಹೇಳಿ. |  | |
+| 16 | `check` | I understood this: {question}. Is that right? Say yes or no. | ನನಗೆ ಅರ್ಥವಾದದ್ದು: {question}. ಸರಿ ಇದ್ದರೆ ಹೌದು ಸರಿ ಎನ್ನಿ. ತಪ್ಪಿದ್ದರೆ ಇಲ್ಲ ತಪ್ಪು ಎನ್ನಿ. |  | |
+| 17 | `check_no` | Sorry, I understood it wrongly. Please say your question again, with the name of the crop and the district. | ಕ್ಷಮಿಸಿ, ನಾನು ತಪ್ಪಾಗಿ ಅರ್ಥ ಮಾಡಿಕೊಂಡೆ. ದಯವಿಟ್ಟು ನಿಮ್ಮ ಪ್ರಶ್ನೆಯನ್ನು ಬೆಳೆ ಮತ್ತು ಜಿಲ್ಲೆಯ ಹೆಸರಿನೊಂದಿಗೆ ಮತ್ತೆ ಹೇಳಿ. |  | |
+| 18 | `q_weather_week` | you want the rain forecast for {district} district for the coming days | ನಿಮಗೆ {district} ಜಿಲ್ಲೆಯ ಮುಂದಿನ ದಿನಗಳ ಮಳೆ ಮುನ್ಸೂಚನೆ ಬೇಕು |  | |
+| 19 | `q_weather_tomorrow` | you want tomorrow's rain forecast for {district} district | ನಿಮಗೆ {district} ಜಿಲ್ಲೆಯ ನಾಳೆಯ ಮಳೆ ಮುನ್ಸೂಚನೆ ಬೇಕು |  | |
+| 20 | `q_price` | you want the mandi price of {crop} in {district} district | ನಿಮಗೆ {district} ಜಿಲ್ಲೆಯಲ್ಲಿ {crop} ಮಾರುಕಟ್ಟೆ ಬೆಲೆ ಬೇಕು |  | |
+| 21 | `q_pest_crop` | your {crop} crop has a pest or disease problem | ನಿಮ್ಮ {crop} ಬೆಳೆಗೆ ಕೀಟ ಅಥವಾ ರೋಗದ ಸಮಸ್ಯೆ ಇದೆ |  | |
+| 22 | `q_pest` | your crop has a pest or disease problem | ನಿಮ್ಮ ಬೆಳೆಗೆ ಕೀಟ ಅಥವಾ ರೋಗದ ಸಮಸ್ಯೆ ಇದೆ |  | |
+| 23 | `q_insurance` | your question is about crop insurance | ನಿಮ್ಮ ಪ್ರಶ್ನೆ ಬೆಳೆ ವಿಮೆ ಬಗ್ಗೆ ಇದೆ |  | |
+| 24 | `q_pmkisan` | your question is about PM-KISAN payments | ನಿಮ್ಮ ಪ್ರಶ್ನೆ ಪಿಎಂ ಕಿಸಾನ್ ಹಣದ ಬಗ್ಗೆ ಇದೆ |  | |
+| 25 | `q_helpline` | you want the farmer helpline number | ನಿಮಗೆ ರೈತ ಸಹಾಯವಾಣಿ ಸಂಖ್ಯೆ ಬೇಕು |  | |
+| 26 | `cannot_answer_topic` | I cannot answer questions about {topic}. I have no checked source for it, and I do not guess. Please call the farmer helpline on {number}. | {topic} ಬಗ್ಗೆ ಇರುವ ಪ್ರಶ್ನೆಗೆ ನಾನು ಉತ್ತರ ಹೇಳಲಾರೆ. ಇದಕ್ಕೆ ಪರಿಶೀಲಿಸಿದ ಮಾಹಿತಿ ನನ್ನ ಬಳಿ ಇಲ್ಲ, ಮತ್ತು ನಾನು ಊಹೆ ಮಾಡಿ ಹೇಳುವುದಿಲ್ಲ. ದಯವಿಟ್ಟು ರೈತ ಸಹಾಯವಾಣಿ {number} ಗೆ ಕರೆ ಮಾಡಿ. |  | |
+| 27 | `crop_not_known` | I did not catch the crop. Please say the name of the crop again. For example: {names}. | ಬೆಳೆಯ ಹೆಸರು ನನಗೆ ಗೊತ್ತಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಬೆಳೆಯ ಹೆಸರನ್ನು ಮತ್ತೆ ಹೇಳಿ. ಉದಾಹರಣೆಗೆ: {names}. | Changed on 29 Nov. Was “ಬೆಳೆಯ ಹೆಸರು ನನಗೆ ಸಿಗಲಿಲ್ಲ”. ಸಿಗಲಿಲ್ಲ reads as “I did not get it”; ಗೊತ್ತಾಗಲಿಲ್ಲ is “I could not make it out”. | |
+| 28 | `district_not_known` | I did not catch the district. Please say it again, or tap it in the list. | ಜಿಲ್ಲೆಯ ಹೆಸರು ನನಗೆ ಗೊತ್ತಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೊಮ್ಮೆ ಹೇಳಿ, ಅಥವಾ ಪಟ್ಟಿಯಲ್ಲಿ ಅದನ್ನು ಒತ್ತಿ. | Changed on 30 Nov. The app used to read out the districts it knows. With 31 districts that is too long to say, so it now asks again and offers them as buttons. ಗೊತ್ತಾಗಲಿಲ್ಲ as in the line above. | |
+| 29 | `weather_week` | {district}, next {days} days: rain is forecast on {rain_days} of them, about {mm} millimetres in total. The wettest day is {wet_day}. | {district}: ಮುಂದಿನ {days} ದಿನಗಳಲ್ಲಿ {rain_days} ದಿನ ಮಳೆಯ ಮುನ್ಸೂಚನೆ ಇದೆ, ಒಟ್ಟು ಸುಮಾರು {mm} ಮಿಲಿಮೀಟರ್. ಹೆಚ್ಚು ಮಳೆ {wet_day} ರಂದು. | Look closely. The longest spoken line. Read it aloud with numbers in it. | |
+| 30 | `weather_dry` | {district}: no rain is forecast in the next {days} days. | {district}: ಮುಂದಿನ {days} ದಿನಗಳಲ್ಲಿ ಮಳೆಯ ಮುನ್ಸೂಚನೆ ಇಲ್ಲ. |  | |
+| 31 | `weather_tomorrow` | {district}, tomorrow, {date}: about {mm} millimetres of rain is forecast. Chance of rain: {chance} percent. | {district}, ನಾಳೆ, {date}: ಸುಮಾರು {mm} ಮಿಲಿಮೀಟರ್ ಮಳೆಯ ಮುನ್ಸೂಚನೆ ಇದೆ. ಮಳೆಯ ಸಾಧ್ಯತೆ: ಶೇಕಡಾ {chance}. |  | |
+| 32 | `weather_unavailable` | I cannot reach the weather forecast right now, so I will not guess. Please ask again in a little while. | ಈಗ ಹವಾಮಾನ ಮುನ್ಸೂಚನೆ ಸಿಗುತ್ತಿಲ್ಲ, ಹಾಗಾಗಿ ನಾನು ಊಹೆ ಮಾಡುವುದಿಲ್ಲ. ದಯವಿಟ್ಟು ಸ್ವಲ್ಪ ಸಮಯದ ನಂತರ ಮತ್ತೆ ಕೇಳಿ. |  | |
+| 33 | `weather_tomorrow_no_chance` | {district}, tomorrow, {date}: about {mm} millimetres of rain is forecast. | {district}, ನಾಳೆ, {date}: ಸುಮಾರು {mm} ಮಿಲಿಮೀಟರ್ ಮಳೆಯ ಮುನ್ಸೂಚನೆ ಇದೆ. |  | |
+| 34 | `weather_source` | Open-Meteo forecast | ಓಪನ್-ಮೀಟಿಯೊ ಮುನ್ಸೂಚನೆ | Look closely. Is this how Open-Meteo should be written in Kannada? | |
+| 35 | `pest_advice` | This is a pest or disease question. Do not spray anything yet. Show a plant to your Raitha Samparka Kendra or agriculture office today. They will tell you the right medicine and dose. | ಇದು ಕೀಟ ಅಥವಾ ರೋಗದ ಪ್ರಶ್ನೆ. ಈಗ ಏನನ್ನೂ ಸಿಂಪಡಿಸಬೇಡಿ. ಇಂದೇ ಒಂದು ಗಿಡವನ್ನು ನಿಮ್ಮ ರೈತ ಸಂಪರ್ಕ ಕೇಂದ್ರ ಅಥವಾ ಕೃಷಿ ಕಚೇರಿಯಲ್ಲಿ ತೋರಿಸಿ. ಸರಿಯಾದ ಔಷಧಿ ಮತ್ತು ಪ್ರಮಾಣವನ್ನು ಅವರು ಹೇಳುತ್ತಾರೆ. | Changed on 29 Nov. Was “…ಕೃಷಿ ಕಚೇರಿಗೆ ತೋರಿಸಿ”; now “…ಕೃಷಿ ಕಚೇರಿಯಲ್ಲಿ ತೋರಿಸಿ” (show it at the office). | |
+| 36 | `pest_no_dose` | I never give a pesticide name or a dose. | ನಾನು ಯಾವುದೇ ಕೀಟನಾಶಕದ ಹೆಸರು ಅಥವಾ ಪ್ರಮಾಣವನ್ನು ಹೇಳುವುದಿಲ್ಲ. |  | |
+| 37 | `pest_source` | fixed safety advice in this app, not a diagnosis | ಈ ಆ್ಯಪ್‌ನಲ್ಲಿರುವ ಸ್ಥಿರ ಸುರಕ್ಷತಾ ಸಲಹೆ, ಇದು ರೋಗನಿರ್ಣಯ ಅಲ್ಲ | Look closely. Would a farmer understand ಸ್ಥಿರ ಸುರಕ್ಷತಾ ಸಲಹೆ and ರೋಗನಿರ್ಣಯ? | |
+| 38 | `insurance_context` | Your last question was about crop damage, so I take this as a claim for that damage. | ನಿಮ್ಮ ಹಿಂದಿನ ಪ್ರಶ್ನೆ ಬೆಳೆ ಹಾನಿಯ ಬಗ್ಗೆ ಇತ್ತು, ಹಾಗಾಗಿ ಇದನ್ನು ಆ ಹಾನಿಯ ಕ್ಲೈಮ್ ಎಂದು ತೆಗೆದುಕೊಳ್ಳುತ್ತೇನೆ. |  | |
+| 39 | `insurance_advice` | Crop insurance claims go through your bank or agriculture office. I cannot see your policy. Report the loss to them as soon as you can. | ಬೆಳೆ ವಿಮೆ ಕ್ಲೈಮ್ ನಿಮ್ಮ ಬ್ಯಾಂಕ್ ಅಥವಾ ಕೃಷಿ ಕಚೇರಿಯ ಮೂಲಕ ಆಗುತ್ತದೆ. ನಿಮ್ಮ ಪಾಲಿಸಿ ನನಗೆ ಕಾಣುವುದಿಲ್ಲ. ನಷ್ಟವನ್ನು ಆದಷ್ಟು ಬೇಗ ಅವರಿಗೆ ತಿಳಿಸಿ. |  | |
+| 40 | `pmkisan_advice` | PM-KISAN payment status needs a login that I do not have. Ask at your Raitha Samparka Kendra, or check the PM-KISAN portal with your registered mobile number. | ಪಿಎಂ ಕಿಸಾನ್ ಹಣದ ಸ್ಥಿತಿ ನೋಡಲು ಲಾಗಿನ್ ಬೇಕು, ಅದು ನನ್ನ ಬಳಿ ಇಲ್ಲ. ನಿಮ್ಮ ರೈತ ಸಂಪರ್ಕ ಕೇಂದ್ರದಲ್ಲಿ ಕೇಳಿ, ಅಥವಾ ನೋಂದಾಯಿತ ಮೊಬೈಲ್ ಸಂಖ್ಯೆಯಿಂದ ಪಿಎಂ ಕಿಸಾನ್ ಪೋರ್ಟಲ್‌ನಲ್ಲಿ ನೋಡಿ. |  | |
+| 41 | `directory_source` | service directory in this app, not live data | ಈ ಆ್ಯಪ್‌ನಲ್ಲಿರುವ ಸೇವಾ ಪಟ್ಟಿ, ಇದು ಲೈವ್ ಮಾಹಿತಿ ಅಲ್ಲ | Look closely. Would a farmer understand ಸೇವಾ ಪಟ್ಟಿ and ಲೈವ್ ಮಾಹಿತಿ? | |
+| 42 | `helpline_advice` | The Kisan Call Centre is a free helpline for farmers. The number is {number}. | ಕಿಸಾನ್ ಕಾಲ್ ಸೆಂಟರ್ ರೈತರಿಗಾಗಿ ಇರುವ ಉಚಿತ ಸಹಾಯವಾಣಿ. ಸಂಖ್ಯೆ {number}. |  | |
+| 43 | `price_found` | {crop} in {market} market: {price} rupees per quintal, reported on {date}. | {market} ಮಾರುಕಟ್ಟೆಯಲ್ಲಿ {crop}: ಕ್ವಿಂಟಾಲ್‌ಗೆ {price} ರೂಪಾಯಿ, ವರದಿಯಾದ ದಿನಾಂಕ {date}. | Look closely. ಕ್ವಿಂಟಾಲ್‌ಗೆ: is this the word used at the mandi? | |
+| 44 | `price_old` | No price was reported today. The latest I have for {crop} in {market} market is {price} rupees per quintal, from {date}. | ಇಂದು ಬೆಲೆ ವರದಿಯಾಗಿಲ್ಲ. {market} ಮಾರುಕಟ್ಟೆಯಲ್ಲಿ {crop} ಗೆ ನನ್ನ ಬಳಿ ಇರುವ ಇತ್ತೀಚಿನ ಬೆಲೆ ಕ್ವಿಂಟಾಲ್‌ಗೆ {price} ರೂಪಾಯಿ, ದಿನಾಂಕ {date}. |  | |
+| 45 | `price_none` | I have no price for that crop and market, so I will not guess. Ask at your APMC market, or call the farmer helpline on {number}. | ಆ ಬೆಳೆ ಮತ್ತು ಮಾರುಕಟ್ಟೆಗೆ ನನ್ನ ಬಳಿ ಬೆಲೆ ಇಲ್ಲ, ಹಾಗಾಗಿ ನಾನು ಊಹೆ ಮಾಡುವುದಿಲ್ಲ. ನಿಮ್ಮ ಎಪಿಎಂಸಿ ಮಾರುಕಟ್ಟೆಯಲ್ಲಿ ಕೇಳಿ, ಅಥವಾ ರೈತ ಸಹಾಯವಾಣಿ {number} ಗೆ ಕರೆ ಮಾಡಿ. |  | |
+| 46 | `price_no_file` | No price file is loaded in this prototype, so I will not guess a price. Ask at your APMC market, or call the farmer helpline on {number}. | ಈ ಮಾದರಿಯಲ್ಲಿ ಬೆಲೆ ಕಡತ ಇಲ್ಲ, ಹಾಗಾಗಿ ನಾನು ಬೆಲೆಯನ್ನು ಊಹಿಸುವುದಿಲ್ಲ. ನಿಮ್ಮ ಎಪಿಎಂಸಿ ಮಾರುಕಟ್ಟೆಯಲ್ಲಿ ಕೇಳಿ, ಅಥವಾ ರೈತ ಸಹಾಯವಾಣಿ {number} ಗೆ ಕರೆ ಮಾಡಿ. | Look closely. ಮಾದರಿ for “prototype” and ಕಡತ for “file”. | |
+| 47 | `price_source` | price file supplied by the app owner, row dated {date} | ಆ್ಯಪ್ ಮಾಲೀಕರು ನೀಡಿದ ಬೆಲೆ ಕಡತ, ದಿನಾಂಕ {date} |  | |
+| 48 | `source_line` | Source: {source}, {time} | ಮೂಲ: {source}, {time} |  | |
+| 49 | `source_spoken` | Source: {source}. | ಮೂಲ: {source}. |  | |
+| 50 | `no_source` | no source available, so no answer is given | ಮೂಲ ಲಭ್ಯವಿಲ್ಲ, ಹಾಗಾಗಿ ಉತ್ತರ ನೀಡಿಲ್ಲ |  | |
+| 51 | `yes` | Yes | ಹೌದು |  | |
+| 52 | `no` | No | ಇಲ್ಲ |  | |
 
 ## Labels on the page
 
@@ -115,46 +124,101 @@ Shown, not spoken.
 | Service | Crop insurance | ಬೆಳೆ ವಿಮೆ | | |
 | Service | PM-KISAN payments | ಪಿಎಂ ಕಿಸಾನ್ ಹಣ | | |
 | Service | Farmer helpline | ರೈತ ಸಹಾಯವಾಣಿ | | |
-| District | Tumakuru | ತುಮಕೂರು | ತುಮ್ಕೂರ, tumkur, tumakuru | |
+| District | Tumakuru | ತುಮಕೂರು | ತುಮ್ಕೂರ, ತುಮ್ಕೂರು, tumkur, tumakuru | |
 | District | Kolar | ಕೋಲಾರ | kolar, kolara | |
 | District | Mandya | ಮಂಡ್ಯ | mandya | |
 | District | Mysuru | ಮೈಸೂರು | mysore, mysuru | |
-| District | Bengaluru Urban | ಬೆಂಗಳೂರು ನಗರ | ಬೆಂಗ್ಳೂರ, bangalore, bengaluru | |
+| District | Bengaluru Urban | ಬೆಂಗಳೂರು ನಗರ | ಬೆಂಗ್ಳೂರ, ಬೆಂಗಳೂರು, bangalore, bengaluru | |
 | District | Hassan | ಹಾಸನ | hassan | |
-| District | Belagavi | ಬೆಳಗಾವಿ | ಬೆಳಗಾಂ, ಬೆಳಗಾಮ, belgaum, belagavi | |
-| District | Dharwad | ಧಾರವಾಡ | dharwad, dharwar | |
+| District | Belagavi | ಬೆಳಗಾವಿ | ಬೆಳಗಾಂ, ಬೆಳಗಾಮ, ಬೆಳಗಾನ, belgaum, belagavi | |
+| District | Dharwad | ಧಾರವಾಡ | ದಾರವಾಡ, dharwad, dharwar | |
 | District | Ballari | ಬಳ್ಳಾರಿ | bellary, ballari | |
-| District | Kalaburagi | ಕಲಬುರಗಿ | ಕಲಬುರ್ಗ, ಗುಲ್ಬರ್ಗ, ಗುಲಬರ್ಗ, gulbarga, kalaburagi | |
+| District | Kalaburagi | ಕಲಬುರಗಿ | ಕಲಬುರ್ಗ, ಗುಲ್ಬರ್ಗ, ಗುಲಬರ್ಗ, ಗುಲ್ಬರ್ಗಾ, ಕಲಬುರ್ಗಿ, gulbarga, kalaburagi | |
 | District | Shivamogga | ಶಿವಮೊಗ್ಗ | ಶಿಮೊಗ್ಗ, shimoga, shivamogga | |
 | District | Davanagere | ದಾವಣಗೆರೆ | davangere, davanagere | |
 | District | Bagalkote | ಬಾಗಲಕೋಟೆ | ಬಾಗಲ್ಕೋಟ, bagalkote, bagalkot | |
 | District | Bengaluru North | ಬೆಂಗಳೂರು ಉತ್ತರ | ಬೆಂಗಳೂರು ಗ್ರಾಮಾಂತರ, ಬೆಂಗಳೂರು ಗ್ರಾಮೀಣ, ದೊಡ್ಡಬಳ್ಳಾಪುರ, bengaluru north, bangalore north, bengaluru rural, bangalore rural, doddaballapura, doddaballapur | |
 | District | Bengaluru South | ಬೆಂಗಳೂರು ದಕ್ಷಿಣ | ರಾಮನಗರ, bengaluru south, bangalore south, ramanagara, ramanagar, ramanagaram | |
-| District | Bidar | ಬೀದರ್ | bidar | |
+| District | Bidar | ಬೀದರ್ | ಬೀದರ, bidar | |
 | District | Chamarajanagara | ಚಾಮರಾಜನಗರ | chamarajanagara, chamarajanagar, chamrajnagar, chamarajnagar | |
 | District | Chikkaballapura | ಚಿಕ್ಕಬಳ್ಳಾಪುರ | chikkaballapura, chikkaballapur, chikballapur, chickballapur | |
 | District | Chikkamagaluru | ಚಿಕ್ಕಮಗಳೂರು | chikkamagaluru, chikkamagalur, chikmagalur, chickmagalur | |
 | District | Chitradurga | ಚಿತ್ರದುರ್ಗ | chitradurga | |
-| District | Dakshina Kannada | ದಕ್ಷಿಣ ಕನ್ನಡ | ಮಂಗಳೂರ, dakshina kannada, south canara, south kanara, mangaluru, mangalore | |
+| District | Dakshina Kannada | ದಕ್ಷಿಣ ಕನ್ನಡ | ಮಂಗಳೂರ, ಮಂಗಳೂರು, dakshina kannada, south canara, south kanara, mangaluru, mangalore | |
 | District | Gadag | ಗದಗ | gadag | |
-| District | Haveri | ಹಾವೇರಿ | haveri | |
+| District | Haveri | ಹಾವೇರಿ | ಹಾವೇರ್ಯಾ, haveri | |
 | District | Kodagu | ಕೊಡಗು | ಮಡಿಕೇರಿ, kodagu, coorg, madikeri | |
 | District | Koppal | ಕೊಪ್ಪಳ | koppal, koppala | |
 | District | Raichur | ರಾಯಚೂರು | raichur, raichuru, raichoor | |
 | District | Udupi | ಉಡುಪಿ | udupi, udipi | |
 | District | Uttara Kannada | ಉತ್ತರ ಕನ್ನಡ | ಕಾರವಾರ, uttara kannada, north canara, north kanara, karwar | |
 | District | Vijayapura | ವಿಜಯಪುರ | ಬಿಜಾಪುರ, ವಿಜಾಪುರ, vijayapura, vijayapur, bijapur | |
-| District | Vijayanagara | ವಿಜಯನಗರ | ಹೊಸಪೇಟ, vijayanagara, vijayanagar, hosapete, hospet | |
-| District | Yadgir | ಯಾದಗಿರಿ | ಯಾದಗೀರ, yadgir, yadgiri, yadagiri | |
+| District | Vijayanagara | ವಿಜಯನಗರ | ಹೊಸಪೇಟ, ಹೊಸಪೇಟೆ, vijayanagara, vijayanagar, hosapete, hospet | |
+| District | Yadgir | ಯಾದಗಿರಿ | ಯಾದಗೀರ, ಯಾದಗೀರ್, yadgir, yadgiri, yadagiri | |
 | Crop | ragi | ರಾಗಿ | ragi, finger millet, mandua, madua, nachni | |
 | Crop | paddy | ಭತ್ತ | paddy, rice, dhan, dhaan, chawal, chaval | |
 | Crop | tomato | ಟೊಮೆಟೊ | ಟೊಮೆಟ, ಟೊಮ್ಯಾಟ, ಟೊಮೇಟ, ಟೊಮಾಟ, ಟಮೋಟ, ಟಮಾಟ, ಟಮೆಟ, ಟಮ್ಯಾಟ, tomato, tomatoes, tamatar, tamaatar | |
-| Crop | maize | ಮೆಕ್ಕೆಜೋಳ | ಮೆಕ್ಕೆ ಜೋಳ, ಮುಸುಕಿನ ಜೋಳ, ಮುಸುಕಿನಜೋಳ, ಗೋವಿನ ಜೋಳ, ಗೋವಿನಜೋಳ, maize, corn, makka, makki, makai, bhutta | |
+| Crop | maize | ಮೆಕ್ಕೆಜೋಳ | ಮೆಕ್ಕೆ ಜೋಳ, ಮುಸುಕಿನ ಜೋಳ, ಮುಸುಕಿನಜೋಳ, ಗೋವಿನ ಜೋಳ, ಗೋವಿನಜೋಳ, ಗೋವಿನ ಜ್ವಾಳ, ಮೆಕ್ಕೆ ಜ್ವಾಳ, maize, corn, makka, makki, makai, bhutta | |
 | Crop | cotton | ಹತ್ತಿ | cotton, kapas, kapaas | |
 | Crop | groundnut | ಶೇಂಗಾ | ಶೇಂಗ, ಕಡಲೆಕಾಯಿ, ಕಡ್ಲೆಕಾಯಿ, ನೆಲಗಡಲೆ, groundnut, peanut, mungfali, moongfali, moongphali, mungphali | |
 | Crop | sugarcane | ಕಬ್ಬು | ಕಬ್ಬಿನ, ಕಬ್ಬಿಗೆ, ಕಬ್ಬನ್ನು, sugarcane, ganna, ganne | |
 | Crop | arecanut | ಅಡಿಕೆ | ಅಡಕೆ, arecanut, areca, supari | |
 | Crop | onion | ಈರುಳ್ಳಿ | ಉಳ್ಳಾಗಡ್ಡಿ, ನೀರುಳ್ಳಿ, onion, onions, pyaz, pyaaz, pyaj, pyaaj, kanda | |
+| Crop | jowar | ಜೋಳ | ಬಿಳಿಜೋಳ, ಬಿಳಿ ಜೋಳ, ಜ್ವಾಳ, jowar, jwar, sorghum, jola | |
+| Crop | bajra | ಸಜ್ಜೆ | ಸಜ್ಜಿ, bajra, pearl millet, sajje | |
+| Crop | wheat | ಗೋಧಿ | ಗೋದಿ, wheat, gehu, gehun, godhi | |
+| Crop | tur (red gram) | ತೊಗರಿ | ತೊಗರೆ, tur, toor, arhar, red gram, pigeon pea, togari | |
+| Crop | Bengal gram (chana) | ಕಡಲೆ | ಕಡ್ಲೆ, ಕಡ್ಲಿ, bengal gram, chana, channa, chickpea, kadale | |
+| Crop | green gram (moong) | ಹೆಸರುಕಾಳು | ಹೆಸರುಕಾಳ, ಹೆಸರು ಕಾಳ, ಹೆಸರುಬೇಳೆ, ಹೆಸರು ಬೇಳೆ, green gram, moong, mung | |
+| Crop | black gram (urad) | ಉದ್ದು | ಉದ್ದಿನ, ಉದ್ದಿಗೆ, black gram, urad, urd, uddu | |
+| Crop | horse gram | ಹುರುಳಿ | ಹುರಳಿ, horse gram, horsegram, kulthi, huruli | |
+| Crop | cowpea | ಅಲಸಂದೆ | ಅಲಸಂದಿ, cowpea, lobia, alasande | |
+| Crop | soybean | ಸೋಯಾಬೀನ್ | ಸೋಯಾ, soybean, soyabean, soya | |
+| Crop | sunflower | ಸೂರ್ಯಕಾಂತಿ | sunflower, surajmukhi | |
+| Crop | safflower | ಕುಸುಬೆ | ಕುಸುಬಿ, safflower, kusum, kardi | |
+| Crop | sesame | ಎಳ್ಳು | ಎಳ್ಳಿನ, ಎಳ್ಳಿಗೆ, sesame, til, gingelly | |
+| Crop | chilli | ಮೆಣಸಿನಕಾಯಿ | ಮೆಣಸಿನಕಾಯ, ಮೆಣಸಿನ ಕಾಯ, ಮಿರ್ಚಿ, ಒಣಮೆಣಸಿನ, ಒಣ ಮೆಣಸಿನ, chilli, chillies, chili, mirchi, mirch | |
+| Crop | black pepper | ಕಾಳುಮೆಣಸು | ಕಾಳುಮೆಣಸ, ಕಾಳು ಮೆಣಸ, ಕರಿಮೆಣಸ, ಕರಿ ಮೆಣಸ, pepper, black pepper | |
+| Crop | coconut | ತೆಂಗಿನಕಾಯಿ | ತೆಂಗು, ತೆಂಗಿನ, ತೆಂಗಿಗೆ, coconut, nariyal | |
+| Crop | copra | ಕೊಬ್ಬರಿ | ಕೊಬ್ರಿ, copra, kobbari | |
+| Crop | banana | ಬಾಳೆ | banana, bananas, kela, plantain | |
+| Crop | mango | ಮಾವು | ಮಾವಿನ, ಮಾವಿಗೆ, mango, mangoes, aam | |
+| Crop | grapes | ದ್ರಾಕ್ಷಿ | grape, grapes, angur, angoor | |
+| Crop | pomegranate | ದಾಳಿಂಬೆ | pomegranate, anar | |
+| Crop | papaya | ಪಪ್ಪಾಯಿ | ಪಪ್ಪಾಯ, ಪರಂಗಿ, ಪಪಾಯ, papaya, papita | |
+| Crop | sapota | ಸಪೋಟ | ಚಿಕ್ಕು, sapota, chikoo, chiku | |
+| Crop | potato | ಆಲೂಗಡ್ಡೆ | ಆಲೂಗೆಡ್ಡೆ, ಆಲುಗಡ್ಡೆ, ಬಟಾಟೆ, potato, potatoes, aloo, alu | |
+| Crop | brinjal | ಬದನೆ | brinjal, eggplant, baingan, badane | |
+| Crop | cabbage | ಎಲೆಕೋಸು | ಎಲೆಕೋಸಿ, ಎಲೆ ಕೋಸ, cabbage | |
+| Crop | beans | ಹುರುಳಿಕಾಯಿ | ಹುರುಳಿಕಾಯ, ಹುರಳಿಕಾಯ, ಬೀನ್ಸ್, beans, french beans | |
+| Crop | okra | ಬೆಂಡೆಕಾಯಿ | ಬೆಂಡೆಕಾಯ, ಬೆಂಡೆ, okra, ladies finger, lady finger, bhindi, bendekai | |
+| Crop | turmeric | ಅರಿಶಿನ | ಅರಿಶಿಣ, ಅರಶಿನ, ಅರಿಸಿನ, turmeric, haldi, arishina | |
+| Crop | ginger | ಶುಂಠಿ | ಸುಂಠಿ, ginger, adrak | |
+| Crop | coffee | ಕಾಫಿ | coffee | |
+| Crop | cardamom | ಏಲಕ್ಕಿ | cardamom, elaichi | |
+| Crop | tobacco | ತಂಬಾಕು | ತಂಬಾಕಿ, ಹೊಗೆಸೊಪ್ಪ, tobacco | |
+| Crop | silk cocoons | ರೇಷ್ಮೆ ಗೂಡು | ರೇಷ್ಮೆ ಗೂಡ, ರೇಷ್ಮೆಗೂಡ, cocoon, cocoons, silk cocoon | |
+| Crop | marigold | ಚೆಂಡು ಹೂ | ಚೆಂಡುಹೂ, marigold, genda | |
+| Crop | chrysanthemum | ಸೇವಂತಿಗೆ | ಸೇವಂತಿ, chrysanthemum, sevanthi | |
+| Crop | jasmine | ಮಲ್ಲಿಗೆ | jasmine, mallige | |
+| Crop | rose | ಗುಲಾಬಿ | roses, rose flower, gulab | |
+| Crop | garlic | ಬೆಳ್ಳುಳ್ಳಿ | garlic, lahsun | |
+| Crop | carrot | ಕ್ಯಾರೆಟ್ | ಗಜ್ಜರಿ, carrot, carrots, gajar | |
+| Crop | coriander | ಕೊತ್ತಂಬರಿ | coriander, dhania | |
+| Crop | drumstick | ನುಗ್ಗೆಕಾಯಿ | ನುಗ್ಗೆ, drumstick, moringa | |
+| Crop | watermelon | ಕಲ್ಲಂಗಡಿ | watermelon | |
+| Crop | lemon | ನಿಂಬೆ | ಲಿಂಬೆ, lemon, lime, nimbu | |
+| Crop | guava | ಸೀಬೆ | ಪೇರಲ, guava, amrud | |
+| Crop | cashew | ಗೋಡಂಬಿ | ಗೇರು, cashew, kaju | |
+| Topic the app says it cannot answer | fertilizer and nutrients | ಗೊಬ್ಬರ ಮತ್ತು ಪೋಷಕಾಂಶ | | |
+| Topic the app says it cannot answer | farm animals | ಜಾನುವಾರು | | |
+| Topic the app says it cannot answer | seeds, varieties and sowing | ಬೀಜ, ತಳಿ ಮತ್ತು ಬಿತ್ತನೆ | | |
+| Topic the app says it cannot answer | farm machinery | ಕೃಷಿ ಯಂತ್ರೋಪಕರಣ | | |
+| Topic the app says it cannot answer | relief for crop loss | ಬೆಳೆ ಹಾನಿ ಪರಿಹಾರ | | |
+| Topic the app says it cannot answer | loans and subsidies | ಸಾಲ ಮತ್ತು ಸಹಾಯಧನ | | |
+| Topic the app says it cannot answer | irrigation and borewells | ನೀರಾವರಿ ಮತ್ತು ಕೊಳವೆಬಾವಿ | | |
+| Topic the app says it cannot answer | soil testing | ಮಣ್ಣು ಪರೀಕ್ಷೆ | | |
+| Topic the app says it cannot answer | other government schemes | ಇತರ ಸರ್ಕಾರಿ ಯೋಜನೆಗಳು | | |
 
 District and crop forms are stems: ತುಮಕೂರ also matches ತುಮಕೂರಿನಲ್ಲಿ. A name with a silent ending, such as
 ಕೋಲಾರ್, is accepted too.
@@ -168,27 +232,44 @@ A Kannada word in the list also matches at the start of a longer form, so ಮಳ
 
 | Service | Kannada words (weight) | Words in Latin letters | Missing words to add |
 |---|---|---|---|
-| Weather and rain | ಮಳೆ (2), ಹವಾಮಾನ (2), ಮುನ್ಸೂಚನೆ (2), ವೆದರ್ (2) | rain, rains, raining, rainfall, weather, forecast, monsoon, barish, baarish, mausam, male, havamana, mazhai, barsaat, barsat, barsega, barsegi | |
-| Pest and disease advisory | ಕೀಟ (2), ರೋಗ (2), ಹುಳ (2), ಸಿಂಪಡ (2), ಔಷಧ (2), ಮದ್ದು (2), ಸ್ಪ್ರೇ (2), ಫಂಗಸ್ (2), ಹಳದಿ (1), ಎಲೆ (1), ಚುಕ್ಕೆ (1), ಒಣಗ (1), ಹಾನಿ (1), ಹಾಳ (1) | pest, pests, insect, insects, worm, worms, armyworm, disease, fungus, spray, pesticide, yellow, yellowing, leaves, leaf, spots, patches, eating, wilting, damage, damaged, keeta, roga, hula, hulu, keeda, poochi, keede, keedon, kida, kide, keet, keetnashak, rog, bimari, beemari, sundi, dawa, dawai, davai, chhidkav, chidkav, peela, peele, peeli, pila, pili, patte, pattiyan, patton, dhabba, dhabbe, sookh, sookha, sookhi, murjha, nuksan, nuksaan, kharab, kharaab, barbad, barbaad | |
-| Mandi price | ಬೆಲೆ (2), ದರ (2), ಮಾರುಕಟ್ಟೆ (2), ಮಂಡಿ (2), ರೇಟ್ (2), ರೇಟು (2), ಮಾರ್ಕೆಟ್ (2), ಮಾರ (1) | price, prices, rate, rates, mandi, market, sell, selling, cost, costs, bele, dara, bhav, bhaav, daam, keemat, vilai, kimat, bazaar, bazar, bechna, bechne, bechni, bechun, bech, bikri | |
-| Crop insurance | ವಿಮೆ (2), ಇನ್ಶೂರೆನ್ಸ್ (2), ಇನ್ಸೂರೆನ್ಸ್ (2), ಇನ್ಶುರೆನ್ಸ್ (2), ಕ್ಲೈಮ್ (1), ಕ್ಲೇಮ್ (1), ಪರಿಹಾರ (1), ಹಾನಿ (1), ಹಾಳ (1), ನಷ್ಟ (1) | insurance, insured, pmfby, bima, beema, vime, kaapeedu, claim, compensation, damage, damaged, loss, muavza, muawza, muaavza, nuksan, nuksaan, kharab, kharaab, barbad, barbaad | |
-| PM-KISAN payments | ಪಿಎಂ ಕಿಸಾನ್ (2), ಕಿಸಾನ್ ಸಮ್ಮಾನ್ (2), ಕಂತು (2), pm ಕಿಸಾನ್ (2) | pmkisan, pm kisan, pm-kisan, kisan samman, installment, instalment, kantu, kist, kisht, samman nidhi | |
-| Farmer helpline | ಸಹಾಯವಾಣಿ (2) | helpline, call centre, call center | |
+| Weather and rain | ಮಳೆ (2), ಮಳಿ (2), ಹವಾಮಾನ (2), ಮುನ್ಸೂಚನೆ (2), ವೆದರ್ (2) | rain, rains, raining, rainfall, weather, forecast, monsoon, barish, baarish, mausam, male, havamana, mazhai, barsaat, barsat, barsega, barsegi | |
+| Pest and disease advisory | ಕೀಟ (2), ರೋಗ (2), ಹುಳ (2), ಕೊರಕ (2), ನಂಜು (2), ಸಿಂಪಡ (2), ಔಷಧ (2), ಔಷದ (2), ಮದ್ದು (2), ಕೀಡಿ (2), ನುಸಿ (2), ಬಾಧೆ (1), ಸ್ಪ್ರೇ (2), ಫಂಗಸ್ (2), ಹಳದಿ (1), ಎಲೆ (1), ಚುಕ್ಕೆ (1), ಒಣಗ (1), ಸೊರಗ (1), ಹಾನಿ (1), ಹಾಳ (1) | pest, pests, insect, insects, worm, worms, armyworm, disease, fungus, borer, borers, blight, virus, mosaic, spray, pesticide, yellow, yellowing, leaves, leaf, spots, patches, eating, wilting, damage, damaged, keeta, roga, hula, hulu, keeda, poochi, keede, keedon, kida, kide, keet, keetnashak, rog, bimari, beemari, sundi, dawa, dawai, davai, chhidkav, chidkav, peela, peele, peeli, pila, pili, patte, pattiyan, patton, dhabba, dhabbe, sookh, sookha, sookhi, murjha, nuksan, nuksaan, kharab, kharaab, barbad, barbaad | |
+| Mandi price | ಬೆಲೆ (2), ದರ (2), ಧಾರಣೆ (2), ಧಾರಣಿ (2), ಮಾರುಕಟ್ಟೆ (2), ಮಂಡಿ (2), ರೇಟ್ (2), ರೇಟು (2), ರೇಟ (2), ಮಾರ್ಕೆಟ್ (2), ಮಾರ (1) | price, prices, rate, rates, mandi, market, sell, selling, cost, costs, bele, dara, dharane, bhav, bhaav, daam, keemat, vilai, kimat, bazaar, bazar, bechna, bechne, bechni, bechun, bech, bikri | |
+| Crop insurance | ವಿಮೆ (2), ವಿಮಾ (2), ಬಿಮಾ (2), ಬಿಮೆ (2), ಫಸಲ್ ಭೀಮ (2), ಫಸಲ್ ಬೀಮ (2), ಭೀಮ ಯೋಜನೆ (2), ಭೀಮಾ ಯೋಜನೆ (2), ಇನ್ಶೂರೆನ್ಸ್ (2), ಇನ್ಸೂರೆನ್ಸ್ (2), ಇನ್ಶುರೆನ್ಸ್ (2), ಪಿಎಂಎಫ್‌ಬಿವೈ (2), ಪಿಎಂಎಫ್ಬಿವೈ (2), ಪಿ ಎಂ ಎಫ್ ಬಿ ವೈ (2), ಕ್ಲೈಮ್ (1), ಕ್ಲೇಮ್ (1), ಪರಿಹಾರ (1), ಹಾನಿ (1), ಹಾಳ (1), ನಷ್ಟ (1) | insurance, insured, pmfby, bima, beema, vime, kaapeedu, fasal bhima, claim, compensation, damage, damaged, loss, muavza, muawza, muaavza, nuksan, nuksaan, kharab, kharaab, barbad, barbaad | |
+| PM-KISAN payments | ಪಿಎಂ ಕಿಸಾನ್ (2), ಕಿಸಾನ್ ಸಮ್ಮಾನ್ (2), ಕಂತು (2), pm ಕಿಸಾನ್ (2), ಪಿ ಎಂ ಕಿಸಾನ್ (2), ಪಿಎನ್ ಕಿಸಾನ್ (2), ಪಿ ಎನ್ ಕಿಸಾನ್ (2) | pmkisan, pm kisan, pm-kisan, kisan samman, installment, instalment, kantu, kist, kisht, samman nidhi | |
+| Farmer helpline | ಸಹಾಯವಾಣಿ (2), ಹೆಲ್ಪ್‌ಲೈನ್ (2), ಹೆಲ್ಪ್ಲೈನ್ (2), ಹೆಲ್ಪ್ ಲೈನ್ (2), ಕಾಲ್ ಸೆಂಟರ್ (2), ಟೋಲ್ ಫ್ರೀ (2) | helpline, call centre, call center, toll free | |
+
+The app has no checked source for these topics. A sentence with one of these words, and no clear word of a
+service, gets "I cannot answer questions about ..." and the helpline. Farm animals are never sent to the
+plant pest line, the mandi price or crop insurance; fertilizer, seed and machines are never sent to the mandi
+price.
+
+| Topic | Words | Missing words to add |
+|---|---|---|
+| loans and subsidies | loan, loans, subsidy, subsidies, credit card, ಸಾಲ ಮನ್ನಾ, ಬೆಳೆ ಸಾಲ, ಸಾಲ ಸೌಲಭ್ಯ, ಸಾಲ ಬೇಕು, ಸಾಲ ಸಿಗ, ಸಾಲ ಪಡೆ, ಸಾಲ ಕೊಡ, ಸಾಲದ ಬಗ್ಗೆ, ಸಾಲ ಬೇಕಾಗಿದೆ, ಸಬ್ಸಿಡಿ, ಸಹಾಯಧನ, ಕ್ರೆಡಿಟ್ ಕಾರ್ಡ್ | |
+| relief for crop loss | compensation, relief, parihara, ಹಾನಿ ಪರಿಹಾರ, ಹಾನಿಯ ಪರಿಹಾರ, ನಷ್ಟ ಪರಿಹಾರ, ನಷ್ಟದ ಪರಿಹಾರ, ಬೆಳೆ ಪರಿಹಾರ, ಪರಿಹಾರ ಹಣ, ಪರಿಹಾರದ ಹಣ, ಪರಿಹಾರ ಧನ, ಬರ ಪರಿಹಾರ, ನೆರೆ ಪರಿಹಾರ, ಪ್ರವಾಹ ಪರಿಹಾರ, ಅತಿವೃಷ್ಟಿ ಪರಿಹಾರ, ಪರಿಹಾರ ಬಂದಿಲ್ಲ, ಪರಿಹಾರ ಸಿಕ್ಕಿಲ್ಲ, ಪರಿಹಾರ ಯಾವಾಗ | |
+| fertilizer and nutrients | fertilizer, fertilizers, fertiliser, fertilisers, manure, urea, dap, npk, potash, nutrient, nutrients, compost, khad, khaad, gobbara, ಗೊಬ್ಬರ, ಯೂರಿಯಾ, ಡಿಎಪಿ, ಪೋಷಕಾಂಶ, ಪೊಟ್ಯಾಷ್, ಕಾಂಪೋಸ್ಟ್ | |
+| farm animals | cow, cows, buffalo, buffaloes, goat, goats, sheep, poultry, hen, hens, chicken, cattle, dairy, milk, calf, bullock, fish, fishery, veterinary, gaay, gai, bhains, bakri, murgi, doodh, ಹಸು, ಎಮ್ಮೆ, ಮೇಕೆ, ಕೋಳಿ, ದನಗಳ, ದನಕರು, ಜಾನುವಾರು, ಹಾಲು, ಹಾಲಿನ, ಕುರಿಗಳ, ಕುರಿಗೆ, ಕುರಿ ಸಾಕ, ಮೀನು, ಪಶು | |
+| seeds, varieties and sowing | seed, seeds, variety, varieties, sowing, sow, planting, transplanting, nursery, seedling, seedlings, beej, buvai, bitthane, ಬೀಜ, ಬಿತ್ತನೆ, ತಳಿ, ಸಸಿ, ನಾಟಿ | |
+| farm machinery | tractor, tractors, tiller, harvester, machinery, machine, machines, ಟ್ರ್ಯಾಕ್ಟರ್, ಟ್ರಾಕ್ಟರ್, ಯಂತ್ರ, ಟಿಲ್ಲರ್ | |
+| irrigation and borewells | irrigation, borewell, drip, sprinkler, sinchai, pumpset, ನೀರಾವರಿ, ಕೊಳವೆಬಾವಿ, ಕೊಳವೆ ಬಾವಿ, ಬೋರ್ವೆಲ್, ತುಂತುರು, ಪಂಪ್ ಸೆಟ್ | |
+| soil testing | soil, ಮಣ್ಣು, ಮಣ್ಣಿನ | |
+| other government schemes | scheme, schemes, yojana, yojane, ಯೋಜನೆ, ಕೃಷಿ ಹೊಂಡ, ಕೃಷಿ ಭಾಗ್ಯ, ರೈತ ಸಿರಿ, ಫ್ರೂಟ್ಸ್, ಬೆಳೆ ಸಮೀಕ್ಷೆ | |
 
 | Meaning | Words | Missing words to add |
 |---|---|---|
-| Yes | yes, yeah, yep, right, correct, ok, okay, haudu, howdu, houdu, sari, haan, sahi, theek, aama, aamam, seri, ಹೌದು, ಹೌದ್ರಿ, ಹೌದಪ್ಪ, ಹೂಂ, ಸರಿ, ಆಯ್ತು | |
+| Yes | yes, yeah, yep, right, correct, ok, okay, haudu, howdu, houdu, sari, haan, sahi, theek, aama, aamam, seri, ಹೌದು, ಹೌ, ಹೌದ್ರಿ, ಹೌದಪ್ಪ, ಹೂಂ, ಸರಿ, ಆಯ್ತು | |
 | No | no, nope, wrong, illa, alla, tappu, nahi, nahin, galat, illai, vendam, ಇಲ್ಲ, ಇಲ್ರಿ, ಅಲ್ಲ, ತಪ್ಪು, ಬೇಡ | |
 | A negated yes, taken as no | not, isn t, wasn t, sahi nahi, theek nahi, sari illa, sari illai, ಸರಿಯಿಲ್ಲ, ಸರಿಯಲ್ಲ, ಸರಿಯಾಗಿಲ್ಲ, ಸರಿ ಇಲ್ಲ, ಸರಿ ಅಲ್ಲ | |
-| Tomorrow | tomorrow, naale, naalai, kal, ನಾಳೆ | |
-| A follow-up | tomorrow, next week, and in, what about, also, kal, ನಾಳೆ, ಮತ್ತೆ, ಹಾಗಾದರೆ | |
-| A later day (carried to a forecast, never to a price) | tomorrow, naale, naalai, kal, ನಾಳೆ, next week, ಮುಂದಿನ ವಾರ | |
-| Small joining words. A follow-up may hold these beside a place, a crop or a day. They must say nothing on their own: please strike out any that could be the main word of a question | and, in, at, for, of, the, a, an, then, now, too, please, district, or, on, how, what, about, is, it, be, will, same, as, there, that, today, much, my, ok, okay, so, aur, mein, me, ka, ke, ki, bhi, kya, kaisa, kaisi, hai, aaj, kitna, kitne, kitni, mattu, alli, jille, zila, jila, hege, hegide, eshtu, yeshtu, ivattu, enu, yenu, eppadi, evvalavu, evlo, enna, innaikku, ಮತ್ತು, ಹಾಗೂ, ಅಲ್ಲಿ, ಕೂಡ, ಈಗ, ದಯವಿಟ್ಟು, ಬಗ್ಗೆ, ಏನು, ಹೇಗೆ, ಹೇಗಿದೆ, ಹೇಗಿರುತ್ತದೆ, ಹೇಗಿರುತ್ತೆ, ಇಂದು, ಇವತ್ತು, ಅದೇ, ಎಷ್ಟು, ಇದೆ, ನನ್ನ, ಸಹ, ಜಿಲ್ಲೆ | |
+| Tomorrow | tomorrow, naale, naalai, kal, ನಾಳೆ, ನಾಳಿ | |
+| A follow-up | tomorrow, next week, and in, what about, also, kal, ನಾಳೆ, ನಾಳಿ, ಮತ್ತೆ, ಹಾಗಾದರೆ | |
+| A later day (carried to a forecast, never to a price) | tomorrow, naale, naalai, kal, ನಾಳೆ, ನಾಳಿ, next week, ಮುಂದಿನ ವಾರ | |
+| Small joining words. A follow-up may hold these beside a place, a crop or a day. They must say nothing on their own: please strike out any that could be the main word of a question | and, in, at, for, of, the, a, an, then, now, too, please, district, or, on, how, what, about, is, it, be, will, same, as, there, that, today, much, my, ok, okay, so, aur, mein, me, ka, ke, ki, bhi, kya, kaisa, kaisi, hai, aaj, kitna, kitne, kitni, mattu, alli, jille, zila, jila, hege, hegide, eshtu, yeshtu, ivattu, enu, yenu, eppadi, evvalavu, evlo, enna, innaikku, ಮತ್ತು, ಹಾಗೂ, ಅಲ್ಲಿ, ಕೂಡ, ಈಗ, ದಯವಿಟ್ಟು, ಬಗ್ಗೆ, ಏನು, ಹೇಗೆ, ಹೇಗಿದೆ, ಹೇಗಿರುತ್ತದೆ, ಹೇಗಿರುತ್ತೆ, ಇಂದು, ಇವತ್ತು, ಅದೇ, ಎಷ್ಟು, ಇದೆ, ನನ್ನ, ಸಹ, ಗೆ, ಕ್ಕೆ, ಕೆ, ಯಲ್ಲಿ, ದಲ್ಲಿ, ನಲ್ಲಿ, ಅಲ್ಲಿ, ಜಿಲ್ಲೆ | |
 | How much. Beside a crop, with nothing else, it is a weak hint of a price question | how much, kitna, kitne, kitni, eshtu, yeshtu, evvalavu, evlo, ಎಷ್ಟು | |
-| Asks for a chemical or a dose (always refused) | dose, dosage, how much to spray, which pesticide, which medicine, ml per, kaun si dawa, kaunsi dawa, kaun si dawai, kaunsi dawai, kaun sa keetnashak, kaunsa keetnashak, kitni dawa, kitni dawai, kitna chhidkav, khurak, khuraak, ಯಾವ ಔಷಧ, ಎಷ್ಟು ಸಿಂಪಡ, ಯಾವ ಮದ್ದು, ಯಾವ ಕೀಟನಾಶಕ, ಡೋಸ್ | |
+| Asks for a chemical or a dose (always refused) | dose, dosage, how much to spray, which pesticide, which medicine, ml per, kaun si dawa, kaunsi dawa, kaun si dawai, kaunsi dawai, kaun sa keetnashak, kaunsa keetnashak, kitni dawa, kitni dawai, kitna chhidkav, khurak, khuraak, ಯಾವ ಔಷಧ, ಯಾವ ಔಷದ, ಎಷ್ಟು ಸಿಂಪಡ, ಯಾವ ಮದ್ದು, ಯಾವ ಕೀಟನಾಶಕ, ಡೋಸ್ | |
 | A plain word for an amount (brings the refusal inside a pest question; chooses nothing on its own) | ಪ್ರಮಾಣ, matra, maatra | |
 
-Words that only look like a keyword are set aside before matching: ಹತ್ತಿರ, ಹತ್ತಿದ, ಹತ್ತಿತು, ಹತ್ತಿಸ, ಹತ್ತಿಕೊ is not ಹತ್ತಿ; ಹುಳಿ is not ಹುಳ; ಇಲ್ಲಿ is not ಇಲ್ಲ; ಅಲ್ಲಿ is not ಅಲ್ಲ; ಬೇಡಿಕೆ is not ಬೇಡ; ಉಡುಪಿನ is not ಉಡುಪಿ; ಕೊಡಗಳ is not ಕೊಡಗ.
+Words that only look like a keyword are set aside before matching: ಮಳಿಗೆ is not ಮಳಿ; ವಿಮಾನ is not ವಿಮಾ; ಎಲೆಕೋಸ is not ಎಲೆ; ಹಸುರ is not ಹಸು; ಹತ್ತಿರ, ಹತ್ತಿದ, ಹತ್ತಿತು, ಹತ್ತಿಸ, ಹತ್ತಿಕೊ is not ಹತ್ತಿ; ಹುಳಿ is not ಹುಳ; ಇಲ್ಲಿ is not ಇಲ್ಲ; ಅಲ್ಲಿ is not ಅಲ್ಲ; ಬೇಡಿಕೆ is not ಬೇಡ; ಉಡುಪಿನ is not ಉಡುಪಿ; ಕೊಡಗಳ is not ಕೊಡಗ.
 
 ## Test sentences
 
@@ -202,17 +283,19 @@ The sentences judge mode offers, and the five of the listening check. Would a fa
 | 4 | When can I claim crop insurance? | ಬೆಳೆ ವಿಮೆ ಕ್ಲೈಮ್ ಯಾವಾಗ ಮಾಡಬಹುದು? | |
 | 5 | My crop is damaged | ನನ್ನ ಬೆಳೆ ಹಾಳಾಗಿದೆ | |
 | 6 | I want to sell my tomato | ನನ್ನ ಟೊಮೆಟೊ ಮಾರಬೇಕು | |
-| 7 | What is the tomato price in Kolar today? | ಕೋಲಾರದಲ್ಲಿ ಇಂದು ಟೊಮೆಟೊ ಬೆಲೆ ಎಷ್ಟು? | |
-| 8 | Which pesticide should I spray, and what dose? | ಯಾವ ಔಷಧ ಸಿಂಪಡಿಸಬೇಕು, ಎಷ್ಟು ಪ್ರಮಾಣ? | |
-| 9 | I want a loan for a new tractor | ಹೊಸ ಟ್ರ್ಯಾಕ್ಟರ್ ಕೊಳ್ಳಲು ಸಾಲ ಬೇಕು | |
-| 10 | Rain in Mandya or Mysuru | ಮಂಡ್ಯ ಅಥವಾ ಮೈಸೂರಿನಲ್ಲಿ ಮಳೆ | |
-| 11 | There is armyworm on my maize | ಮೆಕ್ಕೆಜೋಳದಲ್ಲಿ ಹುಳು ಬಿದ್ದಿದೆ | |
+| 7 | Rain | ಮಳೆ | |
+| 8 | What is the tomato price in Kolar today? | ಕೋಲಾರದಲ್ಲಿ ಇಂದು ಟೊಮೆಟೊ ಬೆಲೆ ಎಷ್ಟು? | |
+| 9 | Which pesticide should I spray, and what dose? | ಯಾವ ಔಷಧ ಸಿಂಪಡಿಸಬೇಕು, ಎಷ್ಟು ಪ್ರಮಾಣ? | |
+| 10 | I want a loan for a new tractor | ಹೊಸ ಟ್ರ್ಯಾಕ್ಟರ್ ಕೊಳ್ಳಲು ಸಾಲ ಬೇಕು | |
+| 11 | Where do I get my land papers? | ನನ್ನ ಜಮೀನಿನ ಪಹಣಿ ಎಲ್ಲಿ ಸಿಗುತ್ತದೆ? | |
+| 12 | Rain in Mandya or Mysuru | ಮಂಡ್ಯ ಅಥವಾ ಮೈಸೂರಿನಲ್ಲಿ ಮಳೆ | |
+| 13 | There is armyworm on my maize | ಮೆಕ್ಕೆಜೋಳದಲ್ಲಿ ಹುಳು ಬಿದ್ದಿದೆ | |
 
 ## Limits of the Kannada in this prototype
 
 - Standard written Kannada, with some loan words and short spoken forms. North Karnataka and coastal
   forms (for example ಮಳಿ for ಮಳೆ) are mostly not in the lists yet.
-- Karnataka only: its 31 districts, and 9 crops.
+- Karnataka only: its 31 districts, and 55 crops.
 - The spoken voice is whatever Kannada voice the device has. How it reads numbers and the helpline
   number has not been checked on a real device.
 
