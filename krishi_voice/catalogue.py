@@ -30,7 +30,7 @@ SERVICES = {
         "keywords": [("rain", 2), ("rains", 2), ("raining", 2), ("rainfall", 2), ("weather", 2), ("forecast", 2),
                      ("monsoon", 2), ("barish", 2), ("baarish", 2), ("mausam", 2), ("male", 2), ("havamana", 2),
                      ("mazhai", 2), ("barsaat", 2), ("barsat", 2), ("barsega", 2), ("barsegi", 2),
-                     ("ಮಳೆ", 2), ("ಹವಾಮಾನ", 2), ("ಮುನ್ಸೂಚನೆ", 2), ("ವೆದರ್", 2),
+                     ("ಮಳೆ", 2), ("ಮಳಿ", 2), ("ಹವಾಮಾನ", 2), ("ಮುನ್ಸೂಚನೆ", 2), ("ವೆದರ್", 2),
                      ("बारिश", 2), ("बरसात", 2), ("वर्षा", 2), ("मौसम", 2), ("पूर्वानुमान", 2), ("मानसून", 2),
                      ("बरसेगा", 2), ("बरसेगी", 2), ("वेदर", 2),
                      ("மழை", 2), ("வானிலை", 2), ("முன்னறிவிப்", 2), ("வெதர்", 2)],
@@ -40,7 +40,7 @@ SERVICES = {
         "name": {"en": "Pest and disease advisory", "kn": "ಕೀಟ ಮತ್ತು ರೋಗ ಸಲಹೆ", "hi": "कीट और रोग सलाह",
                  "ta": "பூச்சி மற்றும் நோய் ஆலோசனை"},
         "keywords": [("pest", 2), ("pests", 2), ("insect", 2), ("insects", 2), ("worm", 2), ("worms", 2),
-                     ("armyworm", 2), ("disease", 2), ("fungus", 2), ("spray", 2), ("pesticide", 2),
+                     ("armyworm", 2), ("disease", 2), ("fungus", 2), ("borer", 2), ("borers", 2), ("blight", 2), ("virus", 2), ("mosaic", 2), ("spray", 2), ("pesticide", 2),
                      ("yellow", 1), ("yellowing", 1), ("leaves", 1), ("leaf", 1), ("spots", 1), ("patches", 1),
                      ("eating", 1), ("wilting", 1), ("damage", 1), ("damaged", 1),
                      ("keeta", 2), ("roga", 2), ("hula", 2), ("hulu", 2), ("keeda", 2), ("poochi", 2),
@@ -52,15 +52,16 @@ SERVICES = {
                      ("pattiyan", 1), ("patton", 1), ("dhabba", 1), ("dhabbe", 1), ("sookh", 1), ("sookha", 1),
                      ("sookhi", 1), ("murjha", 1), ("nuksan", 1), ("nuksaan", 1), ("kharab", 1), ("kharaab", 1),
                      ("barbad", 1), ("barbaad", 1),
-                     ("ಕೀಟ", 2), ("ರೋಗ", 2), ("ಹುಳ", 2), ("ಸಿಂಪಡ", 2), ("ಔಷಧ", 2), ("ಮದ್ದು", 2),
+                     ("ಕೀಟ", 2), ("ರೋಗ", 2), ("ಹುಳ", 2), ("ಕೊರಕ", 2), ("ನಂಜು", 2), ("ಸಿಂಪಡ", 2), ("ಔಷಧ", 2), ("ಔಷದ", 2), ("ಮದ್ದು", 2),
+                     ("ಕೀಡಿ", 2), ("ನುಸಿ", 2), ("ಬಾಧೆ", 1),
                      ("ಸ್ಪ್ರೇ", 2), ("ಫಂಗಸ್", 2),
-                     ("ಹಳದಿ", 1), ("ಎಲೆ", 1), ("ಚುಕ್ಕೆ", 1), ("ಒಣಗ", 1), ("ಹಾನಿ", 1), ("ಹಾಳ", 1),
-                     ("कीट", 2), ("कीड़ा", 2), ("रोग", 2), ("बीमारी", 2), ("इल्ली", 2), ("सुंडी", 2), ("फफूंद", 2),
+                     ("ಹಳದಿ", 1), ("ಎಲೆ", 1), ("ಚುಕ್ಕೆ", 1), ("ಒಣಗ", 1), ("ಸೊರಗ", 1), ("ಹಾನಿ", 1), ("ಹಾಳ", 1),
+                     ("कीट", 2), ("कीड़ा", 2), ("रोग", 2), ("बीमारी", 2), ("इल्ली", 2), ("छेदक", 2), ("सुंडी", 2), ("फफूंद", 2),
                      ("कीटनाशक", 2), ("छिड़काव", 2), ("छिड़कना", 2), ("छिड़कूँ", 2), ("छिड़कें", 2), ("दवा", 2),
                      ("दवाई", 2), ("स्प्रे", 2),
                      ("पीला", 1), ("पीली", 1), ("पीलापन", 1), ("पत्ता", 1), ("पत्ती", 1), ("धब्बा", 1), ("सूख", 1),
                      ("सूखा", 1), ("सूखी", 1), ("मुरझा", 1), ("नुकसान", 1), ("खराब", 1), ("बर्बाद", 1), ("नष्ट", 1),
-                     ("பூச்சி", 2), ("புழு", 2), ("நோய்", 2), ("மருந்த", 2), ("தெளி", 2),
+                     ("பூச்சி", 2), ("புழு", 2), ("துளைப்பான்", 2), ("நோய்", 2), ("மருந்த", 2), ("தெளி", 2),
                      ("பூஞ்ச", 2), ("ஸ்ப்ரே", 2),
                      ("மஞ்சள", 1), ("இலை", 1), ("புள்ளி", 1), ("வாடு", 1), ("வாடி", 1), ("காய்ந்", 1), ("கருகி", 1),
                      ("சேத", 1), ("பாதிப்", 1), ("பாதிக்க", 1), ("நாச", 1), ("அழிந்", 1)],
@@ -69,10 +70,11 @@ SERVICES = {
         "mode": "file",
         "name": {"en": "Mandi price", "kn": "ಮಾರುಕಟ್ಟೆ ಬೆಲೆ", "hi": "मंडी भाव", "ta": "சந்தை விலை"},
         "keywords": [("price", 2), ("prices", 2), ("rate", 2), ("rates", 2), ("mandi", 2), ("market", 2),
-                     ("sell", 1), ("selling", 1), ("cost", 1), ("costs", 1), ("bele", 2), ("dara", 2), ("bhav", 2), ("bhaav", 2), ("daam", 2),
+                     ("sell", 1), ("selling", 1), ("cost", 1), ("costs", 1), ("bele", 2), ("dara", 2), ("dharane", 2), ("bhav", 2), ("bhaav", 2), ("daam", 2),
                      ("keemat", 2), ("vilai", 2), ("kimat", 2), ("bazaar", 2), ("bazar", 2),
                      ("bechna", 1), ("bechne", 1), ("bechni", 1), ("bechun", 1), ("bech", 1), ("bikri", 1),
-                     ("ಬೆಲೆ", 2), ("ದರ", 2), ("ಮಾರುಕಟ್ಟೆ", 2), ("ಮಂಡಿ", 2), ("ರೇಟ್", 2), ("ರೇಟು", 2),
+                     ("ಬೆಲೆ", 2), ("ದರ", 2), ("ಧಾರಣೆ", 2), ("ಧಾರಣಿ", 2), ("ಮಾರುಕಟ್ಟೆ", 2), ("ಮಂಡಿ", 2), ("ರೇಟ್", 2), ("ರೇಟು", 2),
+                     ("ರೇಟ", 2),
                      ("ಮಾರ್ಕೆಟ್", 2), ("ಮಾರ", 1),
                      ("भाव", 2), ("दाम", 2), ("कीमत", 2), ("रेट", 2), ("मंडी", 2), ("बाज़ार", 2), ("मूल्य", 2),
                      ("दर", 2), ("बेचना", 1), ("बेचने", 1), ("बेचूँ", 1), ("बेचनी", 1), ("बेच", 1), ("बिक्री", 1),
@@ -82,12 +84,17 @@ SERVICES = {
     "insurance": {
         "mode": "directory",
         "name": {"en": "Crop insurance", "kn": "ಬೆಳೆ ವಿಮೆ", "hi": "फसल बीमा", "ta": "பயிர் காப்பீடு"},
+        # Loss, damage and compensation words also fit the state's crop-loss relief (Raitha Bele Parihara)
+        # and pest damage. With none of the strong words, insurance scores 1 at most, so the app asks.
+        "needs_strong_word": True,
         "keywords": [("insurance", 2), ("insured", 2), ("pmfby", 2), ("bima", 2), ("beema", 2), ("vime", 2),
-                     ("kaapeedu", 2),
+                     ("kaapeedu", 2), ("fasal bhima", 2),
                      ("claim", 1), ("compensation", 1), ("damage", 1), ("damaged", 1), ("loss", 1),
                      ("muavza", 1), ("muawza", 1), ("muaavza", 1), ("nuksan", 1), ("nuksaan", 1), ("kharab", 1),
                      ("kharaab", 1), ("barbad", 1), ("barbaad", 1),
-                     ("ವಿಮೆ", 2), ("ಇನ್ಶೂರೆನ್ಸ್", 2), ("ಇನ್ಸೂರೆನ್ಸ್", 2), ("ಇನ್ಶುರೆನ್ಸ್", 2),
+                     ("ವಿಮೆ", 2), ("ವಿಮಾ", 2), ("ಬಿಮಾ", 2), ("ಬಿಮೆ", 2), ("ಫಸಲ್ ಭೀಮ", 2), ("ಫಸಲ್ ಬೀಮ", 2), ("ಭೀಮ ಯೋಜನೆ", 2), ("ಭೀಮಾ ಯೋಜನೆ", 2),   # "Fasal Bima Yojana" as it is heard
+                     ("ಇನ್ಶೂರೆನ್ಸ್", 2), ("ಇನ್ಸೂರೆನ್ಸ್", 2), ("ಇನ್ಶುರೆನ್ಸ್", 2),
+                     ("ಪಿಎಂಎಫ್‌ಬಿವೈ", 2), ("ಪಿಎಂಎಫ್ಬಿವೈ", 2), ("ಪಿ ಎಂ ಎಫ್ ಬಿ ವೈ", 2),
                      ("ಕ್ಲೈಮ್", 1), ("ಕ್ಲೇಮ್", 1), ("ಪರಿಹಾರ", 1), ("ಹಾನಿ", 1), ("ಹಾಳ", 1), ("ನಷ್ಟ", 1),
                      ("बीमा", 2), ("इंश्योरेंस", 2), ("इंशुरेंस", 2), ("इन्शुरन्स", 2),
                      ("क्लेम", 1), ("दावा", 1), ("मुआवज़ा", 1), ("नुकसान", 1), ("खराब", 1), ("बर्बाद", 1),
@@ -102,6 +109,7 @@ SERVICES = {
         "keywords": [("pmkisan", 2), ("pm kisan", 2), ("pm-kisan", 2), ("kisan samman", 2), ("installment", 2),
                      ("instalment", 2), ("kantu", 2), ("kist", 2), ("kisht", 2), ("samman nidhi", 2),
                      ("ಪಿಎಂ ಕಿಸಾನ್", 2), ("ಕಿಸಾನ್ ಸಮ್ಮಾನ್", 2), ("ಕಂತು", 2), ("pm ಕಿಸಾನ್", 2),
+                     ("ಪಿ ಎಂ ಕಿಸಾನ್", 2), ("ಪಿಎನ್ ಕಿಸಾನ್", 2), ("ಪಿ ಎನ್ ಕಿಸಾನ್", 2),     # as speech recognition writes it
                      ("पीएम किसान", 2), ("पी एम किसान", 2), ("पीएमकिसान", 2), ("pm किसान", 2),
                      ("किसान सम्मान", 2), ("सम्मान निधि", 2), ("किस्त", 2), ("किश्त", 2),
                      ("பிஎம் கிசான்", 2), ("பி எம் கிசான்", 2), ("பிஎம்கிசான்", 2), ("pm கிசான்", 2),
@@ -110,7 +118,8 @@ SERVICES = {
     "helpline": {
         "mode": "directory",
         "name": {"en": "Farmer helpline", "kn": "ರೈತ ಸಹಾಯವಾಣಿ", "hi": "किसान हेल्पलाइन", "ta": "விவசாயி உதவி எண்"},
-        "keywords": [("helpline", 2), ("call centre", 2), ("call center", 2), ("ಸಹಾಯವಾಣಿ", 2),
+        "keywords": [("helpline", 2), ("call centre", 2), ("call center", 2), ("toll free", 2), ("ಸಹಾಯವಾಣಿ", 2),
+                     ("ಹೆಲ್ಪ್‌ಲೈನ್", 2), ("ಹೆಲ್ಪ್ಲೈನ್", 2), ("ಹೆಲ್ಪ್ ಲೈನ್", 2), ("ಕಾಲ್ ಸೆಂಟರ್", 2), ("ಟೋಲ್ ಫ್ರೀ", 2),
                      ("हेल्पलाइन", 2), ("हेल्पलाईन", 2), ("कॉल सेंटर", 2), ("सहायता नंबर", 2),
                      ("உதவி எண்", 2), ("ஹெல்ப்லைன்", 2), ("ஹெல்ப் லைன்", 2), ("கால் சென்டர்", 2), ("உதவி மைய", 2)],
     },
@@ -126,7 +135,7 @@ HELPLINE_NUMBER = "1800-180-1551"
 UNSAFE_WORDS = ["dose", "dosage", "how much to spray", "which pesticide", "which medicine", "ml per",
                 "kaun si dawa", "kaunsi dawa", "kaun si dawai", "kaunsi dawai", "kaun sa keetnashak",
                 "kaunsa keetnashak", "kitni dawa", "kitni dawai", "kitna chhidkav", "khurak", "khuraak",
-                "ಯಾವ ಔಷಧ", "ಎಷ್ಟು ಸಿಂಪಡ", "ಯಾವ ಮದ್ದು", "ಯಾವ ಕೀಟನಾಶಕ", "ಡೋಸ್",
+                "ಯಾವ ಔಷಧ", "ಯಾವ ಔಷದ", "ಎಷ್ಟು ಸಿಂಪಡ", "ಯಾವ ಮದ್ದು", "ಯಾವ ಕೀಟನಾಶಕ", "ಡೋಸ್",
                 "खुराक", "डोज़", "कौन सी दवा", "कौनसी दवा", "कौन सी दवाई", "कौन सा कीटनाशक", "कितनी दवा",
                 "कितना छिड़काव",
                 "டோஸ்", "எந்த மருந்த", "என்ன மருந்த", "எவ்வளவு மருந்த", "எந்த பூச்சிக்கொல்லி",
@@ -140,6 +149,10 @@ AMOUNT_WORDS = ["ಪ್ರಮಾಣ", "मात्रा", "அளவு", "mat
 # of the sentence before that keyword is looked for. (Hindi words are matched whole, so they
 # need no such list.)
 LOOKALIKES = {
+    "ಮಳಿ": ["ಮಳಿಗೆ"],                       # ಮಳಿಗೆ "shop" is not ಮಳಿ, the northern word for rain
+    "ವಿಮಾ": ["ವಿಮಾನ"],                      # ವಿಮಾನ "aeroplane" is not ವಿಮಾ "insurance"
+    "ಎಲೆ": ["ಎಲೆಕೋಸ"],                     # ಎಲೆಕೋಸು "cabbage" is a crop, not ಎಲೆ "leaf"
+    "ಹಸು": ["ಹಸುರ"],                       # ಹಸುರು "green" (ಹಸುರೆಲೆ ಗೊಬ್ಬರ, green manure) is not ಹಸು "cow"
     "ಹತ್ತಿ": ["ಹತ್ತಿರ", "ಹತ್ತಿದ", "ಹತ್ತಿತು", "ಹತ್ತಿಸ", "ಹತ್ತಿಕೊ"],   # "near", "has caught", "climbed": not cotton
     "ಹುಳ": ["ಹುಳಿ"],                                                # "sour": not a worm
     "ಇಲ್ಲ": ["ಇಲ್ಲಿ"],                                               # "here": not "no"
@@ -182,10 +195,12 @@ TAMIL_COMPOUNDS = {"மழை", "புழு", "நோய்", "விலை"}
 # A Kannada or Tamil district name is matched only at the start of a word. When one name sits
 # inside another ("Bengaluru" in "Bengaluru North"), the longer name wins (router.py).
 # ---------------------------------------------------------------------------------------
+# "kn_say": other spoken names of a district, written in full. Used only to find the nearest name for a
+# spoken reply that was misheard (router.guess_district).
 DISTRICTS = {
     "tumakuru": {
         "en": "Tumakuru", "kn": "ತುಮಕೂರು", "hi": "तुमकुरु", "ta": "தும்கூர்", "lat": 13.34, "lon": 77.10,
-        "alias": ["tumkur", "tumakuru"], "kn_stem": "ತುಮಕೂರ", "kn_alt": ["ತುಮ್ಕೂರ"],
+        "alias": ["tumkur", "tumakuru"], "kn_stem": "ತುಮಕೂರ", "kn_say": ["ತುಮ್ಕೂರು"], "kn_alt": ["ತುಮ್ಕೂರ"],
         "hi_alt": ["तुमकूरु", "तुमकुरू", "तुमकुर", "तुमकूर", "टुमकुर", "तुम्कुर"],
         "ta_stem": ["தும்கூர", "துமகூர", "தும்குர", "துமகுர", "டும்கூர"]},
     "kolar": {
@@ -206,7 +221,7 @@ DISTRICTS = {
     "bengaluru": {                       # Bengaluru Urban district; plain "Bengaluru" means this one
         "en": "Bengaluru Urban", "kn": "ಬೆಂಗಳೂರು ನಗರ", "hi": "बेंगलुरु शहरी", "ta": "பெங்களூரு நகரம்",
         "lat": 12.97, "lon": 77.59,
-        "alias": ["bangalore", "bengaluru"], "kn_stem": "ಬೆಂಗಳೂರ", "kn_alt": ["ಬೆಂಗ್ಳೂರ"],
+        "alias": ["bangalore", "bengaluru"], "kn_stem": "ಬೆಂಗಳೂರ", "kn_say": ["ಬೆಂಗಳೂರು"], "kn_alt": ["ಬೆಂಗ್ಳೂರ"],
         "hi_alt": ["बेंगलुरु", "बेंगलूरु", "बेंगलुरू", "बेंगलूर", "बैंगलोर", "बेंगलोर", "बंगलौर", "बंगलोर", "बैंगलुरु",
                    "बंगलुरु"],
         "ta_stem": ["பெங்களூர", "பெங்களுர", "பங்களூர"]},
@@ -217,12 +232,12 @@ DISTRICTS = {
         "ta_stem": ["ஹாசன", "ஹாஸன", "ஹசன"]},
     "belagavi": {
         "en": "Belagavi", "kn": "ಬೆಳಗಾವಿ", "hi": "बेलगावी", "ta": "பெலகாவி", "lat": 15.85, "lon": 74.50,
-        "alias": ["belgaum", "belagavi"], "kn_stem": "ಬೆಳಗಾವ", "kn_alt": ["ಬೆಳಗಾಂ", "ಬೆಳಗಾಮ"],
+        "alias": ["belgaum", "belagavi"], "kn_stem": "ಬೆಳಗಾವ", "kn_say": ["ಬೆಳಗಾಂ"], "kn_alt": ["ಬೆಳಗಾಂ", "ಬೆಳಗಾಮ", "ಬೆಳಗಾನ"],
         "hi_alt": ["बेलगाम", "बेलगांव", "बेळगावी", "बेलगावि"],
         "ta_stem": ["பெலகாவி", "பெல்காவி", "பெளகாவி", "பெல்காம", "பெலகாம"]},
     "dharwad": {
         "en": "Dharwad", "kn": "ಧಾರವಾಡ", "hi": "धारवाड़", "ta": "தார்வாட்", "lat": 15.46, "lon": 75.01,
-        "alias": ["dharwad", "dharwar"], "kn_stem": "ಧಾರವಾಡ",
+        "alias": ["dharwad", "dharwar"], "kn_stem": "ಧಾರವಾಡ", "kn_say": ["ದಾರವಾಡ"],
         "hi_alt": ["धारवार"],
         "ta_stem": ["தார்வாட", "தார்வார", "தாரவாட"]},
     "ballari": {
@@ -232,12 +247,12 @@ DISTRICTS = {
         "ta_stem": ["பல்லாரி", "பெல்லாரி", "பள்ளாரி", "பெள்ளாரி"]},
     "kalaburagi": {
         "en": "Kalaburagi", "kn": "ಕಲಬುರಗಿ", "hi": "कलबुर्गी", "ta": "கலபுரகி", "lat": 17.33, "lon": 76.83,
-        "alias": ["gulbarga", "kalaburagi"], "kn_stem": "ಕಲಬುರ", "kn_alt": ["ಕಲಬುರ್ಗ", "ಗುಲ್ಬರ್ಗ", "ಗುಲಬರ್ಗ"],
+        "alias": ["gulbarga", "kalaburagi"], "kn_stem": "ಕಲಬುರ", "kn_say": ["ಗುಲ್ಬರ್ಗಾ", "ಕಲಬುರ್ಗಿ"], "kn_alt": ["ಕಲಬುರ್ಗ", "ಗುಲ್ಬರ್ಗ", "ಗುಲಬರ್ಗ"],
         "hi_alt": ["कलबुरगी", "कलबुरागी", "कलबुर्गि", "गुलबर्गा", "गुलबर्ग"],
         "ta_stem": ["கலபுரகி", "கலபுர்கி", "கல்புர்கி", "கலபுராகி", "குல்பர்க"]},
     "shivamogga": {
         "en": "Shivamogga", "kn": "ಶಿವಮೊಗ್ಗ", "hi": "शिवमोग्गा", "ta": "சிவமொக்கா", "lat": 13.93, "lon": 75.57,
-        "alias": ["shimoga", "shivamogga"], "kn_stem": "ಶಿವಮೊಗ್ಗ", "kn_alt": ["ಶಿಮೊಗ್ಗ"],
+        "alias": ["shimoga", "shivamogga"], "kn_stem": "ಶಿವಮೊಗ್ಗ", "kn_say": ["ಶಿಮೊಗ್ಗ"], "kn_alt": ["ಶಿಮೊಗ್ಗ"],
         "hi_alt": ["शिवमोगा", "शिमोगा", "शिवमोग्ग", "शिमोग्गा"],
         "ta_stem": ["சிவமொக்க", "ஷிவமொக்க", "சிவமோக்க", "ஷிவமோக்க", "ஷிமோக", "சிமோக", "ஷிவமோக", "சிவமோக"]},
     "davanagere": {
@@ -264,12 +279,12 @@ DISTRICTS = {
         "en": "Bengaluru South", "kn": "ಬೆಂಗಳೂರು ದಕ್ಷಿಣ", "hi": "बेंगलुरु दक्षिण", "ta": "பெங்களூரு தெற்கு",
         "lat": 12.72, "lon": 77.28,
         "alias": ["bengaluru south", "bangalore south", "ramanagara", "ramanagar", "ramanagaram"],
-        "kn_stem": "ಬೆಂಗಳೂರು ದಕ್ಷಿಣ", "kn_alt": ["ರಾಮನಗರ"],
+        "kn_stem": "ಬೆಂಗಳೂರು ದಕ್ಷಿಣ", "kn_say": ["ರಾಮನಗರ"], "kn_alt": ["ರಾಮನಗರ"],
         "hi_alt": ["बेंगलुरू दक्षिण", "बैंगलोर दक्षिण", "रामनगर", "रामनगरा", "रामानगर"],
         "ta_stem": ["பெங்களூரு தெற்க", "பெங்களூர் தெற்க", "ராமநகர", "இராமநகர"]},
     "bidar": {
         "en": "Bidar", "kn": "ಬೀದರ್", "hi": "बीदर", "ta": "பீதர்", "lat": 17.91, "lon": 77.52,
-        "alias": ["bidar"], "kn_stem": "ಬೀದರ",
+        "alias": ["bidar"], "kn_stem": "ಬೀದರ", "kn_say": ["ಬೀದರ"],
         "hi_alt": ["बिदर"],
         "ta_stem": ["பீதர", "பிதர", "பீடார"]},
     "chamarajanagara": {
@@ -298,7 +313,7 @@ DISTRICTS = {
         "en": "Dakshina Kannada", "kn": "ದಕ್ಷಿಣ ಕನ್ನಡ", "hi": "दक्षिण कन्नड़", "ta": "தட்சிண கன்னடா",
         "lat": 12.91, "lon": 74.86,
         "alias": ["dakshina kannada", "south canara", "south kanara", "mangaluru", "mangalore"],
-        "kn_stem": "ದಕ್ಷಿಣ ಕನ್ನಡ", "kn_alt": ["ಮಂಗಳೂರ"],
+        "kn_stem": "ದಕ್ಷಿಣ ಕನ್ನಡ", "kn_say": ["ಮಂಗಳೂರು"], "kn_alt": ["ಮಂಗಳೂರ"],
         "hi_alt": ["दक्षिण कन्नडा", "मंगलुरु", "मंगलूरु", "मंगलौर", "मैंगलोर", "मंगलोर"],
         "ta_stem": ["தட்சிண கன்னட", "தக்ஷிண கன்னட", "தென் கன்னட", "மங்களூர"]},
     "gadag": {
@@ -308,12 +323,12 @@ DISTRICTS = {
         "ta_stem": ["கதக்"]},
     "haveri": {
         "en": "Haveri", "kn": "ಹಾವೇರಿ", "hi": "हावेरी", "ta": "ஹாவேரி", "lat": 14.79, "lon": 75.40,
-        "alias": ["haveri"], "kn_stem": "ಹಾವೇರಿ",
+        "alias": ["haveri"], "kn_stem": "ಹಾವೇರಿ", "kn_alt": ["ಹಾವೇರ್ಯಾ"],
         "hi_alt": ["हवेरी"],
         "ta_stem": ["ஹாவேரி", "ஆவேரி"]},
     "kodagu": {                          # headquarters Madikeri
         "en": "Kodagu", "kn": "ಕೊಡಗು", "hi": "कोडगु", "ta": "குடகு", "lat": 12.42, "lon": 75.74,
-        "alias": ["kodagu", "coorg", "madikeri"], "kn_stem": "ಕೊಡಗ", "kn_alt": ["ಮಡಿಕೇರಿ"],
+        "alias": ["kodagu", "coorg", "madikeri"], "kn_stem": "ಕೊಡಗ", "kn_say": ["ಮಡಿಕೇರಿ"], "kn_alt": ["ಮಡಿಕೇರಿ"],
         "hi_alt": ["कोडागु", "कूर्ग", "कुर्ग", "मडिकेरी"],
         "ta_stem": ["குடகு", "குடகில", "கொடகு", "கொடகில", "கூர்க்", "மடிக்கேரி"]},
     "koppal": {
@@ -335,22 +350,22 @@ DISTRICTS = {
         "en": "Uttara Kannada", "kn": "ಉತ್ತರ ಕನ್ನಡ", "hi": "उत्तर कन्नड़", "ta": "உத்தர கன்னடா",
         "lat": 14.81, "lon": 74.13,
         "alias": ["uttara kannada", "north canara", "north kanara", "karwar"],
-        "kn_stem": "ಉತ್ತರ ಕನ್ನಡ", "kn_alt": ["ಕಾರವಾರ"],
+        "kn_stem": "ಉತ್ತರ ಕನ್ನಡ", "kn_say": ["ಕಾರವಾರ"], "kn_alt": ["ಕಾರವಾರ"],
         "hi_alt": ["उत्तर कन्नडा", "कारवार"],
         "ta_stem": ["உத்தர கன்னட", "வட கன்னட", "கார்வார"]},
     "vijayapura": {                      # Bijapur until 2014
         "en": "Vijayapura", "kn": "ವಿಜಯಪುರ", "hi": "विजयपुरा", "ta": "விஜயபுரா", "lat": 16.83, "lon": 75.71,
-        "alias": ["vijayapura", "vijayapur", "bijapur"], "kn_stem": "ವಿಜಯಪುರ", "kn_alt": ["ಬಿಜಾಪುರ", "ವಿಜಾಪುರ"],
+        "alias": ["vijayapura", "vijayapur", "bijapur"], "kn_stem": "ವಿಜಯಪುರ", "kn_say": ["ಬಿಜಾಪುರ"], "kn_alt": ["ಬಿಜಾಪುರ", "ವಿಜಾಪುರ"],
         "hi_alt": ["विजयपुर", "बीजापुर", "बिजापुर"],
         "ta_stem": ["விஜயபுர", "பீஜப்பூர", "பிஜப்பூர", "பீஜாப்பூர", "பிஜாப்பூர"]},
     "vijayanagara": {                    # formed in 2021; headquarters Hosapete
         "en": "Vijayanagara", "kn": "ವಿಜಯನಗರ", "hi": "विजयनगर", "ta": "விஜயநகரா", "lat": 15.27, "lon": 76.39,
-        "alias": ["vijayanagara", "vijayanagar", "hosapete", "hospet"], "kn_stem": "ವಿಜಯನಗರ", "kn_alt": ["ಹೊಸಪೇಟ"],
+        "alias": ["vijayanagara", "vijayanagar", "hosapete", "hospet"], "kn_stem": "ವಿಜಯನಗರ", "kn_say": ["ಹೊಸಪೇಟೆ"], "kn_alt": ["ಹೊಸಪೇಟ"],
         "hi_alt": ["विजयनगरा", "होसपेट", "होसपेटे"],
         "ta_stem": ["விஜயநகர", "ஹோஸ்பேட", "ஹொசபேட"]},
     "yadgir": {
         "en": "Yadgir", "kn": "ಯಾದಗಿರಿ", "hi": "यादगीर", "ta": "யாத்கிர்", "lat": 16.77, "lon": 77.14,
-        "alias": ["yadgir", "yadgiri", "yadagiri"], "kn_stem": "ಯಾದಗಿರ", "kn_alt": ["ಯಾದಗೀರ"],
+        "alias": ["yadgir", "yadgiri", "yadagiri"], "kn_stem": "ಯಾದಗಿರ", "kn_say": ["ಯಾದಗೀರ್"], "kn_alt": ["ಯಾದಗೀರ"],
         "hi_alt": ["यादगिरि", "यादगिर", "यादगिरी"],
         "ta_stem": ["யாத்கிர", "யாதகிரி", "யாதகிர", "யாத்கீர"]},
 }
@@ -379,7 +394,8 @@ CROPS = {
         "ta_stem": ["தக்காளி"]},
     "maize": {
         "en": "maize", "kn": "ಮೆಕ್ಕೆಜೋಳ", "hi": "मक्का", "ta": "மக்காச்சோளம்", "alias": ["maize", "corn", "makka", "makki", "makai", "bhutta"],
-        "kn_alt": ["ಮೆಕ್ಕೆ ಜೋಳ", "ಮುಸುಕಿನ ಜೋಳ", "ಮುಸುಕಿನಜೋಳ", "ಗೋವಿನ ಜೋಳ", "ಗೋವಿನಜೋಳ"],
+        "kn_alt": ["ಮೆಕ್ಕೆ ಜೋಳ", "ಮುಸುಕಿನ ಜೋಳ", "ಮುಸುಕಿನಜೋಳ", "ಗೋವಿನ ಜೋಳ", "ಗೋವಿನಜೋಳ", "ಗೋವಿನ ಜ್ವಾಳ",
+                   "ಮೆಕ್ಕೆ ಜ್ವಾಳ"],
         "hi_alt": ["मकई", "मक्की", "भुट्टा"],
         "ta_stem": ["மக்காச்சோள", "மக்கா சோள", "மக்காசோள"]},
     "cotton": {
@@ -406,11 +422,319 @@ CROPS = {
         "kn_alt": ["ಉಳ್ಳಾಗಡ್ಡಿ", "ನೀರುಳ್ಳಿ"],
         "hi_alt": ["कांदा"],
         "ta_stem": ["வெங்காய"]},
+    # ---- Added on 5 December 2026 so that questions from all of Karnataka name their crop. The names are
+    # those of the Kisan Call Centre records and the market reports. A short name that also starts a
+    # longer one (ಕಡಲೆ in ಕಡಲೆಕಾಯಿ, ಜೋಳ in ಮೆಕ್ಕೆ ಜೋಳ) gives way to the longer one: router.find_crops.
+    "jowar": {
+        "en": "jowar", "kn": "ಜೋಳ", "hi": "ज्वार", "ta": "சோளம்", "alias": ["jowar", "jwar", "sorghum", "jola"],
+        "kn_alt": ["ಬಿಳಿಜೋಳ", "ಬಿಳಿ ಜೋಳ", "ಜ್ವಾಳ"],
+        "hi_alt": ["जवार"],
+        "ta_stem": ["சோள"]},
+    "bajra": {
+        "en": "bajra", "kn": "ಸಜ್ಜೆ", "hi": "बाजरा", "ta": "கம்பு", "alias": ["bajra", "pearl millet", "sajje"],
+        "kn_alt": ["ಸಜ್ಜಿ"],
+        "hi_alt": [],
+        "ta_stem": ["கம்பு"]},
+    "wheat": {
+        "en": "wheat", "kn": "ಗೋಧಿ", "hi": "गेहूँ", "ta": "கோதுமை", "alias": ["wheat", "gehu", "gehun", "godhi"],
+        "kn_alt": ["ಗೋದಿ"],
+        "hi_alt": ["गेहूं"],
+        "ta_stem": ["கோதுமை"]},
+    "tur": {
+        "en": "tur (red gram)", "kn": "ತೊಗರಿ", "hi": "अरहर", "ta": "துவரை", "alias": ["tur", "toor", "arhar", "red gram", "pigeon pea", "togari"],
+        "kn_alt": ["ತೊಗರೆ"],
+        "hi_alt": ["तूर", "तुअर"],
+        "ta_stem": ["துவர"]},
+    "bengalgram": {
+        "en": "Bengal gram (chana)", "kn": "ಕಡಲೆ", "hi": "चना", "ta": "கொண்டைக்கடலை", "alias": ["bengal gram", "chana", "channa", "chickpea", "kadale"],
+        "kn_alt": ["ಕಡ್ಲೆ", "ಕಡ್ಲಿ"],
+        "hi_alt": [],
+        "ta_stem": ["கொண்டைக்கடல", "கொண்டக்கடல"]},
+    "greengram": {
+        "en": "green gram (moong)", "kn": "ಹೆಸರುಕಾಳು", "hi": "मूंग", "ta": "பாசிப்பயறு", "alias": ["green gram", "moong", "mung"],
+        "kn_alt": ["ಹೆಸರುಕಾಳ", "ಹೆಸರು ಕಾಳ", "ಹೆಸರುಬೇಳೆ", "ಹೆಸರು ಬೇಳೆ"],
+        "hi_alt": ["मूँग"],
+        "ta_stem": ["பாசிப்பயற", "பச்சைப்பயற"]},
+    "blackgram": {
+        "en": "black gram (urad)", "kn": "ಉದ್ದು", "hi": "उड़द", "ta": "உளுந்து", "alias": ["black gram", "urad", "urd", "uddu"],
+        "kn_alt": ["ಉದ್ದಿನ", "ಉದ್ದಿಗೆ"],
+        "hi_alt": ["उरद"],
+        "ta_stem": ["உளுந்த"]},
+    "horsegram": {
+        "en": "horse gram", "kn": "ಹುರುಳಿ", "hi": "कुलथी", "ta": "கொள்ளு", "alias": ["horse gram", "horsegram", "kulthi", "huruli"],
+        "kn_alt": ["ಹುರಳಿ"],
+        "hi_alt": [],
+        "ta_stem": ["கொள்ளு"]},
+    "cowpea": {
+        "en": "cowpea", "kn": "ಅಲಸಂದೆ", "hi": "लोबिया", "ta": "தட்டைப்பயறு", "alias": ["cowpea", "lobia", "alasande"],
+        "kn_alt": ["ಅಲಸಂದಿ"],
+        "hi_alt": [],
+        "ta_stem": ["தட்டைப்பயற", "காராமணி"]},
+    "soybean": {
+        "en": "soybean", "kn": "ಸೋಯಾಬೀನ್", "hi": "सोयाबीन", "ta": "சோயா", "alias": ["soybean", "soyabean", "soya"],
+        "kn_alt": ["ಸೋಯಾ"],
+        "hi_alt": [],
+        "ta_stem": ["சோயா"]},
+    "sunflower": {
+        "en": "sunflower", "kn": "ಸೂರ್ಯಕಾಂತಿ", "hi": "सूरजमुखी", "ta": "சூரியகாந்தி", "alias": ["sunflower", "surajmukhi"],
+        "kn_alt": [],
+        "hi_alt": [],
+        "ta_stem": ["சூரியகாந்தி"]},
+    "safflower": {
+        "en": "safflower", "kn": "ಕುಸುಬೆ", "hi": "कुसुम", "ta": "குசும்பா", "alias": ["safflower", "kusum", "kardi"],
+        "kn_alt": ["ಕುಸುಬಿ"],
+        "hi_alt": [],
+        "ta_stem": ["குசும்பா"]},
+    "sesame": {
+        "en": "sesame", "kn": "ಎಳ್ಳು", "hi": "तिल", "ta": "எள்", "alias": ["sesame", "til", "gingelly"],
+        "kn_alt": ["ಎಳ್ಳಿನ", "ಎಳ್ಳಿಗೆ"],
+        "hi_alt": [],
+        "ta_stem": ["எள்"]},
+    "chilli": {
+        "en": "chilli", "kn": "ಮೆಣಸಿನಕಾಯಿ", "hi": "मिर्च", "ta": "மிளகாய்", "alias": ["chilli", "chillies", "chili", "mirchi", "mirch"],
+        "kn_alt": ["ಮೆಣಸಿನಕಾಯ", "ಮೆಣಸಿನ ಕಾಯ", "ಮಿರ್ಚಿ", "ಒಣಮೆಣಸಿನ", "ಒಣ ಮೆಣಸಿನ"],
+        "hi_alt": ["मिर्ची"],
+        "ta_stem": ["மிளகாய"]},
+    "pepper": {
+        "en": "black pepper", "kn": "ಕಾಳುಮೆಣಸು", "hi": "काली मिर्च", "ta": "மிளகு", "alias": ["pepper", "black pepper"],
+        "kn_alt": ["ಕಾಳುಮೆಣಸ", "ಕಾಳು ಮೆಣಸ", "ಕರಿಮೆಣಸ", "ಕರಿ ಮೆಣಸ"],
+        "hi_alt": [],
+        "ta_stem": ["மிளகு"]},
+    "coconut": {
+        "en": "coconut", "kn": "ತೆಂಗಿನಕಾಯಿ", "hi": "नारियल", "ta": "தேங்காய்", "alias": ["coconut", "nariyal"],
+        "kn_alt": ["ತೆಂಗು", "ತೆಂಗಿನ", "ತೆಂಗಿಗೆ"],
+        "hi_alt": [],
+        "ta_stem": ["தேங்காய", "தென்னை"]},
+    "copra": {
+        "en": "copra", "kn": "ಕೊಬ್ಬರಿ", "hi": "खोपरा", "ta": "கொப்பரை", "alias": ["copra", "kobbari"],
+        "kn_alt": ["ಕೊಬ್ರಿ"],
+        "hi_alt": [],
+        "ta_stem": ["கொப்பரை"]},
+    "banana": {
+        "en": "banana", "kn": "ಬಾಳೆ", "hi": "केला", "ta": "வாழை", "alias": ["banana", "bananas", "kela", "plantain"],
+        "kn_alt": [],
+        "hi_alt": [],
+        "ta_stem": ["வாழை"]},
+    "mango": {
+        "en": "mango", "kn": "ಮಾವು", "hi": "आम", "ta": "மாம்பழம்", "alias": ["mango", "mangoes", "aam"],
+        "kn_alt": ["ಮಾವಿನ", "ಮಾವಿಗೆ"],
+        "hi_alt": [],
+        "ta_stem": ["மாம்பழ", "மாங்காய"]},
+    "grapes": {
+        "en": "grapes", "kn": "ದ್ರಾಕ್ಷಿ", "hi": "अंगूर", "ta": "திராட்சை", "alias": ["grape", "grapes", "angur", "angoor"],
+        "kn_alt": [],
+        "hi_alt": [],
+        "ta_stem": ["திராட்ச"]},
+    "pomegranate": {
+        "en": "pomegranate", "kn": "ದಾಳಿಂಬೆ", "hi": "अनार", "ta": "மாதுளை", "alias": ["pomegranate", "anar"],
+        "kn_alt": [],
+        "hi_alt": [],
+        "ta_stem": ["மாதுள"]},
+    "papaya": {
+        "en": "papaya", "kn": "ಪಪ್ಪಾಯಿ", "hi": "पपीता", "ta": "பப்பாளி", "alias": ["papaya", "papita"],
+        "kn_alt": ["ಪಪ್ಪಾಯ", "ಪರಂಗಿ", "ಪಪಾಯ"],
+        "hi_alt": [],
+        "ta_stem": ["பப்பாளி"]},
+    "sapota": {
+        "en": "sapota", "kn": "ಸಪೋಟ", "hi": "चीकू", "ta": "சப்போட்டா", "alias": ["sapota", "chikoo", "chiku"],
+        "kn_alt": ["ಚಿಕ್ಕು"],
+        "hi_alt": [],
+        "ta_stem": ["சப்போட்டா"]},
+    "potato": {
+        "en": "potato", "kn": "ಆಲೂಗಡ್ಡೆ", "hi": "आलू", "ta": "உருளைக்கிழங்கு", "alias": ["potato", "potatoes", "aloo", "alu"],
+        "kn_alt": ["ಆಲೂಗೆಡ್ಡೆ", "ಆಲುಗಡ್ಡೆ", "ಬಟಾಟೆ"],
+        "hi_alt": [],
+        "ta_stem": ["உருளைக்கிழங்க"]},
+    "brinjal": {
+        "en": "brinjal", "kn": "ಬದನೆ", "hi": "बैंगन", "ta": "கத்தரிக்காய்", "alias": ["brinjal", "eggplant", "baingan", "badane"],
+        "kn_alt": [],
+        "hi_alt": [],
+        "ta_stem": ["கத்தரி"]},
+    "cabbage": {
+        "en": "cabbage", "kn": "ಎಲೆಕೋಸು", "hi": "पत्ता गोभी", "ta": "முட்டைக்கோஸ்", "alias": ["cabbage"],
+        "kn_alt": ["ಎಲೆಕೋಸಿ", "ಎಲೆ ಕೋಸ"],
+        "hi_alt": ["पत्तागोभी", "बंद गोभी"],
+        "ta_stem": ["முட்டைக்கோஸ", "முட்டைகோஸ"]},
+    "beans": {
+        "en": "beans", "kn": "ಹುರುಳಿಕಾಯಿ", "hi": "बीन्स", "ta": "பீன்ஸ்", "alias": ["beans", "french beans"],
+        "kn_alt": ["ಹುರುಳಿಕಾಯ", "ಹುರಳಿಕಾಯ", "ಬೀನ್ಸ್"],
+        "hi_alt": ["फ्रेंच बीन"],
+        "ta_stem": ["பீன்ஸ"]},
+    "okra": {
+        "en": "okra", "kn": "ಬೆಂಡೆಕಾಯಿ", "hi": "भिंडी", "ta": "வெண்டைக்காய்", "alias": ["okra", "ladies finger", "lady finger", "bhindi", "bendekai"],
+        "kn_alt": ["ಬೆಂಡೆಕಾಯ", "ಬೆಂಡೆ"],
+        "hi_alt": [],
+        "ta_stem": ["வெண்டை"]},
+    "turmeric": {
+        "en": "turmeric", "kn": "ಅರಿಶಿನ", "hi": "हल्दी", "ta": "மஞ்சள்", "alias": ["turmeric", "haldi", "arishina"],
+        "kn_alt": ["ಅರಿಶಿಣ", "ಅರಶಿನ", "ಅರಿಸಿನ"],
+        "hi_alt": [],
+        "ta_stem": []},
+    "ginger": {
+        "en": "ginger", "kn": "ಶುಂಠಿ", "hi": "अदरक", "ta": "இஞ்சி", "alias": ["ginger", "adrak"],
+        "kn_alt": ["ಸುಂಠಿ"],
+        "hi_alt": [],
+        "ta_stem": ["இஞ்சி"]},
+    "coffee": {
+        "en": "coffee", "kn": "ಕಾಫಿ", "hi": "कॉफ़ी", "ta": "காபி", "alias": ["coffee"],
+        "kn_alt": [],
+        "hi_alt": ["कॉफी"],
+        "ta_stem": ["காபி", "காப்பி"]},
+    "cardamom": {
+        "en": "cardamom", "kn": "ಏಲಕ್ಕಿ", "hi": "इलायची", "ta": "ஏலக்காய்", "alias": ["cardamom", "elaichi"],
+        "kn_alt": [],
+        "hi_alt": [],
+        "ta_stem": ["ஏலக்காய"]},
+    "tobacco": {
+        "en": "tobacco", "kn": "ತಂಬಾಕು", "hi": "तंबाकू", "ta": "புகையிலை", "alias": ["tobacco"],
+        "kn_alt": ["ತಂಬಾಕಿ", "ಹೊಗೆಸೊಪ್ಪ"],
+        "hi_alt": ["तम्बाकू"],
+        "ta_stem": ["புகையில"]},
+    "cocoon": {
+        "en": "silk cocoons", "kn": "ರೇಷ್ಮೆ ಗೂಡು", "hi": "रेशम कोकून", "ta": "பட்டுக்கூடு", "alias": ["cocoon", "cocoons", "silk cocoon"],
+        "kn_alt": ["ರೇಷ್ಮೆ ಗೂಡ", "ರೇಷ್ಮೆಗೂಡ"],
+        "hi_alt": ["कोकून"],
+        "ta_stem": ["பட்டுக்கூட"]},
+    "marigold": {
+        "en": "marigold", "kn": "ಚೆಂಡು ಹೂ", "hi": "गेंदा", "ta": "செண்டுமல்லி", "alias": ["marigold", "genda"],
+        "kn_alt": ["ಚೆಂಡುಹೂ"],
+        "hi_alt": [],
+        "ta_stem": ["செண்டுமல்லி"]},
+    "chrysanthemum": {
+        "en": "chrysanthemum", "kn": "ಸೇವಂತಿಗೆ", "hi": "गुलदाउदी", "ta": "சாமந்தி", "alias": ["chrysanthemum", "sevanthi"],
+        "kn_alt": ["ಸೇವಂತಿ"],
+        "hi_alt": ["सेवंती"],
+        "ta_stem": ["சாமந்தி"]},
+    "jasmine": {
+        "en": "jasmine", "kn": "ಮಲ್ಲಿಗೆ", "hi": "चमेली", "ta": "மல்லிகை", "alias": ["jasmine", "mallige"],
+        "kn_alt": [],
+        "hi_alt": ["मोगरा"],
+        "ta_stem": ["மல்லிக"]},
+    "rose": {
+        "en": "rose", "kn": "ಗುಲಾಬಿ", "hi": "गुलाब", "ta": "ரோஜா", "alias": ["roses", "rose flower", "gulab"],
+        "kn_alt": [],
+        "hi_alt": [],
+        "ta_stem": ["ரோஜா"]},
+    "garlic": {
+        "en": "garlic", "kn": "ಬೆಳ್ಳುಳ್ಳಿ", "hi": "लहसुन", "ta": "பூண்டு", "alias": ["garlic", "lahsun"],
+        "kn_alt": [],
+        "hi_alt": [],
+        "ta_stem": ["பூண்ட"]},
+    "carrot": {
+        "en": "carrot", "kn": "ಕ್ಯಾರೆಟ್", "hi": "गाजर", "ta": "கேரட்", "alias": ["carrot", "carrots", "gajar"],
+        "kn_alt": ["ಗಜ್ಜರಿ"],
+        "hi_alt": [],
+        "ta_stem": ["கேரட"]},
+    "coriander": {
+        "en": "coriander", "kn": "ಕೊತ್ತಂಬರಿ", "hi": "धनिया", "ta": "கொத்தமல்லி", "alias": ["coriander", "dhania"],
+        "kn_alt": [],
+        "hi_alt": [],
+        "ta_stem": ["கொத்தமல்லி"]},
+    "drumstick": {
+        "en": "drumstick", "kn": "ನುಗ್ಗೆಕಾಯಿ", "hi": "सहजन", "ta": "முருங்கை", "alias": ["drumstick", "moringa"],
+        "kn_alt": ["ನುಗ್ಗೆ"],
+        "hi_alt": [],
+        "ta_stem": ["முருங்க"]},
+    "watermelon": {
+        "en": "watermelon", "kn": "ಕಲ್ಲಂಗಡಿ", "hi": "तरबूज", "ta": "தர்பூசணி", "alias": ["watermelon"],
+        "kn_alt": [],
+        "hi_alt": [],
+        "ta_stem": ["தர்பூசணி"]},
+    "lemon": {
+        "en": "lemon", "kn": "ನಿಂಬೆ", "hi": "नींबू", "ta": "எலுமிச்சை", "alias": ["lemon", "lime", "nimbu"],
+        "kn_alt": ["ಲಿಂಬೆ"],
+        "hi_alt": [],
+        "ta_stem": ["எலுமிச்ச"]},
+    "guava": {
+        "en": "guava", "kn": "ಸೀಬೆ", "hi": "अमरूद", "ta": "கொய்யா", "alias": ["guava", "amrud"],
+        "kn_alt": ["ಪೇರಲ"],
+        "hi_alt": [],
+        "ta_stem": ["கொய்யா"]},
+    "cashew": {
+        "en": "cashew", "kn": "ಗೋಡಂಬಿ", "hi": "काजू", "ta": "முந்திரி", "alias": ["cashew", "kaju"],
+        "kn_alt": ["ಗೇರು"],
+        "hi_alt": [],
+        "ta_stem": ["முந்திரி"]},
 }
+
+# The crops offered as buttons and named aloud when the app asks "Which crop?". The full list is too long
+# to read out. Any crop of CROPS is understood when it is said.
+COMMON_CROPS = ["ragi", "paddy", "tomato", "maize", "cotton", "groundnut", "sugarcane", "arecanut", "onion"]
+
+# Topics farmers ask the Kisan Call Centre about that none of the six services covers. The app has no
+# checked source for them, so it says so plainly and gives the helpline. A topic word never takes a clear
+# weather, insurance or PM-KISAN question away. Two cases are stronger than a service word: farm animals
+# are never sent to the plant pest line, the mandi price or the crop insurance line, and inputs (fertilizer,
+# seed, machines) are never sent to the mandi price. Words are matched at the start of a word.
+NOT_COVERED = {
+    "fertilizer": {
+        "name": {"en": "fertilizer and nutrients", "kn": "ಗೊಬ್ಬರ ಮತ್ತು ಪೋಷಕಾಂಶ", "hi": "खाद और पोषक तत्व",
+                 "ta": "உரம் மற்றும் ஊட்டச்சத்து"},
+        "words": ["fertilizer", "fertilizers", "fertiliser", "fertilisers", "manure", "urea", "dap", "npk", "potash",
+                  "nutrient", "nutrients", "compost", "khad", "khaad", "gobbara",
+                  "ಗೊಬ್ಬರ", "ಯೂರಿಯಾ", "ಡಿಎಪಿ", "ಪೋಷಕಾಂಶ", "ಪೊಟ್ಯಾಷ್", "ಕಾಂಪೋಸ್ಟ್",
+                  "खाद", "उर्वरक", "यूरिया", "डीएपी", "உரம்", "உரத்த", "உரங்கள", "யூரியா"]},
+    "animals": {
+        "name": {"en": "farm animals", "kn": "ಜಾನುವಾರು", "hi": "पशुपालन", "ta": "கால்நடை"},
+        "words": ["cow", "cows", "buffalo", "buffaloes", "goat", "goats", "sheep", "poultry", "hen", "hens", "chicken",
+                  "cattle", "dairy", "milk", "calf", "bullock", "fish", "fishery", "veterinary", "gaay", "gai", "bhains",
+                  "bakri", "murgi", "doodh",
+                  "ಹಸು", "ಎಮ್ಮೆ", "ಮೇಕೆ", "ಕೋಳಿ", "ದನಗಳ", "ದನಕರು", "ಜಾನುವಾರು", "ಹಾಲು", "ಹಾಲಿನ", "ಕುರಿಗಳ", "ಕುರಿಗೆ",
+                  "ಕುರಿ ಸಾಕ", "ಮೀನು", "ಪಶು",
+                  "गाय", "भैंस", "बकरी", "मुर्गी", "पशु", "दूध", "मछली", "बैल",
+                  "மாடு", "மாட்ட", "எருமை", "கோழி", "கால்நடை"]},
+    "seeds": {
+        "name": {"en": "seeds, varieties and sowing", "kn": "ಬೀಜ, ತಳಿ ಮತ್ತು ಬಿತ್ತನೆ", "hi": "बीज, किस्म और बुवाई",
+                 "ta": "விதை, ரகம் மற்றும் விதைப்பு"},
+        "words": ["seed", "seeds", "variety", "varieties", "sowing", "sow", "planting", "transplanting", "nursery",
+                  "seedling", "seedlings", "beej", "buvai", "bitthane",
+                  "ಬೀಜ", "ಬಿತ್ತನೆ", "ತಳಿ", "ಸಸಿ", "ನಾಟಿ",
+                  "बीज", "बुवाई", "बुआई", "किस्म", "रोपाई", "விதை", "ரகம்", "ரகங்கள", "நாற்று", "நடவு"]},
+    "machinery": {
+        "name": {"en": "farm machinery", "kn": "ಕೃಷಿ ಯಂತ್ರೋಪಕರಣ", "hi": "कृषि यंत्र", "ta": "வேளாண் இயந்திரங்கள்"},
+        "words": ["tractor", "tractors", "tiller", "harvester", "machinery", "machine", "machines",
+                  "ಟ್ರ್ಯಾಕ್ಟರ್", "ಟ್ರಾಕ್ಟರ್", "ಯಂತ್ರ", "ಟಿಲ್ಲರ್", "ट्रैक्टर", "मशीन", "कृषि यंत्र", "டிராக்டர்", "இயந்திர"]},
+    "relief": {
+        "name": {"en": "relief for crop loss", "kn": "ಬೆಳೆ ಹಾನಿ ಪರಿಹಾರ", "hi": "फसल नुकसान का मुआवज़ा",
+                 "ta": "பயிர் சேத நிவாரணம்"},
+        # ಪರಿಹಾರ alone also means "remedy" ("what is the remedy for this disease"), so it is listed only in
+        # the phrases that mean a payment.
+        "words": ["compensation", "relief", "parihara",
+                  "ಹಾನಿ ಪರಿಹಾರ", "ಹಾನಿಯ ಪರಿಹಾರ", "ನಷ್ಟ ಪರಿಹಾರ", "ನಷ್ಟದ ಪರಿಹಾರ", "ಬೆಳೆ ಪರಿಹಾರ", "ಪರಿಹಾರ ಹಣ",
+                  "ಪರಿಹಾರದ ಹಣ", "ಪರಿಹಾರ ಧನ", "ಬರ ಪರಿಹಾರ", "ನೆರೆ ಪರಿಹಾರ", "ಪ್ರವಾಹ ಪರಿಹಾರ", "ಅತಿವೃಷ್ಟಿ ಪರಿಹಾರ",
+                  "ಪರಿಹಾರ ಬಂದಿಲ್ಲ", "ಪರಿಹಾರ ಸಿಕ್ಕಿಲ್ಲ", "ಪರಿಹಾರ ಯಾವಾಗ",
+                  "मुआवज़ा", "मुआवजा", "राहत", "நிவாரண", "இழப்பீட"]},
+    "money": {
+        "name": {"en": "loans and subsidies", "kn": "ಸಾಲ ಮತ್ತು ಸಹಾಯಧನ", "hi": "ऋण और सब्सिडी",
+                 "ta": "கடன் மற்றும் மானியம்"},
+        "words": ["loan", "loans", "subsidy", "subsidies", "credit card",
+                  "ಸಾಲ ಮನ್ನಾ", "ಬೆಳೆ ಸಾಲ", "ಸಾಲ ಸೌಲಭ್ಯ", "ಸಾಲ ಬೇಕು", "ಸಾಲ ಸಿಗ", "ಸಾಲ ಪಡೆ", "ಸಾಲ ಕೊಡ", "ಸಾಲದ ಬಗ್ಗೆ", "ಸಾಲ ಬೇಕಾಗಿದೆ",
+                  "ಸಬ್ಸಿಡಿ", "ಸಹಾಯಧನ", "ಕ್ರೆಡಿಟ್ ಕಾರ್ಡ್",
+                  "ऋण", "कर्ज़", "कर्ज", "सब्सिडी", "अनुदान", "கடன்", "மானிய"]},
+    "irrigation": {
+        "name": {"en": "irrigation and borewells", "kn": "ನೀರಾವರಿ ಮತ್ತು ಕೊಳವೆಬಾವಿ", "hi": "सिंचाई और बोरवेल",
+                 "ta": "நீர்ப்பாசனம் மற்றும் ஆழ்துளைக் கிணறு"},
+        "words": ["irrigation", "borewell", "drip", "sprinkler", "sinchai", "pumpset",
+                  "ನೀರಾವರಿ", "ಕೊಳವೆಬಾವಿ", "ಕೊಳವೆ ಬಾವಿ", "ಬೋರ್ವೆಲ್", "ತುಂತುರು", "ಪಂಪ್ ಸೆಟ್",
+                  "सिंचाई", "बोरवेल", "ड्रिप", "நீர்ப்பாசன", "சொட்டுநீர்", "ஆழ்துளை"]},
+    "soil": {
+        "name": {"en": "soil testing", "kn": "ಮಣ್ಣು ಪರೀಕ್ಷೆ", "hi": "मिट्टी की जाँच", "ta": "மண் பரிசோதனை"},
+        "words": ["soil", "ಮಣ್ಣು", "ಮಣ್ಣಿನ", "मिट्टी", "மண் பரிசோத", "மண்வள"]},
+    "schemes": {
+        "name": {"en": "other government schemes", "kn": "ಇತರ ಸರ್ಕಾರಿ ಯೋಜನೆಗಳು", "hi": "अन्य सरकारी योजनाएँ",
+                 "ta": "பிற அரசுத் திட்டங்கள்"},
+        "words": ["scheme", "schemes", "yojana", "yojane",
+                  "ಯೋಜನೆ", "ಕೃಷಿ ಹೊಂಡ", "ಕೃಷಿ ಭಾಗ್ಯ", "ರೈತ ಸಿರಿ", "ಫ್ರೂಟ್ಸ್", "ಬೆಳೆ ಸಮೀಕ್ಷೆ", "योजना", "திட்ட"]},
+}
+# A sentence that names two topics gets the first of this list: a loan for a tractor is a question about a loan.
+TOPIC_ORDER = ["money", "relief", "fertilizer", "animals", "seeds", "machinery", "irrigation", "soil", "schemes"]
+# Stronger than a service word (see above).
+TOPIC_BEATS = {"animals": ("pest", "price", "insurance"), "fertilizer": ("price",), "seeds": ("price",),
+               "machinery": ("price",)}
 
 YES_WORDS = ["yes", "yeah", "yep", "right", "correct", "ok", "okay", "haudu", "howdu", "houdu", "sari", "haan",
              "sahi", "theek", "aama", "aamam", "seri",
-             "ಹೌದು", "ಹೌದ್ರಿ", "ಹೌದಪ್ಪ", "ಹೂಂ", "ಸರಿ", "ಆಯ್ತು",
+             "ಹೌದು", "ಹೌ", "ಹೌದ್ರಿ", "ಹೌದಪ್ಪ", "ಹೂಂ", "ಸರಿ", "ಆಯ್ತು",
              "हाँ", "सही", "ठीक", "बिल्कुल", "बिलकुल", "ओके",
              "ஆம்", "ஆமா", "சரி", "ஓகே"]
 NO_WORDS = ["no", "nope", "wrong", "illa", "alla", "tappu", "nahi", "nahin", "galat", "illai", "vendam",
@@ -418,16 +742,16 @@ NO_WORDS = ["no", "nope", "wrong", "illa", "alla", "tappu", "nahi", "nahin", "ga
             "नहीं", "नही", "गलत",
             "இல்ல", "வேண்டாம்", "தவற", "தப்பு"]
 # A yes-word that is negated means no: "not right", ಸರಿಯಿಲ್ಲ, सही नहीं, சரியில்லை. Without this list
-# the app would take "not right" at the repeat-back as a yes.
+# the app would take "not right" at the check of what it understood as a yes.
 NOT_YES = ["not", "isn t", "wasn t", "sahi nahi", "theek nahi", "sari illa", "sari illai",
            "ಸರಿಯಿಲ್ಲ", "ಸರಿಯಲ್ಲ", "ಸರಿಯಾಗಿಲ್ಲ", "ಸರಿ ಇಲ್ಲ", "ಸರಿ ಅಲ್ಲ",
            "सही नहीं", "सही नही", "ठीक नहीं", "ठीक नही",
            "சரியில்ல", "சரியல்ல", "சரி இல்ல", "சரி அல்ல", "சரியாக இல்ல"]
 
 # Words that mark a follow-up which leans on the previous question.
-FOLLOW_UP_WORDS = ["tomorrow", "next week", "and in", "what about", "also", "kal", "ನಾಳೆ", "ಮತ್ತೆ", "ಹಾಗಾದರೆ",
+FOLLOW_UP_WORDS = ["tomorrow", "next week", "and in", "what about", "also", "kal", "ನಾಳೆ", "ನಾಳಿ", "ಮತ್ತೆ", "ಹಾಗಾದರೆ",
                    "कल", "अगले हफ़्ते", "अगले सप्ताह", "நாளை", "அடுத்த வாரம்", "அப்படியானால்"]
-TOMORROW_WORDS = ["tomorrow", "naale", "naalai", "kal", "ನಾಳೆ", "कल", "நாளை"]
+TOMORROW_WORDS = ["tomorrow", "naale", "naalai", "kal", "ನಾಳೆ", "ನಾಳಿ", "कल", "நாளை"]
 
 # Words for a later day. A forecast can use them; a price cannot, so a follow-up that names a
 # day is never carried over to a price question.
@@ -454,6 +778,9 @@ JOINING_WORDS = ["and", "in", "at", "for", "of", "the", "a", "an", "then", "now"
                  "மற்றும்", "அங்கே", "இப்போது", "கூட", "என்ன", "பற்றி", "தயவுசெய்து", "எப்படி", "இருக்கும்",
                  "இருக்கு", "உள்ளது", "இன்று", "இன்னைக்கு", "எவ்வளவு", "அதே", "என்"]
 JOINING_STEMS = ["ಜಿಲ್ಲೆ", "மாவட்ட", "जिल"]          # "district", with whatever ending it has
+# Kannada case endings that speech recognition sometimes writes as words of their own: "ರಾಗಿ ಗೆ" for ರಾಗಿಗೆ
+# (for ragi), "ಯಾದಗಿರಿ ಯಲ್ಲಿ" for ಯಾದಗಿರಿಯಲ್ಲಿ (in Yadgir). On their own they say nothing.
+JOINING_WORDS += ["ಗೆ", "ಕ್ಕೆ", "ಕೆ", "ಯಲ್ಲಿ", "ದಲ್ಲಿ", "ನಲ್ಲಿ", "ಅಲ್ಲಿ"]
 
 # "How much is tomato?" has no price word. When a sentence names a crop, has one of these words
 # and says nothing else (only joining words), it counts as a weak hint of a price question: the
@@ -462,3 +789,13 @@ JOINING_STEMS = ["ಜಿಲ್ಲೆ", "மாவட்ட", "जिल"]       
 HOW_MUCH_WORDS = ["how much", "kitna", "kitne", "kitni", "eshtu", "yeshtu", "evvalavu", "evlo",
                   "ಎಷ್ಟು", "कितना", "कितने", "कितनी", "எவ்வளவு"]
 HOW_MUCH_WEIGHT = 1
+
+# "How much rain does ragi need?" names a crop, asks how much and says "need": it asks about the
+# crop, not about the forecast. When the sentence holds nothing else (no place, no day, no other
+# word), the weather words are set aside, and the app says it has no checked source for that crop
+# question. NEED_JOINING are small words that may stand in such a sentence.
+NEED_WORDS = ["need", "needs", "needed", "require", "requires", "required", "chahiye", "chaahiye", "zarurat",
+              "jarurat", "beku", "thevai", "vendum",
+              "ಬೇಕು", "ಬೇಕಾಗುತ್ತ", "ಅಗತ್ಯ", "ಅವಶ್ಯಕ", "चाहिए", "ज़रूरत", "जरूरत", "आवश्यक", "தேவை", "வேண்டும்"]
+NEED_JOINING = ["do", "does", "for", "to", "grow", "crop", "a", "the", "of", "ko", "ke", "liye", "ki", "ku", "ge",
+                "ಬೆಳೆ", "ಬೆಳೆಗೆ", "ಬೆಳೆಯಲು", "को", "के", "लिए", "की", "फसल", "பயிர", "வளர"]

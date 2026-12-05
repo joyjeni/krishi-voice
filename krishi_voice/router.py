@@ -65,6 +65,9 @@ class Reading:
     later: bool = False                                           # names a later day: tomorrow, next week
     follow_up: bool = False
     spare: Optional[List[str]] = None                             # see spare_words(); worked out when needed
+    held: Dict[str, List[str]] = field(default_factory=dict)      # service -> weak words held to a score of 1
+    topic: Optional[str] = None                                   # a topic no service covers (catalogue.NOT_COVERED)
+    set_aside: Dict[str, List[str]] = field(default_factory=dict)  # service -> words that matched, set aside
 
     def ranked(self) -> List[Tuple[str, int]]:
         """Services by score, highest first. Equal scores keep the catalogue order."""
@@ -111,6 +114,11 @@ def _hindi_hit(word: str, padded: str) -> bool:
 
 
 # ------------------------------------------------------------------------------------------ Kannada
+_KANNADA_REST = re.compile("[\u0c80-\u0cff]*")
+# ಯಾಗ is the northern "in" after a name that ends in i: ಬೆಳಗಾವ್ಯಾಗ "in Belagavi".
+_ENDINGS_AFTER_A_SILENT_LETTER = ("", "ನಲ್ಲಿ", "ನ", "ಗೆ", "ನಿಂದ", "ನಲ್ಲೂ", "ನಲ್ಲೇ", "ಯಾಗ", "ಯಾಗೆ")
+
+
 def _kannada_hit(word: str, text: str, word_start: bool = False) -> bool:
     """True if a Kannada keyword occurs in the text as a word or the start of a longer word form.
 
@@ -134,9 +142,10 @@ def _kannada_hit(word: str, text: str, word_start: bool = False) -> bool:
         before = text[i - 1: i] if i > 0 else ""
         at_word_start = not before or not ("ಀ" <= before <= "೿")
         if after == _VIRAMA:
-            # A name written with a silent ending is still the name: ಕೋಲಾರ್ for ಕೋಲಾರ (Kolar).
-            following = text[end + 1: end + 2]
-            fits_after = word_start and (not following or not ("ಀ" <= following <= "೿"))
+            # A name written with a silent ending is still the name: ಕೋಲಾರ್ for ಕೋಲಾರ (Kolar), and so is that
+            # form with a case ending joined on: ಬೀದರ್ನಲ್ಲಿ "in Bidar", ಕೋಲಾರ್ಗೆ "to Kolar".
+            rest = _KANNADA_REST.match(text, end + 1).group(0)
+            fits_after = word_start and rest in _ENDINGS_AFTER_A_SILENT_LETTER
         else:
             fits_after = True
         if fits_after and (at_word_start or (len(word) > 2 and not word_start)):
@@ -326,14 +335,91 @@ def find_districts(text: Text) -> Tuple[Optional[str], List[str]]:
     return ranked[0][0], []
 
 
+GUESS_CUTOFF = 0.72      # how alike a misheard reply and a district's Kannada name must be
+GUESS_LEAD = 0.10        # and how far ahead of the next district it must be
+
+
+def guess_district(text: str) -> Tuple[Optional[str], List[str]]:
+    """The district a reply most likely names when no name was found in it as written.
+
+    Only for a spoken reply to "Which district are you in?", and only because the app then says the
+    district back and waits for a yes. In the voice test of 5 December 2026, Chrome wrote ಕೋಲಾ for ಕೋಲಾರ,
+    ಚಿಕ್ಕಮಗಳೂ for ಚಿಕ್ಕಮಗಳೂರು and ಚಿತ್ರ ದೊರೆ for ಚಿತ್ರದುರ್ಗ. The reply is compared with each district's Kannada
+    name, letter by letter. Returns (district, []) when one is clearly the nearest, (None, [a, b]) when two
+    are close, else (None, []).
+    """
+    words = [w for w in _ANY_WORD.findall(_norm(text))
+             if "kannada" in _scripts(w) and not w.startswith(tuple(cat.JOINING_STEMS)) and w not in _JOINING]
+    said = "".join(words)
+    if len(said) < 3:
+        return None, []
+    best: Dict[str, float] = {}
+    for key, d in cat.DISTRICTS.items():
+        for name in [d["kn"]] + d.get("kn_say", []):
+            ratio = difflib.SequenceMatcher(None, said, unicodedata.normalize("NFC", name).replace(" ", "")).ratio()
+            if ratio > best.get(key, 0.0):
+                best[key] = ratio
+    ranked = sorted(best.items(), key=lambda kv: -kv[1])
+    if ranked[0][1] < GUESS_CUTOFF:
+        return None, []
+    if ranked[1][1] >= GUESS_CUTOFF and ranked[0][1] - ranked[1][1] < GUESS_LEAD:
+        return None, [ranked[0][0], ranked[1][0]]
+    return ranked[0][0], []
+
+
+def _crop_hits(crop: Dict[str, object], s: _Sentence) -> List[str]:
+    """The names of one crop that are in the sentence, each as it was looked for."""
+    hits: List[str] = []
+    for stem in [crop["kn"]] + crop.get("kn_alt", []):
+        if _kannada_hit(stem, s.text, word_start=True):
+            hits.append(unicodedata.normalize("NFC", stem))
+    for name in [crop["hi"]] + crop.get("hi_alt", []):
+        if _hindi_hit(name, s.hindi):
+            hits.append(" ".join(_DEVANAGARI_WORD.findall(_hindi_norm(_norm(name)))))
+    for stem in crop["ta_stem"]:
+        if _tamil_hit(stem, s.tamil, word_start=True):
+            hits.append(" ".join(_TAMIL_WORD.findall(unicodedata.normalize("NFC", stem))))
+    for alias in crop["alias"]:
+        if (" " + alias + " ") in s.latin:
+            hits.append(alias)
+    return hits
+
+
 def find_crops(text: Text) -> List[str]:
-    """Every crop the sentence names, in the catalogue order."""
+    """Every crop the sentence names, in the catalogue order.
+
+    A name that sits inside a longer name which was also found is not a second crop: ಕಡಲೆಕಾಯಿ is groundnut,
+    not Bengal gram (ಕಡಲೆ) and groundnut; ಮೆಕ್ಕೆ ಜೋಳ is maize, not maize and jowar (ಜೋಳ).
+    """
     s = _sentence(text)
-    return [key for key, crop in cat.CROPS.items()
-            if (any(_kannada_hit(k, s.text, word_start=True) for k in [crop["kn"]] + crop.get("kn_alt", []))
-                or any(_hindi_hit(name, s.hindi) for name in [crop["hi"]] + crop.get("hi_alt", []))
-                or any(_tamil_hit(stem, s.tamil, word_start=True) for stem in crop["ta_stem"])
-                or any((" " + a + " ") in s.latin for a in crop["alias"]))]
+    found: Dict[str, List[str]] = {}
+    for key, crop in cat.CROPS.items():
+        hits = _crop_hits(crop, s)
+        if hits:
+            found[key] = hits
+    return [key for key, hits in found.items()
+            if not any(other != key and _inside(hits, found[other]) for other in found)]
+
+
+def find_topic(text: Text) -> Optional[str]:
+    """The topic of catalogue.NOT_COVERED that the sentence names, or None. If it names two, the first of
+    catalogue.TOPIC_ORDER. Words are matched at the start of a word, so ಯಂತ್ರ (machine) is not found inside
+    ನಿಯಂತ್ರಣ (control)."""
+    s = _sentence(text)
+    for key in cat.TOPIC_ORDER:
+        for word in cat.NOT_COVERED[key]["words"]:
+            scripts = _scripts(word)
+            if "kannada" in scripts:
+                hit = _kannada_hit(word, s.text, word_start=True)
+            elif "hindi" in scripts:
+                hit = _hindi_hit(word, s.hindi)
+            elif "tamil" in scripts:
+                hit = _tamil_hit(word, s.tamil, word_start=True)
+            else:
+                hit = (" " + _norm(word) + " ") in s.latin
+            if hit:
+                return key
+    return None
 
 
 def find_crop(text: Text) -> Optional[str]:
@@ -352,19 +438,19 @@ def yes_or_no(text: Text) -> Optional[str]:
     return "yes" if yes else "no"
 
 
-def _follow_up_facts(s: _Sentence) -> Tuple:
+def _follow_up_facts(s: _Sentence, also: Tuple[str, ...] = ()) -> Tuple:
     """What a follow-up can hold, word by word: the places, the crops, and every day word, follow-up phrase
-    and "how much" word that is found."""
+    and "how much" word that is found. `also` adds more words to look for (see _asks_what_a_crop_needs)."""
     district, choices = find_districts(s)
     return (district, tuple(choices), tuple(find_crops(s)),
-            tuple(w for w in cat.LATER_WORDS + cat.FOLLOW_UP_WORDS + cat.HOW_MUCH_WORDS if _hit(w, s)))
+            tuple(w for w in cat.LATER_WORDS + cat.FOLLOW_UP_WORDS + cat.HOW_MUCH_WORDS + list(also) if _hit(w, s)))
 
 
 _JOINING = {_hindi_norm(_norm(word)) for word in cat.JOINING_WORDS}
 _JOINING_STEMS = tuple(_hindi_norm(_norm(stem)) for stem in cat.JOINING_STEMS)
 
 
-def spare_words(text: str) -> List[str]:
+def spare_words(text: str, also: Tuple[str, ...] = ()) -> List[str]:
     """The words of a sentence that say more than a follow-up does.
 
     A follow-up holds nothing but a district, a crop, a day, a follow-up phrase and small joining words:
@@ -374,15 +460,34 @@ def spare_words(text: str) -> List[str]:
     a spare word is a full question, and nothing is carried over to it.
     """
     tokens = _ANY_WORD.findall(_norm(text))
-    whole = _follow_up_facts(_Sentence(" ".join(tokens)))
+    whole = _follow_up_facts(_Sentence(" ".join(tokens)), also)
     spare = []
     for i, token in enumerate(tokens):
         key = _hindi_norm(token)
         if key in _JOINING or key.startswith(_JOINING_STEMS):
             continue
-        if _follow_up_facts(_Sentence(" ".join(tokens[:i] + tokens[i + 1:]))) == whole:
+        if _follow_up_facts(_Sentence(" ".join(tokens[:i] + tokens[i + 1:])), also) == whole:
             spare.append(token)
     return spare
+
+
+_WEATHER_WORDS = tuple(word for word, _ in cat.SERVICES["weather"]["keywords"])
+
+
+def _asks_what_a_crop_needs(raw: str, s: _Sentence, reading: Reading) -> bool:
+    """True for "How much rain does ragi need?": a crop, "how much", a weather word, a word for "need",
+    and nothing else but joining words. It asks about the crop. A sentence with a place, a day or any other
+    word ("How much rain will we get? My ragi needs water") is left to the forecast.
+
+    When no crop is found, one unknown word is allowed in the crop's place. Speech recognition wrote ರಾಗಿಗೆ
+    (for ragi) as ರಾಜಿಗೆ in the voice test of 4 December 2026: the sentence still asks what something needs,
+    and is still not a forecast question."""
+    if reading.district or reading.district_choices or reading.later:
+        return False
+    if not (_any_hit(cat.NEED_WORDS, s) and _any_hit(cat.HOW_MUCH_WORDS, s)):
+        return False
+    spare = spare_words(raw, _WEATHER_WORDS + tuple(cat.NEED_WORDS) + tuple(cat.NEED_JOINING))
+    return len(spare) <= (0 if reading.crop else 1)
 
 
 def understand(text: str) -> Reading:
@@ -392,12 +497,16 @@ def understand(text: str) -> Reading:
     reading = Reading(text=raw.strip(), words=len(_ANY_WORD.findall(raw)))
     reading.other_script = _other_script(raw)
     for key, service in cat.SERVICES.items():
-        seen, score = [], 0
+        seen, score, strongest = [], 0, 0
         for word, weight in service["keywords"]:
             if _hit(word, s):
                 seen.append(word)
                 score += weight
+                strongest = max(strongest, weight)
         if score:
+            if service.get("needs_strong_word") and strongest < 2 and score > 1:
+                reading.held[key] = list(seen)           # weak words only: ask, do not answer
+                score = 1
             reading.scores[key] = score
             reading.matched[key] = seen
     reading.district, reading.district_choices = find_districts(s)
@@ -408,6 +517,10 @@ def understand(text: str) -> Reading:
     reading.tomorrow = _any_hit(cat.TOMORROW_WORDS, s)
     reading.later = _any_hit(cat.LATER_WORDS, s)
     reading.follow_up = _any_hit(cat.FOLLOW_UP_WORDS, s)
+    reading.topic = find_topic(s)
+    if "weather" in reading.scores and _asks_what_a_crop_needs(raw, s, reading):
+        reading.set_aside["weather"] = reading.matched.pop("weather")      # "How much rain does ragi need?"
+        del reading.scores["weather"]
     if not reading.scores and reading.crop and not reading.unsafe:
         how_much = [w for w in cat.HOW_MUCH_WORDS if _hit(w, s)]
         if how_much and not spare_words(raw):              # "How much is tomato?": a weak hint of a price

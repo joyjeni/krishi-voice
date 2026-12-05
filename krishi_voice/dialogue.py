@@ -5,11 +5,16 @@ which buttons to offer. The rules, in order:
 
   nothing heard                 -> "I could not hear you"; after two misses show the four buttons
   a script the app cannot read  -> "I work in Kannada, Hindi, Tamil and English for now" and the helpline
-  speech recogniser not sure    -> ask once to say it again slowly, then repeat it back: yes or no
-  two services fit equally      -> ask which of the two
+  speech recogniser not sure    -> ask once to say it again slowly
+  a topic no service covers     -> "I cannot answer questions about X" and the helpline
+  two services fit              -> ask which of the two (equal scores, or each a clear match on its own)
   only a weak hint of a service -> ask "Is this about X?"
+  the sentence is one word      -> ask "Is this about X?": one word is never answered straight away
   a follow-up with no topic     -> reuse the last service if it can take one, else ask for the full question
   nothing fits                  -> "I am not sure, I will not guess" and the helpline
+  a service fits, by voice      -> say back what the app understood ("I understood this: you want the rain
+                                   forecast for Kolar district for the coming days. Is that right?") and
+                                   answer only after a yes. A no drops what was taken from that question.
   a service fits                -> answer from its source, name the source, ask for another question
 
 Every answer is a fixed line from strings.py, or is computed from a live forecast or from
@@ -43,13 +48,18 @@ from typing import Any, Callable, Dict, List, Optional
 
 from . import catalogue as cat
 from .prices import PriceBook
-from .router import Reading, spare_words, understand
+from .router import Reading, guess_district, spare_words, understand
 from .languages import CODES, Line
 from .strings import date_words, join, phrase
 from .weather import IST, Forecasts, WeatherUnavailable, millimetres
 
 LOW_CONFIDENCE = 0.5      # below this: ask to say it again slowly (once)
-SURE_CONFIDENCE = 0.8     # below this: repeat the sentence back and ask yes or no
+# A question that came by voice is never answered until the farmer has said yes to what the app understood.
+# The browser's confidence does not decide this. In the Kannada voice test of 4 December 2026
+# (docs/kannada_voice_test.md) sentences with a hearing error scored up to 0.79, and a wrong word at a high
+# score was answered without a check. The check is now made every time.
+# These four answers use nothing but the service, so a yes to "Is this about X?" is already that check.
+FIXED_LINE_SERVICES = ("pest", "insurance", "pmkisan", "helpline")
 MISSES_BEFORE_BUTTONS = 2
 MAX_LOG_TURNS = 200
 MAX_SESSIONS = 200
@@ -68,8 +78,12 @@ ROUTES = {
     "tap": "Chosen by a tap on a service button.",
     "yes": "Chosen by the farmer's yes to the app's question \"Is this about ...?\"",
     "picked": "Chosen by the farmer between the two services the app offered.",
-    "tie": "Not routed: two services fit equally, so the app asks which one.",
+    "tie": "Not routed: two services fit, equally or each with a clear match, so the app asks which one.",
     "weak": "Not routed: only a weak hint of a service, so the app asks before answering.",
+    "one_word": "Not routed: the sentence is a single word. One word is never answered straight away, so the "
+                "app asks before answering.",
+    "not_covered": "Not routed: the question is about a topic none of the six services covers. The app has no "
+                   "checked source for it, so it says so and gives the helpline. It does not guess.",
     "no_topic": "Not routed: it reads like a follow-up, and there is no earlier question that it can be carried "
                 "over to, so the app asks for the full question.",
     "no_source": "Not routed: a full question about a crop that none of the six services covers. The app has no "
@@ -80,7 +94,7 @@ ROUTES = {
 
 # What the app is waiting for after it has asked something, in the words of the judge panel.
 WAITING = {
-    "confirm": "a yes or a no (was the sentence heard right)",
+    "understood": "a yes or a no (did the app understand the question)",
     "service_yes_no": "a yes or a no (is it about this service)",
     "service": "a choice between two services",
     "district": "the district",
@@ -106,7 +120,10 @@ class Session:
     last_question: Optional[str] = None
     pending: Optional[Dict[str, Any]] = None      # a question the app has asked and is waiting on
     misses: int = 0                               # turns in a row that were not heard or not understood
-    noes: int = 0                                 # "no" answers in a row at the repeat-back
+    noes: int = 0                                 # "no" answers in a row to "I understood this: ..."
+    spoken: bool = False                          # the question in hand came by microphone
+    checked: bool = False                         # the farmer has said yes to what the app understood of it
+    before: Optional[Dict[str, Any]] = None       # the district and the crop as they were before that question
     slow_asked: bool = False                      # "say it again, slowly" is asked only once per question
     buttons: bool = False                         # the four large buttons are showing
     log: List[Dict[str, Any]] = field(default_factory=list)
@@ -122,7 +139,8 @@ class Session:
         self.district = self.crop = self.last_service = self.last_question = self.pending = None
         self.origins = {}
         self.misses = self.noes = 0
-        self.slow_asked = self.buttons = False
+        self.slow_asked = self.buttons = self.spoken = self.checked = False
+        self.before = None
 
 
 class Sessions:
@@ -160,8 +178,8 @@ def _service_name(key: str) -> Line:
     return dict(cat.SERVICES[key]["name"])
 
 
-def _names(table: Dict[str, Dict[str, Any]]) -> Line:
-    return {lang: ", ".join(v[lang] for v in table.values()) for lang in CODES}
+def _names(table: Dict[str, Dict[str, Any]], keys: Optional[List[str]] = None) -> Line:
+    return {lang: ", ".join(table[k][lang] for k in (keys or list(table))) for lang in CODES}
 
 
 def _options(prefix: str, table: Dict[str, Dict[str, Any]], keys: Optional[List[str]] = None) -> List[Dict[str, Any]]:
@@ -178,11 +196,6 @@ def _district_options() -> List[Dict[str, Any]]:
 
 
 YES_NO = [{"id": "yes", "label": phrase("yes")}, {"id": "no", "label": phrase("no")}]
-
-
-def _repeat_back(text: str) -> Line:
-    """ "You said: ... Is that right?" The sentence's own closing mark is dropped, so it does not meet the full stop."""
-    return phrase("confirm", text=text.rstrip(" ?.!\u0964"))
 
 
 def time_words(when: dt.datetime) -> Line:
@@ -212,6 +225,13 @@ def reading_view(reading: Reading) -> Dict[str, Any]:
         flags.append("has a follow-up word")
     if reading.other_script:
         flags.append("is written in %s script" % reading.other_script)
+    for key, words in reading.held.items():
+        flags.append("%s: weak words only (%s), held to 1" % (cat.SERVICES[key]["name"]["en"], ", ".join(words)))
+    for key, words in reading.set_aside.items():
+        flags.append("%s words set aside (%s): asks what a crop needs" % (cat.SERVICES[key]["name"]["en"],
+                                                                          ", ".join(words)))
+    if reading.topic:
+        flags.append("names a topic no service covers: %s" % cat.NOT_COVERED[reading.topic]["name"]["en"])
     return {"text": reading.text, "words": reading.words, "services": services,
             "district": cat.DISTRICTS[reading.district]["en"] if reading.district else None,
             "district_choices": [cat.DISTRICTS[d]["en"] for d in reading.district_choices],
@@ -298,10 +318,13 @@ class Dialogue:
         table, label = (cat.DISTRICTS, "District") if what == "district" else (cat.CROPS, "Crop")
         origin = s.origins.get(what, {})
         turn, how = origin.get("turn"), origin.get("how", SAID)
+        asked = s.current.get("sentence_turn")
         if turn == s.turns:
             self._fact(s, label, table[key]["en"], "this turn: %s" % how)
-        elif turn == s.current.get("sentence_turn"):
+        elif turn == asked:
             self._fact(s, label, table[key]["en"], "the sentence of turn %s, which this turn completes" % turn)
+        elif asked is not None and turn is not None and turn > asked:
+            self._fact(s, label, table[key]["en"], "turn %s, part of the question of turn %s: %s" % (turn, asked, how))
         else:
             self._fact(s, label, table[key]["en"], "the conversation record: %s in turn %s" % (how, turn),
                        handed_on=True)
@@ -447,8 +470,33 @@ class Dialogue:
         return self._question(s, text, reading, confidence, source)
 
     # ------------------------------------------------------------------ a new question
+    @staticmethod
+    def _begin(s: Session, spoken: bool) -> None:
+        """A new question starts. Note whether it came by voice, and keep the district and the crop as they
+        are now, so that a no to "I understood this: ..." can put them back."""
+        s.spoken, s.checked = spoken, False
+        s.before = {"district": s.district, "crop": s.crop,
+                    "origins": {k: dict(v) for k, v in s.origins.items() if k in ("district", "crop")}}
+
+    @staticmethod
+    def _put_back(s: Session) -> None:
+        """Drop the district and the crop taken from a question the farmer said no to."""
+        before = s.before or {"district": None, "crop": None, "origins": {}}
+        s.district, s.crop = before["district"], before["crop"]
+        for what in ("district", "crop"):
+            if what in before["origins"]:
+                s.origins[what] = dict(before["origins"][what])
+            else:
+                s.origins.pop(what, None)
+
+    def _new_question(self, s: Session, text: str, reading: Reading) -> Dict[str, Any]:
+        """A full question heard in place of the reply the app was waiting for."""
+        self._begin(s, s.current.get("input", "").startswith("mic"))
+        return self._route(s, text, reading)
+
     def _question(self, s: Session, text: str, reading: Reading, confidence: Optional[float], source: str
                   ) -> Dict[str, Any]:
+        self._begin(s, source == "mic")
         if source == "mic":
             known = confidence is not None and confidence > 0
             if known and confidence < LOW_CONFIDENCE and not s.slow_asked:
@@ -456,24 +504,43 @@ class Dialogue:
                 self._note(s, "The browser's confidence is %.2f, below %.2f: ask once to say it again slowly."
                            % (confidence, LOW_CONFIDENCE))
                 return self._out(s, "LISTEN", [phrase("say_again_slowly")], heard=text, outcome="low confidence")
-            if not known or confidence < SURE_CONFIDENCE:
-                self._wait(s, "confirm", text=text)
-                if known:
-                    self._note(s, "The browser's confidence is %.2f, below %.2f: repeat the sentence back and wait "
-                                  "for a yes or a no before doing anything with it." % (confidence, SURE_CONFIDENCE))
-                else:
-                    self._note(s, "The browser gave no confidence: repeat the sentence back and wait for a yes or "
-                                  "a no before doing anything with it.")
-                return self._out(s, "CONFIRM", [_repeat_back(text)], heard=text, options=YES_NO,
-                                 outcome="repeat back")
-            self._note(s, "The browser's confidence is %.2f, which is %.2f or more: no repeat-back."
-                       % (confidence, SURE_CONFIDENCE))
+            self._note(s, "Heard by the microphone%s. Nothing is answered from speech until the farmer has said "
+                          "yes to what the app understood." % (", confidence %.2f" % confidence if known
+                                                               else ", and the browser gave no confidence"))
         else:
-            self._note(s, "Typed or dictated into the box, so the farmer has already seen the words: no repeat-back.")
+            self._note(s, "Typed or dictated into the box, so the farmer has already seen the words: the app does "
+                          "not say the question back.")
         return self._route(s, text, reading)
 
+    def _restated(self, s: Session, service: str, reading: Reading) -> Line:
+        """The question as the app understood it, in the four languages. Only what the answer will use."""
+        if service == "weather":
+            place = _name(cat.DISTRICTS, reading.district or s.district)
+            return phrase("q_weather_tomorrow" if reading.tomorrow else "q_weather_week", district=place)
+        if service == "price":
+            return phrase("q_price", crop=_name(cat.CROPS, reading.crop or s.crop),
+                          district=_name(cat.DISTRICTS, reading.district or s.district))
+        if service == "pest" and reading.crop:
+            return phrase("q_pest_crop", crop=_name(cat.CROPS, reading.crop))
+        return phrase("q_" + service)
+
+    def _check(self, s: Session, service: str, text: str, reading: Reading) -> Optional[Dict[str, Any]]:
+        """Before a spoken question is answered: say back what the app understood and wait for a yes or a no.
+        None when no check is due: the question was typed or tapped, or the farmer has already said yes."""
+        if not s.spoken or s.checked:
+            return None
+        question = self._restated(s, service, reading)
+        self._wait(s, "understood", service=service, text=text, question=question, asked=s.turns,
+                   district=reading.district or s.district, crop=reading.crop or s.crop,
+                   evidence=list(s.current.get("evidence", [])))
+        s.pending["turn"] = s.current.get("sentence_turn", s.turns)      # the turn the question was said in
+        self._note(s, "The question came by voice, so before answering the app says back what it understood (%s) "
+                      "and waits for a yes or a no." % question["en"])
+        return self._out(s, "CONFIRM", [phrase("check", question=question)], heard=text, options=YES_NO,
+                         service=service, outcome="said back what it understood")
+
     def _route(self, s: Session, text: str, reading: Reading) -> Dict[str, Any]:
-        """Pick the service for a sentence the farmer has confirmed, or ask when it is not clear.
+        """Pick the service for a sentence, or ask when it is not clear.
 
         The decision is read off the ranking of _rank(): the top total, and whether a second service ties it.
         """
@@ -487,6 +554,27 @@ class Dialogue:
         top, second = rows[0], rows[1]
         service, name = top["id"], top["name"]
         last_turn = s.origins.get("last_service", {}).get("turn", "?")
+        for key, words in reading.set_aside.items():
+            self._note(s, "The %s words (%s) are set aside: the sentence asks how much of it a crop needs, which "
+                          "is a question about the crop, not a forecast." % (_service_name(key)["en"].lower(),
+                                                                              ", ".join(words)))
+        for key, words in reading.held.items():
+            self._note(s, "%s matched only weak words (%s). Without a strong word such as insurance, it scores 1 "
+                          "at most, so the app asks before answering." % (_service_name(key)["en"],
+                                                                           ", ".join(words)))
+
+        topic = reading.topic
+        if topic and (top["words"] < CLEAR_SCORE or top["id"] in cat.TOPIC_BEATS.get(topic, ())):
+            about = cat.NOT_COVERED[topic]["name"]
+            if top["words"] >= CLEAR_SCORE:
+                self._note(s, "%s fits by its words, but the sentence is about %s. That is not what the %s line "
+                              "is for, so it is not used." % (name, about["en"], name.lower()))
+            self._note(s, "The sentence is about %s. None of the six services covers it and the app has no "
+                          "checked source for it: it says so and gives the helpline. It does not guess."
+                       % about["en"])
+            self._routed(s, "not_covered")
+            return self._out(s, "LISTEN", [phrase("cannot_answer_topic", topic=about, number=cat.HELPLINE_NUMBER)],
+                             heard=text, helpline=True, outcome="no checked source for %s" % about["en"])
 
         if top["total"] == 0:                      # nothing points to a service
             if self._leans(reading):
@@ -525,10 +613,17 @@ class Dialogue:
             return self._miss(s, phrase("not_sure", number=cat.HELPLINE_NUMBER), heard=text, helpline=True,
                               outcome="no service fits")
 
-        if second["total"] == top["total"]:        # a tie; the conversation never breaks one
+        both_clear = top["words"] >= CLEAR_SCORE and second["words"] >= CLEAR_SCORE
+        if second["total"] == top["total"] or both_clear:   # a tie, or two clear matches; never broken by guessing
             a, b = top["id"], second["id"]
-            self._note(s, "%s and %s both score %d: ask which one, do not pick."
-                       % (_service_name(a)["en"], _service_name(b)["en"], top["total"]))
+            if second["total"] == top["total"]:
+                self._note(s, "%s and %s both score %d: ask which one, do not pick."
+                           % (_service_name(a)["en"], _service_name(b)["en"], top["total"]))
+            else:
+                self._note(s, "%s scores %d and %s scores %d. Each is a clear match on its own (%d or more), so "
+                              "the sentence may be about either: ask which one, do not pick."
+                           % (_service_name(a)["en"], top["words"], _service_name(b)["en"], second["words"],
+                              CLEAR_SCORE))
             self._routed(s, "tie")
             self._wait(s, "service", choices=[a, b], text=text)
             return self._out(s, "ASK", [phrase("which_service", a=_service_name(a), b=_service_name(b))], heard=text,
@@ -541,6 +636,14 @@ class Dialogue:
             self._wait(s, "service_yes_no", service=service, text=text)
             return self._out(s, "CONFIRM", [phrase("is_it_service", a=_service_name(service))], heard=text,
                              options=YES_NO, outcome="weak hint of %s" % service)
+
+        if reading.words == 1 and top["rule"] != "carried":      # one word is never answered straight away
+            self._note(s, "The sentence is one word. One word is never answered straight away: the app asks "
+                          "whether it is about %s." % name)
+            self._routed(s, "one_word")
+            self._wait(s, "service_yes_no", service=service, text=text)
+            return self._out(s, "CONFIRM", [phrase("is_it_service", a=_service_name(service))], heard=text,
+                             options=YES_NO, outcome="one word: asked before answering")
 
         counted = ", ".join("%s (%d)" % (m["word"], m["weight"]) for m in top["matched"])
         if top["rule"] == "safety":                # "which medicine, what dose" with no other word
@@ -574,29 +677,48 @@ class Dialogue:
         kind = p["type"]
         yes_no = reading.yes_no if reading.words <= 3 else None
 
-        if kind == "confirm":
-            if yes_no == "yes":
-                s.pending, s.noes = None, 0
-                self._note(s, "The farmer said yes, so the sentence that was repeated back is now used.")
+        if kind == "understood":
+            said = p["question"]["en"]
+            # A yes counts only when nothing in the reply disagrees with what the app said back. "Yes, tell me
+            # about the rain" is a yes. "Yes, Mandya", after the app said Kolar, is not: the app asks again.
+            differs = (not set(reading.scores) <= {p["service"]} or bool(reading.topic)
+                       or reading.district not in (None, p["district"]) or bool(reading.district_choices)
+                       or reading.crop not in (None, p["crop"]))
+            if reading.yes_no == "yes" and reading.words <= 8 and not differs:
+                s.pending, s.noes, s.checked = None, 0, True
+                self._note(s, "The farmer said yes to what the app understood (%s), so it answers now." % said)
                 self._resume(s, p)
-                return self._route(s, p["text"], self._read(s, p["text"]))
+                again = self._read(s, p["text"])
+                again.district_choices = []             # if two were possible, the farmer has picked one since
+                for e in p["evidence"]:                 # what the question rested on when it was said back
+                    origin = e["origin"]
+                    if origin.startswith("this turn:"):
+                        origin = "turn %d:%s" % (p["asked"], origin[len("this turn:"):])
+                    elif origin.startswith("this sentence"):
+                        origin = "the sentence of turn %d%s" % (p["turn"], origin[len("this sentence"):])
+                    self._fact(s, e["fact"], e["value"], origin, handed_on=e["handed_on"])
+                self._fact(s, "The farmer's yes", said, "this turn: the reply to the app's check in turn %d"
+                           % p["asked"])
+                return self._answer(s, p["service"], p["text"], again)
             if yes_no == "no":
                 s.pending, s.noes = None, s.noes + 1
+                self._put_back(s)
                 if s.noes >= MISSES_BEFORE_BUTTONS:
                     self._note(s, "The farmer said no for the second time in a row: show the four buttons and the "
                                   "helpline.")
                     return self._show_buttons(s, heard=text, outcome="two no's")
-                self._note(s, "The farmer said no: apologise and listen again.")
-                return self._out(s, "LISTEN", [phrase("sorry_again")], heard=text, outcome="said no")
-            if reading.scores:                     # the farmer asked again instead of saying yes or no
-                p["text"], p["turn"] = text, s.turns
-                self._note(s, "Instead of yes or no, a new question was heard: it is repeated back in place of the "
-                              "old one.")
-                return self._out(s, "CONFIRM", [_repeat_back(text)], heard=text, options=YES_NO,
-                                 outcome="repeat back")
+                self._note(s, "The farmer said no. What the app took from that question (the district, the crop) "
+                              "is dropped. It apologises and listens again.")
+                return self._out(s, "LISTEN", [phrase("check_no")], heard=text, outcome="said no")
+            if reading.scores or reading.topic:    # the farmer asked again instead of saying yes or no
+                s.pending = None
+                self._put_back(s)
+                self._note(s, "Instead of yes or no, a question was heard. What the app took from the earlier one "
+                              "is dropped, and this one is read as a new question.")
+                return self._new_question(s, text, reading)
             self._note(s, "Neither yes nor no was heard: ask again.")
-            return self._miss(s, _repeat_back(p["text"]), heard=text, options=YES_NO, state="CONFIRM",
-                              outcome="yes or no not heard")
+            return self._miss(s, phrase("check", question=p["question"]), heard=text, options=YES_NO,
+                              state="CONFIRM", outcome="yes or no not heard")
 
         if kind == "service_yes_no":
             if yes_no == "yes":
@@ -607,6 +729,7 @@ class Dialogue:
                 self._fact(s, "Service", _service_name(p["service"])["en"],
                            "this turn: the farmer's yes to the app's question about the sentence of turn %d"
                            % p["turn"])
+                self._settled(s, p["service"])
                 return self._answer(s, p["service"], p["text"], self._read(s, p["text"]))
             if yes_no == "no":
                 s.pending = None
@@ -615,10 +738,10 @@ class Dialogue:
                 self._note(s, "The farmer said no. The app does not try a second guess: it gives the helpline.")
                 return self._miss(s, phrase("not_sure", number=cat.HELPLINE_NUMBER), heard=text, helpline=True,
                                   outcome="no service fits")
-            if reading.scores:
+            if reading.scores or reading.topic:
                 s.pending = None
                 self._note(s, "Instead of yes or no, a new question was heard: it is taken as a new question.")
-                return self._route(s, text, reading)
+                return self._new_question(s, text, reading)
             self._note(s, "Neither yes nor no was heard: ask again.")
             return self._miss(s, phrase("is_it_service", a=_service_name(p["service"])), heard=text, options=YES_NO,
                               state="CONFIRM", outcome="yes or no not heard")
@@ -636,6 +759,7 @@ class Dialogue:
                 self._fact(s, "Service", _service_name(picked)["en"],
                            "this turn: the farmer's choice between the two services the app offered in turn %d"
                            % p["turn"])
+                self._settled(s, picked)
                 return self._answer(s, picked, p["text"], self._read(s, p["text"]))
             self._note(s, "The reply did not pick one of the two: ask again.")
             return self._miss(s, phrase("which_service", a=_service_name(a), b=_service_name(b)), heard=text,
@@ -643,6 +767,28 @@ class Dialogue:
 
         if kind in ("district", "crop"):
             found = reading.district if kind == "district" else reading.crop
+            guessed = False
+            if (kind == "district" and not found and not reading.district_choices and not reading.scores
+                    and s.spoken and not s.checked and s.current["input"].startswith("mic")):
+                # A spoken name that is not in the list as written: take the nearest name, if one is clearly
+                # nearest. This is safe only because the app says the district back before it answers.
+                found, close = guess_district(text)
+                if found:
+                    guessed = True
+                    self._note(s, "No district name was found as written. The nearest name is %s. The app takes "
+                                  "it, because it says the district back and waits for a yes before answering."
+                               % cat.DISTRICTS[found]["en"])
+                elif close:
+                    reading.district_choices = close
+            elif kind == "district" and found and s.spoken and not s.checked and s.current["input"].startswith("mic"):
+                # "Bengaluru" was found, but more was said: ಬೆಂಗಳೂರು ದಕ್ಷೆ for ಬೆಂಗಳೂರು ದಕ್ಷಿಣ (Bengaluru South).
+                # If the whole reply is nearest to a longer name that holds the name found, take the longer one.
+                nearest, _ = guess_district(text)
+                if nearest and nearest != found and cat.DISTRICTS[found]["kn_stem"] in cat.DISTRICTS[nearest]["kn"]:
+                    self._note(s, "%s is in the reply, but the whole reply is nearest to %s. The app takes that, "
+                                  "and says it back before answering."
+                               % (cat.DISTRICTS[found]["en"], cat.DISTRICTS[nearest]["en"]))
+                    found, guessed = nearest, True
             if found:
                 s.pending = None
                 again = self._read(s, p["text"])    # the first sentence, now with the missing piece filled in
@@ -669,27 +815,36 @@ class Dialogue:
                                                  b=_name(cat.DISTRICTS, b))], heard=text,
                                  options=_options("district", cat.DISTRICTS, [a, b]), outcome="two districts fit")
             ranked = reading.ranked()
-            if ranked and ranked[0][1] >= 2:       # a new question instead of an answer
+            if (ranked and ranked[0][1] >= 2) or reading.topic:      # a new question instead of an answer
                 s.pending = None
                 self._note(s, "Instead of a %s, a new question was heard: it is taken as a new question." % kind)
-                return self._route(s, text, reading)
+                return self._new_question(s, text, reading)
             if kind == "district":             # 31 names are too many to read aloud: they are offered as buttons
                 self._note(s, "No district from the list was heard: the app asks again and offers the districts "
                               "as buttons.")
                 return self._miss(s, phrase("district_not_known"), heard=text, options=_district_options(),
                                   state="ASK", outcome="district not heard")
-            self._note(s, "No crop from the list was heard: the app names the ones it knows and offers them as "
-                          "buttons.")
-            return self._miss(s, phrase("crop_not_known", names=_names(cat.CROPS)), heard=text,
-                              options=_options("crop", cat.CROPS), state="ASK", outcome="crop not heard")
+            self._note(s, "No crop from the list was heard: the app asks again, names a few common crops and "
+                          "offers them as buttons. Any crop of the list is understood when it is said.")
+            return self._miss(s, phrase("crop_not_known", names=_names(cat.CROPS, cat.COMMON_CROPS)), heard=text,
+                              options=_options("crop", cat.CROPS, cat.COMMON_CROPS), state="ASK",
+                              outcome="crop not heard")
 
         s.pending = None
-        return self._route(s, text, reading)
+        return self._new_question(s, text, reading)
+
+    def _settled(self, s: Session, service: str) -> None:
+        """The farmer has just said or tapped which service it is. When the answer uses nothing but the
+        service, that was the check of the app's understanding, and it is not asked a second time."""
+        if s.spoken and not s.checked and service in FIXED_LINE_SERVICES:
+            s.checked = True
+            self._note(s, "The farmer has just confirmed the service, and this answer uses nothing else: the app "
+                          "does not ask a second time.")
 
     # ------------------------------------------------------------------ a tap on a button
     def _button(self, s: Session, choice: str) -> Dict[str, Any]:
         group, _, key = choice.partition(":")
-        if choice in ("yes", "no") and s.pending and s.pending["type"] in ("confirm", "service_yes_no"):
+        if choice in ("yes", "no") and s.pending and s.pending["type"] in ("understood", "service_yes_no"):
             label = s.current["raw"] = phrase(choice)["en"]
             self._note(s, "Tapped: %s. The app was waiting for %s." % (label, WAITING[s.pending["type"]]))
             return self._waiting(s, label, Reading(text=label, words=1, yes_no=choice))
@@ -712,7 +867,9 @@ class Dialogue:
                 self._routed(s, "picked", key)
                 self._fact(s, "Service", label, "this turn: a tap on one of the two services the app offered in "
                                                 "turn %d" % offered["turn"])
+                self._settled(s, key)
             else:
+                self._begin(s, spoken=False)       # a question asked by a tap: nothing was heard, nothing to check
                 self._routed(s, "tap", key)
                 self._fact(s, "Service", label, "this turn: a tap on its button")
             return self._answer(s, key, text, self._read(s, text))
@@ -730,6 +887,9 @@ class Dialogue:
             return self._weather(s, text, reading)
         if service == "price":
             return self._price(s, text, reading, now)
+        ask = self._check(s, service, text, reading)
+        if ask:
+            return ask
         if service == "pest":
             self._note(s, "Pest and disease questions get one fixed safety line. The app does not diagnose, and "
                           "never names a chemical or a dose.")
@@ -780,13 +940,21 @@ class Dialogue:
         district = reading.district or s.district
         self._known(s, "district", district)
         if not s.current.get("district_noted"):
-            self._note(s, "District: %s, %s." % (cat.DISTRICTS[district]["en"], "from the sentence"
-                                                 if reading.district else "remembered from earlier in this "
-                                                                          "conversation"))
+            origin, asked = s.origins.get("district", {}), s.current.get("sentence_turn")
+            if reading.district:
+                where = "from the sentence"
+            elif asked is not None and origin.get("turn", 0) > asked:
+                where = "%s in turn %s" % (origin.get("how", REPLIED), origin["turn"])
+            else:
+                where = "remembered from earlier in this conversation"
+            self._note(s, "District: %s, %s." % (cat.DISTRICTS[district]["en"], where))
         return None
 
     def _weather(self, s: Session, text: str, reading: Reading) -> Dict[str, Any]:
         ask = self._need_district(s, "weather", text, reading)
+        if ask:
+            return ask
+        ask = self._check(s, "weather", text, reading)
         if ask:
             return ask
         district = reading.district or s.district
@@ -843,14 +1011,18 @@ class Dialogue:
         if not crop:
             self._wait(s, "crop", service="price", text=text)
             self._note(s, "A price needs a crop, and none is in the sentence or remembered: ask for it.")
-            return self._out(s, "ASK", [phrase("ask_crop")], heard=text, options=_options("crop", cat.CROPS),
-                             service="price", outcome="crop needed")
+            return self._out(s, "ASK", [phrase("ask_crop")], heard=text,
+                             options=_options("crop", cat.CROPS, cat.COMMON_CROPS), service="price",
+                             outcome="crop needed")
         self._note(s, "Crop: %s, %s." % (cat.CROPS[crop]["en"], "from the sentence" if reading.crop
                                          else "remembered from earlier in this conversation"))
         self._known(s, "crop", crop)
         ask = self._need_district(s, "price", text, reading)
         if ask:
             return ask
+        check = self._check(s, "price", text, reading)
+        if check:
+            return check
         district = reading.district or s.district
         row = self.prices.latest(district, crop)
         if not row:
@@ -921,7 +1093,7 @@ class Dialogue:
             "turn": s.turns,
             "input": now.get("input", ""),                       # mic, typed, button, silence or start
             "confidence": now.get("confidence"),                 # as the browser gave it, or None
-            "limits": {"say_again_below": LOW_CONFIDENCE, "repeat_back_below": SURE_CONFIDENCE},
+            "limits": {"say_again_below": LOW_CONFIDENCE},
             "arrived": now.get("raw", ""),                       # the words (or the button) of this turn
             "sentence": heard or "",                             # the sentence the reply is about
             "reading": reading_view(reading) if reading else None,

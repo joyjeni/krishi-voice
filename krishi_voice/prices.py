@@ -18,9 +18,19 @@ import datetime as dt
 import os
 from typing import Dict, List, Optional, Tuple
 
+from . import catalogue as cat
 from .router import find_crop, find_districts
 
 HEADER = ["market", "crop", "date", "price_rs_per_quintal"]
+
+
+def _crop_of(cell: str) -> Optional[str]:
+    """The crop a cell of the file names: by the catalogue's own key or English name, else as in a sentence."""
+    text = " ".join(cell.lower().split())
+    for key, crop in cat.CROPS.items():
+        if text in (key, crop["en"].lower()):
+            return key
+    return find_crop(cell)
 
 
 class PriceBook:
@@ -45,7 +55,7 @@ class PriceBook:
         with open(self.path, newline="", encoding="utf-8-sig") as f:
             for row in csv.DictReader(f):
                 district, _ = find_districts(row.get("market") or "")
-                crop = find_crop(row.get("crop") or "")
+                crop = _crop_of(row.get("crop") or "")
                 date = (row.get("date") or "").strip()
                 price = (row.get("price_rs_per_quintal") or "").strip()
                 try:

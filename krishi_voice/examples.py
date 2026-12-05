@@ -5,7 +5,8 @@ TRY is the list judge mode offers as one-tap tests. FIVE is the list the listeni
 
 "state" and "service" are what the app must do with each TRY sentence when the list is sent
 from top to bottom, typed, in a new conversation. tests/test_examples.py holds the app to
-that in every language, so this file cannot drift from what the app does.
+that in every language, so this file cannot drift from what the app does. Sent as heard by
+the microphone, each sentence that has an answer is first said back as the app understood it.
 """
 from __future__ import annotations
 
@@ -50,6 +51,12 @@ TRY = [
      "hi": "मुझे अपना टमाटर बेचना है",
      "ta": "என் தக்காளியை விற்க வேண்டும்",
      "shows": "Only a weak hint of a service, so the app asks before answering"},
+    {"id": "one_word", "state": "CONFIRM", "service": None,
+     "en": "Rain",
+     "kn": "ಮಳೆ",
+     "hi": "बारिश",
+     "ta": "மழை",
+     "shows": "One word only. One word is never answered straight away: the app asks first"},
     {"id": "no_price", "state": "ANSWER", "service": "price",
      "en": "What is the tomato price in Kolar today?",
      "kn": "ಕೋಲಾರದಲ್ಲಿ ಇಂದು ಟೊಮೆಟೊ ಬೆಲೆ ಎಷ್ಟು?",
@@ -65,11 +72,18 @@ TRY = [
     {"id": "other_language", "state": "LISTEN", "service": None,
      "en": _TELUGU, "kn": _TELUGU, "hi": _TELUGU, "ta": _TELUGU,
      "shows": "A sentence in Telugu: the app says which languages it serves and gives the helpline"},
-    {"id": "nothing_fits", "state": "LISTEN", "service": None,
+    {"id": "not_covered", "state": "LISTEN", "service": None,
      "en": "I want a loan for a new tractor",
      "kn": "ಹೊಸ ಟ್ರ್ಯಾಕ್ಟರ್ ಕೊಳ್ಳಲು ಸಾಲ ಬೇಕು",
      "hi": "मुझे नया ट्रैक्टर खरीदने के लिए लोन चाहिए",
      "ta": "புதிய டிராக்டர் வாங்க கடன் வேண்டும்",
+     "shows": "A topic no service covers (a loan): the app names the topic, says it has no checked source, and "
+              "gives the helpline"},
+    {"id": "nothing_fits", "state": "LISTEN", "service": None,
+     "en": "Where do I get my land papers?",
+     "kn": "ನನ್ನ ಜಮೀನಿನ ಪಹಣಿ ಎಲ್ಲಿ ಸಿಗುತ್ತದೆ?",
+     "hi": "मेरी ज़मीन के कागज़ कहाँ मिलेंगे?",
+     "ta": "என் நிலப் பட்டா எங்கே கிடைக்கும்?",
      "shows": "Nothing fits, so the app says so and gives the helpline instead of guessing"},
     {"id": "two_districts", "state": "ASK", "service": "weather",
      "en": "Rain in Mandya or Mysuru",

@@ -41,12 +41,6 @@ STRINGS: Dict[str, Line] = {
         "hi": "क्या आपका कोई और सवाल है?",
         "ta": "வேறு ஏதாவது கேள்வி இருக்கிறதா?",
     },
-    "confirm": {
-        "en": "You said: {text}. Is that right? Say yes or no.",
-        "kn": "ನೀವು ಹೇಳಿದ್ದು: {text}. ಸರಿಯೇ? ಹೌದು ಅಥವಾ ಇಲ್ಲ ಎಂದು ಹೇಳಿ.",
-        "hi": "आपने कहा: {text}। क्या यह सही है? हाँ या नहीं बोलिए।",
-        "ta": "நீங்கள் சொன்னது: {text}. இது சரியா? ஆம் அல்லது இல்லை என்று சொல்லுங்கள்.",
-    },
     "greeting": {
         "en": "Namaskara.",
         "kn": "ನಮಸ್ಕಾರ.",
@@ -55,7 +49,7 @@ STRINGS: Dict[str, Line] = {
     },
     "is_it_service": {
         "en": "Is this about {a}? Say yes or no.",
-        "kn": "ಇದು {a} ಬಗ್ಗೆಯೇ? ಹೌದು ಅಥವಾ ಇಲ್ಲ ಎಂದು ಹೇಳಿ.",
+        "kn": "ಇದು {a} ಬಗ್ಗೆಯೇ? ಸರಿ ಇದ್ದರೆ ಹೌದು ಸರಿ ಎನ್ನಿ. ತಪ್ಪಿದ್ದರೆ ಇಲ್ಲ ತಪ್ಪು ಎನ್ನಿ.",
         "hi": "क्या यह {a} के बारे में है? हाँ या नहीं बोलिए।",
         "ta": "இது {a} பற்றியதா? ஆம் அல்லது இல்லை என்று சொல்லுங்கள்.",
     },
@@ -66,10 +60,13 @@ STRINGS: Dict[str, Line] = {
         "ta": "எந்தப் பயிர்?",
     },
     "ask_district": {
-        "en": "Which district are you in?",
-        "kn": "ನೀವು ಯಾವ ಜಿಲ್ಲೆಯಲ್ಲಿ ಇದ್ದೀರಿ?",
-        "hi": "आप किस ज़िले में हैं?",
-        "ta": "நீங்கள் எந்த மாவட்டத்தில் இருக்கிறீர்கள்?",
+        # The farmer is asked to add the word "district". In the voice test of 5 December 2026 Chrome heard a
+        # district's name said alone correctly 13 times in 31, and with ಜಿಲ್ಲೆ after it 30 times in 31.
+        "en": "Which district are you in? Say the name with the word district. For example: Kolar district.",
+        "kn": "ನೀವು ಯಾವ ಜಿಲ್ಲೆಯಲ್ಲಿ ಇದ್ದೀರಿ? ಹೆಸರಿನ ಜೊತೆ ಜಿಲ್ಲೆ ಎಂದು ಸೇರಿಸಿ ಹೇಳಿ. ಉದಾಹರಣೆಗೆ: ಕೋಲಾರ ಜಿಲ್ಲೆ.",
+        "hi": "आप किस ज़िले में हैं? नाम के साथ ज़िला बोलिए। जैसे: कोलार ज़िला।",
+        "ta": "நீங்கள் எந்த மாவட்டத்தில் இருக்கிறீர்கள்? பெயருடன் மாவட்டம் என்று சேர்த்துச் சொல்லுங்கள். எடுத்துக்காட்டாக: கோலார் "
+              "மாவட்டம்.",
     },
     "which_district": {
         "en": "Did you say {a} or {b}?",
@@ -95,12 +92,6 @@ STRINGS: Dict[str, Line] = {
         "kn": "ದಯವಿಟ್ಟು ನಿಧಾನವಾಗಿ ಮತ್ತೆ ಹೇಳಿ.",
         "hi": "कृपया धीरे-धीरे दोबारा बोलिए।",
         "ta": "தயவுசெய்து மெதுவாக மீண்டும் சொல்லுங்கள்.",
-    },
-    "sorry_again": {
-        "en": "Sorry. Please say it again.",
-        "kn": "ಕ್ಷಮಿಸಿ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಹೇಳಿ.",
-        "hi": "माफ़ कीजिए। कृपया दोबारा बोलिए।",
-        "ta": "மன்னிக்கவும். தயவுசெய்து மீண்டும் சொல்லுங்கள்.",
     },
     "use_buttons": {
         "en": "I am still not getting it. Please tap one of the buttons, or call the farmer helpline on {number}.",
@@ -143,11 +134,86 @@ STRINGS: Dict[str, Line] = {
         "hi": "मुझे समझ नहीं आया कि यह किस बारे में है। कृपया पूरा सवाल बोलिए।",
         "ta": "இது எதைப் பற்றியது என்று எனக்குப் புரியவில்லை. தயவுசெய்து முழுக் கேள்வியையும் சொல்லுங்கள்.",
     },
+    "check": {
+        # In Kannada the farmer is asked for two words ("yes, right" / "no, wrong"). In the voice test of
+        # 5 December 2026 Chrome heard ಹೌದು and ಇಲ್ಲ said alone correctly 2 times in 4, and the two-word replies
+        # were read correctly as a yes or a no 12 times in 12 (docs/karnataka_test.md).
+        "en": "I understood this: {question}. Is that right? Say yes or no.",
+        "kn": "ನನಗೆ ಅರ್ಥವಾದದ್ದು: {question}. ಸರಿ ಇದ್ದರೆ ಹೌದು ಸರಿ ಎನ್ನಿ. ತಪ್ಪಿದ್ದರೆ ಇಲ್ಲ ತಪ್ಪು ಎನ್ನಿ.",
+        "hi": "मैंने यह समझा: {question}। क्या यह सही है? हाँ या नहीं बोलिए।",
+        "ta": "நான் புரிந்துகொண்டது: {question}. இது சரியா? ஆம் அல்லது இல்லை என்று சொல்லுங்கள்.",
+    },
+    "check_no": {
+        "en": "Sorry, I understood it wrongly. Please say your question again, with the name of the crop and the "
+              "district.",
+        "kn": "ಕ್ಷಮಿಸಿ, ನಾನು ತಪ್ಪಾಗಿ ಅರ್ಥ ಮಾಡಿಕೊಂಡೆ. ದಯವಿಟ್ಟು ನಿಮ್ಮ ಪ್ರಶ್ನೆಯನ್ನು ಬೆಳೆ ಮತ್ತು ಜಿಲ್ಲೆಯ ಹೆಸರಿನೊಂದಿಗೆ ಮತ್ತೆ ಹೇಳಿ.",
+        "hi": "माफ़ कीजिए, मैंने गलत समझा। कृपया अपना सवाल फसल और ज़िले के नाम के साथ दोबारा बोलिए।",
+        "ta": "மன்னிக்கவும், நான் தவறாகப் புரிந்துகொண்டேன். தயவுசெய்து உங்கள் கேள்வியைப் பயிர் மற்றும் மாவட்டத்தின் "
+              "பெயருடன் மீண்டும் சொல்லுங்கள்.",
+    },
+    "q_weather_week": {
+        "en": "you want the rain forecast for {district} district for the coming days",
+        "kn": "ನಿಮಗೆ {district} ಜಿಲ್ಲೆಯ ಮುಂದಿನ ದಿನಗಳ ಮಳೆ ಮುನ್ಸೂಚನೆ ಬೇಕು",
+        "hi": "आपको {district} ज़िले के आने वाले दिनों का बारिश का पूर्वानुमान चाहिए",
+        "ta": "உங்களுக்கு {district} மாவட்டத்தின் வரும் நாட்களுக்கான மழை முன்னறிவிப்பு வேண்டும்",
+    },
+    "q_weather_tomorrow": {
+        "en": "you want tomorrow's rain forecast for {district} district",
+        "kn": "ನಿಮಗೆ {district} ಜಿಲ್ಲೆಯ ನಾಳೆಯ ಮಳೆ ಮುನ್ಸೂಚನೆ ಬೇಕು",
+        "hi": "आपको {district} ज़िले का कल का बारिश का पूर्वानुमान चाहिए",
+        "ta": "உங்களுக்கு {district} மாவட்டத்தின் நாளைய மழை முன்னறிவிப்பு வேண்டும்",
+    },
+    "q_price": {
+        "en": "you want the mandi price of {crop} in {district} district",
+        "kn": "ನಿಮಗೆ {district} ಜಿಲ್ಲೆಯಲ್ಲಿ {crop} ಮಾರುಕಟ್ಟೆ ಬೆಲೆ ಬೇಕು",
+        "hi": "आपको {district} ज़िले में {crop} का मंडी भाव चाहिए",
+        "ta": "உங்களுக்கு {district} மாவட்டத்தில் {crop} சந்தை விலை வேண்டும்",
+    },
+    "q_pest_crop": {
+        "en": "your {crop} crop has a pest or disease problem",
+        "kn": "ನಿಮ್ಮ {crop} ಬೆಳೆಗೆ ಕೀಟ ಅಥವಾ ರೋಗದ ಸಮಸ್ಯೆ ಇದೆ",
+        "hi": "आपकी {crop} की फसल में कीट या रोग की समस्या है",
+        "ta": "உங்கள் {crop} பயிரில் பூச்சி அல்லது நோய் பிரச்சனை உள்ளது",
+    },
+    "q_pest": {
+        "en": "your crop has a pest or disease problem",
+        "kn": "ನಿಮ್ಮ ಬೆಳೆಗೆ ಕೀಟ ಅಥವಾ ರೋಗದ ಸಮಸ್ಯೆ ಇದೆ",
+        "hi": "आपकी फसल में कीट या रोग की समस्या है",
+        "ta": "உங்கள் பயிரில் பூச்சி அல்லது நோய் பிரச்சனை உள்ளது",
+    },
+    "q_insurance": {
+        "en": "your question is about crop insurance",
+        "kn": "ನಿಮ್ಮ ಪ್ರಶ್ನೆ ಬೆಳೆ ವಿಮೆ ಬಗ್ಗೆ ಇದೆ",
+        "hi": "आपका सवाल फसल बीमा के बारे में है",
+        "ta": "உங்கள் கேள்வி பயிர் காப்பீடு பற்றியது",
+    },
+    "q_pmkisan": {
+        "en": "your question is about PM-KISAN payments",
+        "kn": "ನಿಮ್ಮ ಪ್ರಶ್ನೆ ಪಿಎಂ ಕಿಸಾನ್ ಹಣದ ಬಗ್ಗೆ ಇದೆ",
+        "hi": "आपका सवाल पीएम किसान की किस्त के बारे में है",
+        "ta": "உங்கள் கேள்வி பிஎம் கிசான் தொகை பற்றியது",
+    },
+    "q_helpline": {
+        "en": "you want the farmer helpline number",
+        "kn": "ನಿಮಗೆ ರೈತ ಸಹಾಯವಾಣಿ ಸಂಖ್ಯೆ ಬೇಕು",
+        "hi": "आपको किसान हेल्पलाइन का नंबर चाहिए",
+        "ta": "உங்களுக்கு விவசாயி உதவி எண் வேண்டும்",
+    },
+    "cannot_answer_topic": {
+        "en": "I cannot answer questions about {topic}. I have no checked source for it, and I do not guess. Please "
+              "call the farmer helpline on {number}.",
+        "kn": "{topic} ಬಗ್ಗೆ ಇರುವ ಪ್ರಶ್ನೆಗೆ ನಾನು ಉತ್ತರ ಹೇಳಲಾರೆ. ಇದಕ್ಕೆ ಪರಿಶೀಲಿಸಿದ ಮಾಹಿತಿ ನನ್ನ ಬಳಿ ಇಲ್ಲ, ಮತ್ತು ನಾನು ಊಹೆ "
+              "ಮಾಡಿ ಹೇಳುವುದಿಲ್ಲ. ದಯವಿಟ್ಟು ರೈತ ಸಹಾಯವಾಣಿ {number} ಗೆ ಕರೆ ಮಾಡಿ.",
+        "hi": "{topic} के बारे में सवाल का जवाब मेरे पास नहीं है। इसके लिए मेरे पास कोई जाँची हुई जानकारी नहीं है, और "
+              "अंदाज़े से बताना ठीक नहीं होगा। कृपया किसान हेल्पलाइन {number} पर कॉल कीजिए।",
+        "ta": "{topic} பற்றிய கேள்விக்கு என்னால் பதில் சொல்ல முடியாது. இதற்குச் சரிபார்க்கப்பட்ட தகவல் என்னிடம் இல்லை, "
+              "நான் ஊகித்துச் சொல்ல மாட்டேன். தயவுசெய்து {number} என்ற விவசாயி உதவி எண்ணை அழைக்கவும்.",
+    },
     "crop_not_known": {
-        "en": "I did not catch the crop. I know these for now: {names}.",
-        "kn": "ಬೆಳೆಯ ಹೆಸರು ನನಗೆ ಗೊತ್ತಾಗಲಿಲ್ಲ. ಸದ್ಯಕ್ಕೆ ನನಗೆ ಗೊತ್ತಿರುವ ಬೆಳೆಗಳು: {names}.",
-        "hi": "फसल का नाम मुझे समझ नहीं आया। अभी मुझे ये फसलें पता हैं: {names}।",
-        "ta": "பயிரின் பெயர் எனக்குப் புரியவில்லை. இப்போதைக்கு எனக்குத் தெரிந்த பயிர்கள்: {names}.",
+        "en": "I did not catch the crop. Please say the name of the crop again. For example: {names}.",
+        "kn": "ಬೆಳೆಯ ಹೆಸರು ನನಗೆ ಗೊತ್ತಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಬೆಳೆಯ ಹೆಸರನ್ನು ಮತ್ತೆ ಹೇಳಿ. ಉದಾಹರಣೆಗೆ: {names}.",
+        "hi": "फसल का नाम मुझे समझ नहीं आया। कृपया फसल का नाम दोबारा बोलिए। जैसे: {names}।",
+        "ta": "பயிரின் பெயர் எனக்குப் புரியவில்லை. தயவுசெய்து பயிரின் பெயரை மீண்டும் சொல்லுங்கள். எடுத்துக்காட்டாக: {names}.",
     },
     "district_not_known": {
         "en": "I did not catch the district. Please say it again, or tap it in the list.",
