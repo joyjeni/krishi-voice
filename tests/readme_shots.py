@@ -62,6 +62,11 @@ def main(out):
             page.click("#mic")
             settle(page)
 
+        def ask_aloud(page, text, confidence):            # a spoken question, said back by the app, then a tap on Yes
+            hear(page, text, confidence)
+            page.click("#options button >> nth=0")
+            settle(page)
+
         def quiet(page):                                  # the reading has ended, so the card is at rest
             page.evaluate("window.__utterance && window.__utterance.onend && window.__utterance.onend()")
             page.wait_for_timeout(350)
@@ -77,14 +82,14 @@ def main(out):
 
         # 2: a rain question asked and answered in Hindi
         hindi = open_page(390, 780, 1.5, "/?lang=hi&judge=0")
-        hear(hindi, "क्या इस हफ़्ते तुमकुरु में बारिश होगी?", 0.92)
+        ask_aloud(hindi, "क्या इस हफ़्ते तुमकुरु में बारिश होगी?", 0.92)
         quiet(hindi)
         shot(hindi, "2_answer_hindi.png")
 
-        # 3: a sentence the app was not sure of, repeated back in Tamil
+        # 3: a spoken question, said back in Tamil as the app understood it, before any answer
         tamil = open_page(390, 780, 1.5, "/?lang=ta&judge=0")
-        hear(tamil, "என் ராகி இலைகள் மஞ்சளாக மாறுகின்றன", 0.7)
-        shot(tamil, "3_repeat_back_tamil.png")
+        hear(tamil, "கோலாரில் நாளை மழை பெய்யுமா?", 0.9)
+        shot(tamil, "3_said_back_tamil.png")
 
         # 4: after two misses, the four large buttons and the helpline (in Kannada)
         phone.click("#mic")                               # silence
@@ -96,17 +101,17 @@ def main(out):
         # 5: judge mode on a laptop screen, in English: the second turn of a conversation, so that the
         #    ranking, the routing rule and the evidence show what was handed on from the first turn
         wide = open_page(1280, 1960, 1.5, "/?lang=en&judge=1")
-        hear(wide, "Will it rain in Tumakuru this week?", 0.92)
+        ask_aloud(wide, "Will it rain in Tumakuru this week?", 0.92)
         quiet(wide)
-        hear(wide, "And tomorrow?", 0.95)
+        ask_aloud(wide, "And tomorrow?", 0.95)
         quiet(wide)
         shot(wide, "5_judge_mode.png", full=False)
 
         # 6: the farmer's page on a laptop screen, as in the demo video
         laptop = open_page(1280, 720, 1.5, "/?lang=kn&judge=0")
-        hear(laptop, "ಈ ವಾರ ತುಮಕೂರಿನಲ್ಲಿ ಮಳೆ ಬರುತ್ತದೆಯೇ?", 0.92)
+        ask_aloud(laptop, "ಈ ವಾರ ತುಮಕೂರಿನಲ್ಲಿ ಮಳೆ ಬರುತ್ತದೆಯೇ?", 0.92)
         quiet(laptop)
-        hear(laptop, "ನನ್ನ ರಾಗಿ ಎಲೆಗಳು ಹಳದಿ ಆಗುತ್ತಿವೆ", 0.93)
+        ask_aloud(laptop, "ನನ್ನ ರಾಗಿ ಎಲೆಗಳು ಹಳದಿ ಆಗುತ್ತಿವೆ", 0.93)
         quiet(laptop)
         shot(laptop, "6_laptop.png", full=False)
 

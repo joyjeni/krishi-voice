@@ -29,10 +29,23 @@ from krishi_voice.weather import Forecasts                       # noqa: E402
 
 STAND_INS = """
 window.__queue = []; window.__spoken = []; window.__voices = []; window.__utterance = null; window.__listened = [];
+window.__continuous = [];
 class FakeRecognition {
   start() {
     window.__listened.push(this.lang);
+    window.__continuous.push(this.continuous);
     const next = window.__queue.shift();
+    if (next && next.parts) {          // a sentence that arrives in parts, with pauses; ends only when stopped
+      const results = [];
+      this.ended = false;
+      next.parts.forEach(part => setTimeout(() => {
+        if (this.ended) { return; }
+        const result = [{ transcript: part.text, confidence: part.confidence }]; result.isFinal = true;
+        results.push(result);
+        this.onresult && this.onresult({ results: results.slice() });
+      }, part.at));
+      return;
+    }
     setTimeout(() => {
       if (!next) { this.onerror && this.onerror({ error: 'no-speech' }); this.onend && this.onend(); return; }
       const result = [{ transcript: next.text, confidence: next.confidence }]; result.isFinal = true;
@@ -40,7 +53,8 @@ class FakeRecognition {
       this.onend && this.onend();
     }, 40);
   }
-  abort() {}
+  stop() { if (!this.ended) { this.ended = true; setTimeout(() => this.onend && this.onend(), 20); } }
+  abort() { this.ended = true; }
 }
 if (!window.__no_mic) { window.SpeechRecognition = FakeRecognition; window.webkitSpeechRecognition = FakeRecognition; }
 window.SpeechSynthesisUtterance = function (text) { this.text = text; };
@@ -87,6 +101,16 @@ def main(out):
             page.click("#mic")
             settle()
 
+        def ask_aloud(text, confidence, yes=None):
+            """A spoken question: the app says back what it understood, and the farmer says yes (or taps Yes)."""
+            hear(text, confidence)
+            assert page.locator("#options button").count() == 2 and page.locator("#card").is_hidden(), page.inner_text("#message")
+            if yes:
+                hear(yes, 0.9)
+            else:
+                page.click("#options button >> nth=0")
+                settle()
+
         def silence():
             page.click("#mic")
             settle()
@@ -110,12 +134,21 @@ def main(out):
         shot("01_start_kannada.png")
 
         hear("ಈ ವಾರ ತುಮಕೂರಿನಲ್ಲಿ ಮಳೆ ಬರುತ್ತದೆಯೇ?", 0.92)
-        check("spoken Kannada rain question gives a weather card", "ತುಮಕೂರು" in text("#card-answer")
+        check("a spoken question is first said back as the app understood it, with yes and no, and nothing is answered",
+              text("#message") == "ನನಗೆ ಅರ್ಥವಾದದ್ದು: ನಿಮಗೆ ತುಮಕೂರು ಜಿಲ್ಲೆಯ ಮುಂದಿನ ದಿನಗಳ ಮಳೆ ಮುನ್ಸೂಚನೆ ಬೇಕು. ಸರಿ ಇದ್ದರೆ ಹೌದು "
+                                  "ಸರಿ ಎನ್ನಿ. ತಪ್ಪಿದ್ದರೆ ಇಲ್ಲ ತಪ್ಪು ಎನ್ನಿ."
+              and [b.inner_text() for b in page.locator("#options button").all()] == ["ಹೌದು", "ಇಲ್ಲ"]
+              and page.locator("#card").is_hidden() and "ನನಗೆ ಅರ್ಥವಾದದ್ದು" in last_spoken()["text"], text("#message"))
+        shot("01b_said_back_kannada.png")
+        hear("ಹೌದು ಸರಿ", 0.9)
+        check("after a spoken yes the Kannada rain question gives a weather card", "ತುಮಕೂರು" in text("#card-answer")
               and text("#card-service") == "ಹವಾಮಾನ ಮತ್ತು ಮಳೆ", text("#card-answer"))
         check("the card names its source", text("#card-source").startswith("ಮೂಲ: ಓಪನ್-ಮೀಟಿಯೊ"), text("#card-source"))
         check("the round button listens in Kannada and the answer is sent to the loudspeaker in Kannada",
               last_listened() == "kn-IN" and last_spoken()["lang"] == "kn-IN" and "ತುಮಕೂರು" in last_spoken()["text"])
-        check("what was heard is shown in the box", "ತುಮಕೂರಿನಲ್ಲಿ" in page.input_value("#heard"))
+        check("the card and the box show the question that was answered, not the yes",
+              "ತುಮಕೂರಿನಲ್ಲಿ" in text("#card-heard") and "ತುಮಕೂರಿನಲ್ಲಿ" in page.input_value("#heard"),
+              text("#card-heard") + " | " + page.input_value("#heard"))
         check("the page shows what it remembers", text("#remembered") == "ನನಗೆ ನೆನಪಿದೆ: ತುಮಕೂರು", text("#remembered"))
         check("the list of services goes away after the greeting", page.locator("#can-ask").is_hidden())
         check("the page marks that it is reading aloud, and stops marking when the reading ends",
@@ -130,7 +163,7 @@ def main(out):
               and page.get_attribute("html", "lang") == "hi" and text("#remembered") == "मुझे याद है: तुमकुरु"
               and text("#title") == "कृषि वॉइस" and text("#card-source").startswith("स्रोत: ओपन-मीटियो"),
               text("#card-answer"))
-        hear("और कल?", 0.9)
+        ask_aloud("और कल?", 0.9, yes="हाँ")
         check("in Hindi the round button listens in Hindi, a follow-up is answered and it is read in Hindi",
               last_listened() == "hi-IN" and text("#card-answer").startswith("तुमकुरु, कल, 28 नवंबर 2026")
               and last_spoken()["lang"] == "hi-IN" and "तुमकुरु, कल" in last_spoken()["text"], text("#card-answer"))
@@ -140,13 +173,13 @@ def main(out):
         check("switching to Tamil repaints the same answer", text("#card-answer").startswith("தும்கூர், நாளை, 28 நவம்பர் 2026")
               and text("#card-service") == "வானிலை மற்றும் மழை" and text("#mic-label") == "அழுத்திப் பேசுங்கள்"
               and page.get_attribute("html", "lang") == "ta" and text("#title") == "கிருஷி வாய்ஸ்", text("#card-answer"))
-        hear("கோலாரில் இந்த வாரம் மழை பெய்யுமா?", 0.91)
+        ask_aloud("கோலாரில் இந்த வாரம் மழை பெய்யுமா?", 0.91, yes="ஆம்")
         check("in Tamil the round button listens in Tamil, the question is answered and it is read in Tamil",
               last_listened() == "ta-IN" and text("#card-answer").startswith("கோலார்: அடுத்த 7 நாட்களில் 3 நாள் மழை")
               and last_spoken()["lang"] == "ta-IN" and text("#remembered") == "எனக்கு நினைவிருப்பது: கோலார்",
               text("#card-answer") + " | " + text("#remembered"))
         shot("03_weather_tamil.png")
-        hear("ತುಮಕೂರಿನಲ್ಲಿ ಮಳೆ ಬರುತ್ತದೆಯೇ?", 0.92)             # back to Tumakuru for the rest of the walk-through
+        ask_aloud("ತುಮಕೂರಿನಲ್ಲಿ ಮಳೆ ಬರುತ್ತದೆಯೇ?", 0.92)       # back to Tumakuru for the rest of the walk-through
         check("a sentence in another of the four languages is still understood", "தும்கூர்" in text("#card-answer"))
 
         page.click("#lang-en")
@@ -156,14 +189,20 @@ def main(out):
         shot("03_weather_english.png")
 
         hear("My ragi leaves are turning yellow with dry patches", 0.7)
-        check("an unsure sentence is repeated back with yes and no", text("#message").startswith("You said: My ragi")
-              and page.locator("#options button").count() == 2 and page.locator("#card").is_hidden())
-        shot("04_repeat_back.png")
+        check("the app says back what it understood, not the words it heard",
+              text("#message") == "I understood this: your ragi crop has a pest or disease problem. Is that right? Say yes or no."
+              and page.locator("#options button").count() == 2 and page.locator("#card").is_hidden(), text("#message"))
+        shot("04_said_back.png")
         page.click("#options button >> nth=0")
         page.wait_for_function("document.getElementById('card-service').textContent === 'Pest and disease advisory'")
         check("yes leads to the pest advice", "Do not spray anything yet" in text("#card-answer"))
 
-        hear("When can I claim crop insurance?", 0.95)
+        hear("Will it rain in Mandya this week?", 0.9)
+        hear("no", 0.9)
+        check("a no drops what was understood: nothing is answered and Mandya is not remembered",
+              text("#message").startswith("Sorry, I understood it wrongly.") and text("#remembered") == "I remember: Tumakuru, ragi"
+              and "Pest and disease advisory" == text("#card-service"), text("#message") + " | " + text("#remembered"))
+        ask_aloud("When can I claim crop insurance?", 0.95)
         check("the insurance follow-up uses the damage just described",
               text("#card-answer").startswith("Your last question was about crop damage"), text("#card-answer"))
         shot("05_insurance_follow_up.png")
@@ -292,7 +331,7 @@ def main(out):
         page.click("#lang-en")
         page.click("#judge-toggle")
         check("How it decided opens judge mode, with the test sentences", page.locator("#judge").is_visible()
-              and page.locator("#judge-try button").count() == 11
+              and page.locator("#judge-try button").count() == 13
               and page.get_attribute("#judge-toggle", "aria-pressed") == "true")
 
         hear("Will it rain in Tumakuru this week?", 0.92)
@@ -300,9 +339,10 @@ def main(out):
         check("judge mode shows how the turn arrived and the words that counted",
               "By microphone, confidence 0.92" in facts and "Weather and rain" in facts and "rain +2" in facts
               and "district Tumakuru" in facts, facts)
-        check("judge mode lists the steps and the source of the answer",
-              page.locator("#judge-facts .steps li").count() >= 4 and "no repeat-back" in facts
-              and "Open-Meteo forecast" in facts and "None. The words of the reply are fixed text" in facts, facts)
+        check("judge mode says that a spoken question is said back before it is answered",
+              "Nothing is answered from speech until the farmer has said yes" in facts
+              and "says back what it understood (you want the rain forecast for Tumakuru district for the coming days)" in facts
+              and text("#message").startswith("I understood this: you want the rain forecast for Tumakuru district"), facts)
         check("the confidence scale is drawn for a microphone turn", page.locator("#judge-facts .scale-pin").count() == 1)
         ranks = page.locator("#judge-facts .rank tr")
         check("judge mode ranks all six services for the turn, best first, with the words and the conversation apart",
@@ -314,13 +354,20 @@ def main(out):
               page.evaluate("""() => { const t = document.querySelector('#judge-facts .rank').getBoundingClientRect();
                   const s = document.querySelector('.slip').getBoundingClientRect();
                   return t.left >= s.left && t.right <= s.right + 1; }"""))
+        shot("09a_judge_mode_said_back.png")
+        page.click("#options button >> nth=0")                       # Yes
+        settle()
+        facts = text("#judge-facts")
+        check("judge mode lists the steps and the source of the answer",
+              page.locator("#judge-facts .steps li").count() >= 4 and "The farmer said yes to what the app understood" in facts
+              and "Open-Meteo forecast" in facts and "None. The words of the reply are fixed text" in facts, facts)
         check("judge mode names the routing rule and lists the evidence with where each fact came from",
               "Clear match: the words of this sentence point to one service. Service: Weather and rain." in facts
-              and "District: Tumakuru" in facts and "this turn: said in the sentence" in facts
-              and "Answer text: Open-Meteo forecast" in facts and page.locator("#judge-facts .evidence li").count() == 3, facts)
+              and "District: Tumakuru" in facts and "The farmer's yes: you want the rain forecast for Tumakuru district" in facts
+              and "Answer text: Open-Meteo forecast" in facts and page.locator("#judge-facts .evidence li").count() == 4, facts)
         shot("09_judge_mode.png")
 
-        hear("And tomorrow?", 0.95)
+        ask_aloud("And tomorrow?", 0.95)
         facts = text("#judge-facts")
         carried = page.locator("#judge-facts .rank tr").nth(1)
         check("a follow-up is ranked by the conversation: carried over, with the turn it leans on",
@@ -331,7 +378,7 @@ def main(out):
               and "Day: tomorrow" in facts and "Conversation record" in facts and "District: Tumakuru (turn" in facts, facts)
         last = page.locator("#judge-history button").last.inner_text()
         check("the list of turns says how each turn was routed and what it took from earlier turns",
-              "“And tomorrow?”" in last and "Routing: carried over from the last question." in last
+              "Tap: Yes" in last and "Routing: carried over from the last question." in last
               and "From earlier turns: service (Weather and rain), district (Tumakuru)." in last, last)
         shot("09b_judge_follow_up.png")
 
@@ -368,7 +415,7 @@ def main(out):
         settle()
         check("a test sentence from the list is sent and explained", text("#message").startswith("Is this about Pest")
               and "both score 1" in text("#judge-facts"), text("#judge-facts"))
-        page.click("#judge-try button >> nth=6")                     # tomato price: asked while a question is open
+        page.click("#judge-try button >> nth=7")                     # tomato price: asked while a question is open
         settle()
         check("a sentence from the list is read as a new question", "I will not guess a price" in text("#card-answer")
               and "the question the app was waiting on is dropped" in text("#judge-facts"), text("#judge-facts"))
@@ -377,9 +424,9 @@ def main(out):
         page.fill("#heard", "My ragi leaves are turning yellow")
         page.click("#send")
         settle()
-        check("a stand-in for the microphone at 0.70 gets the repeat-back, and is marked as a stand-in",
-              text("#message").startswith("You said: My ragi") and "A stand-in for the microphone" in text("#judge-facts")
-              and "below 0.80" in text("#judge-facts"), text("#judge-facts"))
+        check("a stand-in for the microphone at 0.70 is said back as understood, and is marked as a stand-in",
+              text("#message").startswith("I understood this: your ragi crop") and "A stand-in for the microphone" in text("#judge-facts")
+              and "confidence 0.70" in text("#judge-facts"), text("#judge-facts"))
         page.check("input[name='send-as'][value='typed']")
 
         page.check("#judge-down")
@@ -427,7 +474,7 @@ def main(out):
         page.click("#log-link")
         page.wait_for_selector("tbody tr")
         check("the test log opens on this conversation and lists its turns with their steps",
-              "session=" in page.url and page.locator("tbody tr").count() >= 12 and "repeat back" in page.content()
+              "session=" in page.url and page.locator("tbody tr").count() >= 12 and "said back what it understood" in page.content()
               and page.locator("tbody tr td ol li").count() >= 12)
         shot("11_test_log.png")
         page.goto(base + "/log")
@@ -511,6 +558,49 @@ def main(out):
         page5.wait_for_function("document.getElementById('message').textContent.length > 0")
         check("a browser set to Hindi opens the page in Hindi", page5.inner_text("#message").startswith("नमस्ते")
               and page5.get_attribute("#lang-hi", "aria-pressed") == "true")
+
+        # ------------------------------------------------------------ a pause in the middle of a sentence
+        page6 = ctx.new_page()
+        page6.goto(base + "/?lang=kn&judge=1")
+        page6.wait_for_function("document.getElementById('message').textContent.indexOf('ನಮಸ್ಕಾರ') === 0")
+        whole = "ಯಾದಗಿರಿ ಮಾರುಕಟ್ಟೆಯಲ್ಲಿ ಈರುಳ್ಳಿ ಬೆಲೆ ಎಷ್ಟು"
+        page6.evaluate("x => window.__queue.push(x)", {"parts": [
+            {"text": "ಯಾದಗಿರಿ", "confidence": 0.84, "at": 40},
+            {"text": "ಮಾರುಕಟ್ಟೆಯಲ್ಲಿ ಈರುಳ್ಳಿ ಬೆಲೆ ಎಷ್ಟು", "confidence": 0.86, "at": 900}]})
+        page6.click("#mic")
+        page6.wait_for_timeout(600)                            # the first word has arrived, then a pause
+        check("a pause after the first word does not end listening",
+              page6.get_attribute("#mic", "data-state") == "listening" and page6.input_value("#heard") == "ಯಾದಗಿರಿ",
+              page6.input_value("#heard"))
+        page6.wait_for_function("document.getElementById('mic').dataset.state === 'idle'", timeout=8000)
+        page6.wait_for_timeout(200)
+        check("a sentence spoken with a pause in the middle is sent whole, to the right service",
+              page6.input_value("#heard") == whole and page6.inner_text("#card-service") == "ಮಾರುಕಟ್ಟೆ ಬೆಲೆ"
+              and "Mandi price" in page6.inner_text("#judge-facts"), page6.input_value("#heard"))
+        check("the least sure part of the sentence decides the confidence",
+              "By microphone, confidence 0.84" in page6.inner_text("#judge-facts"), page6.inner_text("#judge-facts")[:200])
+        check("the browser is asked to keep listening through pauses", page6.evaluate("window.__continuous") == [True])
+        page6.evaluate("x => window.__queue.push(x)", {"parts": [
+            {"text": "ಧಾರವಾಡ ಕಡೆ ಹವಾಮಾನ ಹೇಗಿದೆ", "confidence": 0.9, "at": 40}]})
+        page6.click("#mic")
+        page6.wait_for_timeout(400)
+        started = page6.evaluate("performance.now()")
+        page6.click("#mic")                                    # a second press: "I have finished"
+        page6.wait_for_function("document.getElementById('mic').dataset.state === 'idle'", timeout=8000)
+        took = page6.evaluate("performance.now()") - started
+        page6.wait_for_timeout(200)
+        check("a second press of the button sends what was heard, without waiting for the pause",
+              took < 2000 and "ಧಾರವಾಡ ಜಿಲ್ಲೆಯ ಮುಂದಿನ ದಿನಗಳ ಮಳೆ ಮುನ್ಸೂಚನೆ" in page6.inner_text("#message"), "%d ms" % took)
+        page6.click("#options button >> nth=0")                # Yes
+        page6.wait_for_function("document.getElementById('card-answer').textContent.indexOf('ಧಾರವಾಡ') === 0")
+        page6.wait_for_function("document.getElementById('mic').dataset.state === 'idle'")
+        page6.evaluate("x => window.__queue.push(x)", {"parts": []})
+        page6.click("#mic")
+        page6.wait_for_timeout(300)
+        page6.click("#mic")                                    # pressed again with nothing heard: just stop
+        page6.wait_for_timeout(300)
+        check("a second press with nothing heard stops listening and sends nothing",
+              page6.get_attribute("#mic", "data-state") == "idle" and "ಧಾರವಾಡ" in page6.inner_text("#card-answer"))
 
         check("no errors in the browser console", not errors, "; ".join(errors))
         browser.close()

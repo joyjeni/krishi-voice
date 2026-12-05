@@ -1,6 +1,8 @@
 """The conversation, turn by turn. The forecast used here is test data (see conftest.py)."""
 import re
 
+import pytest
+
 from krishi_voice import catalogue as cat
 from krishi_voice.languages import CODES
 
@@ -12,11 +14,13 @@ def ids(items):
 
 
 # --------------------------------------------------------------------------- the one core journey
-def test_the_core_journey_rain_then_pest_then_insurance(dialogue, session, ask):
+def test_the_core_journey_rain_then_pest_then_insurance(dialogue, session, hear):
     hello = dialogue.turn(session, "start")
     assert hello["state"] == "GREET" and "Tell me your problem" in hello["say"]["en"]
 
-    rain = ask("Will it rain in Tumakuru this week?", 0.93)
+    rain = hear("Will it rain in Tumakuru this week?", 0.93)
+    assert hear.check["say"]["en"] == ("I understood this: you want the rain forecast for Tumakuru district for "
+                                       "the coming days. Is that right? Say yes or no.")
     assert rain["state"] == "ANSWER"
     assert rain["card"]["answer"]["en"] == ("Tumakuru, next 7 days: rain is forecast on 3 of them, about 18 "
                                             "millimetres in total. The wettest day is 29 November 2026.")
@@ -24,11 +28,12 @@ def test_the_core_journey_rain_then_pest_then_insurance(dialogue, session, ask):
     assert rain["say"]["en"].endswith("Do you have another question?")
     assert "ತುಮಕೂರು" in rain["card"]["answer"]["kn"]
 
-    pest = ask("My ragi leaves are turning yellow with dry patches", 0.91)
+    pest = hear("My ragi leaves are turning yellow with dry patches", 0.91)
     assert pest["card"]["service"]["en"] == "Pest and disease advisory"
     assert "Do not spray anything yet" in pest["card"]["answer"]["en"]
 
-    claim = ask("When can I claim crop insurance?", 0.95)
+    claim = hear("When can I claim crop insurance?", 0.95)
+    assert hear.check["say"]["en"].startswith("I understood this: your question is about crop insurance.")
     assert claim["card"]["service"]["en"] == "Crop insurance"
     assert claim["card"]["answer"]["en"].startswith("Your last question was about crop damage")
     assert session.district == "tumakuru" and session.crop == "ragi" and session.last_service == "insurance"
@@ -51,31 +56,140 @@ def test_every_answer_names_its_source_in_every_language(ask):
         assert "Source: " in reply["say"]["en"]
 
 
-# --------------------------------------------------------------------------- repeat-back
-def test_a_sentence_the_recogniser_is_unsure_of_is_repeated_back(ask, session):
+# --------------------------------------------------------------------------- said back before a spoken answer
+def test_a_spoken_question_is_said_back_as_the_app_understood_it_before_it_is_answered(ask, session):
     back = ask("My ragi leaves are turning yellow", 0.7)
-    assert back["state"] == "CONFIRM" and ids(back["options"]) == ["yes", "no"]
-    assert back["say"]["en"] == "You said: My ragi leaves are turning yellow. Is that right? Say yes or no."
+    assert back["state"] == "CONFIRM" and ids(back["options"]) == ["yes", "no"] and back["card"] is None
+    assert back["say"]["en"] == ("I understood this: your ragi crop has a pest or disease problem. Is that right? "
+                                 "Say yes or no.")
+    assert back["say"]["kn"] == ("ನನಗೆ ಅರ್ಥವಾದದ್ದು: ನಿಮ್ಮ ರಾಗಿ ಬೆಳೆಗೆ ಕೀಟ ಅಥವಾ ರೋಗದ ಸಮಸ್ಯೆ ಇದೆ. ಸರಿ ಇದ್ದರೆ ಹೌದು ಸರಿ "
+                                 "ಎನ್ನಿ. ತಪ್ಪಿದ್ದರೆ ಇಲ್ಲ ತಪ್ಪು ಎನ್ನಿ.")
     yes = ask("ಹೌದು", 0.9)
     assert yes["state"] == "ANSWER" and yes["card"]["service"]["en"] == "Pest and disease advisory"
     assert yes["heard"] == "My ragi leaves are turning yellow"
 
 
-def test_no_confidence_from_the_browser_also_means_repeat_back(dialogue, session):
+@pytest.mark.parametrize("confidence", [0.5, 0.72, 0.9, 0.99, None])
+def test_the_check_does_not_depend_on_the_browsers_confidence(dialogue, session, confidence):
+    back = dialogue.turn(session, "utterance", "Will it rain in Kolar tomorrow?", confidence=confidence, source="mic")
+    assert back["state"] == "CONFIRM" and back["card"] is None
+    assert back["say"]["en"] == ("I understood this: you want tomorrow's rain forecast for Kolar district. Is that "
+                                 "right? Say yes or no.")
+
+
+def test_the_check_names_the_crop_and_the_district_of_a_price_question(dialogue, session, price_file, ask):
+    price_file.write_text("market,crop,date,price_rs_per_quintal\nkolar,tomato,2026-11-27,1850\n", encoding="utf-8")
+    back = ask("ಕೋಲಾರದಲ್ಲಿ ಇಂದು ಟೊಮೆಟೊ ಬೆಲೆ ಎಷ್ಟು?", 0.85)
+    assert back["say"]["en"] == ("I understood this: you want the mandi price of tomato in Kolar district. Is that "
+                                 "right? Say yes or no.")
+    assert back["say"]["kn"].startswith("ನನಗೆ ಅರ್ಥವಾದದ್ದು: ನಿಮಗೆ ಕೋಲಾರ ಜಿಲ್ಲೆಯಲ್ಲಿ ಟೊಮೆಟೊ ಮಾರುಕಟ್ಟೆ ಬೆಲೆ ಬೇಕು.")
+    assert "1850" in ask("ಹೌದು", 0.9)["card"]["answer"]["en"]
+
+
+def test_a_no_drops_what_the_app_took_from_that_question(ask, session, hear):
+    hear("Will it rain in Tumakuru this week?")
+    assert session.district == "tumakuru"
+    back = ask("Will it rain in Mandya this week?", 0.9)        # say the farmer said Tumakuru and Mandya was heard
+    assert "Mandya" in back["say"]["en"] and session.district == "mandya"
+    no = ask("ಇಲ್ಲ", 0.9)
+    assert no["card"] is None and no["state"] == "LISTEN"
+    assert session.district == "tumakuru" and session.origins["district"]["turn"] == 1
+    assert "is dropped" in no["explain"]["steps"][-1]
+    assert hear("and tomorrow?")["card"]["answer"]["en"].startswith("Tumakuru, tomorrow")
+
+
+def test_a_longer_yes_that_agrees_is_a_yes_and_one_that_names_another_place_is_a_new_question(ask):
+    ask("Will it rain in Kolar this week?", 0.9)
+    assert ask("yes tell me about the rain in Kolar", 0.9)["state"] == "ANSWER"
+    ask("Will it rain in Kolar this week?", 0.9)
+    other = ask("yes tell me about the rain in Mandya", 0.9)
+    assert other["state"] == "CONFIRM" and "Mandya district" in other["say"]["en"]
+
+
+def test_a_yes_that_names_another_district_or_crop_is_not_taken_as_a_yes(ask):
+    first = ask("Will it rain in Kolar this week?", 0.9)
+    again = ask("yes Mandya", 0.9)
+    assert again["state"] == "CONFIRM" and again["card"] is None and again["say"] == first["say"]
+    assert ask("yes Kolar", 0.9)["card"]["answer"]["en"].startswith("Kolar, next 7 days")
+
+
+def test_a_new_question_at_the_check_takes_the_place_of_the_old_one(ask, session):
+    ask("Will it rain in Kolar this week?", 0.9)
+    back = ask("There is armyworm on my maize", 0.9)
+    assert back["say"]["en"].startswith("I understood this: your maize crop has a pest or disease problem.")
+    assert session.district is None                              # Kolar was never confirmed
+    assert ask("yes", 0.9)["card"]["service"]["en"] == "Pest and disease advisory"
+
+
+def test_something_that_is_neither_yes_nor_no_gets_the_check_again(ask):
+    first = ask("Will it rain in Kolar this week?", 0.9)
+    again = ask("hmm what", 0.9)
+    assert again["state"] == "CONFIRM" and again["say"] == first["say"] and ids(again["options"]) == ["yes", "no"]
+
+
+def test_one_word_is_never_answered_straight_away(ask, dialogue, session):
+    for word, service in (("rain", "Weather and rain"), ("ಮಳೆ", "Weather and rain"), ("insurance", "Crop insurance"),
+                          ("ಬೆಲೆ", "Mandi price"), ("बीमा", "Crop insurance"), ("பூச்சி", "Pest and disease advisory")):
+        for confidence in (None, 0.95):                          # typed, and heard
+            reply = dialogue.turn(session, "utterance", word, confidence=confidence,
+                                  source="mic" if confidence else "typed", new_question=True)
+            assert reply["state"] == "CONFIRM" and reply["card"] is None, word
+            assert reply["say"]["en"] == "Is this about %s? Say yes or no." % service, word
+            assert reply["explain"]["route"]["rule"] == "one_word"
+    assert ask("yes")["state"] == "ANSWER"                        # the last one: the pest line
+
+
+def test_one_spoken_word_then_yes_then_the_district_is_still_said_back(ask):
+    assert ask("ಮಳೆ", 0.9)["say"]["en"] == "Is this about Weather and rain? Say yes or no."
+    assert ask("ಹೌದು", 0.9)["say"]["en"].startswith("Which district are you in? Say the name with the word district.")
+    back = ask("ಕೋಲಾರ", 0.9)
+    assert back["state"] == "CONFIRM" and "rain forecast for Kolar district" in back["say"]["en"]
+    assert ask("ಹೌದು", 0.9)["card"]["answer"]["en"].startswith("Kolar, next 7 days")
+
+
+def test_a_one_word_follow_up_is_still_carried_over(ask, hear):
+    ask("Will it rain in Tumakuru this week?")
+    assert ask("tomorrow?")["card"]["answer"]["en"].startswith("Tumakuru, tomorrow")
+    assert hear("Mandya?")["card"]["answer"]["en"].startswith("Mandya, next 7 days")
+    assert "rain forecast for Mandya district" in hear.check["say"]["en"]
+
+
+def test_a_yes_to_is_this_about_x_is_not_asked_a_second_time_when_the_answer_uses_nothing_else(ask):
+    assert ask("I want to claim", 0.9)["say"]["en"] == "Is this about Crop insurance? Say yes or no."
+    yes = ask("yes", 0.9)
+    assert yes["state"] == "ANSWER" and yes["card"]["service"]["en"] == "Crop insurance"
+    assert "does not ask a second time" in " ".join(yes["explain"]["steps"])
+
+
+def test_a_question_asked_by_taps_alone_is_not_said_back(dialogue, session):
+    dialogue.turn(session, "button", choice="service:weather")
+    assert dialogue.turn(session, "button", choice="district:hassan")["state"] == "ANSWER"
+
+
+def test_a_reply_that_gives_no_answer_is_not_held_back_by_the_check(ask):
+    assert ask("What is the tomato price in Kolar today?", 0.9)["card"]["answer"]["en"].startswith(
+        "No price file is loaded in this prototype, so I will not guess a price.")
+    assert ask("How do I grow arecanut?", 0.9)["say"]["en"].startswith("I cannot answer this question about arecanut")
+    assert ask("Which fertilizer for my groundnut?", 0.9)["say"]["en"].startswith(
+        "I cannot answer questions about fertilizer and nutrients.")
+
+
+def test_no_confidence_from_the_browser_is_said_back_too(dialogue, session):
     back = dialogue.turn(session, "utterance", "rain in Kolar", confidence=None, source="mic")
     assert back["state"] == "CONFIRM"
     yes = dialogue.turn(session, "button", choice="yes")
     assert yes["state"] == "ANSWER" and "Kolar" in yes["card"]["answer"]["en"]
 
 
-def test_typed_or_dictated_text_is_not_repeated_back(ask):
+def test_typed_or_dictated_text_is_not_said_back(ask):
     assert ask("rain in Kolar", typed=True)["state"] == "ANSWER"
 
 
 def test_no_then_no_again_brings_up_the_four_buttons(ask):
     ask("rain in Kolar", 0.6)
     first = ask("no", 0.9)
-    assert first["say"]["en"] == "Sorry. Please say it again." and first["buttons"] == []
+    assert first["say"]["en"] == ("Sorry, I understood it wrongly. Please say your question again, with the name "
+                                  "of the crop and the district.") and first["buttons"] == []
     ask("rain in Kolar", 0.6)
     second = ask("ಇಲ್ಲ", 0.9)
     assert second["state"] == "BUTTONS"
@@ -83,7 +197,7 @@ def test_no_then_no_again_brings_up_the_four_buttons(ask):
     assert second["helpline"] == HELPLINE
 
 
-def test_not_right_at_the_repeat_back_is_a_no_and_never_a_yes(ask):
+def test_not_right_at_the_check_is_a_no_and_never_a_yes(ask):
     for said in ("not right", "ಸರಿಯಿಲ್ಲ"):
         assert ask("rain in Kolar", 0.6)["state"] == "CONFIRM"
         reply = ask(said, 0.9)
@@ -94,7 +208,7 @@ def test_not_right_at_the_repeat_back_is_a_no_and_never_a_yes(ask):
 def test_case_1_unclear_speech_is_asked_again_slowly_once(ask):
     slow = ask("ragi yellow leaves", 0.3)
     assert slow["say"]["en"] == "Please say it again, slowly." and slow["card"] is None
-    again = ask("ragi yellow leaves", 0.3)           # still unclear: now repeat it back instead of asking again
+    again = ask("ragi yellow leaves", 0.3)           # still unclear: read it, and say back what was understood
     assert again["state"] == "CONFIRM"
 
 
@@ -164,17 +278,25 @@ def test_silence_twice_brings_up_the_buttons_and_a_tap_answers(dialogue, session
     second = dialogue.turn(session, "silence")
     assert second["state"] == "BUTTONS" and len(second["buttons"]) == 4
     asked = dialogue.turn(session, "button", choice="service:weather")
-    assert asked["say"]["en"] == "Which district are you in?" and len(asked["options"]) == len(cat.DISTRICTS)
+    assert asked["say"]["en"].startswith("Which district are you in? Say the name with the word district.") and len(asked["options"]) == len(cat.DISTRICTS)
     answer = dialogue.turn(session, "button", choice="district:hassan")
     assert answer["card"]["answer"]["en"].startswith("Hassan, next 7 days")
     assert answer["buttons"] == []                   # the buttons go away once the farmer is served
 
 
 def test_when_nothing_fits_the_app_says_so_and_gives_the_helpline(ask):
-    reply = ask("I want a loan for a new tractor")
+    reply = ask("Where do I get my land papers?")
     assert reply["say"]["en"] == ("I am not sure who handles this, so I will not guess. Please call the farmer "
                                   "helpline on 1800-180-1551.")
     assert reply["helpline"] == HELPLINE and reply["card"] is None
+
+
+def test_a_topic_no_service_covers_is_named_and_not_answered(ask):
+    reply = ask("I want a loan for a new tractor")
+    assert reply["say"]["en"] == ("I cannot answer questions about loans and subsidies. I have no checked source "
+                                  "for it, and I do not guess. Please call the farmer helpline on 1800-180-1551.")
+    assert reply["say"]["kn"].startswith("ಸಾಲ ಮತ್ತು ಸಹಾಯಧನ ಬಗ್ಗೆ ಇರುವ ಪ್ರಶ್ನೆಗೆ ನಾನು ಉತ್ತರ ಹೇಳಲಾರೆ.")
+    assert reply["helpline"] == HELPLINE and reply["card"] is None and reply["state"] == "LISTEN"
 
 
 def test_a_weak_hint_is_checked_with_the_farmer_first(ask):
@@ -190,7 +312,7 @@ def test_fewer_than_three_words_with_no_meaning_is_asked_again_once(ask):
 
 def test_weather_asks_for_the_district_and_remembers_it(ask, session):
     asked = ask("Will it rain this week?")
-    assert asked["say"]["en"] == "Which district are you in?"
+    assert asked["say"]["en"].startswith("Which district are you in? Say the name with the word district.")
     answer = ask("ಮೈಸೂರು")
     assert answer["card"]["answer"]["en"].startswith("Mysuru, next 7 days") and session.district == "mysuru"
     assert ask("rain tomorrow?")["card"]["answer"]["en"].startswith("Mysuru, tomorrow")
@@ -231,7 +353,7 @@ def test_price_is_read_from_the_file_and_dated(ask, price_file):
 def test_price_asks_for_what_it_needs(ask, price_file):
     price_file.write_text("market,crop,date,price_rs_per_quintal\nKolar,onion,2026-11-27,2100\n", encoding="utf-8")
     assert ask("what is the mandi rate")["say"]["en"] == "Which crop?"
-    assert ask("onion")["say"]["en"] == "Which district are you in?"
+    assert ask("onion")["say"]["en"].startswith("Which district are you in? Say the name with the word district.")
     assert "2100 rupees" in ask("Kolar")["card"]["answer"]["en"]
 
 
@@ -263,46 +385,54 @@ def test_every_reply_is_in_every_language(dialogue, session, ask):
 
 
 # --------------------------------------------------------------------------- the same journey in Hindi and Tamil
-def test_the_core_journey_in_hindi(dialogue, session, ask):
+def test_the_core_journey_in_hindi(dialogue, session, ask, hear):
     assert dialogue.turn(session, "start")["say"]["hi"] == "नमस्ते। अपनी समस्या बताइए। बटन दबाकर बोलिए।"
-    rain = ask("क्या इस हफ़्ते तुमकुरु में बारिश होगी?", 0.93)
+    rain = hear("क्या इस हफ़्ते तुमकुरु में बारिश होगी?", 0.93, yes="हाँ")
+    assert hear.check["say"]["hi"] == ("मैंने यह समझा: आपको तुमकुरु ज़िले के आने वाले दिनों का बारिश का पूर्वानुमान चाहिए। "
+                                       "क्या यह सही है? हाँ या नहीं बोलिए।")
     assert rain["card"]["answer"]["hi"] == ("तुमकुरु: अगले 7 दिनों में से 3 दिन बारिश का पूर्वानुमान है, कुल लगभग 18 "
                                             "मिलीमीटर। सबसे ज़्यादा बारिश 29 नवंबर 2026 को।")
     assert rain["card"]["source"]["hi"] == "स्रोत: ओपन-मीटियो पूर्वानुमान, 27 नवंबर 2026, 14:05"
     assert rain["card"]["service"]["hi"] == "मौसम और बारिश" and rain["say"]["hi"].endswith("क्या आपका कोई और सवाल है?")
-    assert ask("और कल?", 0.9)["card"]["answer"]["hi"].startswith("तुमकुरु, कल, 28 नवंबर 2026: लगभग 4.2 मिलीमीटर")
+    assert hear("और कल?", yes="हाँ")["card"]["answer"]["hi"].startswith("तुमकुरु, कल, 28 नवंबर 2026: लगभग 4.2 मिलीमीटर")
+    assert hear.check["say"]["hi"].startswith("मैंने यह समझा: आपको तुमकुरु ज़िले का कल का बारिश का पूर्वानुमान चाहिए।")
 
-    back = ask("मेरी रागी के पत्ते पीले पड़ रहे हैं", 0.7)              # not sure: repeated back
+    back = ask("मेरी रागी के पत्ते पीले पड़ रहे हैं", 0.7)              # said back as understood
     assert back["state"] == "CONFIRM"
-    assert back["say"]["hi"] == "आपने कहा: मेरी रागी के पत्ते पीले पड़ रहे हैं। क्या यह सही है? हाँ या नहीं बोलिए।"
+    assert back["say"]["hi"] == ("मैंने यह समझा: आपकी रागी की फसल में कीट या रोग की समस्या है। क्या यह सही है? हाँ या नहीं "
+                                 "बोलिए।")
     assert [o["label"]["hi"] for o in back["options"]] == ["हाँ", "नहीं"]
     pest = ask("हाँ", 0.9)
     assert pest["card"]["service"]["hi"] == "कीट और रोग सलाह" and "अभी कुछ भी मत छिड़किए" in pest["card"]["answer"]["hi"]
 
-    claim = ask("फसल बीमा का क्लेम कब कर सकते हैं?", 0.95)
+    claim = hear("फसल बीमा का क्लेम कब कर सकते हैं?", 0.95, yes="हाँ")
     assert claim["card"]["answer"]["hi"].startswith("आपका पिछला सवाल फसल के नुकसान के बारे में था")
     assert (session.district, session.crop, session.last_service) == ("tumakuru", "ragi", "insurance")
     assert claim["remembered"][0]["hi"] == "तुमकुरु" and claim["remembered"][1]["hi"] == "रागी"
 
 
-def test_the_core_journey_in_tamil(dialogue, session, ask):
+def test_the_core_journey_in_tamil(dialogue, session, ask, hear):
     assert dialogue.turn(session, "start")["say"]["ta"].startswith("வணக்கம். உங்கள் பிரச்சினையைச் சொல்லுங்கள்.")
-    rain = ask("இந்த வாரம் தும்கூரில் மழை பெய்யுமா?", 0.93)
+    rain = hear("இந்த வாரம் தும்கூரில் மழை பெய்யுமா?", 0.93, yes="ஆம்")
+    assert hear.check["say"]["ta"] == ("நான் புரிந்துகொண்டது: உங்களுக்கு தும்கூர் மாவட்டத்தின் வரும் நாட்களுக்கான மழை "
+                                       "முன்னறிவிப்பு வேண்டும். இது சரியா? ஆம் அல்லது இல்லை என்று சொல்லுங்கள்.")
     assert rain["card"]["answer"]["ta"] == ("தும்கூர்: அடுத்த 7 நாட்களில் 3 நாள் மழை பெய்யும் என்று முன்னறிவிப்பு "
                                             "உள்ளது, மொத்தம் சுமார் 18 மில்லிமீட்டர். அதிக மழை 29 நவம்பர் 2026 அன்று.")
     assert rain["card"]["source"]["ta"] == "மூலம்: ஓபன்-மீட்டியோ முன்னறிவிப்பு, 27 நவம்பர் 2026, 14:05"
     assert rain["card"]["service"]["ta"] == "வானிலை மற்றும் மழை"
-    assert ask("நாளை?", 0.9)["card"]["answer"]["ta"].startswith("தும்கூர், நாளை, 28 நவம்பர் 2026: சுமார் 4.2 மில்லிமீட்டர்")
+    assert hear("நாளை?", yes="ஆமாம்")["card"]["answer"]["ta"].startswith("தும்கூர், நாளை, 28 நவம்பர் 2026: சுமார் 4.2 "
+                                                                      "மில்லிமீட்டர்")
 
     back = ask("என் ராகி இலைகள் மஞ்சளாக மாறுகின்றன", 0.7)
-    assert back["state"] == "CONFIRM" and back["say"]["ta"].startswith("நீங்கள் சொன்னது: என் ராகி இலைகள்")
-    assert ask("சரியில்லை", 0.9)["say"]["ta"] == "மன்னிக்கவும். தயவுசெய்து மீண்டும் சொல்லுங்கள்."      # "not right"
+    assert back["state"] == "CONFIRM"
+    assert back["say"]["ta"].startswith("நான் புரிந்துகொண்டது: உங்கள் ராகி பயிரில் பூச்சி அல்லது நோய் பிரச்சனை உள்ளது.")
+    assert ask("சரியில்லை", 0.9)["say"]["ta"].startswith("மன்னிக்கவும், நான் தவறாகப் புரிந்துகொண்டேன்.")      # "not right"
     assert ask("என் ராகி இலைகள் மஞ்சளாக மாறுகின்றன", 0.7)["state"] == "CONFIRM"
     pest = ask("ஆமாம்", 0.9)
     assert pest["card"]["service"]["ta"] == "பூச்சி மற்றும் நோய் ஆலோசனை"
     assert "இப்போது எதையும் தெளிக்க வேண்டாம்" in pest["card"]["answer"]["ta"]
 
-    claim = ask("பயிர் காப்பீட்டு கிளைம் எப்போது செய்யலாம்?", 0.95)
+    claim = hear("பயிர் காப்பீட்டு கிளைம் எப்போது செய்யலாம்?", 0.95, yes="ஆம்")
     assert claim["card"]["answer"]["ta"].startswith("உங்கள் முந்தைய கேள்வி பயிர் சேதம் பற்றியது")
     assert (session.district, session.crop, session.last_service) == ("tumakuru", "ragi", "insurance")
 
@@ -330,15 +460,20 @@ def test_a_word_for_an_amount_alone_is_not_taken_for_a_pest_question(ask):
     assert "I never give a pesticide name or a dose." in inside["card"]["answer"]["en"]
 
 
-def test_the_repeat_back_drops_the_question_mark_of_the_sentence(ask):
-    assert ask("Will it rain in Kolar?", 0.7)["say"]["en"] == "You said: Will it rain in Kolar. Is that right? Say yes or no."
-    assert ask("आज कोलार में टमाटर का भाव क्या है?", 0.7)["say"]["hi"].startswith("आपने कहा: आज कोलार में टमाटर का भाव क्या है। क्या")
+def test_what_the_app_says_back_is_a_full_sentence_in_each_language(ask):
+    said = ask("Will it rain in Kolar?", 0.7)["say"]
+    assert said["en"] == ("I understood this: you want the rain forecast for Kolar district for the coming days. "
+                          "Is that right? Say yes or no.")
+    assert said["kn"] == ("ನನಗೆ ಅರ್ಥವಾದದ್ದು: ನಿಮಗೆ ಕೋಲಾರ ಜಿಲ್ಲೆಯ ಮುಂದಿನ ದಿನಗಳ ಮಳೆ ಮುನ್ಸೂಚನೆ ಬೇಕು. ಸರಿ ಇದ್ದರೆ ಹೌದು ಸರಿ "
+                          "ಎನ್ನಿ. ತಪ್ಪಿದ್ದರೆ ಇಲ್ಲ ತಪ್ಪು ಎನ್ನಿ.")
+    assert said["hi"].startswith("मैंने यह समझा: आपको कोलार ज़िले के आने वाले दिनों का बारिश का पूर्वानुमान चाहिए।")
+    assert said["ta"].startswith("நான் புரிந்துகொண்டது: உங்களுக்கு கோலார் மாவட்டத்தின் வரும் நாட்களுக்கான மழை")
 
 
 # --------------------------------------------------------------------------- dictated with a voice keyboard
 def test_the_core_journey_dictated_in_hindi_with_latin_letters(session, ask):
     # What a voice keyboard set to Hinglish types into the text box (Wispr Flow has such a setting). The text
-    # arrives through the box, so the farmer has seen it and it is not repeated back. Not yet dictated for real.
+    # arrives through the box, so the farmer has seen it and it is not said back. Not yet dictated for real.
     rain = ask("Tumakuru mein is hafte barish hogi kya")
     assert rain["state"] == "ANSWER"
     assert rain["card"]["answer"]["en"].startswith("Tumakuru, next 7 days: rain is forecast on 3 of them")
@@ -379,3 +514,74 @@ def test_just_after_midnight_tomorrow_is_the_day_after_today(weather, price_file
     assert tomorrow["card"]["answer"]["en"] == ("Tumakuru, tomorrow, 1 December 2026: about 2.5 millimetres of "
                                                 "rain is forecast. Chance of rain: 40 percent.")
     assert "ನಾಳೆ, 1 ಡಿಸೆಂಬರ್ 2026" in tomorrow["card"]["answer"]["kn"]
+
+
+# --------------------------------------------------------------------------- what the voice test of 5 Dec 2026 led to
+@pytest.mark.parametrize("reply", ["ಹೌದು ಸರಿ", "ಹೌದು ಸೇ", "ಹೌದು ಹೌದು", "ಹೌದು ಅಲಿ", "ಸರಿ ಹಾವು", "ಸರಿ ಹಮ್", "ಹೌ", "ಹೌದು"])
+def test_a_yes_as_chrome_wrote_it_is_a_yes(ask, reply):
+    assert ask("Will it rain in Kolar this week?", 0.9)["state"] == "CONFIRM"
+    assert ask(reply, 0.6)["state"] == "ANSWER", reply
+
+
+@pytest.mark.parametrize("reply", ["ಇಲ್ಲ ತಪ್ಪು", "ಇಲ್ಲ", "ಇಲ್ಲ ಇಲ್ಲ", "ಇಲ್ಲದಿಲ್ಲಾ"])
+def test_a_no_as_chrome_wrote_it_is_a_no(ask, reply):
+    assert ask("Will it rain in Kolar this week?", 0.9)["state"] == "CONFIRM"
+    no = ask(reply, 0.6)
+    assert no["state"] == "LISTEN" and no["card"] is None, reply
+
+
+@pytest.mark.parametrize("reply", ["ಲೇ", "ಹಲೋ"])
+def test_a_reply_that_was_lost_in_hearing_gets_the_check_again_and_no_answer(ask, reply):
+    first = ask("Will it rain in Kolar this week?", 0.9)
+    again = ask(reply, 0.6)
+    assert again["state"] == "CONFIRM" and again["say"] == first["say"] and again["card"] is None
+
+
+def test_the_app_asks_for_the_district_with_the_word_district_and_two_word_replies_in_kannada(ask):
+    asked = ask("ಈ ವಾರ ಮಳೆ ಬರುತ್ತಾ?", 0.9)
+    assert asked["say"]["kn"] == ("ನೀವು ಯಾವ ಜಿಲ್ಲೆಯಲ್ಲಿ ಇದ್ದೀರಿ? ಹೆಸರಿನ ಜೊತೆ ಜಿಲ್ಲೆ ಎಂದು ಸೇರಿಸಿ ಹೇಳಿ. ಉದಾಹರಣೆಗೆ: ಕೋಲಾರ "
+                                  "ಜಿಲ್ಲೆ.")
+    back = ask("ಹಾಸನ ಜಿಲ್ಲೆ", 0.79)
+    assert back["say"]["kn"].endswith("ಸರಿ ಇದ್ದರೆ ಹೌದು ಸರಿ ಎನ್ನಿ. ತಪ್ಪಿದ್ದರೆ ಇಲ್ಲ ತಪ್ಪು ಎನ್ನಿ.")
+    assert ask("ಹೌದು ಸರಿ", 0.7)["card"]["answer"]["en"].startswith("Hassan, next 7 days")
+
+
+@pytest.mark.parametrize("heard, district", [("ಕೋಲಾ", "Kolar"), ("ದಾರವ", "Dharwad"), ("ಚಿಕ್ಕಮಗಳೂ", "Chikkamagaluru"),
+                                             ("ಚಿತ್ರ ದೊರೆ", "Chitradurga"), ("ಬೀದೆ", "Bidar"), ("ಉತ್ತರಕನ್ನ", "Uttara Kannada")])
+def test_a_spoken_district_that_was_cut_short_is_taken_as_the_nearest_name_and_said_back(ask, heard, district):
+    ask("ಈ ವಾರ ಮಳೆ ಬರುತ್ತಾ?", 0.9)
+    back = ask(heard, 0.6)
+    assert back["state"] == "CONFIRM", back["say"]["en"]
+    assert back["say"]["en"] == ("I understood this: you want the rain forecast for %s district for the coming days. "
+                                 "Is that right? Say yes or no." % district)
+    assert "The nearest name is %s" % district in " ".join(back["explain"]["steps"])
+
+
+@pytest.mark.parametrize("heard", ["ಹೋಗ್ಲಾ", "ಕಾಲ್", "ಮರುನಾಳ ರೀ", "ಕರು", "ಕೊಳ", "ದುಡ್ಡು", "ಲಾರಿ ತೂ", "ಮೀಸೇನ"])
+def test_a_spoken_district_that_is_like_no_name_is_asked_for_again(ask, heard):
+    ask("ಈ ವಾರ ಮಳೆ ಬರುತ್ತಾ?", 0.9)
+    again = ask(heard, 0.6)
+    assert again["state"] == "ASK" and again["card"] is None
+    assert again["say"]["en"] == "I did not catch the district. Please say it again, or tap it in the list."
+
+
+def test_bengaluru_with_more_said_after_it_is_taken_as_the_longer_name_it_is_nearest_to(ask):
+    ask("ಈ ವಾರ ಮಳೆ ಬರುತ್ತಾ?", 0.9)
+    back = ask("ಬೆಂಗಳೂರು ದಕ್ಷೆ", 0.72)                           # Chrome's hearing of ಬೆಂಗಳೂರು ದಕ್ಷಿಣ on 5 Dec 2026
+    assert "rain forecast for Bengaluru South district" in back["say"]["en"]
+    for said, name in (("ಬೆಂಗಳೂರು", "Bengaluru Urban"), ("ಬೆಂಗಳೂರು ಜಿಲ್ಲೆ", "Bengaluru Urban"),
+                       ("ಬೆಂಗಳೂರು ಉತ್ತರ ಜಿಲ್ಲೆಯೇ", "Bengaluru North")):
+        ask("no", 0.9)
+        ask("ಈ ವಾರ ಮಳೆ ಬರುತ್ತಾ?", 0.9)
+        assert "rain forecast for %s district" % name in ask(said, 0.79)["say"]["en"], said
+
+
+def test_a_typed_district_is_never_guessed(ask):
+    ask("Will it rain this week?")
+    assert ask("ಕೋಲಾ")["state"] == "ASK"                          # typed: no check follows, so no guess is made
+
+
+def test_two_names_that_are_equally_near_are_offered_as_a_choice(ask):
+    ask("ಈ ವಾರ ಮಳೆ ಬರುತ್ತಾ?", 0.9)
+    which = ask("ವಿಜಯ", 0.6)
+    assert which["say"]["en"] == "Did you say Vijayapura or Vijayanagara?" and len(which["options"]) == 2

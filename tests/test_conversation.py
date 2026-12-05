@@ -120,11 +120,31 @@ def test_a_tapped_district_is_recorded_as_tapped(ask, dialogue, session):
     assert x["record"][0] == {"fact": "District", "value": "Udupi", "turn": 2, "how": "tapped on a button"}
 
 
-def test_a_repeated_back_sentence_is_ranked_as_the_sentence_of_the_turn_it_was_said_in(ask):
-    ask("Will it rain in Kolar this week?", 0.7)                # repeated back: yes or no
+def test_a_spoken_question_is_ranked_and_routed_in_the_turn_it_was_said_in(ask):
+    back = ask("Will it rain in Kolar this week?", 0.9)["explain"]     # said back as understood: yes or no
+    assert back["route"]["rule"] == "clear" and back["route"]["turn"] == 1
     x = ask("yes", 0.95)["explain"]
-    assert x["ranking"]["turn"] == 1 and x["route"]["turn"] == 2 and x["route"]["rule"] == "clear"
+    assert x["ranking"] == back["ranking"] and x["route"] == back["route"] and x["ranking"]["turn"] == 1
     assert {"fact": "District", "value": "Kolar", "turn": 1, "how": "said in the sentence"} in x["record"]
+    seen = evidence(x)
+    assert seen["Service"]["origin"] == "the sentence of turn 1: rain (2)"
+    assert seen["District"]["origin"] == "the sentence of turn 1, which this turn completes"
+    assert seen["The farmer's yes"] == {
+        "fact": "The farmer's yes", "handed_on": False, "origin": "this turn: the reply to the app's check in turn 1",
+        "value": "you want the rain forecast for Kolar district for the coming days"}
+
+
+def test_a_district_given_in_reply_to_a_spoken_question_is_part_of_that_question(ask):
+    assert ask("Will it rain this week?", 0.9)["explain"]["waiting_for"] == "the district"
+    back = ask("Hassan", 0.9)
+    assert back["say"]["en"] == ("I understood this: you want the rain forecast for Hassan district for the coming "
+                                 "days. Is that right? Say yes or no.")
+    x = ask("yes", 0.9)["explain"]
+    seen = evidence(x)
+    assert seen["District"]["origin"] == ("turn 2, part of the question of turn 1: given in reply to the app's "
+                                          "question")
+    assert not any(e["handed_on"] for e in x["evidence"])
+    assert "District: Hassan, given in reply to the app's question in turn 2." in x["steps"]
 
 
 def test_the_safety_rule_is_shown_as_a_rule_and_not_as_a_word_match(ask):
@@ -136,12 +156,15 @@ def test_the_safety_rule_is_shown_as_a_rule_and_not_as_a_word_match(ask):
 @pytest.mark.parametrize("sentence,rule,state", [
     ("and tomorrow?", "no_topic", "LISTEN"),                    # a follow-up with nothing before it
     ("hello", "short", "LISTEN"),
-    ("I want a loan for a new tractor", "none", "LISTEN"),
+    ("I want a loan for a new tractor", "not_covered", "LISTEN"),
+    ("Where do I get my land papers?", "none", "LISTEN"),
+    ("rain", "one_word", "CONFIRM"),
 ])
 def test_a_sentence_that_is_not_routed_says_why(ask, sentence, rule, state):
     x = ask(sentence)["explain"]
     assert x["route"] == {"rule": rule, "label": ROUTES[rule], "turn": 1, "service": None}
-    assert x["state"] == state and points(x) == [] and x["evidence"] == []
+    assert x["state"] == state and x["evidence"] == []
+    assert points(x) == ([("Weather and rain", 2, 0, 2)] if rule == "one_word" else [])
 
 
 def test_the_decision_is_read_off_the_ranking_for_every_example_sentence(dialogue):
@@ -162,6 +185,10 @@ def test_the_decision_is_read_off_the_ranking_for_every_example_sentence(dialogu
                 assert rows[0]["total"] == rows[1]["total"] > 0
             elif x["route"]["rule"] == "weak":
                 assert 0 < rows[0]["total"] < CLEAR_SCORE
+            elif x["route"]["rule"] == "one_word":                 # clear, but one word: asked first
+                assert rows[0]["total"] >= CLEAR_SCORE > rows[1]["total"]
+            elif x["route"]["rule"] == "not_covered":              # a topic no service covers
+                assert rows[0]["words"] < CLEAR_SCORE
             else:
                 assert rows[0]["total"] == 0
 

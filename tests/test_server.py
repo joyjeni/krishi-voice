@@ -48,7 +48,7 @@ def test_the_main_screen_and_its_files_load_with_no_keys(base):
     assert [(lang["code"], lang["speech"]) for lang in ui["languages"]] == [("kn", "kn-IN"), ("hi", "hi-IN"),
                                                                            ("ta", "ta-IN"), ("en", "en-IN")]
     assert ui["default_language"] == "kn"
-    assert len(ui["try"]) == 11 and set(ui["try"][0]) == {"id", "en", "kn", "hi", "ta", "shows"}
+    assert len(ui["try"]) == 13 and set(ui["try"][0]) == {"id", "en", "kn", "hi", "ta", "shows"}
     assert ui["five"][0] == {"id": "rain", "en": "Will it rain in Tumakuru this week?",
                              "kn": "ಈ ವಾರ ತುಮಕೂರಿನಲ್ಲಿ ಮಳೆ ಬರುತ್ತದೆಯೇ?", "hi": "क्या इस हफ़्ते तुमकुरु में बारिश होगी?",
                              "ta": "இந்த வாரம் தும்கூரில் மழை பெய்யுமா?", "service": "Weather and rain",
@@ -82,7 +82,10 @@ def test_reading_one_sentence_touches_no_conversation(base):
 def test_the_judge_mode_switches_travel_over_http(base):
     _, reply = post(base + "/api/turn", {"kind": "utterance", "source": "mic", "text": "rain in Hassan",
                                          "confidence": 0.95, "simulated": True, "forecast_down": True})
-    assert reply["explain"]["input"] == "mic (simulated)"
+    assert reply["explain"]["input"] == "mic (simulated)" and reply["state"] == "CONFIRM"
+    assert "rain forecast for Hassan district" in reply["say"]["en"]                  # said back before the answer
+    _, reply = post(base + "/api/turn", {"kind": "button", "choice": "yes", "session_id": reply["session_id"],
+                                         "forecast_down": True})
     assert reply["card"]["answer"]["en"].startswith("I cannot reach the weather forecast right now")
     _, plain = post(base + "/api/turn", {"kind": "utterance", "source": "typed", "text": "rain in Hassan",
                                          "simulated": "yes", "forecast_down": 1})     # only a true switch counts
@@ -142,6 +145,9 @@ def test_bad_requests_are_refused(base):
 def test_a_conversation_in_hindi_and_in_tamil_over_http(base):
     _, hindi = post(base + "/api/turn", {"kind": "utterance", "source": "mic", "confidence": 0.9,
                                          "text": "क्या इस हफ़्ते तुमकुरु में बारिश होगी?"})
+    assert hindi["state"] == "CONFIRM" and hindi["say"]["hi"].startswith("मैंने यह समझा: आपको तुमकुरु ज़िले के")
+    _, hindi = post(base + "/api/turn", {"kind": "utterance", "source": "mic", "confidence": 0.9, "text": "हाँ",
+                                         "session_id": hindi["session_id"]})
     assert hindi["card"]["answer"]["hi"].startswith("तुमकुरु: अगले 7 दिनों में से 3 दिन बारिश का पूर्वानुमान है")
     _, tamil = post(base + "/api/turn", {"kind": "utterance", "source": "typed", "text": "நாளை?",
                                          "session_id": hindi["session_id"]})

@@ -29,12 +29,14 @@ def test_the_judge_list_shows_each_rule_once(dialogue, session):
     assert "I will not guess a price" in said["no_price"]
     assert "I never give a pesticide name or a dose." in said["dose"]
     assert said["other_language"].startswith("I work in Kannada, Hindi, Tamil and English for now.")
+    assert said["one_word"] == "Is this about Weather and rain? Say yes or no."
+    assert said["not_covered"].startswith("I cannot answer questions about loans and subsidies.")
     assert said["nothing_fits"].startswith("I am not sure who handles this, so I will not guess.")
     assert said["two_districts"] == "Did you say Mandya or Mysuru?"
 
 
 def test_the_list_is_well_formed():
-    assert len({item["id"] for item in TRY}) == len(TRY) == 11
+    assert len({item["id"] for item in TRY}) == len(TRY) == 13
     for item in TRY:
         assert all(item[lang].strip() for lang in CODES) and item["shows"].strip() and not item["shows"].endswith(".")
     assert [item["id"] for item in FIVE] == ["rain", "ragi", "claim", "price", "armyworm"]

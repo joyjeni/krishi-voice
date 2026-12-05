@@ -213,7 +213,7 @@ def test_asking_for_a_chemical_is_flagged_in_spoken_kannada_too():
 
 
 def test_a_negated_yes_is_a_no():
-    # At the repeat-back the app asks ಸರಿಯೇ? ("Is that right?"). "Not right" must never be taken as a yes.
+    # When the app checks what it understood, it asks "Is that right?". "Not right" must never be taken as a yes.
     for said in ("not right", "not correct", "ಸರಿಯಿಲ್ಲ", "ಸರಿಯಲ್ಲ", "ಸರಿ ಇಲ್ಲ", "ಬೇಡ"):
         assert yes_or_no(said) == "no", said
     for said in ("ಹೌದ್ರಿ", "ಸರಿಯಾಗಿದೆ", "ಆಯ್ತು", "that is right"):
@@ -402,6 +402,8 @@ def test_every_listed_word_is_written_in_the_composed_form_the_matcher_uses():
     words = [w for s in cat.SERVICES.values() for w, _ in s["keywords"]]
     words += cat.YES_WORDS + cat.NO_WORDS + cat.NOT_YES + cat.UNSAFE_WORDS + cat.AMOUNT_WORDS + cat.TOMORROW_WORDS
     words += cat.FOLLOW_UP_WORDS + list(cat.TAMIL_COMPOUNDS)
+    for topic in cat.NOT_COVERED.values():
+        words += topic["words"] + [topic["name"][lang] for lang in ("kn", "hi", "ta")]
     for key, alike in cat.LOOKALIKES.items():
         words += [key] + alike
     for table in (cat.DISTRICTS, cat.CROPS):
@@ -419,5 +421,6 @@ def test_every_look_alike_and_compound_word_belongs_to_a_listed_keyword():
     listed |= {c["kn"] for c in cat.CROPS.values()} | {stem for c in cat.CROPS.values() for stem in c["ta_stem"]}
     for d in cat.DISTRICTS.values():
         listed |= {d["kn_stem"]} | set(d.get("kn_alt", [])) | set(d["ta_stem"])
+    listed |= {word for topic in cat.NOT_COVERED.values() for word in topic["words"]}
     for key in list(cat.LOOKALIKES) + list(cat.TAMIL_COMPOUNDS):
         assert key in listed, key

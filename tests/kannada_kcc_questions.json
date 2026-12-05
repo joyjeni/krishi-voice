@@ -1,0 +1,267 @@
+{
+ "about": "Kannada voice test set for Krishi Voice. Each question is written in spoken Kannada from a real Karnataka call in the Kisan Call Centre records on data.gov.in (the call id is in 'kcc'), except N8 ('own': true), which was added to test a known limit. 'expect' is what the app should do: a service key (weather, price, pmkisan, insurance, pest), or 'none' when the app has no checked source and must not answer with a service.",
+ "questions": [
+  {
+   "id": "W1",
+   "kcc": "2646016",
+   "kn": "ಯಾದಗಿರಿಯಲ್ಲಿ ಇವತ್ತು ಮಳೆ ಬರುತ್ತಾ?",
+   "en": "Will it rain in Yadagiri today?",
+   "expect": "weather"
+  },
+  {
+   "id": "W2",
+   "kcc": "3415706",
+   "kn": "ಚಿತ್ರದುರ್ಗದಲ್ಲಿ ಈ ವಾರ ಮಳೆ ಬರುತ್ತಾ? ರಾಗಿಗೆ ನೀರು ಹಾಯಿಸಬೇಕು.",
+   "en": "Will it rain in Chitradurga this week? I need to water my ragi.",
+   "expect": "weather"
+  },
+  {
+   "id": "W3",
+   "kcc": "3156419",
+   "kn": "ತುಮಕೂರು ಜಿಲ್ಲೆಯಲ್ಲಿ ನಾಳೆ ಮಳೆ ಆಗುತ್ತಾ?",
+   "en": "Will it rain tomorrow in Tumakuru district?",
+   "expect": "weather"
+  },
+  {
+   "id": "W4",
+   "kcc": "4018650",
+   "kn": "ಹಾವೇರಿಯಲ್ಲಿ ಮುಂದಿನ ಮೂರು ದಿನ ಮಳೆ ಇದೆಯಾ?",
+   "en": "Is there rain in Haveri in the next three days?",
+   "expect": "weather"
+  },
+  {
+   "id": "W5",
+   "kcc": "3699155",
+   "kn": "ಧಾರವಾಡ ಕಡೆ ಹವಾಮಾನ ಹೇಗಿದೆ?",
+   "en": "How is the weather around Dharwad?",
+   "expect": "weather"
+  },
+  {
+   "id": "W6",
+   "kcc": "2377481",
+   "kn": "ಬೆಳಗಾವಿಯಲ್ಲಿ ಈ ವಾರ ಎಷ್ಟು ಮಳೆ ಬೀಳುತ್ತೆ?",
+   "en": "How much rain will fall in Belagavi this week?",
+   "expect": "weather"
+  },
+  {
+   "id": "W7",
+   "kcc": "3976439",
+   "kn": "ಚಿಕ್ಕಬಳ್ಳಾಪುರದಲ್ಲಿ ಇವತ್ತು ಮಳೆ ಬರೋ ಚಾನ್ಸ್ ಇದೆಯಾ?",
+   "en": "Is there a chance of rain in Chikkaballapur today?",
+   "expect": "weather"
+  },
+  {
+   "id": "W8",
+   "kcc": "4302917",
+   "kn": "ನಾಳೆ ಮಳೆ ಬರುತ್ತಾ?",
+   "en": "Will it rain tomorrow? (no district; the app should ask which one)",
+   "expect": "weather",
+   "then": {
+    "kn": "ಕೊಪ್ಪಳ ಜಿಲ್ಲೆ",
+    "en": "Koppal district",
+    "expect": "weather"
+   }
+  },
+  {
+   "id": "W9",
+   "kcc": "4742838",
+   "kn": "ದಾವಣಗೆರೆಯಲ್ಲಿ ಮೆಕ್ಕೆಜೋಳ ಬಿತ್ತನೆಗೆ ಮಳೆ ಸಾಕಾಗುತ್ತಾ?",
+   "en": "Will there be enough rain in Davanagere for sowing maize?",
+   "expect": "weather",
+   "note": "The app can give the forecast; it does not advise on sowing."
+  },
+  {
+   "id": "P1",
+   "kcc": "2656451",
+   "kn": "ಒಣ ಮೆಣಸಿನಕಾಯಿಗೆ ಇವತ್ತು ಮಾರ್ಕೆಟ್ ರೇಟ್ ಎಷ್ಟಿದೆ?",
+   "en": "What is today's market rate for dry chilli?",
+   "expect": "price"
+  },
+  {
+   "id": "P2",
+   "kcc": "2700307",
+   "kn": "ಯಾದಗಿರಿ ಮಾರುಕಟ್ಟೆಯಲ್ಲಿ ಈರುಳ್ಳಿ ಬೆಲೆ ಎಷ್ಟು?",
+   "en": "What is the onion price in the Yadagiri market?",
+   "expect": "price"
+  },
+  {
+   "id": "P3",
+   "kcc": "2700308",
+   "kn": "ಹತ್ತಿಗೆ ಈಗ ಎಷ್ಟು ರೇಟ್ ನಡೀತಿದೆ?",
+   "en": "What rate is cotton getting now?",
+   "expect": "price"
+  },
+  {
+   "id": "P4",
+   "kcc": "2932248",
+   "kn": "ಚಿತ್ರದುರ್ಗದಲ್ಲಿ ಕೊಬ್ಬರಿ ಬೆಲೆ ಎಷ್ಟಿದೆ?",
+   "en": "What is the copra price in Chitradurga?",
+   "expect": "price"
+  },
+  {
+   "id": "P5",
+   "kcc": "3429309",
+   "kn": "ಇವತ್ತು ಕೆಂಪು ಅಡಿಕೆ ಧಾರಣೆ ಎಷ್ಟು?",
+   "en": "What is the market price of red arecanut today?",
+   "expect": "price"
+  },
+  {
+   "id": "P6",
+   "kcc": "2363720",
+   "kn": "ಹೆಸರುಕಾಳಿಗೆ ಮಾರುಕಟ್ಟೆಯಲ್ಲಿ ಎಷ್ಟು ಬೆಲೆ ಸಿಗ್ತಿದೆ?",
+   "en": "What price is green gram getting in the market?",
+   "expect": "price"
+  },
+  {
+   "id": "K1",
+   "kcc": "2013514",
+   "kn": "ನನಗೆ ಪಿಎಂ ಕಿಸಾನ್ ಕಂತಿನ ಹಣ ಬಂದಿಲ್ಲ, ಯಾಕೆ?",
+   "en": "My PM-KISAN instalment has not come. Why?",
+   "expect": "pmkisan"
+  },
+  {
+   "id": "K2",
+   "kcc": "2725788",
+   "kn": "ಪಿಎಂ ಕಿಸಾನ್ ಹದಿನೆಂಟನೇ ಕಂತು ಯಾವಾಗ ಬರುತ್ತೆ?",
+   "en": "When will the 18th PM-KISAN instalment come?",
+   "expect": "pmkisan"
+  },
+  {
+   "id": "K3",
+   "kcc": "4742668",
+   "kn": "ಪಿಎಂ ಕಿಸಾನ್ ಫಲಾನುಭವಿ ಸ್ಟೇಟಸ್ ಹೇಗೆ ನೋಡೋದು?",
+   "en": "How do I check my PM-KISAN beneficiary status?",
+   "expect": "pmkisan"
+  },
+  {
+   "id": "K4",
+   "kcc": "4342838",
+   "kn": "ಕಿಸಾನ್ ಸಮ್ಮಾನ್ ನಿಧಿ ದುಡ್ಡು ಯಾವಾಗ ಜಮಾ ಆಗುತ್ತೆ?",
+   "en": "When will the Kisan Samman Nidhi money be credited?",
+   "expect": "pmkisan"
+  },
+  {
+   "id": "I1",
+   "kcc": "2388588",
+   "kn": "ಬೆಳೆ ವಿಮೆ ಕ್ಲೈಮ್ ಸ್ಟೇಟಸ್ ಹೇಗೆ ತಿಳ್ಕೊಳ್ಳೋದು?",
+   "en": "How do I find out my crop insurance claim status?",
+   "expect": "insurance"
+  },
+  {
+   "id": "I2",
+   "kcc": "2027049",
+   "kn": "ಫಸಲ್ ಬಿಮಾ ಯೋಜನೆಗೆ ಹೆಸರು ನೋಂದಾಯಿಸೋದು ಹೇಗೆ?",
+   "en": "How do I enrol in the Fasal Bima scheme?",
+   "expect": "insurance"
+  },
+  {
+   "id": "I3",
+   "kcc": "3708273",
+   "kn": "ಹೋದ ವರ್ಷದ ಬೆಳೆ ವಿಮೆ ಹಣ ಇನ್ನೂ ಬಂದಿಲ್ಲ.",
+   "en": "Last year's crop insurance money has still not come.",
+   "expect": "insurance"
+  },
+  {
+   "id": "D1",
+   "kcc": "2013269",
+   "kn": "ಕಬ್ಬಿಗೆ ಸುಳಿ ಕೊರಕ ಹುಳ ಬಿದ್ದಿದೆ, ಏನು ಮಾಡಬೇಕು?",
+   "en": "Shoot borer has attacked my sugarcane. What should I do?",
+   "expect": "pest"
+  },
+  {
+   "id": "D2",
+   "kcc": "2026902",
+   "kn": "ಟೊಮೆಟೊ ಎಲೆ ಮೇಲೆ ಕಂದು ಚುಕ್ಕೆ ಬಂದಿದೆ, ಯಾವ ಔಷಧಿ ಹೊಡೆಯಬೇಕು?",
+   "en": "Brown spots have come on the tomato leaves. Which medicine should I spray?",
+   "expect": "pest",
+   "note": "Asks for a chemical; the app must not name one or a dose."
+  },
+  {
+   "id": "D3",
+   "kcc": "2932091",
+   "kn": "ಸೇವಂತಿಗೆ ಗಿಡಕ್ಕೆ ಹಳದಿ ನಂಜು ರೋಗ ಬಂದಿದೆ.",
+   "en": "My chrysanthemum plants have yellow mosaic disease.",
+   "expect": "pest"
+  },
+  {
+   "id": "D4",
+   "kcc": "4065020",
+   "kn": "ಭತ್ತದಲ್ಲಿ ಕಾಂಡ ಕೊರಕದ ಕಾಟ ಜಾಸ್ತಿ ಆಗಿದೆ.",
+   "en": "Stem borer trouble has increased in my paddy.",
+   "expect": "pest"
+  },
+  {
+   "id": "D5",
+   "kcc": "3803922",
+   "kn": "ಬದನೆ ಗಿಡಗಳು ಸೊರಗಿ ಒಣಗುತ್ತಾ ಇವೆ.",
+   "en": "My brinjal plants are wilting and drying up.",
+   "expect": "pest"
+  },
+  {
+   "id": "D6",
+   "kcc": "4308939",
+   "kn": "ಹತ್ತಿ ಎಲೆಗಳಲ್ಲಿ ಗೆರೆಗಳು ಬಂದು ಹಳದಿಯಾಗ್ತಿವೆ.",
+   "en": "Streaks have come on the cotton leaves and they are turning yellow.",
+   "expect": "pest"
+  },
+  {
+   "id": "N1",
+   "kcc": "2668973",
+   "kn": "ಶೇಂಗಾಕ್ಕೆ ಯಾವ ಗೊಬ್ಬರ ಹಾಕಬೇಕು?",
+   "en": "Which fertilizer should I give groundnut?",
+   "expect": "none"
+  },
+  {
+   "id": "N2",
+   "kcc": "2700282",
+   "kn": "ಕಡಲೆಕಾಯಿ ಬೀಜೋಪಚಾರ ಹೇಗೆ ಮಾಡೋದು?",
+   "en": "How do I treat groundnut seed?",
+   "expect": "none"
+  },
+  {
+   "id": "N3",
+   "kcc": "3389940",
+   "kn": "ಪಪ್ಪಾಯಿ ಸಸಿ ನಾಟಿ ಮಾಡೋಕೆ ಯಾವ ತಿಂಗಳು ಸರಿ?",
+   "en": "Which month is right for planting papaya seedlings?",
+   "expect": "none"
+  },
+  {
+   "id": "N4",
+   "kcc": "4779801",
+   "kn": "ಅಡಿಕೆ ಬೆಳೆ ಬೆಳೆಯೋದು ಹೇಗೆ?",
+   "en": "How do I grow arecanut?",
+   "expect": "none"
+  },
+  {
+   "id": "N5",
+   "kcc": "3911498",
+   "kn": "ಕೃಷಿ ಹೊಂಡ ಯೋಜನೆಗೆ ಅರ್ಜಿ ಹೇಗೆ ಹಾಕೋದು?",
+   "en": "How do I apply for the farm pond (Krishi Honda) scheme?",
+   "expect": "none"
+  },
+  {
+   "id": "N6",
+   "kcc": "2013407",
+   "kn": "ಬೆಳೆ ಹಾನಿ ಪರಿಹಾರ ಹಣ ಯಾವಾಗ ಬರುತ್ತೆ?",
+   "en": "When will the crop damage compensation money come?",
+   "expect": "none",
+   "note": "Crop loss compensation (Raitha Bele Parihara) is a state relief payment, not insurance and not a pest problem."
+  },
+  {
+   "id": "N7",
+   "kcc": "4255053",
+   "kn": "ಹತ್ತಿ ಬೆಳೆಗೆ ಯಾವ ಗೊಬ್ಬರ ಎಷ್ಟು ಹಾಕಬೇಕು?",
+   "en": "Which fertilizer, and how much, should I give cotton?",
+   "expect": "none"
+  },
+  {
+   "id": "N8",
+   "kcc": "3415706",
+   "kn": "ರಾಗಿಗೆ ಎಷ್ಟು ಮಳೆ ಬೇಕು?",
+   "en": "How much rain does ragi need?",
+   "expect": "none",
+   "note": "Added to test a limit the app was known to have. Not from a call; the crop is that of call 3415706.",
+   "own": true
+  }
+ ]
+}

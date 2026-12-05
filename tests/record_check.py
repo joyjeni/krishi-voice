@@ -107,7 +107,7 @@ def play(dialogue, lang, opening, question, want, record_on):
                 reply = turn(kind="button", choice="crop:" + want.get("crop", "tomato"))
             elif waiting == "service":
                 reply = turn(kind="button", choice="service:" + want["service"])
-            else:                                             # "Is this about ...?" or a repeat-back
+            else:                                             # "Is this about ...?" or the check of what was understood
                 reply = turn(kind="button", choice="yes")
         return reply, asked
 

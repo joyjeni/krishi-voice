@@ -1,0 +1,124 @@
+# Source: data.gov.in, 'Kisan Call Centre (KCC) - Transcripts of farmers queries & answers' (resource cef25fe2-9231-4128-8aec-2c948fedd43f),
+# https://www.data.gov.in/resource/kisan-call-centre-kcc-transcripts-farmers-queries-answers . Government Open Data License - India.
+# Read on 4 Dec 2026 from the page's 'Preview' view: State KARNATAKA, the first 10 records of each month from Aug 2024 to Jul 2025. The later months that were tried (Aug, Sep and Oct 2025; Jun, Sep and Oct 2026) returned no Karnataka records.
+kcc_call_id	date	district	crop	category	query_type	query_text
+2013269	2024-08-01	BELGAUM	Sugarcane (Noble Cane)	Sugar and Starch Crops	Plant Protection	Asked about Early stem borer management in Sugarcane
+2013309	2024-08-01	BELGAUM	Cotton (Kapas)	Fiber Crops	Weather	Farmer asked query on Weather
+2013407	2024-08-01	BELGAUM	Others	Others	Government Schemes	Asked about Raitha Bele Parihara.
+2013499	2024-08-01	BELGAUM	Cotton (Kapas)	Fiber Crops	Plant Protection	Asked about Plant protection
+2013513	2024-08-01	BELGAUM	Others	Others	Government Schemes	Asked about PM KISAN Schemes status claim and issue regarding payment
+2013514	2024-08-01	BELGAUM	Others	Others	Government Schemes	Asked about no credit of PM kisan yojana installments
+2026902	2024-08-02	BELGAUM	Tomato	Vegetables	Plant Protection	Asked about to management of Early blight in Tomato
+2027049	2024-08-02	BELGAUM	Others	Others	Government Schemes	Asked about Fasal Bhima Yojana enrollment
+2027080	2024-08-02	BELGAUM	Sugarcane (Noble Cane)	Sugar and Starch Crops	Varieties	Asked about planting material
+2027263	2024-08-02	BELGAUM	Green Gram (Moong Bean/ Moong)	Pulses	Plant Protection	Asked about plant protection(Pod borer) in Black gram
+2363720	2024-09-03	BELGAUM	Others	Others	Market Information	Asked about market rate of green gram
+2363721	2024-09-03	BELGAUM	Marigold	Flowers	Cultural Practices	Farmer asked query on Weather
+2367669	2024-09-04	BELGAUM	Others	Others	Government Schemes	Asked about General information
+2367745	2024-09-04	BELGAUM	Sugarcane (Noble Cane)	Sugar and Starch Crops	Sowing Time and Weather	Farmer asked query on Weather
+2373064	2024-09-04	BELGAUM	Green Gram (Moong Bean/ Moong)	Pulses	Cultural Practices	Farmer asked query on Weather
+2377481	2024-09-05	BELGAUM	Green Gram (Moong Bean/ Moong)	Pulses	Weather	Farmer asked query on Weather
+2377662	2024-09-05	BELGAUM	Green Gram (Moong Bean/ Moong)	Pulses	Market Information	Asked about Market Prices For Greengram / ?????????/Green Gram (Whole) / ?????????
+2377663	2024-09-05	BELGAUM	Coconut	Plantation Crops	Nutrient Management	Asked about fertilizer management
+2388469	2024-09-06	BELGAUM	Cabbage	Vegetables	Plant Protection	Farmer asked query on Weather
+2388588	2024-09-06	BELGAUM	Others	Others	Government Schemes	Asked about PMFBY crop insurance claim status
+2646016	2024-10-03	YADAGIRI	Groundnut (pea nut/mung phalli)	Oilseeds	Weather	Farmer asked query on Weather
+2646207	2024-10-03	YADAGIRI	Others	Others	Government Schemes	Asked about Government Schemes
+2656451	2024-10-04	YADAGIRI	Chillies	Vegetables	Market Information	Asked about market rate of dry chilli
+2668973	2024-10-05	YADAGIRI	Groundnut (pea nut/mung phalli)	Oilseeds	Nutrient Management	Asked about Fertlizer management in Groundnut
+2700282	2024-10-07	YADAGIRI	Groundnut (pea nut/mung phalli)	Oilseeds	Seeds	Asked about seed treatment in groundnut
+2700307	2024-10-07	YADAGIRI	Onion	Vegetables	Market Information	Asked about market rate of onion.
+2700308	2024-10-07	YADAGIRI	Cotton (Kapas)	Fiber Crops	Market Information	Asked about market rate of cotton
+2713129	2024-10-08	YADAGIRI	Others	Others	Weather	Farmer asked query on Weather
+2725788	2024-10-09	YADAGIRI	Others	Others	Government Schemes	Asked about PM kisan samman nidhi yojana 18th installment details?
+2725944	2024-10-09	YADAGIRI	Others	Others	Government Schemes	Asked about PM kisan samman nidhi yojana
+2926282	2024-11-01	CHITRADURGA	Horse Gram (kulthi/kultha)	Pulses	Sowing Time and Weather	Farmer asked query on Weather
+2926424	2024-11-01	CHITRADURGA	Pearl Millet (Bajra/Bulrush Millet/Spiked Millet)	Millets	Weather	Farmer asked query on Weather
+2931277	2024-11-02	CHITRADURGA	Paddy (Dhan)	Cereals	Cultural Practices	Farmer asked query on Weather
+2931279	2024-11-02	CHITRADURGA	Onion	Vegetables	Market Information	Asked about market rate of ONION
+2932091	2024-11-02	CHITRADURGA	Chrysanthemum	Flowers	Plant Protection	Asked about management of yeloow mosic virus in chrysenthemum
+2932248	2024-11-02	CHITRADURGA	Coconut	Plantation Crops	Market Information	Asked about market rate of copra
+2938061	2024-11-03	CHITRADURGA	Maize (Makka)	Millets	Weather	Farmer asked query on Weather
+2938197	2024-11-03	CHITRADURGA	Maize (Makka)	Others	Weather	Farmer asked query on Weather
+2944276	2024-11-04	CHITRADURGA	Others	Others	Weather	Farmer asked query on Weather
+2944387	2024-11-04	CHITRADURGA	Pigeon pea (red gram/arhar/tur)	Pulses	Nutrient Management	Asked about nutrient s to increase uniformity of flower setting
+3138439	2024-12-01	TUMKUR	Banana	Fruits	Nutrient Management	Asked about Nutrients management in Banana
+3147156	2024-12-02	TUMKUR	Tomato	Vegetables	Weather	Farmer asked query on Weather
+3156225	2024-12-03	TUMKUR	Others	Others	Weather	Farmer asked query on Weather
+3156419	2024-12-03	TUMKUR	Maize (Makka)	Millets	Weather	Farmer asked query on Weather
+3165182	2024-12-04	TUMKUR	Others	Others	Government Schemes	Asked about PM Kisan Samman yojana
+3254554	2024-12-15	RAICHUR	Paddy (Dhan)	Cereals	Cultural Practices	Farmer asked query on Weather
+3278126	2024-12-18	RAICHUR	Others	Others	Government Schemes	Asked about PM kisan yojana
+3282970	2024-12-18	RAICHUR	Paddy (Dhan)	Cereals	Plant Protection	Asked about Plant protection in paddy.
+3287122	2024-12-19	RAICHUR	Pigeon pea (red gram/arhar/tur)	Pulses	Post Harvest Preservation	Farmer asked query on Weather
+3287226	2024-12-19	RAICHUR	Others	Others	Government Schemes	Asked about PM KISAN Scheme
+3389940	2025-01-04	CHITRADURGA	Papaya	Fruits	Cultural Practices	papaya sowing time ?
+3415706	2025-01-10	CHITRADURGA	FingerMillet (Ragi/Mandika)	Millets	Weather	Asked about weather for irrigation
+3416208	2025-01-10	CHITRADURGA	Others	Others	Government Schemes	Asked about PM kisan samman nidhi yojana
+3420924	2025-01-11	CHITRADURGA	Others	Others	Government Schemes	Asked about PM kisan samman nidhi yojana- fruit ID creation
+3424720	2025-01-11	CHITRADURGA	Others	Others	Government Schemes	Asked about Government Schemes
+3429282	2025-01-12	CHITRADURGA	Others	Others	Weather	Farmer asked query on Weather
+3429309	2025-01-12	CHITRADURGA	Arecanut	Plantation Crops	Market Information	Market Prices For Arecanut / ?????/Red / ?????
+3436243	2025-01-13	CHITRADURGA	Others	Others	Government Schemes	Asked about the Pradhan Mantri Fasal Bima Yojana.
+3439395	2025-01-14	CHITRADURGA	Others	Others	Weather	Farmer asked query on Weather
+3439428	2025-01-14	CHITRADURGA	Arecanut	Plantation Crops	Nutrient Management	Asked about measures to control folded leaves and lack of growth in arecanut
+3531741	2025-02-01	CHIKMAGALUR	Banana	Fruits	Nutrient Management	Asked about fertilizer application in banana.
+3645047	2025-02-16	CHIKMAGALUR	Others	Others	Seeds	Asked about cultural practices
+3694452	2025-02-21	DHARWAD	Safflower (kusum/kardi)	Oilseeds	Plant Protection	Asked about Plant protection in safflower
+3694453	2025-02-21	DHARWAD	Wheat	Cereals	Cultural Practices	Farmer asked query on Weather
+3699138	2025-02-22	BIJAPUR	Others	Others	Government Schemes	Asked about PM fasal bima yojana
+3699155	2025-02-22	DHARWAD	Groundnut (pea nut/mung phalli)	Oilseeds	Weather	Farmer asked query on Weather
+3706932	2025-02-23	BIJAPUR	Onion	Vegetables	Nutrient Management	Asked about nutrient management
+3708244	2025-02-23	DHARWAD	Others	Others	Weather	Farmer asked query on Weather
+3708273	2025-02-23	BIJAPUR	Others	Others	Government Schemes	Asked about crop insurance 2024-2025 claim.
+3771145	2025-02-27	CHIKMAGALUR	Paddy (Dhan)	Cereals	Nutrient Management	Asked about general information
+3803903	2025-03-02	CHIKKABALLAPUR	Arecanut	Plantation Crops	Nutrient Management	Asked about Nutrient management in arecanut
+3803922	2025-03-02	RAMANAGARA	Brinjal	Vegetables	Plant Protection	Asked about sclerotium wilt disease management in brinjal
+3847867	2025-03-07	RAMANAGARA	Others	Others	Government Schemes	Asked about PM Kisan Samman yojana
+3855328	2025-03-08	CHIKKABALLAPUR	Grape	Fruits	Plant Protection	asked about the disease management in grape
+3874750	2025-03-10	CHIKKABALLAPUR	Others	Others	Government Schemes	Asked about crop insurance claim 2024-2025
+3889995	2025-03-12	CHIKKABALLAPUR	Onion	Vegetables	Nutrient Management	Asked about Nutrients management in onion
+3911498	2025-03-15	CHIKKABALLAPUR	Others	Others	Government Schemes	asked about krishi honda
+3976439	2025-03-24	CHIKKABALLAPUR	Tomato	Vegetables	Weather	Farmer asked query on Weather
+3987052	2025-03-26	CHIKKABALLAPUR	Others	Others	Government Schemes	Asked about PM Kisan Samman yojana
+3997949	2025-03-28	CHIKKABALLAPUR	Sweet Potato	Vegetables	Weather	Farmer asked query on Weather
+4018650	2025-04-01	HAVERI	Maize (Makka)	Millets	Weather	Farmer asked query on Weather
+4033949	2025-04-03	HAVERI	Maize (Makka)	Millets	Weather	Farmer asked query on Weather
+4041790	2025-04-04	HAVERI	Others	Others	Market Information	Market Prices For Arecanut / ?????
+4041881	2025-04-04	HAVERI	Others	Others	Government Schemes	Asked about PM kisan
+4048330	2025-04-05	HAVERI	Others	Others	Government Schemes	Asked about PM KISAN Scheme
+4053632	2025-04-06	HAVERI	Others	Others	Government Schemes	Asked about PM fasal bima yojana
+4053633	2025-04-06	HAVERI	Paddy (Dhan)	Cereals	Plant Protection	Asked about rice earhead bug damage
+4058877	2025-04-07	HAVERI	Barley (Jau)	Cereals	Government Schemes	Asked about Fasal Bhima Yojana
+4065020	2025-04-08	HAVERI	Paddy (Dhan)	Cereals	Plant Protection	Asked about control measures for shoot borer in paddy
+4065063	2025-04-08	HAVERI	Black Gram (urd bean)	Pulses	Government Schemes	asked about PM FBY
+4212304	2025-05-01	KOPPAL	Others	Others	Training and Exposure Visits	Asked about drumstick powder marketing
+4226432	2025-05-03	KOPPAL	Others	Others	Government Schemes	Asked about PMFBY scheme
+4255053	2025-05-07	KOPPAL	Cotton (Kapas)	Fiber Crops	Nutrient Management	Asked about Nutrient management in cotton
+4302917	2025-05-15	KOPPAL	Others	Others	Weather	Farmer asked query on Weather
+4308939	2025-05-16	KOPPAL	Cotton (Kapas)	Fiber Crops	Plant Protection	Asked about Streak Virus Disease management in Cotton
+4317783	2025-05-17	KOPPAL	Others	Others	Government Schemes	Asked about PM Fasal Bhima Yojana
+4317817	2025-05-17	KOPPAL	Others	Others	Weather	Farmer asked query on Weather
+4317859	2025-05-17	KOPPAL	Cotton (Kapas)	Fiber Crops	Nutrient Management	asked about nutrient management in cotton
+4342838	2025-05-21	KOPPAL	Others	Others	Government Schemes	Asked about pm kisan 19th installment date
+4342910	2025-05-21	KOPPAL	Coconut	Plantation Crops	Nutrient Management	Asked about nutrient management
+4476041	2025-06-06	CHIKKABALLAPUR	Maize (Makka)	Millets	Post Harvest Preservation	Farmer asked query on Weather
+4476111	2025-06-06	CHIKKABALLAPUR	Others	Others	Government Schemes	Asked about Fasal Bhima Yojana
+4476112	2025-06-06	CHIKKABALLAPUR	Others	Others	Government Schemes	Transfer Call
+4479951	2025-06-06	CHIKKABALLAPUR	Others	Others	Training and Exposure Visits	Other state call
+4483726	2025-06-07	CHIKKABALLAPUR	Banana	Fruits	Water Management, Micro Irrigation	Farmer asked query on Weather
+4483851	2025-06-07	CHIKKABALLAPUR	Others	Others	Crop Insurance	Asked about crop insurance claim 2024-2025
+4483866	2025-06-07	CHIKKABALLAPUR	Others	Others	Government Schemes	Asked about PMFBY
+4491019	2025-06-08	CHIKKABALLAPUR	Others	Others	Weather	Farmer asked query on Weather
+4507097	2025-06-10	CHIKKABALLAPUR	Others	Others	Weather	Farmer asked query on Weather
+4517125	2025-06-11	CHIKKABALLAPUR	Others	Others	Training and Exposure Visits	Asked about spirulina algae training
+4742589	2025-07-01	DAVANAGERE	Maize (Makka)	Millets	Weather	Farmer asked query on Weather
+4742668	2025-07-01	DAVANAGERE	Others	Others	Government Schemes	Asked about PM Kisan Samman yojana Beneficiary status
+4742838	2025-07-01	DAVANAGERE	Maize (Makka)	Millets	Sowing Time and Weather	Farmer asked query on Weather
+4742846	2025-07-01	DAVANAGERE	Maize (Makka)	Millets	Weed Management	Farmer asked query on Weather
+4764172	2025-07-03	DAVANAGERE	Others	Others	Weather	Farmer asked query on Weather
+4764203	2025-07-03	DAVANAGERE	Maize (Makka)	Millets	Weather	Farmer asked query on Weather
+4768412	2025-07-03	DAVANAGERE	Paddy (Dhan)	Cereals	Bio-Pesticides and Bio-Fertilizers	Applying PSB + Trichoderma Without FYM (Compost-Free Method
+4779677	2025-07-04	DAVANAGERE	Sunflower (suryamukhi)	Oilseeds	Nutrient Management	Asked about nutrient management in sunflower
+4779801	2025-07-04	DAVANAGERE	Arecanut	Plantation Crops	Cultural Practices	Asked about arecanut cultivation.
+4784550	2025-07-05	DAVANAGERE	Others	Others	Weather	Farmer asked query on Weather

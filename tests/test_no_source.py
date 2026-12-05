@@ -84,7 +84,7 @@ def test_no_question_without_a_source_gets_a_service_answer_in_any_situation(dia
             reply = dialogue.turn(session, "utterance", question, source="typed")
             turns += 1
             assert reply["state"] == "LISTEN" and reply["card"] is None, (question, situation)
-            assert reply["explain"]["route"]["rule"] in ("no_source", "none"), (question, situation)
+            assert reply["explain"]["route"]["rule"] in ("no_source", "not_covered", "none"), (question, situation)
             assert "1800-180-1551" in reply["say"]["en"], (question, situation)
     assert (len(NO_SOURCE), len(BEFORE), turns) == (30, 6, 180)        # the numbers the README quotes
 
@@ -224,4 +224,4 @@ def test_how_much_counts_for_nothing_when_the_sentence_says_more(ask, sentence):
     reply = ask(sentence)
     assert understand(sentence).scores == {}
     assert reply["state"] == "LISTEN" and reply["card"] is None, sentence
-    assert reply["explain"]["route"]["rule"] == "no_source"
+    assert reply["explain"]["route"]["rule"] == ("not_covered" if understand(sentence).topic else "no_source")

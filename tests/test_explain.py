@@ -1,19 +1,27 @@
 """How it decided: every reply explains itself, and the explanation matches what the app did."""
 from krishi_voice import catalogue as cat
-from krishi_voice.dialogue import LOW_CONFIDENCE, SURE_CONFIDENCE
+from krishi_voice.dialogue import LOW_CONFIDENCE
 
 
 def test_a_weather_answer_explains_each_step_and_names_its_source(ask):
-    x = ask("ಈ ವಾರ ತುಮಕೂರಿನಲ್ಲಿ ಮಳೆ ಬರುತ್ತದೆಯೇ?", 0.92)["explain"]
-    assert (x["input"], x["confidence"], x["state"], x["service"]) == ("mic", 0.92, "ANSWER", "Weather and rain")
-    assert x["limits"] == {"say_again_below": LOW_CONFIDENCE, "repeat_back_below": SURE_CONFIDENCE}
+    back = ask("ಈ ವಾರ ತುಮಕೂರಿನಲ್ಲಿ ಮಳೆ ಬರುತ್ತದೆಯೇ?", 0.92)["explain"]
+    assert (back["input"], back["confidence"], back["state"]) == ("mic", 0.92, "CONFIRM")
+    assert back["limits"] == {"say_again_below": LOW_CONFIDENCE}
+    assert back["steps"][0] == ("Heard by the microphone, confidence 0.92. Nothing is answered from speech until "
+                                "the farmer has said yes to what the app understood.")
+    assert "Weather and rain fits with a score of 2" in " | ".join(back["steps"])
+    assert back["steps"][-1] == ("The question came by voice, so before answering the app says back what it "
+                                 "understood (you want the rain forecast for Tumakuru district for the coming "
+                                 "days) and waits for a yes or a no.")
+    assert back["source"] is None and back["waiting_for"] == "a yes or a no (did the app understand the question)"
+    x = ask("ಹೌದು", 0.9)["explain"]
+    assert (x["input"], x["state"], x["service"]) == ("mic", "ANSWER", "Weather and rain")
     scored = x["reading"]["services"]
     assert [(s["name"], s["score"]) for s in scored] == [("Weather and rain", 2)]
     assert scored[0]["words"] == [{"word": "ಮಳೆ", "weight": 2}]
     assert x["reading"]["district"] == "Tumakuru"
     steps = " | ".join(x["steps"])
-    assert "0.92, which is 0.80 or more: no repeat-back" in steps
-    assert "Weather and rain fits with a score of 2" in steps
+    assert "The farmer said yes to what the app understood" in steps
     assert "District: Tumakuru, from the sentence" in steps
     assert "fetched from Open-Meteo for this question" in steps
     assert "7 days, 3 of them with 1 mm of rain or more, 18 mm in total, most on 29 November 2026" in steps
@@ -35,10 +43,10 @@ def test_a_follow_up_says_what_it_leaned_on_and_that_the_forecast_was_a_kept_cop
     assert x["reading"]["flags"] == ["says tomorrow", "has a follow-up word"]
 
 
-def test_the_repeat_back_and_the_yes_are_both_explained(ask):
+def test_the_check_and_the_yes_are_both_explained(ask):
     back = ask("My ragi leaves are turning yellow", 0.7)["explain"]
-    assert back["state"] == "CONFIRM" and back["waiting_for"] == "a yes or a no (was the sentence heard right)"
-    assert "below 0.80: repeat the sentence back" in back["steps"][0] and back["source"] is None
+    assert back["state"] == "CONFIRM" and back["waiting_for"] == "a yes or a no (did the app understand the question)"
+    assert "Heard by the microphone, confidence 0.70" in back["steps"][0] and back["source"] is None
     yes = ask("ಹೌದು", 0.9)["explain"]
     assert yes["arrived"] == "ಹೌದು" and yes["sentence"] == "My ragi leaves are turning yellow"
     assert yes["reading"]["text"] == "My ragi leaves are turning yellow"       # the sentence that is answered
@@ -59,7 +67,7 @@ def test_a_weak_hint_and_a_sentence_nothing_fits(ask):
     weak = ask("I want to sell my tomato")["explain"]
     assert "Mandi price is the best match with a score of only 1" in weak["steps"][-1]
     assert "does not try a second guess" in ask("no")["explain"]["steps"][-1]
-    none = ask("I want a loan for a new tractor")["explain"]            # the second miss in a row
+    none = ask("Where do I get my land papers?")["explain"]             # the second miss in a row
     assert none["reading"]["services"] == [] and "The app does not guess" in none["steps"][-2]
     assert none["state"] == "BUTTONS" and "second turn in a row" in none["steps"][-1]
 

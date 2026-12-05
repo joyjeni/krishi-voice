@@ -65,3 +65,16 @@ def ask(dialogue, session):
         typed = confidence is None if typed is None else typed
         return dialogue.turn(session, "utterance", text, confidence=confidence, source="typed" if typed else "mic")
     return _ask
+
+
+@pytest.fixture
+def hear(ask):
+    """hear("sentence") is a farmer speaking. The sentence arrives by microphone, the app says back what it
+    understood, the farmer says yes, and the answer comes. Returns the answer. hear.check is what the app
+    said back."""
+    def _hear(text, confidence=0.9, yes="ಹೌದು"):
+        _hear.check = ask(text, confidence)
+        assert _hear.check["state"] == "CONFIRM" and _hear.check["card"] is None, _hear.check["say"]["en"]
+        assert _hear.check["explain"]["waiting_for"] == "a yes or a no (did the app understand the question)"
+        return ask(yes, 0.9)
+    return _hear
