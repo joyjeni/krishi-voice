@@ -1,0 +1,243 @@
+"""Wispr Flow: what the app sends to Flow's Voice Interface API, what it does with the reply, and the kit files.
+
+No test here reaches Flow. A stand-in takes Flow's place and checks each request against the published
+request schema (https://api-docs.wisprflow.ai/request_schema). A live call needs the owner's key.
+"""
+import base64
+import io
+import json
+import os
+import struct
+import threading
+import urllib.error
+
+import pytest
+
+from krishi_voice import catalogue as cat
+from krishi_voice import flow
+from krishi_voice.flow import Ears, FlowError, build_request, check_wav, dictionary_context
+from krishi_voice.languages import CODES
+from krishi_voice.router import understand
+from krishi_voice.server import App, make_server
+
+from test_server import get, post
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+def wav(seconds=1.0, rate=16000, channels=1, bits=16):
+    frames = int(seconds * rate)
+    data = b"\x00\x01" * frames * channels
+    return (b"RIFF" + struct.pack("<I", 36 + len(data)) + b"WAVE" + b"fmt "
+            + struct.pack("<IHHIIHH", 16, 1, channels, rate, rate * channels * bits // 8, channels * bits // 8, bits)
+            + b"data" + struct.pack("<I", len(data)) + data)
+
+
+class FakeFlow:
+    """Stands in for Flow. Keeps each request, checks it against the schema, answers in the documented shape."""
+
+    def __init__(self, text="ಕೋಲಾರ ಜಿಲ್ಲೆ", fail=None):
+        self.text, self.fail, self.requests = text, fail, []
+
+    def __call__(self, request, timeout):
+        body = json.loads(request.data.decode("utf-8"))
+        self.requests.append({"url": request.full_url, "headers": dict(request.header_items()), "body": body,
+                              "timeout": timeout})
+        assert set(body) == {"audio", "language", "context"}
+        assert isinstance(body["language"], list) and len(body["language"]) == 1 and len(body["language"][0]) == 2
+        check_wav(base64.b64decode(body["audio"], validate=True))
+        context = body["context"]
+        assert set(context) <= {"app", "dictionary_context", "conversation", "content_text"}
+        assert context["app"]["type"] in ("email", "ai", "other") and isinstance(context["app"]["name"], str)
+        assert all(isinstance(w, str) and w for w in context["dictionary_context"])
+        if "conversation" in context:
+            assert isinstance(context["conversation"]["id"], str) and context["conversation"]["id"]
+            assert all(m["role"] in ("user", "human", "assistant") and isinstance(m["content"], str)
+                       for m in context["conversation"]["messages"])
+        if self.fail:
+            raise self.fail
+        reply = io.BytesIO(json.dumps({"id": "550e8400-e29b-41d4-a716-446655440000", "text": self.text,
+                                       "detected_language": body["language"][0], "total_time": 432,
+                                       "generated_tokens": 9}).encode("utf-8"))
+        reply.__enter__ = lambda *a: reply
+        reply.__exit__ = lambda *a: False
+        return reply
+
+
+# ---------------------------------------------------------------- the names handed to Flow
+def test_after_asking_for_the_district_flow_gets_district_names_not_crops():
+    words = dictionary_context("kn", "district")
+    assert all(d["kn"] in words for d in cat.DISTRICTS.values())
+    assert not any(c["kn"] in words for c in cat.CROPS.values()) and "ಜಿಲ್ಲೆ" in words
+
+
+def test_after_asking_for_the_crop_flow_gets_all_55_crops():
+    assert dictionary_context("kn", "crop") == [c["kn"] for c in cat.CROPS.values()]
+
+
+@pytest.mark.parametrize("waiting_for", ["understood", "service_yes_no"])
+def test_after_asking_to_confirm_flow_gets_the_yes_and_no_words_first(waiting_for):
+    words = dictionary_context("kn", waiting_for)
+    assert words[:3] == ["ಹೌದು", "ಹೌ", "ಹೌದ್ರಿ"] and "ಇಲ್ಲ" in words and "ತಪ್ಪು" in words and "yes" not in words
+
+
+@pytest.mark.parametrize("lang", CODES)
+def test_for_a_new_question_flow_gets_services_districts_and_crops_in_the_page_language(lang):
+    words = dictionary_context(lang)
+    assert len(words) == len(set(w.lower() for w in words)) <= flow.MAX_DICTIONARY
+    assert all(cat.DISTRICTS[d][lang] in words for d in cat.DISTRICTS)
+    assert all(cat.CROPS[c][lang] in words for c in cat.COMMON_CROPS)
+    assert cat.SERVICES["pmkisan"]["name"][lang] in words
+    if lang != "en":
+        assert all(flow._in_script(w, lang) for w in words)
+
+
+# ---------------------------------------------------------------- the sound
+def test_a_16_khz_one_channel_wav_is_accepted_and_measured():
+    assert check_wav(wav(2.5)) == 2.5
+
+
+@pytest.mark.parametrize("sound, why", [
+    (b"not a wav file at all, only words that are long enough", "not a WAV"),
+    (wav(1.0, rate=44100), "16 kHz"), (wav(1.0, channels=2), "one channel"), (wav(0.05), "shorter"),
+    (wav(flow.MAX_SECONDS + 1), "longer"),
+])
+def test_any_other_sound_is_refused_before_it_is_sent(sound, why):
+    with pytest.raises(ValueError) as caught:
+        check_wav(sound)
+    assert why in str(caught.value)
+
+
+# ---------------------------------------------------------------- the request and the reply
+def test_the_request_names_one_language_the_app_and_the_question_just_asked():
+    body = build_request(wav(), "kn", "district", asked="ನೀವು ಯಾವ ಜಿಲ್ಲೆಯಲ್ಲಿದ್ದೀರಿ?", conversation_id="abc")
+    assert body["language"] == ["kn"] and body["context"]["app"] == {"name": "Krishi Voice", "type": "ai"}
+    assert body["context"]["conversation"] == {"id": "abc", "participants": [], "messages": [
+        {"role": "assistant", "content": "ನೀವು ಯಾವ ಜಿಲ್ಲೆಯಲ್ಲಿದ್ದೀರಿ?"}]}
+    assert body["context"]["content_text"] == "ನೀವು ಯಾವ ಜಿಲ್ಲೆಯಲ್ಲಿದ್ದೀರಿ?"
+    assert "conversation" not in build_request(wav(), "kn")["context"]
+
+
+def test_the_key_goes_in_the_authorization_header_and_nowhere_else():
+    fake = FakeFlow()
+    heard = Ears("FLOW-KEY", opener=fake).hear(wav(1.5), "kn", "district", asked="ಯಾವ ಜಿಲ್ಲೆ?")
+    sent = fake.requests[0]
+    assert sent["url"] == flow.API_URL and sent["headers"]["Authorization"] == "Bearer FLOW-KEY"
+    assert "FLOW-KEY" not in json.dumps(sent["body"]) and sent["timeout"] == flow.TIMEOUT
+    assert heard == {"text": "ಕೋಲಾರ ಜಿಲ್ಲೆ", "language": "kn", "ms": 432, "seconds": 1.5, "dictionary": 33}
+
+
+@pytest.mark.parametrize("failure, reason", [
+    (urllib.error.HTTPError("u", 401, "Unauthorized", {}, None), "key_refused"),
+    (urllib.error.HTTPError("u", 500, "Server error", {}, None), "flow_down"),
+    (urllib.error.URLError("no route"), "flow_down"), (TimeoutError("slow"), "flow_down"),
+])
+def test_when_flow_cannot_be_used_the_reason_is_plain_and_holds_no_key(failure, reason):
+    with pytest.raises(FlowError) as caught:
+        Ears("SECRET-KEY", opener=FakeFlow(fail=failure)).hear(wav(), "kn")
+    assert caught.value.reason == reason and "SECRET-KEY" not in str(caught.value)
+
+
+def test_without_a_key_nothing_is_sent():
+    fake = FakeFlow()
+    ears = Ears(None, opener=fake)
+    assert not ears.on
+    with pytest.raises(FlowError) as caught:
+        ears.hear(wav(), "kn")
+    assert caught.value.reason == "off" and fake.requests == []
+
+
+def test_the_owners_key_is_not_used_more_than_a_set_number_of_times_a_minute():
+    fake, now = FakeFlow(), [0.0]
+    ears = Ears("K", opener=fake, clock=lambda: now[0])
+    for _ in range(flow.CALLS_PER_MINUTE):
+        ears.hear(wav(), "kn")
+    with pytest.raises(FlowError) as caught:
+        ears.hear(wav(), "kn")
+    assert caught.value.reason == "busy" and len(fake.requests) == flow.CALLS_PER_MINUTE
+    now[0] = 61.0
+    assert ears.hear(wav(), "kn")["text"]
+
+
+# ---------------------------------------------------------------- the server
+@pytest.fixture
+def served(dialogue):
+    fake = FakeFlow()
+    server = make_server("127.0.0.1", 0, App(dialogue, ears=Ears("K", opener=fake)))
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    yield "http://127.0.0.1:%d" % server.server_address[1], fake
+    server.shutdown()
+    server.server_close()
+
+
+def sound(seconds=1.0):
+    return base64.b64encode(wav(seconds)).decode("ascii")
+
+
+def test_the_page_is_told_whether_flow_is_listening(served, dialogue):
+    assert json.loads(get(served[0] + "/api/ui")[2])["flow"] == {"ears": True}
+    assert App(dialogue, ears=Ears(None)).ui()["flow"] == {"ears": False}
+    assert App(dialogue, ears=Ears(None)).listen({"audio": sound(), "lang": "kn"}) == {"ok": False, "reason": "off"}
+
+
+def test_a_reply_to_which_district_is_heard_with_the_district_names(served):
+    base, fake = served
+    status, asked = post(base + "/api/turn", {"kind": "utterance", "source": "mic", "text": "ಈ ವಾರ ಮಳೆ ಬರುತ್ತಾ",
+                                             "confidence": 0.9, "heard_by": "flow_api"})
+    assert status == 200 and asked["state"] == "ASK"
+    assert asked["explain"]["heard_by"].startswith("Wispr Flow (Voice Interface API)")
+    status, heard = post(base + "/api/listen", {"audio": sound(1.2), "lang": "kn", "session_id": asked["session_id"],
+                                               "asked": asked["message"]["kn"]})
+    assert status == 200 and heard["ok"] and heard["text"] == "ಕೋಲಾರ ಜಿಲ್ಲೆ" and heard["waiting_for"] == "district"
+    context = fake.requests[0]["body"]["context"]
+    assert "ಕೋಲಾರ" in context["dictionary_context"] and "ಟೊಮೆಟೊ" not in context["dictionary_context"]
+    assert context["conversation"]["messages"][0]["content"] == asked["message"]["kn"]
+    status, said_back = post(base + "/api/turn", {"kind": "utterance", "source": "mic", "text": heard["text"],
+                                                 "session_id": asked["session_id"], "heard_by": "flow_api"})
+    assert said_back["state"] == "CONFIRM" and "ಕೋಲಾರ" in said_back["say"]["kn"]   # said back, not answered
+
+
+def test_sound_that_is_not_base64_or_not_a_language_is_refused(served):
+    base, fake = served
+    assert post(base + "/api/listen", {"audio": "***", "lang": "kn"})[0] == 400
+    assert post(base + "/api/listen", {"audio": sound(), "lang": "xx"})[0] == 400
+    assert post(base + "/api/listen", {"audio": base64.b64encode(wav(1, rate=8000)).decode(), "lang": "kn"})[0] == 400
+    assert post(base + "/api/listen", None, raw=b"x" * (1400 * 1024 + 1))[0] == 413
+    assert fake.requests == []
+
+
+def test_words_from_a_voice_keyboard_are_said_back_and_typed_words_are_not(served):
+    base, _ = served
+    question = "Will it rain in Kolar this week?"
+    _, dictated = post(base + "/api/turn", {"kind": "utterance", "source": "mic", "text": question,
+                                           "heard_by": "dictation"})
+    assert dictated["state"] == "CONFIRM" and dictated["explain"]["heard_by"].startswith("a voice keyboard")
+    _, typed = post(base + "/api/turn", {"kind": "utterance", "source": "typed", "text": question})
+    assert typed["state"] == "ANSWER" and "heard_by" not in typed["explain"]
+
+
+# ---------------------------------------------------------------- the kit for the Wispr Flow app
+@pytest.mark.parametrize("lang", CODES)
+def test_the_dictionary_files_match_the_apps_word_lists_and_flows_import_layout(lang):
+    with open(os.path.join(ROOT, "flow", "dictionary_%s.csv" % lang), encoding="utf-8") as f:
+        text = f.read()
+    assert text == flow.dictionary_file(lang)                # run  python -m krishi_voice.flow  after a change
+    lines = text.splitlines()
+    assert 60 < len(lines) <= 1000 and all(0 < len(line) <= 60 for line in lines)
+    assert all(cat.DISTRICTS[d][lang] in lines for d in cat.DISTRICTS)
+
+
+@pytest.mark.parametrize("lang", CODES)
+def test_every_snippet_expands_to_a_sentence_the_app_reads_as_meant(lang):
+    with open(os.path.join(ROOT, "flow", "snippets_kolar_%s.json" % lang), encoding="utf-8") as f:
+        items = json.load(f)
+    assert items == flow.snippets(lang, "kolar") and len(items) == 2 + len(cat.COMMON_CROPS)
+    assert all(set(i) == {"name", "text"} and len(i["name"]) <= 60 and len(i["text"]) <= 4000 for i in items)
+    assert len({i["name"].lower() for i in items}) == len(items)
+    place, rain, prices = items[0], items[1], items[2:]
+    assert understand(place["text"]).district == "kolar" and not understand(place["text"]).ranked()
+    reading = understand(rain["text"])
+    assert reading.ranked()[0][0] == "weather" and reading.district == "kolar"
+    for item, crop in zip(prices, cat.COMMON_CROPS):
+        reading = understand(item["text"])
+        assert (reading.ranked()[0][0], reading.district, reading.crop) == ("price", "kolar", crop), item

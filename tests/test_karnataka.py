@@ -57,8 +57,8 @@ def test_the_totals_the_readme_quotes(results):
     for r in results:
         by_group[r["group"]][r["result"]] += 1
     totals = collections.Counter(r["result"] for r in results)
-    assert len(results) == 1393 and all(r["passed"] for r in results)
-    assert dict(totals) == {"right": 1054, "asked": 22, "asked for the district": 30, "refused": 287}
+    assert len(results) == 1423 and all(r["passed"] for r in results)
+    assert dict(totals) == {"right": 1071, "asked": 26, "asked for the district": 30, "refused": 296}
     # the two groups where a sentence may fairly be lost: how many the app still understood
     assert dict(by_group["everyday and regional speech"]) == {"right": 48, "asked": 1, "refused": 1,
                                                               "asked for the district": 2}
@@ -68,7 +68,7 @@ def test_the_totals_the_readme_quotes(results):
     assert dict(by_group["heard by Chrome: a district said alone"]) == {"right": 20, "asked for the district": 10}
     assert dict(by_group["heard by Chrome: a district said with the word district"]) == {
         "right": 30, "asked for the district": 1}
-    assert dict(by_group["heard by Chrome: sentences of this set"]) == {"right": 9}
+    assert dict(by_group["heard by Chrome: sentences of this set"]) == {"right": 26, "asked": 4, "refused": 9}
     # everything else is exact: understood where there is a service, not answered where there is none
     strict = {g: dict(c) for g, c in by_group.items()
               if g != "everyday and regional speech" and not g.startswith("heard by Chrome")}

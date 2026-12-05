@@ -531,6 +531,126 @@
   "weather, other names-013": {
    "heard": "ತುಮ್ಕೂರಲ್ಲಿ ಈ ಮಾರ ಮಳೆ ಬರುತ್ತಾ",
    "confidence": 0.78
+  },
+  "weather, other names-026": {
+   "heard": "ನಾಳೆ ಮಂಗಳೂರಿನಲ್ಲಿ ಮಳೆ ಆಗುತ್ತಾ",
+   "confidence": 0.79
+  },
+  "price-037": {
+   "heard": "ಬಳ್ಳಾರಿಯಲ್ಲಿ ಇಂದು ಜೋಳ ಬೆಲೆ ಎಷ್ಟು",
+   "confidence": 0.72
+  },
+  "price-050": {
+   "heard": "ವಿಜಯನಗರ ಮಾರುಕಟ್ಟೆಯಲ್ಲಿ ತೊಗರಿ ಧರ ತಿಳಿಸಿ",
+   "confidence": 0.76
+  },
+  "price-169": {
+   "heard": "ಚಾಮರಾಜನಗರದಲ್ಲಿ ಇಂದು ರೇಷ್ಮೆ ಗೂಡು ಬೆಲೆ ಎಷ್ಟು",
+   "confidence": 0.78
+  },
+  "price-173": {
+   "heard": "ದಕ್ಷಿಣ ಕನ್ನಡದಲ್ಲಿ ಇಂದು ಚೆಂದು ಹೂ ಬೆಲೆ ಎಷ್ಟು",
+   "confidence": 0.76
+  },
+  "price-201": {
+   "heard": "ಚಿಕ್ಕಬಳ್ಳಾಪುರದಲ್ಲಿ ಇಂದು ನುಗ್ಗೆಕಾಯಿ ಬೆಲೆ ಎಷ್ಟು",
+   "confidence": 0.78
+  },
+  "pest-004": {
+   "heard": "ಭಕ್ತ ಎಲೆಗಳು ಹಳದಿ ಆಗುತ್ತಿವೆ",
+   "confidence": 0.71
+  },
+  "pest-029": {
+   "heard": "ಬಿಳಿ ಜೋಳ ಎಲೆಗಳು ಹಳದಿ ಆಗುತ್ತಿವೆ",
+   "confidence": 0.79
+  },
+  "pest-062": {
+   "heard": "ಕೂಸು ಬಿ ಬೆಳೆಗೆ ರೋಗ ಬಂದಿದೆ ಏನು ಮಾಡಬೇಕು",
+   "confidence": 0.69
+  },
+  "pest-101": {
+   "heard": "ನನ್ನ ಎಲೆಕೋಸು ಬೆಳಗ್ಗೆ ಹೂಡು ಬಿದ್ದಿದೆ",
+   "confidence": 0.72
+  },
+  "pest-140": {
+   "heard": "ಗಚ್ಚರಿ ಬೆಳೆಯಲ್ಲಿ ಹಿತದ ಕಾಟ ಜಾಸ್ತಿ ಆಗಿದೆ",
+   "confidence": 0.76
+  },
+  "PM-KISAN-001": {
+   "heard": "ಪಿಎನ್ ಕಿಸಾನ್ ಹಣ ಇನ್ನೂ ಬಂದಿಲ್ಲ",
+   "confidence": 0.7
+  },
+  "PM-KISAN-009": {
+   "heard": "ಕಿಸಾನ್ ಸಮ್ಮಾನ್ ಯೋಜನೆಯ ಕಂತು ಯಾವಾಗ ಜಮಾ ಆಗುತ್ತದೆ",
+   "confidence": 0.76
+  },
+  "crop insurance-001": {
+   "heard": "ಬೆಳೆ ವಿಮೆ ಮಾಡಿಸುವುದು ಹೇಗೆ",
+   "confidence": 0.76
+  },
+  "crop insurance-003": {
+   "heard": "ಫಸಲ್ ಭೀಮಾ ಯೋಜನೆಗೆ ಕೊನೆಯ ದಿನಾಂಕ ಯಾವ",
+   "confidence": 0.79
+  },
+  "helpline-001": {
+   "heard": "ರೈತ ಸಹಾಯವಾಣಿ ಸಂಖ್ಯೆ ಕೊಡಿ",
+   "confidence": 0.79
+  },
+  "helpline-002": {
+   "heard": "ಇಸಾನ್ ಖಾನ್ ಸೆಂಡ್ ಅಟ್ ನಂಬರ್ ಏನು",
+   "confidence": 0.7
+  },
+  "not covered: fertilizer-001": {
+   "heard": "ನಾಗಿ ಬೆಳಗೆ ಯಾವ ಗೊಬ್ಬರ ಹಾಕಬೇಕು",
+   "confidence": 0.7
+  },
+  "not covered: seed and sowing-002": {
+   "heard": "ಭತ್ತ ಯಾವತ್ತಲೇ ಒಳ್ಳೆಯದು",
+   "confidence": 0.7
+  },
+  "not covered: fertilizer-014": {
+   "heard": "ಕಡಲೆ ಬೆಳೆಗೆ ಎಷ್ಟು ಯೂರಿಯಾ ಕೊಡಬೇಕು",
+   "confidence": 0.75
+  },
+  "not covered: other topics-001": {
+   "heard": "ಹಸುವಿಗೆ ಜ್ವರ ಬಂದಿದೆ",
+   "confidence": 0.75
+  },
+  "not covered: other topics-017": {
+   "heard": "ಬೇಳೆ ಹಾನಿ ಪರಿಹಾರ ಹಣ ಯಾವಾಗ ಬರುತ್ತೆ",
+   "confidence": 0.74
+  },
+  "everyday and regional speech-001": {
+   "heard": "ಧಾರವಾಡದಾಗ ಈ ವಾರ ಬಳಿ ಭಾರತದಲ್ಲಿ",
+   "confidence": 0.77
+  },
+  "everyday and regional speech-002": {
+   "heard": "ಬೆಳಗಾವಿಯಾಗ ನಾಳೆ ಮಳಿ ಆಗ್ತದೆ ದೇರ್",
+   "confidence": 0.67
+  },
+  "everyday and regional speech-021": {
+   "heard": "ಧಾರವಾಡದಾಗ ಯುವತ ಜ್ವಾಳದ ದರಗೆಸ್ಟರಿ",
+   "confidence": 0.74
+  },
+  "everyday and regional speech-022": {
+   "heard": "ಗದಗದಾಗ ಕಳ್ಳಿ ರೇಟು ಎಷ್ಟೈತಿ",
+   "confidence": 0.65
+  },
+  "everyday and regional speech-035": {
+   "heard": "ಜ್ವಾಳಕ್ಕ ಹುಳ ಬಿದ್ದೈತಿ ಏನ್ ಮಾಡಬೇಕು",
+   "confidence": 0.68
+  },
+  "everyday and regional speech-039": {
+   "heard": "ಕಡ್ಲಿಗೆ ಯಾವ ಔಷಧ ಹೊಡಿಬೇಕೇ",
+   "confidence": 0.7
+  },
+  "two services in one sentence-002": {
+   "heard": "ಔಷಧಿ ಸಿಂಪಡಿಸಬೇಕು ಕೋಲಾರದಲ್ಲಿ ನಾಳೆ ಮಳೆ ಬರುತ್ತಾ",
+   "confidence": 0.78
+  },
+  "two services in one sentence-003": {
+   "heard": "ಹುಳು ಬಿದ್ದು ಟೊಮೇಟೊ ಬೆಲೆ ಕಡಿಮೆ ಆಗಿದೆ",
+   "confidence": 0.67
   }
  }
 }

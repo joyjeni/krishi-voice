@@ -12,9 +12,12 @@ forecast of conftest.py). So the weather numbers in these screenshots are TEST D
 this script says nothing about how well a real browser hears any of the four languages. For
 that, open /check in Chrome on a real device.
 """
+import base64
+import datetime as dt
 import os
 import sys
 import threading
+import urllib.error
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -25,7 +28,24 @@ from conftest import NOW, FakeWeather                    # noqa: E402
 from krishi_voice.dialogue import Dialogue                       # noqa: E402
 from krishi_voice.prices import PriceBook                        # noqa: E402
 from krishi_voice.server import App, make_server                 # noqa: E402
-from krishi_voice.weather import Forecasts                       # noqa: E402
+from krishi_voice.weather import IST, Forecasts                  # noqa: E402
+from krishi_voice.flow import Ears, check_wav                    # noqa: E402
+from krishi_voice.mandi import MandiBook                         # noqa: E402
+from test_flow import FakeFlow                                   # noqa: E402
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+# A stand-in microphone for the Wispr Flow path: 0.7 seconds of a tone, then quiet. The page's own recorder,
+# its end-of-speech check and its WAV writer are the real ones.
+FAKE_MIC = """
+navigator.mediaDevices.getUserMedia = () => {
+  const ac = new AudioContext(), osc = ac.createOscillator(), gain = ac.createGain();
+  const out = ac.createMediaStreamDestination();
+  osc.frequency.value = 220; gain.gain.value = 0.25; osc.connect(gain); gain.connect(out); osc.start();
+  setTimeout(() => { gain.gain.value = 0; }, 700);
+  window.__mics = (window.__mics || 0) + 1;
+  return Promise.resolve(out.stream);
+};
+"""
 
 STAND_INS = """
 window.__queue = []; window.__spoken = []; window.__voices = []; window.__utterance = null; window.__listened = [];
@@ -114,6 +134,11 @@ def main(out):
         def silence():
             page.click("#mic")
             settle()
+
+        def typed(text, target=None):
+            """Words typed by hand: they reach the box without the one-step arrival of a paste or a voice keyboard."""
+            (target or page).evaluate("t => { const b = document.getElementById('heard'); b.focus(); b.value = t; "
+                                      "b.dispatchEvent(new Event('input', { bubbles: true })); }", text)
 
         text = lambda sel: page.inner_text(sel)
         last_spoken = lambda: page.evaluate("window.__spoken[window.__spoken.length - 1]")
@@ -224,13 +249,13 @@ def main(out):
               text("#card-heard") + " | " + page.input_value("#heard"))
         page.click("#lang-en")
 
-        page.fill("#heard", "నా పంటకు పురుగు పట్టింది")              # Telugu, which the app does not serve yet
+        typed("నా పంటకు పురుగు పట్టింది")              # Telugu, which the app does not serve yet
         page.click("#send")
         page.wait_for_function("document.getElementById('message').textContent.indexOf('Kannada, Hindi, Tamil and English') > 0")
         check("a language the app does not serve gets the plain message and the helpline", page.locator("#helpline").is_visible())
         shot("07_other_language.png")
 
-        page.fill("#heard", "<img src=x onerror=window.__hacked=1> rain in Kolar")
+        typed("<img src=x onerror=window.__hacked=1> rain in Kolar")
         page.press("#heard", "Enter")
         page.wait_for_function("document.getElementById('card-answer').textContent.indexOf('Kolar') === 0")
         check("text is shown as text, never run as code", page.evaluate("window.__hacked") is None
@@ -383,7 +408,7 @@ def main(out):
         shot("09b_judge_follow_up.png")
 
         page.check("#judge-alone")
-        page.fill("#heard", "And tomorrow?")
+        typed("And tomorrow?")
         page.click("#send")
         settle()
         facts = text("#judge-facts")
@@ -392,11 +417,11 @@ def main(out):
               and "read on its own" in facts and "Not routed: it reads like a follow-up" in facts
               and "Empty after this turn." in facts and page.locator("#judge-facts .evidence").count() == 0, facts)
         page.uncheck("#judge-alone")
-        page.fill("#heard", "Will it rain in Tumakuru this week?")
+        typed("Will it rain in Tumakuru this week?")
         page.click("#send")
         settle()
 
-        page.fill("#heard", "How to cultivate ragi?")
+        typed("How to cultivate ragi?")
         page.click("#send")
         settle()
         facts = text("#judge-facts")
@@ -407,7 +432,7 @@ def main(out):
               and "says more than a follow-up does (to, cultivate)" in facts, text("#message") + " | " + facts[:300])
         last = page.locator("#judge-history button").last.inner_text()
         check("the list of turns names that routing too", "Routing: no checked source for this crop question." in last, last)
-        page.fill("#heard", "Will it rain in Tumakuru this week?")
+        typed("Will it rain in Tumakuru this week?")
         page.click("#send")
         settle()
 
@@ -421,7 +446,7 @@ def main(out):
               and "the question the app was waiting on is dropped" in text("#judge-facts"), text("#judge-facts"))
 
         page.check("input[name='send-as'][value='0.70']")
-        page.fill("#heard", "My ragi leaves are turning yellow")
+        typed("My ragi leaves are turning yellow")
         page.click("#send")
         settle()
         check("a stand-in for the microphone at 0.70 is said back as understood, and is marked as a stand-in",
@@ -602,9 +627,157 @@ def main(out):
         check("a second press with nothing heard stops listening and sends nothing",
               page6.get_attribute("#mic", "data-state") == "idle" and "ಧಾರವಾಡ" in page6.inner_text("#card-answer"))
 
+        # ---- mandi prices from the dated file (the app's clock is set to 5 December 2026) ----------------
+        dec5 = lambda: dt.datetime(2026, 12, 5, 8, 0, tzinfo=IST)
+        weather2 = FakeWeather()                               # the same test forecast, moved to start on 5 December
+        weather2.daily = dict(weather2.daily, time=["2026-12-%02d" % day for day in range(5, 12)])
+        talk2 = Dialogue(Forecasts(fetch=weather2, clock=dec5), PriceBook(os.path.join(out, "none.csv")), dec5,
+                         mandi=MandiBook(os.path.join(ROOT, "data", "mandi")))
+        fake_flow = FakeFlow(text="ಕೋಲಾರದಲ್ಲಿ ಟೊಮೆಟೊ ಬೆಲೆ ಎಷ್ಟು")
+        server2 = make_server("127.0.0.1", 0, App(talk2))
+        server3 = make_server("127.0.0.1", 0, App(talk2, ears=Ears("TEST-KEY", opener=fake_flow)))
+        for extra in (server2, server3):
+            threading.Thread(target=extra.serve_forever, daemon=True).start()
+        base2, base3 = ("http://127.0.0.1:%d" % x.server_address[1] for x in (server2, server3))
+        said = lambda target: target.evaluate("window.__spoken.length")
+        tts_done = lambda target: target.evaluate("window.__utterance.onend && window.__utterance.onend()")
+
+        page7 = ctx.new_page()
+        page7.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
+        page7.on("pageerror", lambda e: errors.append(str(e)))
+        page7.goto(base2)
+        settle(page7)
+        page7.click("#lang-en")
+        typed("tomato price in Kolar", page7)
+        page7.click("#send")
+        page7.wait_for_function("document.getElementById('card-answer').textContent.indexOf('800 rupees') > 0")
+        check("a price answer is the dated report: its market, its three numbers and how old it is",
+              page7.inner_text("#card-answer") == "tomato at Mulbagal APMC in Kolar district on 4 December 2026: the "
+              "usual price was 800 rupees a quintal. Lowest 333, highest 1400. This is yesterday's price, not today's."
+              and "AGMARKNET through data.gov.in" in page7.inner_text("#card-source"), page7.inner_text("#card-answer"))
+        check("the report's row is on the screen as the source lists it",
+              page7.locator("#card-rows tr").count() == 2 and all(
+                  x in page7.inner_text("#card-rows") for x in ("Mulbagal APMC", "Tomato", "333", "1400", "800",
+                                                                "Rupees per quintal")), page7.inner_text("#card-rows"))
+        shot("20_mandi_price.png", page7)
+        typed("arecanut price in Uttara Kannada", page7)
+        page7.click("#send")
+        page7.wait_for_function("document.getElementById('card-answer').textContent.indexOf('29 price reports') === 0")
+        check("many reports for one crop: the range is spoken and every row is listed",
+              page7.locator("#card-rows tr").count() == 30 and "45609" in page7.inner_text("#card-answer"))
+        typed("ragi price in Tumakuru", page7)
+        page7.click("#send")
+        page7.wait_for_function("document.getElementById('card-answer').textContent.indexOf('I will not guess') > 0")
+        check("no report for the district: no price, no table, the helpline",
+              page7.locator("#card-rows").is_hidden() and page7.locator("#helpline").is_visible())
+
+        # ---- words from a voice keyboard such as Wispr Flow ---------------------------------------------
+        check("the box tells a Wispr Flow user what to do", "Wispr Flow" in page7.inner_text("#flow-hint"))
+        before = said(page7)
+        page7.focus("#heard")
+        page7.keyboard.press("Control+A")
+        page7.keyboard.insert_text("Will it rain in Kolar this week?")      # arrives in one step, as dictation does
+        page7.wait_for_function("document.getElementById('options').children.length === 2", timeout=5000)
+        check("words that arrive in one step are sent on their own, with no button pressed, and said back first",
+              page7.inner_text("#message").startswith("I understood this: you want the rain forecast")
+              and page7.locator("#card").is_hidden() and said(page7) == before + 1, page7.inner_text("#message"))
+        check("after dictation the cursor is in the box and the old words are selected, ready to be replaced",
+              page7.evaluate("(() => { const b = document.getElementById('heard'); return document.activeElement === b"
+                             " && b.selectionStart === 0 && b.selectionEnd === b.value.length; })()"))
+        page7.keyboard.insert_text("Yes.")                                   # the reply is dictated too
+        page7.wait_for_function("document.getElementById('card-answer').textContent.indexOf('Kolar') === 0", timeout=5000)
+        check("a short dictated reply is sent on its own too, and the answer follows",
+              "rain" in page7.inner_text("#card-answer"), page7.inner_text("#card-answer"))
+        before = said(page7)
+        page7.keyboard.press("Control+A")
+        page7.keyboard.type("rain in Mandya")
+        page7.wait_for_timeout(1800)
+        check("words typed key by key are not sent until Ask is pressed", said(page7) == before
+              and "Kolar" in page7.inner_text("#card-answer"))
+        page7.keyboard.press("Enter")
+        page7.wait_for_function("document.getElementById('card-answer').textContent.indexOf('Mandya') === 0")
+        check("and typed words are answered at once, as before", page7.locator("#options button").count() == 0)
+
+        # ---- the reply to the app's own question is listened for without a second press ----------------
+        page7.evaluate("window.__queue.push({ text: 'Will it rain in Hassan this week?', confidence: 0.9 })")
+        page7.click("#mic")
+        page7.wait_for_function("document.getElementById('message').textContent.indexOf('Hassan') > 0")
+        settle(page7)
+        heard_so_far = page7.evaluate("window.__listened.length")
+        page7.evaluate("window.__queue.push({ text: 'yes right', confidence: 0.9 })")
+        tts_done(page7)                                                      # the app has finished asking aloud
+        page7.wait_for_function("document.getElementById('card-answer').textContent.indexOf('Hassan') === 0", timeout=5000)
+        check("after the app asks aloud, it listens for the reply by itself and the answer follows",
+              page7.evaluate("window.__listened.length") == heard_so_far + 1)
+        check("a short reply is listened for until the first pause, a new question through pauses",
+              page7.evaluate("window.__continuous.slice(-2)") == [True, False], str(page7.evaluate("window.__continuous")))
+        page7.evaluate("window.__queue.push({ text: 'Will it rain in Bidar this week?', confidence: 0.9 })")
+        page7.click("#mic")
+        page7.wait_for_function("document.getElementById('message').textContent.indexOf('Bidar') > 0")
+        settle(page7)
+        tts_done(page7)                                                      # listens by itself; nobody speaks
+        page7.wait_for_function("window.__spoken.length > %d" % said(page7), timeout=9000)
+        settle(page7)
+        heard_so_far = page7.evaluate("window.__listened.length")
+        tts_done(page7)
+        page7.wait_for_timeout(500)
+        check("when nothing is heard it does not start listening again on its own",
+              page7.evaluate("window.__listened.length") == heard_so_far and page7.get_attribute("#mic", "data-state") == "idle")
+
+        # ---- the microphone button listening through Wispr Flow (a stand-in takes Flow's place) ---------
+        browser2 = p.chromium.launch(args=["--autoplay-policy=no-user-gesture-required"])
+        ctx2 = browser2.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2)
+        ctx2.add_init_script(STAND_INS + FAKE_MIC)
+        page8 = ctx2.new_page()
+        page8.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
+        page8.on("pageerror", lambda e: errors.append(str(e)))
+        page8.goto(base3)
+        settle(page8)
+        check("with a Flow key on the server, the page says the button listens through Wispr Flow",
+              page8.inner_text("#flow-hint") == "ಮೈಕ್ ಬಟನ್ Wispr Flow ಮೂಲಕ ಕೇಳುತ್ತದೆ.", page8.inner_text("#flow-hint"))
+        page8.click("#mic")
+        page8.wait_for_function("document.getElementById('options').children.length === 2", timeout=15000)
+        first = fake_flow.requests[0] if fake_flow.requests else None
+        seconds = check_wav(base64.b64decode(first["body"]["audio"])) if first else 0
+        check("one press: the page records, hears the voice stop, and sends 16 kHz sound to Flow for Kannada",
+              bool(first) and first["body"]["language"] == ["kn"] and 0.5 < seconds < 5
+              and first["headers"]["Authorization"] == "Bearer TEST-KEY", "%.2f s" % seconds)
+        check("Flow is handed the app's own names: services, 31 districts, 55 crops",
+              bool(first) and all(x in first["body"]["context"]["dictionary_context"]
+                                  for x in ("ಕೋಲಾರ", "ಟೊಮೆಟೊ", "ಪಿಎಂ ಕಿಸಾನ್ ಹಣ")))
+        check("what Flow wrote is said back before any price is given",
+              "ಕೋಲಾರ ಜಿಲ್ಲೆಯಲ್ಲಿ ಟೊಮೆಟೊ" in page8.inner_text("#message") and page8.locator("#card").is_hidden()
+              and page8.input_value("#heard") == "ಕೋಲಾರದಲ್ಲಿ ಟೊಮೆಟೊ ಬೆಲೆ ಎಷ್ಟು", page8.inner_text("#message"))
+        fake_flow.text = "ಹೌದು ಸರಿ"
+        tts_done(page8)                                                      # it listens for the reply by itself
+        page8.wait_for_function("!document.getElementById('card').hidden", timeout=15000)
+        second = fake_flow.requests[1] if len(fake_flow.requests) > 1 else None
+        check("the reply is heard through Flow with the yes and no words first and the app's question as context",
+              bool(second) and second["body"]["context"]["dictionary_context"][0] == "ಹೌದು"
+              and "ಟೊಮೆಟೊ" in second["body"]["context"]["conversation"]["messages"][0]["content"]
+              and page8.evaluate("window.__mics") == 2)
+        check("and the answer is the dated report", "800" in page8.inner_text("#card-answer")
+              and "Mulbagal APMC" in page8.inner_text("#card-rows"), page8.inner_text("#card-answer"))
+        shot("21_heard_by_wispr_flow.png", page8)
+        settle(page8)
+        fake_flow.fail = urllib.error.URLError("test: Flow is out of reach")
+        page8.click("#mic")
+        page8.wait_for_function("!document.getElementById('notice').hidden", timeout=15000)
+        settle(page8)
+        check("if Flow cannot be reached the page says so and goes back to the browser's own listening",
+              "Wispr Flow ಸಿಗುತ್ತಿಲ್ಲ" in page8.inner_text("#notice") and "ಕರ್ಸರ್" in page8.inner_text("#flow-hint"))
+        page8.evaluate("window.__queue.push({ text: 'ಮಂಡ್ಯದಲ್ಲಿ ಈ ವಾರ ಮಳೆ ಬರುತ್ತಾ', confidence: 0.9 })")
+        page8.click("#mic")
+        page8.wait_for_function("document.getElementById('message').textContent.indexOf('ಮಂಡ್ಯ') >= 0", timeout=8000)
+        check("the next press is heard by the browser, and no key ever reached the page",
+              page8.evaluate("window.__listened.length") == 1 and "TEST-KEY" not in page8.content())
+        browser2.close()
+
         check("no errors in the browser console", not errors, "; ".join(errors))
         browser.close()
     server.shutdown()
+    server2.shutdown()
+    server3.shutdown()
     print("\n%d of %d checks passed. Screenshots: %s" % (sum(results), len(results), out))
     return 0 if all(results) else 1
 

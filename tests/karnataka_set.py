@@ -422,7 +422,10 @@ def build() -> List[Dict[str, Any]]:
                 add(group, [WEATHER_NO_PLACE[0], item["heard"]], _weather(district), ok=lost, note=item["said"])
     by_id = {c["id"]: c for c in cases}
     for case_id, item in record["set_sentences"].items():
-        add("heard by Chrome: sentences of this set", [item["heard"]], dict(by_id[case_id]["want"], crop_optional=True),
+        meant = by_id[case_id]["want"]
+        # A topic the app does not cover, heard with its telling word lost: any refusal is the right outcome.
+        add("heard by Chrome: sentences of this set", [item["heard"]],
+            {"refuse": "any"} if meant.get("refuse") else dict(meant, crop_optional=meant.get("service") != "price"),
             ok=("right", "asked", "refused", "asked for the district"), note=case_id)
     heard = record["runs"]
     for run, sentences in heard.items():
