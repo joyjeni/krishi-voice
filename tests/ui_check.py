@@ -724,6 +724,65 @@ def main(out):
         check("when nothing is heard it does not start listening again on its own",
               page7.evaluate("window.__listened.length") == heard_so_far and page7.get_attribute("#mic", "data-state") == "idle")
 
+        # ---- the backend-analysis page: a separate link, the farmer's page stays clean -------------------
+        link = page7.get_attribute("#analysis-link", "href")
+        check("the farmer's page has one link to the backend analysis, carrying the id of this conversation",
+              link.startswith("/analysis?session=") and len(link) > 25
+              and page7.get_attribute("#analysis-link", "target") == "_blank"
+              and page7.inner_text("#analysis-link") == "Backend analysis", link)
+        wide = browser.new_context(viewport={"width": 1280, "height": 900}, device_scale_factor=1)
+        page9 = wide.new_page()
+        page9.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
+        page9.on("pageerror", lambda e: errors.append(str(e)))
+        page9.goto(base2 + link)
+        page9.wait_for_function("document.querySelectorAll('#a-turns tbody tr').length > 0")
+        rows = page9.locator("#a-turns tbody tr").count()
+        tiles = [int(x) for x in page9.locator("#a-tiles b").all_inner_texts()]
+        check("the analysis page lists every turn of that conversation, the opening included, and counts the rest",
+              rows == tiles[0] + 1 and rows >= 9 and sum(tiles[1:]) == tiles[0]
+              and "Page opened" in page9.locator("#a-turns tbody tr").last.inner_text(),
+              "%d rows, tiles %s" % (rows, tiles))
+        check("the newest turn is laid out in five steps: came in, read as, rule, what the app did, source",
+              page9.locator("#a-steps > li").count() == 5
+              and page9.inner_text("#a-step-title") == "Turn %d, step by step" % rows
+              and page9.locator("#a-trail li").count() > 0, page9.inner_text("#a-step-title"))
+        check("it says what is switched on, and that no language model is in the answer path",
+              all(x in page9.inner_text("#a-setup") for x in ("none", "not set: the browser listens",
+                                                              "not set: prices come from the dated file",
+                                                              "2026-12-04", "6 services, 31 districts, 55 crops")))
+        page9.locator("#a-turns tbody tr", has_text="tomato price in Kolar").first.click()
+        check("a click on a turn shows that turn: the typed price question, its rule, and the report's own row",
+              page9.inner_text("#a-step-title") == "Turn 2, step by step"
+              and all(x in page9.inner_text("#a-steps") for x in ("Typed", "Mandi price, Kolar, tomato", "clear",
+                                                                  "Answered from a source", "Mulbagal APMC", "800"))
+              and page9.locator("#a-follow").is_visible(), page9.inner_text("#a-steps")[:300])
+        shot("22_backend_analysis.png", page9)
+        page9.click("#a-follow")
+        check("and one press goes back to following the newest turn",
+              page9.inner_text("#a-step-title") == "Turn %d, step by step" % rows and page9.locator("#a-follow").is_hidden())
+        typed("ಮಂಡ್ಯದಲ್ಲಿ ಟೊಮೆಟೊ ಬೆಲೆ ಎಷ್ಟು", page7)
+        page7.click("#send")
+        page9.wait_for_function("document.querySelectorAll('#a-turns tbody tr').length === %d" % (rows + 1), timeout=8000)
+        check("a new turn on the farmer's page appears on the analysis page by itself",
+              page9.inner_text("#a-step-title") == "Turn %d, step by step" % (rows + 1))
+        typed('<img src=x onerror="window.__ran=1"> rain in Kolar', page7)
+        page7.click("#send")
+        page9.wait_for_function("document.querySelectorAll('#a-turns tbody tr').length === %d" % (rows + 2), timeout=8000)
+        check("words a visitor typed are shown as text on the analysis page, never run as markup",
+              page9.locator("#a-main img").count() == 0 and "<img" in page9.inner_text("#a-turns")
+              and page9.evaluate("window.__ran === undefined"))
+        page7.click("#judge-toggle")
+        shown = page7.locator("#judge").is_visible()
+        page7.reload()
+        settle(page7)
+        check("the judge panel does not stay on: after it was opened, the page still opens clean next time",
+              shown and page7.locator("#judge").is_hidden())
+        page9.goto(base2 + "/analysis")
+        page9.wait_for_function("!document.getElementById('a-empty').hidden")
+        check("opened with no conversation named, it shows none and says how to open it",
+              "No conversation chosen" in page9.inner_text("#a-empty") and page9.locator("#a-main").is_hidden())
+        wide.close()
+
         # ---- the microphone button listening through Wispr Flow (a stand-in takes Flow's place) ---------
         browser2 = p.chromium.launch(args=["--autoplay-policy=no-user-gesture-required"])
         ctx2 = browser2.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2)
