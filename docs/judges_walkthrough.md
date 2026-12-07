@@ -98,6 +98,10 @@ which service the app would choose. It measures one browser and one voice. It is
 
 ## The test log
 
+"Backend analysis" at the foot of the page opens a page of its own for your conversation
+(`/analysis?session=...`). Keep it on a second screen: after every turn it shows how the words came in, what
+they were read as, the rule that decided, what the app did, and the source of the answer.
+
 "Test log" at the foot of the page lists every turn of your conversation: the text heard, the browser's
 confidence, the state, the service chosen, what happened, what the app said and the steps of the
 decision. It shows one conversation at a time, the one whose id is in the link.

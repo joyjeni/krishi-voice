@@ -123,10 +123,11 @@ Shown, not spoken.
 | 25 | `no_voice` | This device cannot read answers aloud. Please read the answer on the screen. | यह डिवाइस जवाब बोलकर नहीं सुना सकता। कृपया स्क्रीन पर जवाब पढ़िए। |  | |
 | 26 | `server_down` | I cannot reach the app right now. Please try again. | अभी ऐप से संपर्क नहीं हो पा रहा है। कृपया दोबारा कोशिश कीजिए। |  | |
 | 27 | `test_log` | Test log | टेस्ट लॉग |  | |
-| 28 | `how_decided` | How it decided | फ़ैसला कैसे हुआ? | The label of the link that opens judge mode. | |
-| 29 | `remembered` | I remember | मुझे याद है |  | |
-| 30 | `can_ask` | You can ask about | आप इनके बारे में पूछ सकते हैं |  | |
-| 31 | `prototype_note` | Prototype. The Kannada, Hindi and Tamil text has not yet been checked by speakers of those languages. | यह प्रोटोटाइप है। हिंदी पाठ की जाँच अभी किसी हिंदी जानकार ने नहीं की है। | Shorten to “यह प्रोटोटाइप है।” once this review is done. | |
+| 28 | `analysis_link` | Backend analysis | बैकएंड विश्लेषण |  | |
+| 29 | `how_decided` | How it decided | फ़ैसला कैसे हुआ? | The label of the link that opens judge mode. | |
+| 30 | `remembered` | I remember | मुझे याद है |  | |
+| 31 | `can_ask` | You can ask about | आप इनके बारे में पूछ सकते हैं |  | |
+| 32 | `prototype_note` | Prototype. The Kannada, Hindi and Tamil text has not yet been checked by speakers of those languages. | यह प्रोटोटाइप है। हिंदी पाठ की जाँच अभी किसी हिंदी जानकार ने नहीं की है। | Shorten to “यह प्रोटोटाइप है।” once this review is done. | |
 
 ## Names
 

@@ -122,10 +122,11 @@ Shown, not spoken.
 | 25 | `no_voice` | This device cannot read answers aloud. Please read the answer on the screen. | இந்தச் சாதனத்தால் பதிலை உரக்கப் படிக்க முடியாது. தயவுசெய்து திரையில் உள்ள பதிலைப் படியுங்கள். |  | |
 | 26 | `server_down` | I cannot reach the app right now. Please try again. | இப்போது ஆப்பை அணுக முடியவில்லை. தயவுசெய்து மீண்டும் முயற்சிக்கவும். |  | |
 | 27 | `test_log` | Test log | சோதனைப் பதிவு |  | |
-| 28 | `how_decided` | How it decided | எப்படி முடிவு செய்தது? | The label of the link that opens judge mode. | |
-| 29 | `remembered` | I remember | எனக்கு நினைவிருப்பது |  | |
-| 30 | `can_ask` | You can ask about | இவற்றைப் பற்றிக் கேட்கலாம் |  | |
-| 31 | `prototype_note` | Prototype. The Kannada, Hindi and Tamil text has not yet been checked by speakers of those languages. | இது முன்மாதிரி. தமிழ் உரையைத் தமிழ் அறிந்தவர் இன்னும் சரிபார்க்கவில்லை. | Shorten to “இது முன்மாதிரி.” once this review is done. | |
+| 28 | `analysis_link` | Backend analysis | பின்புலப் பகுப்பாய்வு |  | |
+| 29 | `how_decided` | How it decided | எப்படி முடிவு செய்தது? | The label of the link that opens judge mode. | |
+| 30 | `remembered` | I remember | எனக்கு நினைவிருப்பது |  | |
+| 31 | `can_ask` | You can ask about | இவற்றைப் பற்றிக் கேட்கலாம் |  | |
+| 32 | `prototype_note` | Prototype. The Kannada, Hindi and Tamil text has not yet been checked by speakers of those languages. | இது முன்மாதிரி. தமிழ் உரையைத் தமிழ் அறிந்தவர் இன்னும் சரிபார்க்கவில்லை. | Shorten to “இது முன்மாதிரி.” once this review is done. | |
 
 ## Names
 

@@ -123,10 +123,11 @@ Shown, not spoken.
 | 25 | `no_voice` | This device cannot read answers aloud. Please read the answer on the screen. | ಈ ಸಾಧನಕ್ಕೆ ಉತ್ತರವನ್ನು ಗಟ್ಟಿಯಾಗಿ ಓದಲು ಆಗುವುದಿಲ್ಲ. ದಯವಿಟ್ಟು ಪರದೆಯ ಮೇಲಿನ ಉತ್ತರ ಓದಿ. |  | |
 | 26 | `server_down` | I cannot reach the app right now. Please try again. | ಈಗ ಆ್ಯಪ್ ಸಿಗುತ್ತಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ. |  | |
 | 27 | `test_log` | Test log | ಪರೀಕ್ಷಾ ದಾಖಲೆ |  | |
-| 28 | `how_decided` | How it decided | ಹೇಗೆ ನಿರ್ಧರಿಸಿತು? | New on 29 Nov. The label of the link that opens judge mode. | |
-| 29 | `remembered` | I remember | ನನಗೆ ನೆನಪಿದೆ | New on 29 Nov. Shown as, for example, “ನನಗೆ ನೆನಪಿದೆ: ತುಮಕೂರು, ರಾಗಿ”. | |
-| 30 | `can_ask` | You can ask about | ಇವುಗಳ ಬಗ್ಗೆ ಕೇಳಬಹುದು | New on 29 Nov. Shown on the greeting, followed by the six service names. | |
-| 31 | `prototype_note` | Prototype. The Kannada, Hindi and Tamil text has not yet been checked by speakers of those languages. | ಇದು ಮಾದರಿ. ಕನ್ನಡ ಪಠ್ಯವನ್ನು ಕನ್ನಡ ಬಲ್ಲವರು ಇನ್ನೂ ಪರಿಶೀಲಿಸಿಲ್ಲ. | Shorten to “ಇದು ಮಾದರಿ.” once this review is done. | |
+| 28 | `analysis_link` | Backend analysis | ಹಿನ್ನೆಲೆ ವಿಶ್ಲೇಷಣೆ |  | |
+| 29 | `how_decided` | How it decided | ಹೇಗೆ ನಿರ್ಧರಿಸಿತು? | New on 29 Nov. The label of the link that opens judge mode. | |
+| 30 | `remembered` | I remember | ನನಗೆ ನೆನಪಿದೆ | New on 29 Nov. Shown as, for example, “ನನಗೆ ನೆನಪಿದೆ: ತುಮಕೂರು, ರಾಗಿ”. | |
+| 31 | `can_ask` | You can ask about | ಇವುಗಳ ಬಗ್ಗೆ ಕೇಳಬಹುದು | New on 29 Nov. Shown on the greeting, followed by the six service names. | |
+| 32 | `prototype_note` | Prototype. The Kannada, Hindi and Tamil text has not yet been checked by speakers of those languages. | ಇದು ಮಾದರಿ. ಕನ್ನಡ ಪಠ್ಯವನ್ನು ಕನ್ನಡ ಬಲ್ಲವರು ಇನ್ನೂ ಪರಿಶೀಲಿಸಿಲ್ಲ. | Shorten to “ಇದು ಮಾದರಿ.” once this review is done. | |
 
 ## Names
 
