@@ -13,6 +13,8 @@ Standard library only, so the app starts with no installs and no keys.
                          "session_id", "asked"}. Only when WISPR_FLOW_API_KEY is set (see krishi_voice/flow.py).
     GET  /api/health     {"ok": true}
     GET  /log            the test log: the turns held in memory (see LOG_PAGE below)
+    GET  /analysis       what the backend did, turn by turn, on a page of its own (same LOG_PAGE rule)
+    GET  /api/analysis   the same as JSON: ?session=<id>
 
 Settings, all optional (see .env.example):
     LOG_PAGE  "own" (default): /log shows one conversation, the one whose id is in the link.
@@ -33,7 +35,7 @@ from urllib.parse import parse_qs, urlparse
 
 from . import __version__
 from . import catalogue as cat
-from .dialogue import Dialogue, Sessions, reading_view
+from .dialogue import SOURCE_KINDS, Dialogue, Sessions, reading_view
 from .examples import FIVE, TRY
 from .flow import Ears, FlowError
 from .languages import CODES, DEFAULT, LANGUAGES
@@ -85,11 +87,82 @@ class App:
                                    new_question=body.get("new_question") is True,
                                    alone=body.get("alone") is True)
         heard_by = body.get("heard_by")
+        came = {"start": "start", "silence": "silence", "button": "button"}.get(kind, "typed")
         if kind == "utterance" and body.get("source") != "typed" and isinstance(reply.get("explain"), dict):
             # Who wrote the spoken words down. Words from a voice keyboard are spoken words: they are said back.
-            reply["explain"]["heard_by"] = HEARD_BY.get(heard_by if isinstance(heard_by, str) else "",
-                                                        HEARD_BY["browser"])
+            came = heard_by if isinstance(heard_by, str) and heard_by in HEARD_BY else "browser"
+            if body.get("simulated") is True:
+                came = "stand_in"
+            reply["explain"]["heard_by"] = HEARD_BY.get(came, HEARD_BY["browser"])
+        if session.trace:
+            session.trace[-1]["heard_by"] = came
         return reply
+
+    def analysis(self, only: Optional[str]) -> Dict[str, Any]:
+        """What the backend did in one conversation, turn by turn, for the page at /analysis.
+
+        The same rule as the test log: one conversation, the one whose id is in the link. With LOG_PAGE=all
+        and no id, the conversation that had the newest turn, so a second screen can follow the first.
+        """
+        session = self.sessions.find(only) if only else None
+        scope = "one" if only else "none"
+        if not only and self.log_all:
+            busy = [s for s in self.sessions.all() if len(s.trace) > 1]
+            session = max(busy, key=lambda s: s.trace[-1]["at"]) if busy else None
+            scope = "newest"
+        turns = []
+        for t in (session.trace if session else []):
+            x = t["explain"]
+            reading, source, route = x.get("reading") or {}, x.get("source") or {}, x.get("route") or {}
+            ranking = [{"name": r["name"], "total": r["total"], "words": [m["word"] for m in r["matched"]]}
+                       for r in (x.get("ranking") or {}).get("rows", [])]
+            turns.append({
+                "n": x["turn"], "time": t["time"], "came": t["heard_by"] or "typed",
+                "confidence": x["confidence"], "arrived": x["arrived"], "sentence": x["sentence"],
+                "read": {"service": x["service"], "district": reading.get("district"), "crop": reading.get("crop"),
+                         "yes_no": reading.get("yes_no"), "flags": reading.get("flags", [])},
+                "ranking": ranking, "rule": route.get("rule", ""), "rule_label": route.get("label", ""),
+                "state": x["state"], "outcome": x["outcome"], "waiting_for": x["waiting_for"],
+                "said": t["said"], "source_kind": source.get("kind", ""), "source_how": source.get("how", ""),
+                "source_name": source.get("name", ""), "source_line": t["source_line"], "rows": t["rows"],
+                "evidence": x["evidence"], "steps": x["steps"], "record": x["record"], "server_ms": x["server_ms"]})
+        # The opening of the page is turn 1 on the server. It is listed, so the numbers run on, but not counted.
+        count = lambda test: sum(1 for t in turns if t["came"] != "start" and test(t))
+        answered = lambda t: t["state"] == "ANSWER" and t["source_kind"] not in ("", "none")
+        # Understood, and not answered on purpose: nothing was reported, or no service covers the topic.
+        refused = lambda t: ((t["state"] == "ANSWER" and not answered(t))
+                             or (t["state"] == "LISTEN" and t["rule"] in ("not_covered", "no_source")))
+        for t in turns:
+            t["kind"] = ("opening" if t["came"] == "start" else "said_back" if t["state"] == "CONFIRM"
+                         else "asked" if t["state"] == "ASK" else "answered" if answered(t)
+                         else "refused" if refused(t) else "not_understood")
+        summary = {
+            "turns": count(lambda t: True),
+            "came": {key: count(lambda t, key=key: t["came"] == key)
+                     for key in ("flow_api", "dictation", "browser", "stand_in", "typed", "button", "silence")},
+            "said_back": count(lambda t: t["state"] == "CONFIRM"),
+            "asked": count(lambda t: t["state"] == "ASK"),
+            "answered": count(answered),
+            "answered_by_kind": {kind: count(lambda t, kind=kind: answered(t) and t["source_kind"] == kind)
+                                 for kind in ("live", "copy", "report", "file", "fixed")},
+            "refused": count(lambda t: t["kind"] == "refused"),
+            "not_understood": count(lambda t: t["kind"] == "not_understood"),
+        }
+        mandi = getattr(self.dialogue, "mandi", None)
+        days = sorted({day for by_day in mandi.by.values() for day in by_day}) if mandi else []
+        setup = {
+            "version": __version__, "language_model": "none",
+            "flow_api_key": self.ears.on, "data_gov_in_key": bool(mandi and mandi.key),
+            "mandi_files": list(mandi.files) if mandi else [], "mandi_newest": days[-1] if days else None,
+            "mandi_pairs": len(mandi.by) if mandi else 0,
+            "districts": len(cat.DISTRICTS), "crops": len(cat.CROPS), "services": len(cat.SERVICES),
+            "source_kinds": SOURCE_KINDS, "came_in": dict(HEARD_BY, typed="typed into the box",
+                                                          button="a button on the page", silence="nothing was heard",
+                                                          start="the page was opened: the app greets and waits",
+                                                          stand_in="a stand-in for the microphone (judge mode)"),
+        }
+        return {"scope": scope, "follow_newest": self.log_all, "session": session.id if session else None,
+                "turns": turns, "summary": summary, "setup": setup}
 
     def listen(self, body: Dict[str, Any]) -> Dict[str, Any]:
         """One recorded sentence -> words, through Wispr Flow. {"ok": False, "reason"} when it cannot be done."""
@@ -208,6 +281,11 @@ def make_handler(app: App):
                 return self._json(200, {"ok": True, "version": __version__})
             if url.path == "/api/ui":
                 return self._json(200, app.ui())
+            if url.path in ("/analysis", "/analysis.html"):
+                return self._file("analysis.html")
+            if url.path == "/api/analysis":
+                only = (parse_qs(url.query).get("session") or [None])[0]
+                return self._json(200, app.analysis(only))
             if url.path == "/log":
                 only = (parse_qs(url.query).get("session") or [None])[0]
                 return self._send(200, app.log_page(only).encode("utf-8"), TYPES[".html"])

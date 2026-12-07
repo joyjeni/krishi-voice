@@ -129,6 +129,7 @@ class Session:
     slow_asked: bool = False                      # "say it again, slowly" is asked only once per question
     buttons: bool = False                         # the four large buttons are showing
     log: List[Dict[str, Any]] = field(default_factory=list)
+    trace: List[Dict[str, Any]] = field(default_factory=list)    # each turn in full, for the page at /analysis
     turns: int = 0                                # turns taken so far; the first turn is number 1
     # Where each fact of the record came from: {"district": {"turn": 2, "how": "said in the sentence"}, ...}
     origins: Dict[str, Dict[str, Any]] = field(default_factory=dict)
@@ -511,7 +512,7 @@ class Dialogue:
                           "yes to what the app understood." % (", confidence %.2f" % confidence if known
                                                                else ", and the browser gave no confidence"))
         else:
-            self._note(s, "Typed or dictated into the box, so the farmer has already seen the words: the app does "
+            self._note(s, "Typed into the box, so the farmer has already seen the words: the app does "
                           "not say the question back.")
         return self._route(s, text, reading)
 
@@ -1201,4 +1202,8 @@ class Dialogue:
                       "route": route["label"] if route else "", "handed_on": handed,
                       "steps": explain["steps"]})
         del s.log[:-MAX_LOG_TURNS]
+        s.trace.append({"at": time.time(), "time": s.log[-1]["time"], "said": say["en"], "explain": explain,
+                        "source_line": card["source"]["en"] if card else "",
+                        "rows": list(card.get("rows") or []) if card else [], "heard_by": ""})
+        del s.trace[:-MAX_LOG_TURNS]
         return reply
