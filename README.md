@@ -98,7 +98,31 @@ The walkthrough for judges is in [docs/judges_walkthrough.md](docs/judges_walkth
 Reading aloud uses the voices the device has. With no voice for the page's language, the answer stays on
 screen in that language, is read in English, and the page says so. See [docs/run_it.md](docs/run_it.md).
 
+## See what the backend did, on a page of its own
+
+The farmer's page stays clean. "Backend analysis" at its foot opens a second page for the same conversation,
+**http://localhost:8000/analysis?session=...**, meant for a second screen. It fills in by itself, turn by turn:
+
+- at the top, the conversation in numbers: turns handled, said back before answering, asked for a missing
+  fact, answered from a named source, understood and refused by rule, not heard or not understood, and how
+  each turn came in (Wispr Flow API, Wispr Flow keyboard, the browser's listening, typed, a button);
+- the turn being read, in five steps: how it came in, what it was read as (with the score of each service),
+  the rule that decided, what the app did, and the source of the answer with the rows it used;
+- the rules that fired, in order, in the server's own words;
+- every turn in one table, the conversation record, and what is switched on (the two keys as "set" or "not
+  set", never their values; the newest price report on file; "language model in the answer path: none").
+
+<img src="assets/8_backend_analysis.png" width="760" alt="The backend-analysis page on a laptop screen: six numbers for the conversation, then turn 2 in five steps (typed; read as mandi price, Kolar, tomato; rule: clear; answered from a source; AGMARKNET report of 4 December 2026 with its row), the rules that fired in order, a table of all eleven turns, the conversation record and what is switched on">
+
+In this picture the price rows are real and the clock is set to 5 December 2026; the rain answers in the table
+use the made-up test forecast of `tests/ui_check.py`. The page shows one conversation, the one whose id is in
+the link. Started with `LOG_PAGE=all`, plain `/analysis` follows whichever conversation had the newest turn, so
+a laptop can follow a phone. The same data is at `/api/analysis?session=...` as JSON.
+
 ## See how it decided (judge mode)
+
+Judge mode is the older, in-page view of the same facts, with test tools. It no longer stays on between
+visits: the page opens clean every time.
 
 Open **http://localhost:8000/?judge=1**, or press "How it decided" at the foot of the page.
 
@@ -286,7 +310,7 @@ Each line carries one of three labels: **Actual result**, **Prototype assumption
 
 | Statement | Label |
 |---|---|
-| 2,050 automated tests pass (`python -m pytest -q`), run on 5 December 2026 with Python 3.13. 1,423 of them are the spoken questions of the Karnataka set, one test each | Actual result |
+| 2,058 automated tests pass (`python -m pytest -q`), run on 5 December 2026 with Python 3.13. 1,423 of them are the spoken questions of the Karnataka set, one test each | Actual result |
 | A Karnataka-wide set of 1,423 spoken questions in Kannada: all 31 districts, all 55 crops, every service, topics the app does not cover, single words, everyday and north Karnataka speech, and 172 sentences and names as Chrome's speech recognition wrote them. No question was answered before the app had said it back, and the app never said back a different question from the one asked. Where a service covers the question and the words are in the lists, it said back the right question (service, district, crop, day) every time. See [docs/karnataka_test.md](docs/karnataka_test.md) (`tests/karnataka_set.py`, `tests/test_karnataka.py`) | Actual result, with the sentences sent as microphone input, not spoken. The sentences and the word lists were written by the same hand, so the set shows that the rules hold, not how well a farmer is understood. The Kannada has not been checked by a Kannada speaker |
 | What the voice test of 5 December 2026 changed. A district's name said alone was heard right 13 times in 31, and with ಜಿಲ್ಲೆ ("district") after it 30 times in 31: the app now asks for "Kolar district". ಹೌದು and ಇಲ್ಲ said alone were heard right 2 times in 4, while the two-word replies (ಹೌದು ಸರಿ, ಇಲ್ಲ ತಪ್ಪು and four others) were read correctly as a yes or a no 12 times in 12: the Kannada prompts now ask for the two words. A district cut short in hearing (ಕೋಲಾ for ಕೋಲಾರ) is taken as the nearest name and said back (`docs/karnataka_test.md`) | Actual result, with synthetic speech from one voice, one clip of each, in Chrome on a Mac |
 | 36 Kannada questions, 35 of them written from real Kisan Call Centre calls (data.gov.in). Typed, all 36 get the right result: 28 are answered by the right service, and 8 that nothing covers get a plain "I cannot answer". As submitted for Round 2 it was 30 right, with 2 that went to a wrong service (`tests/test_kannada_kcc.py`, `docs/kannada_voice_test.md`) | Actual result, tested as text. The Kannada wording has not been checked by a Kannada speaker |
@@ -295,6 +319,7 @@ Each line carries one of three labels: **Actual result**, **Prototype assumption
 | 30 questions the app has no checked source for (how to grow, sow, water or store a crop, a loan, a soil test), in four languages, each asked in 6 situations: none of the 180 turns gets a service answer. "How to cultivate ragi?" used to be answered with the last forecast (`tests/test_no_source.py`) | Actual result, tested as text |
 | A follow-up is carried over only to a service that can use it. A crop after a rain question, or "tomorrow" after a price question, gets "Please say the full question" and not the last answer again. Follow-ups joined in other common ways ("How about Mandya?", ಮಂಡ್ಯದಲ್ಲಿ ಹೇಗಿದೆ?, कल कैसा रहेगा?, நாளை எப்படி?) are still carried over (`tests/test_no_source.py`) | Actual result, tested as text |
 | Every name of all 31 districts, in Kannada, Hindi, Tamil and Latin letters, is read as that district and no other (`tests/test_router.py`) | Actual result, tested as text |
+| The backend-analysis page reports each turn as the server handled it: how it came in, what it was read as, the rule, what the app did, the source and its rows. Its numbers at the top are counted from the turns and add up. It shows one conversation, the one named in the link, and never a key. Words a visitor typed are shown as text, not run as markup (`tests/test_analysis.py`, `tests/ui_check.py`) | Actual result |
 | The ranking, the routing rule, the evidence and the conversation record that judge mode shows are what the app did (`tests/test_conversation.py`) | Actual result |
 | With the conversation record handed on, 32 of 40 scripted follow-up conversations are answered at once, against 8 of 40 with each sentence read on its own; no wrong answer either way (`tests/record_check.py`) | Actual result, on conversations written for the check and typed. Not a measure of real use |
 | Hindi written in Latin letters, as a voice keyboard set to Hinglish types it, reaches the right service, district and crop, and keeps the safety rules (`tests/test_router.py`, `tests/test_dialogue.py`) | Actual result, tested as text |
@@ -307,7 +332,7 @@ Each line carries one of three labels: **Actual result**, **Prototype assumption
 | The app also starts and answers on Python 3.11 and 3.12 (a start-and-answer check, not the full tests) | Actual result |
 | On Python 3.14, in a GitHub codespace on 30 November 2026, the app started and answered, and `tests/record_check.py` gave the same numbers | Actual result. The pytest tests were not run there: pytest is not installed in that codespace |
 | The app runs on Python 3.9 and 3.10 | Prototype assumption. The code keeps to the grammar of 3.9 (checked), but was not run on 3.9 or 3.10 |
-| 106 of 106 page checks pass in headless Chromium (`python tests/ui_check.py`), in all four languages, with a stand-in microphone and loudspeaker | Actual result |
+| 116 of 116 page checks pass in headless Chromium (`python tests/ui_check.py`), in all four languages, with a stand-in microphone and loudspeaker | Actual result |
 | The judge-mode list of thirteen sentences does what it says in each of the four languages (`tests/test_examples.py`) | Actual result |
 | A real Open-Meteo reply for Tumakuru, recorded on 27 November 2026, is read correctly | Actual result |
 | The live forecast is fetched and read on a machine that can reach Open-Meteo | Actual result. In a GitHub codespace on the morning of 30 November 2026, rain questions were answered from live forecasts for Kolar (on the page in Chrome, with the follow-up "And tomorrow?"), Udupi and Bengaluru North. The weather code has not changed since; the conversation rules and the page's listening have. If the fetch fails, the app says so, and judge mode gives the reason |
@@ -347,7 +372,8 @@ data.gov.in: stand-ins take their place and check what the app sends.
     krishi_voice/mandi.py         mandi price reports: the dated files and the live data.gov.in reader
     krishi_voice/flow.py          Wispr Flow: the Voice Interface API client, the names handed to Flow, the kit
     krishi_voice/server.py        the web server, the test log and the listening check
-    static/                       the pages (HTML, CSS, JavaScript; no libraries)
+    static/                       the pages (HTML, CSS, JavaScript; no libraries): the farmer's page,
+                                  the backend-analysis page, the listening check
     data/prices.csv               the owner's price file (header only)
     data/mandi/                   dated AGMARKNET price reports, in the source's own columns
     flow/                         dictionary and snippet files for the Wispr Flow app to import
