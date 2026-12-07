@@ -51,8 +51,9 @@
   }
   app.lang = firstLanguage();
   var asked = /[?&]judge=([01])/.exec(window.location.search);
-  app.judge = asked ? asked[1] === "1" : stored("krishi-voice-judge") === "1";
-  if (asked) { store("krishi-voice-judge", asked[1]); }
+  // The farmer's page opens clean. The judge panel shows only when asked for (the button at the foot, or
+  // ?judge=1) and is not kept on for the next visit: the page at /analysis is the place to read what happened.
+  app.judge = !!asked && asked[1] === "1";
 
   function t(key) { return app.ui && app.ui[key] ? app.ui[key][app.lang] : ""; }
   // On screen, keep a phone number on one line (a hyphen that does not break).
@@ -80,6 +81,7 @@
     $("replay-label").textContent = t("play_again");
     $("restart").textContent = t("start_over");
     $("log-link").textContent = t("test_log");
+    $("analysis-link").textContent = t("analysis_link");
     $("judge-toggle").textContent = t("how_decided");
     $("prototype-note").textContent = t("prototype_note");
     paintMic();
@@ -239,6 +241,7 @@
       ? t("can_ask") + ": " + app.services.map(function (s) { return pick(s.name); }).join(", ") + "." : "";
 
     var log = "/log?session=" + encodeURIComponent(reply.session_id);
+    $("analysis-link").href = "/analysis?session=" + encodeURIComponent(reply.session_id);
     $("log-link").href = log;
     $("judge-log").href = log;
   }
@@ -847,7 +850,6 @@
 
   function setJudge(on) {
     app.judge = on;
-    store("krishi-voice-judge", on ? "1" : "0");
     paintJudge();
     if (on) { reveal($("judge")); }
   }

@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Backend analysis | Krishi Voice</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="/static/icon.svg">
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="stylesheet" href="/static/analysis.css">
+</head>
+<body class="analysis">
+  <header class="a-top">
+    <div>
+      <h1>What the backend did</h1>
+      <p class="a-sub">Krishi Voice, one conversation, turn by turn. Every line here is what the server recorded
+        when it handled the turn. No language model is in the answer path: each step is a rule in the code.</p>
+    </div>
+    <p class="a-status"><span id="a-live" class="a-live">Waiting</span><span id="a-session"></span>
+      <a href="/" target="_blank" rel="noopener">Open the farmer's page</a></p>
+  </header>
+
+  <p id="a-empty" class="a-empty" hidden></p>
+
+  <main id="a-main" hidden>
+    <section class="a-tiles" id="a-tiles" aria-label="This conversation in numbers"></section>
+    <p class="a-came" id="a-came"></p>
+
+    <section class="a-panel" aria-labelledby="a-step-title">
+      <div class="a-panel-head">
+        <h2 id="a-step-title">Turn, step by step</h2>
+        <button id="a-follow" type="button" hidden>Follow the newest turn</button>
+      </div>
+      <ol class="a-steps" id="a-steps"></ol>
+      <details class="a-trail" open>
+        <summary>The rules that fired, in order</summary>
+        <ol id="a-trail"></ol>
+      </details>
+    </section>
+
+    <section class="a-panel" aria-labelledby="a-turns-title">
+      <h2 id="a-turns-title">Every turn</h2>
+      <p class="a-hint">Newest first. Choose a turn to read it step by step above.</p>
+      <div class="a-scroll">
+        <table id="a-turns">
+          <thead><tr><th>Turn</th><th>Time</th><th>Came in by</th><th>Words</th><th>Read as</th><th>Rule</th>
+            <th>What the app did</th><th>Source</th><th class="num">Server ms</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <div class="a-two">
+      <section class="a-panel" aria-labelledby="a-record-title">
+        <h2 id="a-record-title">Conversation record</h2>
+        <p class="a-hint">What the app is holding from earlier turns, and the turn it came from.</p>
+        <dl id="a-record" class="a-facts"></dl>
+      </section>
+      <section class="a-panel" aria-labelledby="a-setup-title">
+        <h2 id="a-setup-title">What is switched on</h2>
+        <dl id="a-setup" class="a-facts a-facts-wide"></dl>
+      </section>
+    </div>
+  </main>
+  <script src="/static/analysis.js"></script>
+</body>
+</html>
