@@ -26,5 +26,11 @@ test forecast.
 price row is real (data.gov.in, 4 December 2026) and the clock is set to 5 December 2026. A stand-in takes the
 place of Wispr Flow and of the microphone, so it shows what the app does with Flow's words, not how Flow hears.
 
+`9_follows_the_language.png` is made by `tests/ui_check.py` as well (`23_follows_the_language.png`). Its
+forecast is made-up test data, and the words were inserted in one step in place of Wispr Flow.
+
+`10_seller_listed.png` and `11_buyer_sees_seller.png` are made by `tests/ui_check.py` too
+(`24_seller_listed.png`, `25_buyer_sees_seller.png`). The place of each phone is made up, fifty metres apart.
+
 The other screenshots that `tests/ui_check.py` saves (into `ui_check_output/`) use a made-up test forecast.
 Do not present those as real answers.
