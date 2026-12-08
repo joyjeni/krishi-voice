@@ -20,6 +20,9 @@ and a browser that opens it keeps no copy of the page or of an answer.
     GET  /log            the test log: the turns held in memory (see LOG_PAGE below)
     GET  /near           the buyer's page: sellers within 2 km, as each seller said it (krishi_voice/nearby.py)
     POST /api/near       sellers near a place: {"lat", "lon", "text"}. The place is used and not kept
+    POST /api/ask        a buyer asks a seller to keep an item: {"listing", "how"}; the reply holds a code
+    POST /api/ask/done   what happened: {"key", "outcome"} with taken, refused or cancelled
+    POST /api/stall      for the seller's page: {"session_id"}; who has asked, by code
     GET  /analysis       what the backend did, turn by turn, on a page of its own (same LOG_PAGE rule)
     GET  /api/analysis   the same as JSON: ?session=<id>
 
@@ -220,8 +223,46 @@ class App:
             none = phrase("near_none", km=km, hours=hours)
         return {"ok": True, "time": nearby.clock_words(now)["en"], "km": nearby.NEAR_KM, "hours": hours,
                 "lead": phrase("near_lead", km=km, hours=hours), "sellers": sellers, "none": none,
-                "looked_for": nearby.item_name(item) if item else None,
+                "looked_for": nearby.item_name(item) if item else None, "gone": phrase("ask_gone"),
                 "unknown": phrase("near_unknown") if text and not item else None}
+
+    def ask(self, body: Dict[str, Any]) -> Dict[str, Any]:
+        """A buyer asks a seller to keep an item, and is given a code. No name, no number. The buyer's place,
+        if the page sends it, is used once to say roughly how far away the buyer is, and is not kept."""
+        stall = getattr(self.dialogue, "stall", None)
+        if stall is None:
+            raise ValueError("sellers nearby is switched off")
+        now = self.dialogue._clock()
+        try:
+            listing = next(x for x in stall.live(now) if x.id == str(body.get("listing") or ""))
+            place = nearby.read_place(body)
+            metres = nearby.metres_between(place, listing.place) if place else None
+            ask = stall.ask(listing.id, str(body.get("how") or ""), now, metres)
+        except (StopIteration, LookupError):
+            return {"ok": False, "say": phrase("ask_gone")}
+        return nearby.ask_for_buyer(ask, listing)
+
+    def ask_done(self, body: Dict[str, Any]) -> Dict[str, Any]:
+        """The buyer's page says what happened to a request: picked up, refused for quality, or nobody coming."""
+        stall = getattr(self.dialogue, "stall", None)
+        if stall is None:
+            raise ValueError("sellers nearby is switched off")
+        try:
+            ask, listing = stall.settle(str(body.get("key") or ""), str(body.get("outcome") or ""),
+                                        self.dialogue._clock())
+        except LookupError:
+            return {"ok": False, "say": phrase("ask_gone")}
+        return {"ok": True, "outcome": ask.outcome, "say": phrase("ask_done_" + ask.outcome)}
+
+    def stall(self, body: Dict[str, Any]) -> Dict[str, Any]:
+        """For the seller's own page: how many listings the conversation holds, and who has asked for them."""
+        stall = getattr(self.dialogue, "stall", None)
+        sid = body.get("session_id")
+        if stall is None or not isinstance(sid, str) or not sid:
+            raise ValueError("session_id is needed")
+        now = self.dialogue._clock()
+        return {"ok": True, "listings": len(stall.listings_of(sid, now)),
+                "asks": [nearby.ask_for_seller(ask, listing) for ask, listing in stall.asks_of(sid, now)]}
 
     def read(self, body: Dict[str, Any]) -> Dict[str, Any]:
         """How one sentence is read. Nothing is remembered and no conversation is touched."""
@@ -340,7 +381,9 @@ def make_handler(app: App):
 
         def do_POST(self) -> None:
             path = urlparse(self.path).path
-            if path not in ("/api/turn", "/api/read", "/api/listen", "/api/near"):
+            posts = {"/api/turn": app.turn, "/api/read": app.read, "/api/listen": app.listen, "/api/near": app.near,
+                     "/api/ask": app.ask, "/api/ask/done": app.ask_done, "/api/stall": app.stall}
+            if path not in posts:
                 return self._json(404, {"error": "not found"})
             try:
                 length = int(self.headers.get("Content-Length") or 0)
@@ -358,8 +401,7 @@ def make_handler(app: App):
                 body = json.loads(self.rfile.read(length).decode("utf-8") or "{}")
                 if not isinstance(body, dict):
                     raise ValueError("the request must be a JSON object")
-                reply = (app.turn(body) if path == "/api/turn" else app.listen(body) if path == "/api/listen"
-                         else app.near(body) if path == "/api/near" else app.read(body))
+                reply = posts[path](body)
             except (ValueError, UnicodeDecodeError) as exc:
                 return self._json(400, {"error": str(exc)})
             self._json(200, reply)

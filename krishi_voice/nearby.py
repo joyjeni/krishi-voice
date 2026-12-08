@@ -14,13 +14,24 @@ The rules
   5. A buyer's place is used to work out the distance and is not kept.
   6. The app does not check the produce or the price. Every listing is shown as the seller's own words.
 
-Held in memory only: restarting the app clears every listing.
+Picking it up, with no names and no numbers
+  7. A buyer who wants an item asks for it and is given a four-digit code. The seller is told the code, and
+     hands the item to whoever says it: the buyer, or someone the buyer has sent. Neither side gives a name
+     or a phone number, and neither learns anything about the other but the item, the place the seller chose
+     to show, and roughly how far away the buyer was.
+  8. Whoever picks it up looks at the produce first and may refuse it. The buyer's page records "picked up" or
+     "not taken: quality", and the seller is told which.
+  9. The app does not book or pay a rider. For someone who is sent, it writes a note to hand them: the item,
+     the place, the code, and that poor produce is to be refused.
+
+Held in memory only: restarting the app clears every listing and every code.
 """
 from __future__ import annotations
 
 import datetime as dt
 import math
 import re
+import secrets
 import threading
 import uuid
 from dataclasses import dataclass
@@ -37,6 +48,10 @@ MAX_LISTINGS = 2000          # held at once, across all sellers
 MAX_PER_SELLER = 5           # live listings one seller may hold
 MAX_PRICE = 100000           # a larger number is not taken for a price
 ROUGH_PLACE_M = 150          # a place known less exactly than this is shown as rough
+ASK_MINUTES = 45             # a request to keep an item, and its code, end by themselves after this long
+MAX_ASKS_PER_LISTING = 20    # live requests one listing may hold
+HOW = ("self", "sent")       # the buyer comes, or the buyer sends someone
+OUTCOMES = ("taken", "refused", "cancelled")
 
 # Fruit sold on the street that is not among the 55 crops of the price and pest services. Same shape as
 # catalogue.CROPS, so the router's own matching reads them. They are for selling only: the mandi price and the
@@ -70,6 +85,39 @@ EXTRA = {
         "en": "custard apple", "kn": "ಸೀತಾಫಲ", "hi": "सीताफल", "ta": "சீத்தாப்பழம்",
         "alias": ["custard apple", "custard apples", "sitaphal", "seethaphal", "sitafal"],
         "kn_alt": [], "hi_alt": ["शरीफा"], "ta_stem": ["சீத்தாப்பழ", "சீதாப்பழ"]},
+    # Fruit of the villages and the season, seldom seen in a shop. Named for selling only: the app says nothing
+    # about what any fruit does for health.
+    "soursop": {
+        "en": "soursop", "kn": "ಲಕ್ಷ್ಮಣ ಫಲ", "hi": "लक्ष्मण फल", "ta": "முள் சீத்தாப்பழம்",
+        # "sour soup" is how a listener or a keyboard often writes the word
+        "alias": ["soursop", "soursops", "sour sop", "sour soup", "laxman phal", "lakshman phal", "lakshmana phala",
+                  "graviola", "mullu seetha"],
+        "kn_alt": ["ಲಕ್ಷ್ಮಣಫಲ"], "hi_alt": ["लक्ष्मणफल"], "ta_stem": ["முள் சீத்தாப்பழ", "முள் சீத்தா", "முள்ளு சீத்தா"]},
+    "starfruit": {
+        "en": "star fruit", "kn": "ಕಮರಾಕ್ಷಿ", "hi": "कमरख", "ta": "நட்சத்திரப் பழம்",
+        "alias": ["star fruit", "star fruits", "starfruit", "starfruits", "carambola", "kamrakh", "kamarakshi"],
+        "kn_alt": ["ಧಾರೆ ಹುಳಿ", "ಧಾರೆಹುಳಿ"], "hi_alt": [], "ta_stem": ["நட்சத்திரப் பழ", "நட்சத்திர பழ", "தம்பரத்த"]},
+    "ber": {
+        "en": "Indian plum (ber)", "kn": "ಎಲಚಿ ಹಣ್ಣು", "hi": "बेर", "ta": "இலந்தைப் பழம்",
+        "alias": ["indian plum", "indian plums", "ber", "indian jujube", "jujube", "jujubes", "bore hannu",
+                  "elachi hannu", "elanthai"],
+        "kn_alt": ["ಬೋರೆ ಹಣ್ಣು", "ಬೋರೆಹಣ್ಣು", "ಎಲಚಿಹಣ್ಣು"], "hi_alt": [], "ta_stem": ["இலந்தை"]},
+    "jamun": {
+        "en": "jamun", "kn": "ನೇರಳೆ ಹಣ್ಣು", "hi": "जामुन", "ta": "நாவல் பழம்",
+        "alias": ["jamun", "jamuns", "java plum", "nerale", "naval pazham"],
+        "kn_alt": ["ನೇರಳೆಹಣ್ಣು"], "hi_alt": [], "ta_stem": ["நாவல் பழ", "நாவற்பழ", "நாவல்பழ"]},
+    "amla": {
+        "en": "amla", "kn": "ನೆಲ್ಲಿಕಾಯಿ", "hi": "आंवला", "ta": "நெல்லிக்காய்",
+        "alias": ["amla", "amlas", "gooseberry", "gooseberries", "indian gooseberry", "nellikai", "nellikayi"],
+        "kn_alt": ["ಬೆಟ್ಟದ ನೆಲ್ಲಿ"], "hi_alt": ["आँवला", "आंवले"], "ta_stem": ["நெல்லிக்கா"]},
+    "woodapple": {
+        "en": "wood apple", "kn": "ಬೇಲದ ಹಣ್ಣು", "hi": "कैथ", "ta": "விளாம்பழம்",
+        "alias": ["wood apple", "wood apples", "kaith", "belada hannu", "vilam pazham"],
+        "kn_alt": ["ಬೇಲದಹಣ್ಣು"], "hi_alt": ["कैथा"], "ta_stem": ["விளாம்பழ"]},
+    "iceapple": {
+        "en": "ice apple", "kn": "ತಾಟಿನಿಂಗು", "hi": "ताड़गोला", "ta": "நுங்கு",
+        "alias": ["ice apple", "ice apples", "tadgola", "nungu", "taati ningu", "palm fruit"],
+        "kn_alt": ["ತಾಟಿ ನಿಂಗು", "ತಾಳೆ ಹಣ್ಣು"], "hi_alt": ["ताडगोला"], "ta_stem": ["நுங்கு"]},
 }
 ITEMS: Dict[str, Dict[str, Any]] = dict(cat.CROPS)
 ITEMS.update(EXTRA)
@@ -137,6 +185,19 @@ class Listing:
     place: Place
     at: dt.datetime
     until: dt.datetime
+
+
+@dataclass
+class Ask:
+    """One buyer's request for one listing. It holds no name, no number and no place."""
+    key: str                     # the buyer's own secret for this request; the seller never sees it
+    code: str                    # four digits, said to the seller by whoever picks the item up
+    listing: str
+    how: str                     # one of HOW
+    metres: Optional[int]        # how far away the buyer was, to the nearest ten metres; the place is not kept
+    at: dt.datetime
+    until: dt.datetime
+    outcome: Optional[str] = None      # one of OUTCOMES, once the buyer's page has said what happened
 
 
 # ------------------------------------------------------------------ reading the seller's sentence
@@ -285,10 +346,13 @@ class Stall:
     def __init__(self) -> None:
         self._lock = threading.Lock()
         self._listings: Dict[str, Listing] = {}
+        self._asks: Dict[str, Ask] = {}
 
     def _prune(self, now: dt.datetime) -> None:
         for key in [k for k, listing in self._listings.items() if listing.until <= now]:
             del self._listings[key]
+        for key in [k for k, ask in self._asks.items() if ask.until <= now or ask.listing not in self._listings]:
+            del self._asks[key]
 
     def add(self, seller: str, offer: Offer, place: Place, now: dt.datetime) -> Listing:
         """List one item. The same seller saying the same item again replaces the earlier listing."""
@@ -297,7 +361,9 @@ class Stall:
         with self._lock:
             self._prune(now)
             mine = sorted((x for x in self._listings.values() if x.seller == seller), key=lambda x: x.at)
+            replaced = set()
             for old in [x for x in mine if x.item == offer.item]:
+                replaced.add(old.id)
                 del self._listings[old.id]
                 mine.remove(old)
             while len(mine) >= MAX_PER_SELLER:                 # the oldest makes room
@@ -307,14 +373,65 @@ class Stall:
             listing = Listing(uuid.uuid4().hex[:12], seller, offer.item, offer.price, offer.unit, place, now,
                               now + dt.timedelta(hours=LISTING_HOURS))
             self._listings[listing.id] = listing
+            for ask in self._asks.values():                    # a buyer on the way keeps the code already given
+                if ask.listing in replaced:
+                    ask.listing = listing.id
+            self._prune(now)
             return listing
 
+    # ---- picking it up
+    def ask(self, listing_id: str, how: str, now: dt.datetime, metres: Optional[float] = None) -> Ask:
+        """A buyer asks for one listing and is given a code. LookupError: the listing is gone, or full."""
+        if how not in HOW:
+            raise ValueError("how must be one of: " + ", ".join(HOW))
+        with self._lock:
+            self._prune(now)
+            if listing_id not in self._listings:
+                raise LookupError("gone")
+            taken = {a.code for a in self._asks.values() if a.listing == listing_id}
+            if len([a for a in self._asks.values() if a.listing == listing_id and not a.outcome]) >= MAX_ASKS_PER_LISTING:
+                raise LookupError("full")
+            code = "%04d" % secrets.randbelow(10000)
+            while code in taken:
+                code = "%04d" % secrets.randbelow(10000)
+            near = None if metres is None else max(10, int(round(metres / 10.0)) * 10)
+            ask = Ask(secrets.token_urlsafe(16), code, listing_id, how, near, now,
+                      min(now + dt.timedelta(minutes=ASK_MINUTES), self._listings[listing_id].until))
+            self._asks[ask.key] = ask
+            return ask
+
+    def settle(self, key: str, outcome: str, now: dt.datetime) -> Tuple[Ask, Listing]:
+        """The buyer's page says what happened. Said once: a second word does not change the first."""
+        if outcome not in OUTCOMES:
+            raise ValueError("outcome must be one of: " + ", ".join(OUTCOMES))
+        with self._lock:
+            self._prune(now)
+            ask = self._asks.get(key)
+            if ask is None:
+                raise LookupError("gone")
+            if ask.outcome is None:
+                ask.outcome = outcome
+            return ask, self._listings[ask.listing]
+
+    def asks_of(self, seller: str, now: dt.datetime) -> List[Tuple[Ask, Listing]]:
+        """Every request on a seller's live listings, oldest first, settled ones too until they end."""
+        with self._lock:
+            self._prune(now)
+            mine = [(ask, self._listings[ask.listing]) for ask in self._asks.values()
+                    if self._listings[ask.listing].seller == seller]
+            return sorted(mine, key=lambda pair: pair[0].at)
+
+    def listings_of(self, seller: str, now: dt.datetime) -> List[Listing]:
+        return [listing for listing in self.live(now) if listing.seller == seller]
+
     def stop(self, seller: str) -> int:
-        """End every listing of one seller. Returns how many there were."""
+        """End every listing of one seller, and every code given for them. Returns how many listings there were."""
         with self._lock:
             mine = [k for k, listing in self._listings.items() if listing.seller == seller]
             for key in mine:
                 del self._listings[key]
+            for key in [k for k, ask in self._asks.items() if ask.listing in mine]:
+                del self._asks[key]
             return len(mine)
 
     def live(self, now: dt.datetime) -> List[Listing]:
@@ -337,3 +454,28 @@ def seller_view(listing: Listing, metres: float) -> Dict[str, Any]:
             "metres": int(round(metres)), "away": phrase("near_away", distance=distance_words(metres)),
             "listed": phrase("near_listed", time=clock_words(listing.at), until=clock_words(listing.until)),
             "rough": rough, "walk": map_link(listing.place)}
+
+
+def spoken_code(code: str) -> str:
+    """4 8 2 1: each digit on its own, so that a voice reads four digits and not a number."""
+    return " ".join(code)
+
+
+def ask_for_buyer(ask: Ask, listing: Listing) -> Dict[str, Any]:
+    """What the buyer's page is given: the code, and for someone who is sent, a note to hand them."""
+    name = item_name(listing.item)
+    return {"ok": True, "key": ask.key, "code": ask.code, "how": ask.how, "listing": listing.id, "item": name,
+            "price": price_words(listing.price, listing.unit), "until": clock_words(ask.until)["en"],
+            "told": phrase("ask_code", code=ask.code), "outcome": ask.outcome,
+            "note": phrase("ask_note", item=name, code=ask.code, link=map_link(listing.place))
+            if ask.how == "sent" else None}
+
+
+def ask_for_seller(ask: Ask, listing: Listing) -> Dict[str, Any]:
+    """What the seller's page is given. Nothing in it can lead back to the buyer."""
+    name, code = item_name(listing.item), spoken_code(ask.code)
+    say = phrase({None: "sell_ask_" + ask.how, "taken": "sell_ask_taken", "refused": "sell_ask_refused",
+                  "cancelled": "sell_ask_cancelled"}[ask.outcome], item=name, code=code)
+    return {"code": ask.code, "how": ask.how, "item": name, "time": clock_words(ask.at)["en"],
+            "away": phrase("sell_ask_away", distance=distance_words(ask.metres)) if ask.metres is not None else None,
+            "outcome": ask.outcome, "say": say}
