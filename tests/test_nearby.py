@@ -110,6 +110,70 @@ def test_the_extra_fruit_is_named_in_all_four_languages_and_clashes_with_no_crop
         assert not set(nearby.find_items(crop["en"])) & set(nearby.EXTRA), crop["en"]
 
 
+# ---------------------------------------------------------------- fresh fruit, vegetables and flowers
+SAYING = {"kn": "ನಾನು %s ಮಾರುತ್ತಿದ್ದೇನೆ, ಕೆಜಿಗೆ 30 ರೂಪಾಯಿ", "hi": "हम %s बेच रहे हैं, 30 रुपये किलो",
+          "ta": "நான் %s விற்கிறேன், கிலோ 30 ரூபாய்", "en": "I am selling %s, 30 rupees a kilo"}
+
+
+def test_what_is_sold_fresh_is_sorted_into_fruit_vegetables_and_flowers():
+    kinds = nearby.FRESH
+    keys = [key for group in kinds.values() for key in group]
+    assert sorted(kinds) == ["flower", "fruit", "vegetable"] and len(keys) == len(set(keys)) == 78
+    assert (len(kinds["fruit"]), len(kinds["vegetable"]), len(kinds["flower"])) == (31, 36, 11)
+    assert set(keys) <= set(nearby.ITEMS) and set(nearby.EXTRA) <= set(keys)     # every added item has a kind
+    assert not set(keys) & {"tobacco", "cotton", "cocoon", "copra", "coffee"}        # what is not sold fresh has none
+
+
+@pytest.mark.parametrize("key", [key for group in nearby.FRESH.values() for key in group])
+def test_each_fresh_item_is_read_from_a_sellers_sentence_in_all_four_languages(key):
+    for lang, saying in SAYING.items():
+        assert read_offer(saying % nearby.ITEMS[key][lang]) == Offer((key,), 30, "kg"), (key, lang)
+
+
+@pytest.mark.parametrize("sentence, items", [
+    ("ನಾನು ದೊಣ್ಣೆ ಮೆಣಸಿನಕಾಯಿ ಮಾರುತ್ತಿದ್ದೇನೆ", ["capsicum"]),                # not capsicum and chilli
+    ("हम शिमला मिर्च बेच रहे हैं", ["capsicum"]),
+    ("I am selling bell pepper", ["capsicum"]),                                # not capsicum and pepper
+    ("நான் குடை மிளகாய் விற்கிறேன்", ["capsicum"]),
+    ("I am selling sweet potato", ["sweetpotato"]),                            # not sweet potato and potato
+    ("ನಾನು ಮರ ಗೆಣಸು ಮಾರುತ್ತಿದ್ದೇನೆ", ["tapioca"]),                          # not tapioca and sweet potato
+    ("I am selling tender coconut", ["tendercoconut"]),                        # not tender coconut and coconut
+    ("हम नारियल पानी बेच रहे हैं", ["tendercoconut"]),
+    ("हम पत्ता गोभी बेच रहे हैं", ["cabbage"]),                                 # cabbage, not cauliflower
+    ("हम गोभी बेच रहे हैं", ["cauliflower"]),
+    ("हम गांठ गोभी बेच रहे हैं", ["knolkhol"]),
+    ("I am selling broad beans", ["avare"]),                                   # not field beans and beans
+    ("I am selling beans", ["beans"]),
+    ("நான் மல்லிகை விற்கிறேன்", ["jasmine"]),
+    ("ನಾನು ಸೇವಂತಿಗೆ ಮತ್ತು ಕನಕಾಂಬರ ಮಾರುತ್ತಿದ್ದೇನೆ", ["chrysanthemum", "crossandra"]),
+    ("I am selling tomato, cucumber and coriander", ["tomato", "coriander", "cucumber"]),
+])
+def test_a_name_inside_a_longer_name_is_one_item_not_two(sentence, items):
+    assert nearby.find_items(sentence) == items
+
+
+@pytest.mark.parametrize("sentence", [
+    "நான் அவரை நேற்று பார்த்தேன்",            # "him", not field beans (அவரைக்காய்)
+    "ಪಾಲಕರು ಶಾಲೆಗೆ ಬಂದರು",                   # "parents", not spinach (ಪಾಲಕ್)
+    "ಅವರೆಲ್ಲ ಇಲ್ಲಿ ಇದ್ದಾರೆ",                  # "all of them", not field beans (ಅವರೆಕಾಯಿ)
+    "सेम रेट है",                              # "same rate", not field beans (सेम फली)
+    "पानी नहीं आ रहा है",                      # "water", not betel leaves (पान का पत्ता)
+    "ಕಮಲಾ ಅವರ ಅಂಗಡಿ",                        # a name, not lotus
+])
+def test_everyday_words_are_not_taken_for_produce(sentence):
+    assert not set(nearby.find_items(sentence)) & set(nearby.EXTRA)
+
+
+def test_a_vegetable_and_a_flower_are_listed_and_found_like_fruit(market):
+    for words, key in (("ನಾನು ಸೌತೆಕಾಯಿ ಮಾರುತ್ತಿದ್ದೇನೆ, ಕೆಜಿಗೆ 40 ರೂಪಾಯಿ", "cucumber"),
+                       ("நான் மல்லிகை விற்கிறேன், கிலோ 400 ரூபாய்", "jasmine")):
+        asked = market(words)
+        assert asked["state"] == "CONFIRM" and asked.get("wants_place") and not market.stall.live(NOW)[1:]
+        done = market("yes right", place=HERE)
+        assert done["state"] == "ANSWER" and done["card"]["service"]["en"] == "Selling nearby"
+        assert key in [listing.item for listing in market.stall.live(NOW)]
+
+
 @pytest.mark.parametrize("given", [None, {}, {"lat": "x", "lon": 77.6}, {"lat": 91, "lon": 77.6}, {"lat": 12.8},
                                    {"lat": float("nan"), "lon": 77.6}, {"lat": 12.8, "lon": 181}, "12.8,77.6"])
 def test_a_place_that_is_not_a_place_is_no_place(given):
@@ -373,7 +437,8 @@ def test_the_buyers_page_and_its_files_are_served_and_the_page_keeps_no_place(se
     assert 'send("/api/near", { lat: page.place.lat' in script and "?lat" not in script   # the place goes in the body
     ui = __import__("json").loads(get(base + "/api/ui")[2])
     assert (ui["stall"]["on"], ui["stall"]["km"], ui["stall"]["hours"]) == (True, 2.0, 4)
-    assert ui["stall"]["lead"]["en"].startswith("Farmers and street sellers who said, in the last 4 hours")
+    assert ui["stall"]["lead"]["en"].startswith("Small businesses that said, in the last 4 hours, that they are selling fresh "
+                                                "fruits, vegetables or flowers")
 
 
 def test_flow_is_handed_the_extra_fruit_and_the_yes_and_no_words_while_an_offer_waits(market):
@@ -434,9 +499,10 @@ def test_what_the_buyer_is_given_is_the_code_and_for_someone_sent_a_note_to_hand
     stall = Stall()
     listing = listed(stall)
     sent = nearby.ask_for_buyer(stall.ask(listing.id, "sent", NOW), listing)
-    assert sent["told"]["en"] == "Your code is %s. The seller gives the fruit to the person who says it." % sent["code"]
+    assert sent["told"]["en"] == "Your code is %s. The seller hands the item to the person who says it." % sent["code"]
     note = sent["note"]["en"]
-    assert "Pick up pineapple from the street seller" in note and "destination=12.84512,77.66012" in note
+    assert "Pick up pineapple from the seller at this place" in note and "destination=12.84512,77.66012" in note
+    assert "street" not in note and "fruit" not in note            # the same note serves vegetables and flowers
     assert "Say the code %s to the seller" % sent["code"] in note and "If it is not good, do not take it." in note
     assert "the-seller" not in str(sent)
     assert nearby.ask_for_buyer(stall.ask(listing.id, "self", NOW), listing)["note"] is None
