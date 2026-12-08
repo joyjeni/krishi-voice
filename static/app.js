@@ -146,6 +146,11 @@
         app.last = reply;
         app.wantsPlace = !!reply.wants_place;
         if (reply.card && reply.card.share) { watchStall(); }      // a listing was made: watch for buyers
+        if (reply.ask_answered) {                                  // this turn's own words said it: not read twice
+          app.stallSaid = app.stallSaid || {};
+          app.stallSaid[reply.ask_answered.code + ":" + reply.ask_answered.state] = true;
+          askStall();
+        }
         if (app.wantsPlace) { askPlace(); } else { app.place = app.placeWait = null; }
         if (reply.explain) { app.turns.push(reply.explain); app.shown = app.turns.length - 1; }
         if (app.notice === "server_down") { notice(null); }
@@ -179,8 +184,9 @@
   }
 
   // The seller's side of a pickup. While this conversation holds a listing, the page asks the server who has
-  // asked for it. Each request is a four-digit code and nothing else about the buyer. A new request, and what
-  // became of it, is read aloud once, when the seller is not in the middle of saying something.
+  // asked for it. A request is read aloud once, with how much the buyer wants, and waits for the seller's yes
+  // or no, said or tapped. The four-digit code is shown and read only after the yes. Nothing else is known
+  // about the buyer. What became of a request is read aloud once too.
   var STALL_MS = 8000;
   function paintStall() {
     var asks = app.stallAsks || [];
@@ -190,13 +196,32 @@
     $("stall-asks-title").textContent = t("stall_asks");
     asks.forEach(function (ask) {
       var li = el("li");
-      var code = el("span", ask.code);
+      var waiting = ask.state === "asked" && !ask.outcome;
+      var agreed = ask.state === "agreed";
+      var code = el("span", agreed ? ask.code : "?");
       code.className = "code";
       li.appendChild(code);
-      var what = el("span", pick(ask.say) + (ask.away && !ask.outcome ? " " + pick(ask.away) + "." : ""));
+      var what = el("span", pick(ask.say) + (agreed && ask.wants && !ask.outcome ? " " + pick(ask.wants) + "." : "")
+                    + (ask.away && !ask.outcome && ask.state !== "declined" ? " " + pick(ask.away) + "." : ""));
       what.className = "what";
       li.appendChild(what);
-      if (ask.outcome) { li.className = "settled"; }
+      if (waiting) {                                       // the same answer as saying yes or no
+        li.className = "waiting";
+        var answer = el("span");
+        answer.className = "answer";
+        ["yes", "no"].forEach(function (word) {
+          var b = el("button", pick(word === "yes" ? app.stallYes : app.stallNo));
+          b.type = "button";
+          b.className = word;
+          b.addEventListener("click", function () {
+            stopListening();
+            turn({ kind: "button", choice: "ask:" + word + ":" + ask.code });
+          });
+          answer.appendChild(b);
+        });
+        li.appendChild(answer);
+      }
+      if (ask.outcome || ask.state === "declined") { li.className = "settled"; }
       list.appendChild(li);
     });
   }
@@ -208,14 +233,19 @@
       .then(function (data) {
         if (!data) { return; }
         app.stallAsks = data.listings ? data.asks || [] : [];
+        app.stallYes = data.yes;
+        app.stallNo = data.no;
         paintStall();
         if (!data.listings) { clearInterval(app.stallTimer); app.stallTimer = null; return; }
         var quiet = app.judge && $("judge-quiet").checked;
         var free = !app.busy && !app.recog && !app.rec && app.micState === "idle"
           && !document.body.classList.contains("speaking");
-        var fresh = app.stallAsks.filter(function (ask) { return !app.stallSaid[ask.code + ":" + (ask.outcome || "asked")]; });
+        var mark = function (ask) { return ask.code + ":" + (ask.outcome || ask.state || "asked"); };
+        var fresh = app.stallAsks.filter(function (ask) {
+          return !app.stallSaid[mark(ask)] && (ask.outcome || ask.state !== "declined");   // a no is the seller's own
+        });
         if (fresh.length && free) {
-          app.stallSaid[fresh[0].code + ":" + (fresh[0].outcome || "asked")] = true;
+          app.stallSaid[mark(fresh[0])] = true;
           if (!quiet) { speak(fresh[0].say); }
         }
       })
@@ -674,7 +704,9 @@
     if (kind === "insertCompositionText") { step = data.length - (app.composed || 0); app.composed = data.length; }
     // A reply to the app's question is short ("Yes", "Kolar"). Once the question itself was dictated, any
     // reply that arrives as more than one character in a step is taken as dictated too.
-    var replying = app.dictationMode && app.last && (app.last.state === "CONFIRM" || app.last.state === "ASK");
+    // The same holds while a buyer waits for the seller's yes or no: the page has just read the request out.
+    var asked = (app.stallAsks || []).some(function (ask) { return ask.state === "asked" && !ask.outcome; });
+    var replying = asked || (app.dictationMode && app.last && (app.last.state === "CONFIRM" || app.last.state === "ASK"));
     var burst = kind === "insertFromPaste" || kind === "insertFromDrop" || kind === "insertFromDictation"
       || step >= (replying ? 2 : DICTATED_CHARS);
     clearTimeout(app.dictTimer);

@@ -27,6 +27,12 @@ body.near main { max-width: 36rem; margin: 0 auto; padding: 1.1rem 1.1rem 3rem; 
   border-radius: 999px; font-weight: 700; font-size: 0.95rem; }
 .near .sellers .listed { margin-top: 0.5rem; color: var(--slate); font-size: 0.9rem; }
 
+/* How much the buyer wants. Typed or dictated; a number is enough. */
+.near .sellers .amount { display: block; width: 100%; max-width: 20rem; margin-top: 0.95rem; min-height: 46px;
+  padding: 0.5rem 0.9rem; background: var(--card); border: 1.5px solid var(--line); border-radius: 14px;
+  font: inherit; color: inherit; }
+.near .sellers .amount:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-color: var(--ink); }
+
 /* What a buyer can do: walk there, ask the seller to keep it, or send someone. */
 .near .acts { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.95rem; }
 .near .acts a, .near .acts button, .near .ask button { min-height: 46px; padding: 0.5rem 1.05rem; border-radius: 999px;
@@ -42,6 +48,9 @@ body.near main { max-width: 36rem; margin: 0 auto; padding: 1.1rem 1.1rem 3rem; 
 .near .ask .code { font-size: 2.3rem; font-weight: 700; line-height: 1.1; letter-spacing: 0.22em;
   font-variant-numeric: tabular-nums; }
 .near .ask .told { margin-top: 0.4rem; }
+.near .ask.waiting .told { margin-top: 0; font-weight: 600; }
+.near .ask .wants { font-weight: 600; margin-bottom: 0.5rem; }
+.near .ask .wants::first-letter { text-transform: uppercase; }
 .near .ask .note { display: block; width: 100%; margin-top: 0.8rem; padding: 0.6rem 0.75rem; background: var(--card);
   border: 1.5px solid var(--line); border-radius: 12px; font: inherit; font-size: 0.9rem; line-height: 1.5;
   color: inherit; resize: vertical; }

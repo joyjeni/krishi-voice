@@ -315,5 +315,11 @@ body.check .lede a, .check-foot a { color: var(--blue); }
 .asks li { display: grid; grid-template-columns: auto 1fr; gap: 0.8rem; align-items: start; }
 .asks .code { padding: 0.25rem 0.6rem; background: var(--ink); color: var(--card); border-radius: 10px;
   font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: 0.12em; }
-.asks .settled .code { background: var(--sky); color: var(--ink); }
+.asks .settled .code, .asks .waiting .code { background: var(--sky); color: var(--ink); }
+/* A request that waits for the seller's word: yes and no, as large as any other button on the page. */
+.asks .answer { grid-column: 1 / -1; display: flex; gap: 0.6rem; }
+.asks .answer button { min-height: 50px; min-width: 5.5rem; padding: 0.4rem 1.35rem; border-radius: 999px;
+  font: inherit; font-weight: 700; background: var(--card); color: var(--ink); border: 1.5px solid var(--ink); }
+.asks .answer .yes { background: var(--ink); color: var(--card); }
+.asks .answer button:hover { background: var(--accent-pale); color: var(--ink); }
 .asks .what { line-height: 1.5; }

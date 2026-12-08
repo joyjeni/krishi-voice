@@ -8,7 +8,8 @@
   var CODES = ["kn", "hi", "ta", "en"];
   var EVERY_MS = 15000;
   var page = { lang: "en", ui: null, lead: null, place: null, last: null, timer: null, typing: null,
-               asks: {} };            // the codes this buyer holds, by listing; kept while the page is open
+               asks: {},              // this buyer's requests and codes, by listing; kept while the page is open
+               amounts: {}, askTimer: null };   // what was typed for "how much", by listing
 
   function t(key) { return page.ui && page.ui[key] ? (page.ui[key][page.lang] || page.ui[key].en) : ""; }
   function pick(line) { return line ? (line[page.lang] || line.en || "") : ""; }
@@ -76,6 +77,15 @@
       walk.rel = "noopener";
       acts.appendChild(walk);
       if (!page.asks[seller.id]) {
+        var amount = el("input", null, "amount");            // typed or dictated: "5", "5 kilos"
+        amount.type = "text";
+        amount.maxLength = 20;
+        amount.autocomplete = "off";
+        amount.placeholder = t("near_amount") + (seller.unit ? " (" + pick(seller.unit).replace(/^1\s*/, "") + ")" : "");
+        amount.setAttribute("aria-label", t("near_amount"));
+        amount.value = page.amounts[seller.id] || "";
+        amount.addEventListener("input", function () { page.amounts[seller.id] = amount.value; });
+        li.appendChild(amount);
         acts.appendChild(button(t("near_keep"), "keep", function () { request(seller.id, "self"); }));
         acts.appendChild(button(t("near_send"), "send", function () { request(seller.id, "sent"); }));
       }
@@ -106,6 +116,17 @@
   function codePanel(id) {
     var mine = page.asks[id];
     var box = el("div", null, "ask");
+    if (mine.state !== "agreed") {                        // asked: no code until the seller says yes
+      box.className = "ask waiting";
+      box.appendChild(el("p", pick(mine.told), "told"));
+      if (mine.outcome) { box.appendChild(el("p", pick(mine.say), "done")); return box; }
+      var stop = el("div", null, "ends");
+      stop.appendChild(button(t("near_cancel"), "cancel", function () { settle(id, "cancelled"); }));
+      box.appendChild(stop);
+      box.appendChild(el("p", t("near_private"), "private"));
+      return box;
+    }
+    if (mine.wants) { box.appendChild(el("p", pick(mine.item) + ", " + pick(mine.wants), "wants")); }
     var code = el("p", mine.code, "code");
     code.setAttribute("aria-label", mine.code.split("").join(" "));
     box.appendChild(code);
@@ -137,16 +158,39 @@
     return box;
   }
 
-  // Ask one seller to keep the item. The reply is a code. No name and no number is sent; the place is sent
-  // once so that the seller can be told roughly how far away the buyer is.
+  // Ask one seller to keep the item, with how much if the buyer said. The seller's phone reads the request
+  // out and the seller says yes or no. The code comes only with the yes. No name and no number is sent; the
+  // place is sent once so that the seller can be told roughly how far away the buyer is.
+  var WAIT_MS = 3000;
   function request(id, how) {
-    var body = { listing: id, how: how };
+    var body = { listing: id, how: how, amount: page.amounts[id] || "" };
     if (page.place) { body.lat = page.place.lat; body.lon = page.place.lon; }
     send("/api/ask", body).then(function (reply) {
-      if (reply.ok) { page.asks[id] = reply; notice(null); }
+      if (reply.ok) { page.asks[id] = reply; notice(null); watchAsks(); }
       else { says(reply.say); }
       paint();
     }).catch(function () { notice("near_down"); });
+  }
+
+  // While a request waits for the seller's word, ask the server every few seconds what the seller said.
+  function watchAsks() {
+    if (page.askTimer) { return; }
+    page.askTimer = setInterval(function () {
+      var waiting = Object.keys(page.asks).filter(function (id) {
+        return page.asks[id].state === "asked" && !page.asks[id].outcome;
+      });
+      if (!waiting.length) { clearInterval(page.askTimer); page.askTimer = null; return; }
+      waiting.forEach(function (id) {
+        send("/api/ask/status", { key: page.asks[id].key }).then(function (reply) {
+          if (!page.asks[id]) { return; }
+          if (!reply.ok) { says(reply.say); delete page.asks[id]; paint(); return; }
+          if (reply.state === "asked") { return; }
+          if (reply.state === "declined") { says(reply.told); delete page.asks[id]; }   // the buyer may ask again
+          else { page.asks[id] = reply; notice(null); }
+          paint();
+        }).catch(function () { /* the next round asks again */ });
+      });
+    }, WAIT_MS);
   }
 
   function settle(id, outcome) {
@@ -166,7 +210,11 @@
   function refresh() {
     if (!page.place) { return; }
     send("/api/near", { lat: page.place.lat, lon: page.place.lon, text: $("near-text").value })
-      .then(function (reply) { page.last = reply; notice(null); paint(); })
+      .then(function (reply) {
+        page.last = reply;
+        var typing = document.activeElement && document.activeElement.className === "amount";
+        if (!typing) { notice(null); paint(); }            // the list is not redrawn under a buyer who is typing
+      })
       .catch(function () { notice("near_down"); });
   }
 
