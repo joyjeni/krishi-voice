@@ -370,7 +370,7 @@ def test_the_buyers_page_and_its_files_are_served_and_the_page_keeps_no_place(se
         assert status == 200 and sent.startswith(kind), path
     script = get(base + "/static/near.js")[2]
     assert "localStorage" not in script and "sessionStorage" not in script and "document.cookie" not in script
-    assert '"/api/near", { method: "POST"' in script                  # the place goes in the body, not the address
+    assert 'send("/api/near", { lat: page.place.lat' in script and "?lat" not in script   # the place goes in the body
     ui = __import__("json").loads(get(base + "/api/ui")[2])
     assert (ui["stall"]["on"], ui["stall"]["km"], ui["stall"]["hours"]) == (True, 2.0, 4)
     assert ui["stall"]["lead"]["en"].startswith("Farmers and street sellers who said, in the last 4 hours")
@@ -381,3 +381,131 @@ def test_flow_is_handed_the_extra_fruit_and_the_yes_and_no_words_while_an_offer_
         words = dictionary_context(lang)
         assert nearby.EXTRA["pineapple"][lang] in words and len(words) <= MAX_DICTIONARY
     assert dictionary_context("kn", "crop") == [c["kn"] for c in cat.CROPS.values()]      # the crop reply is unchanged
+
+
+# ---------------------------------------------------------------- picking it up with a code: no names, no numbers
+def listed(stall, seller="the-seller", item="pineapple", at=NOW):
+    return stall.add(seller, Offer((item,), 40, "each"), nearby.read_place(HERE), at)
+
+
+def test_a_buyer_who_asks_is_given_a_four_digit_code_and_the_request_holds_nothing_about_the_buyer():
+    stall = Stall()
+    listing = listed(stall)
+    ask = stall.ask(listing.id, "sent", NOW, metres=49.6)
+    assert len(ask.code) == 4 and ask.code.isdigit() and len(ask.key) >= 20 and ask.key != ask.code
+    assert set(vars(ask)) == {"key", "code", "listing", "how", "metres", "at", "until", "outcome"}   # no name, number, place
+    assert ask.metres == 50 and ask.until - ask.at == dt.timedelta(minutes=nearby.ASK_MINUTES)
+    with pytest.raises(ValueError):
+        stall.ask(listing.id, "phone me", NOW)
+    with pytest.raises(LookupError):
+        stall.ask("no-such-listing", "self", NOW)
+
+
+def test_codes_for_one_listing_never_repeat_and_a_listing_holds_twenty_requests_at_most():
+    stall = Stall()
+    listing = listed(stall)
+    codes = [stall.ask(listing.id, "self", NOW).code for _ in range(nearby.MAX_ASKS_PER_LISTING)]
+    assert len(set(codes)) == 20
+    with pytest.raises(LookupError):
+        stall.ask(listing.id, "self", NOW)
+
+
+def test_the_seller_is_told_the_code_and_what_became_of_it_and_never_the_buyers_key():
+    stall = Stall()
+    listing = listed(stall)
+    ask = stall.ask(listing.id, "sent", NOW, metres=49.6)
+    (pair,) = stall.asks_of("the-seller", NOW)
+    view = nearby.ask_for_seller(*pair)
+    assert set(view) == {"code", "how", "item", "time", "away", "outcome", "say"} and ask.key not in str(view)
+    spaced = " ".join(ask.code)
+    assert view["say"]["en"] == ("A buyer is sending someone to pick up pineapple. Give it to the person who says "
+                                 "the code %s." % spaced)
+    assert view["away"]["en"] == "about 50 m away" and view["outcome"] is None
+    settled, _ = stall.settle(ask.key, "refused", NOW + dt.timedelta(minutes=5))
+    assert settled.outcome == "refused"
+    view = nearby.ask_for_seller(*stall.asks_of("the-seller", NOW + dt.timedelta(minutes=6))[0])
+    assert view["say"]["en"] == ("Code %s: pineapple was not taken. The person who came said the quality was not "
+                                 "good." % spaced)
+    assert stall.settle(ask.key, "taken", NOW + dt.timedelta(minutes=7))[0].outcome == "refused"   # said once
+    assert stall.asks_of("another-seller", NOW) == []
+
+
+def test_what_the_buyer_is_given_is_the_code_and_for_someone_sent_a_note_to_hand_them():
+    stall = Stall()
+    listing = listed(stall)
+    sent = nearby.ask_for_buyer(stall.ask(listing.id, "sent", NOW), listing)
+    assert sent["told"]["en"] == "Your code is %s. The seller gives the fruit to the person who says it." % sent["code"]
+    note = sent["note"]["en"]
+    assert "Pick up pineapple from the street seller" in note and "destination=12.84512,77.66012" in note
+    assert "Say the code %s to the seller" % sent["code"] in note and "If it is not good, do not take it." in note
+    assert "the-seller" not in str(sent)
+    assert nearby.ask_for_buyer(stall.ask(listing.id, "self", NOW), listing)["note"] is None
+
+
+def test_a_code_ends_after_forty_five_minutes_or_with_the_listing_and_survives_a_change_of_price():
+    stall = Stall()
+    listing = listed(stall)
+    ask = stall.ask(listing.id, "self", NOW)
+    again = listed(stall, at=NOW + dt.timedelta(minutes=10))                  # the seller says the item again
+    assert again.id != listing.id
+    assert [a.code for a, x in stall.asks_of("the-seller", NOW + dt.timedelta(minutes=11)) if x.id == again.id] == [ask.code]
+    assert stall.asks_of("the-seller", NOW + dt.timedelta(minutes=46)) == []
+    with pytest.raises(LookupError):
+        stall.settle(ask.key, "taken", NOW + dt.timedelta(minutes=46))
+    late = stall.ask(again.id, "self", NOW + dt.timedelta(hours=4))            # ten minutes before the listing ends
+    assert late.until == again.until
+    fresh = stall.ask(again.id, "self", NOW + dt.timedelta(hours=4, minutes=5))
+    stall.stop("the-seller")
+    with pytest.raises(LookupError):
+        stall.settle(fresh.key, "taken", NOW + dt.timedelta(hours=4, minutes=6))
+
+
+def test_a_pickup_over_http_from_the_request_to_the_refusal(served):
+    base, app = served
+    _, said = post(base + "/api/turn", {"kind": "utterance", "source": "typed", "text": "I am selling soursop, 120 rupees a kilo"})
+    assert "you are selling soursop, 120 rupees a kilo" in said["message"]["en"]
+    post(base + "/api/turn", {"kind": "button", "choice": "yes", "session_id": said["session_id"], "place": HERE})
+    (seller,) = post(base + "/api/near", FIFTY_METRES_NORTH)[1]["sellers"]
+
+    sessions = len(app.sessions.all())
+    status, mine = post(base + "/api/ask", dict(FIFTY_METRES_NORTH, listing=seller["id"], how="sent"))
+    assert status == 200 and mine["ok"] is True and len(mine["code"]) == 4 and mine["note"]["en"].count(mine["code"]) == 1
+    assert said["session_id"] not in str(mine) and "12.84557" not in str(mine) and len(app.sessions.all()) == sessions
+
+    _, stall = post(base + "/api/stall", {"session_id": said["session_id"]})
+    assert stall["listings"] == 1 and [a["code"] for a in stall["asks"]] == [mine["code"]]
+    assert stall["asks"][0]["away"]["en"] == "about 50 m away" and mine["key"] not in str(stall)
+    assert "12.84557" not in str(stall)                                   # the buyer's place is nowhere in it
+    assert post(base + "/api/stall", {"session_id": "someone-else"})[1] == {"ok": True, "listings": 0, "asks": []}
+
+    _, done = post(base + "/api/ask/done", {"key": mine["key"], "outcome": "refused"})
+    assert done == {"ok": True, "outcome": "refused", "say": STRINGS_FILLED("ask_done_refused")}
+    _, stall = post(base + "/api/stall", {"session_id": said["session_id"]})
+    assert stall["asks"][0]["outcome"] == "refused" and "quality was not good" in stall["asks"][0]["say"]["en"]
+
+
+def test_asking_a_seller_who_has_gone_or_ending_with_a_wrong_key_is_told_plainly(served):
+    base, _ = served
+    _, gone = post(base + "/api/ask", {"listing": "no-such-listing", "how": "self"})
+    assert gone["ok"] is False and gone["say"]["en"].startswith("This seller is no longer listed")
+    assert post(base + "/api/ask/done", {"key": "not-a-key", "outcome": "taken"})[1]["ok"] is False
+    assert post(base + "/api/ask/done", {"key": "not-a-key", "outcome": "stolen"})[0] == 400
+    assert post(base + "/api/stall", {})[0] == 400
+
+
+@pytest.mark.parametrize("sentence, item", [
+    ("I am selling sour soup, 120 rupees a kilo", "soursop"), ("I am selling star fruit 60 rupees a kg", "starfruit"),
+    ("I am selling Indian plum, 40 rupees a kilo", "ber"), ("I am selling wood apple each 30 rupees", "woodapple"),
+    ("I am selling ice apple, 100 rupees a dozen", "iceapple"), ("ನಾನು ಲಕ್ಷ್ಮಣ ಫಲ ಮಾರುತ್ತಿದ್ದೇನೆ, ಕೆಜಿಗೆ 120 ರೂಪಾಯಿ", "soursop"),
+    ("நான் நுங்கு விற்கிறேன், டஜன் 100 ரூபாய்", "iceapple"), ("हम बेर बेच रहे हैं, 40 रुपये किलो", "ber"),
+    ("நான் முள் சீத்தாப்பழம் விற்கிறேன், கிலோ 150 ரூபாய்", "soursop"), ("ನಾನು ನೆಲ್ಲಿಕಾಯಿ ಮಾರುತ್ತಿದ್ದೇನೆ", "amla"),
+    ("हम जामुन बेच रहे हैं, 80 रुपये किलो", "jamun"),
+])
+def test_the_fruit_of_the_villages_is_read_and_named_without_any_word_on_health(sentence, item):
+    assert read_offer(sentence).items == (item,)
+    for line in STRINGS.values():
+        assert not any(word in line["en"].lower() for word in ("health", "cure", "immunity", "organic"))
+
+
+def STRINGS_FILLED(key):
+    return {lang: STRINGS[key][lang] for lang in ("kn", "hi", "ta", "en")}

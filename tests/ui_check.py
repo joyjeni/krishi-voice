@@ -837,6 +837,44 @@ def main(out):
               "the seller's own words" in page14.inner_text("#near-note")
               and "is not kept" in page14.inner_text("#near-note"))
         shot("25_buyer_sees_seller.png", page14)
+
+        # ---- picking it up with a code: no names, no numbers ---------------------------------------------
+        buyer_ctx.grant_permissions(["geolocation", "clipboard-read", "clipboard-write"])
+        page14.click("#near-list .acts .send")                                # Send someone to pick it up
+        page14.wait_for_selector("#near-list .ask .code")
+        code = page14.inner_text("#near-list .ask .code")
+        note = page14.input_value("#near-list .ask .note")
+        check("the buyer asks and is given a four-digit code, with no name and no number asked for",
+              len(code) == 4 and code.isdigit() and page14.locator("#near-list input").count() == 0
+              and "No name and no phone number is asked for" in page14.inner_text("#near-list .ask .private"), code)
+        check("for someone who is sent there is a note to hand them: the item, the place, the code, and that poor "
+              "fruit is to be refused", "Pick up pineapple" in note and "Say the code %s" % code in note
+              and "destination=12.84512,77.66012" in note and "If it is not good, do not take it." in note
+              and "does not book or pay a rider" in page14.inner_text("#near-list .ask .rider"), note)
+        page14.click("#near-list .ask .copy")
+        page14.wait_for_function("document.querySelector('#near-list .ask .copy').textContent === 'Copied'")
+        check("one press copies the note for the rider", page14.evaluate("navigator.clipboard.readText()") == note)
+        shot("26_buyer_code.png", page14)
+        tts_done(page13)                                                      # the seller's phone is quiet again
+        page13.wait_for_function("!document.getElementById('stall-asks').hidden", timeout=15000)
+        page13.wait_for_function("x => window.__spoken.some(s => s.text.indexOf(x) >= 0)", arg=" ".join(code),
+                                 timeout=15000)
+        check("the seller's phone shows the code and reads it out digit by digit, and learns nothing else of the buyer",
+              page13.inner_text("#stall-asks-list .code") == code
+              and "சொல்பவரிடம் கொடுங்கள்" in page13.inner_text("#stall-asks-list")
+              and "சுமார் 50 மீட்டர் தொலைவில்" in page13.inner_text("#stall-asks-list"),
+              page13.inner_text("#stall-asks"))
+        shot("27_seller_hears_code.png", page13)
+        page14.click("#near-list .ask .refused")                              # the picker looked, and did not take it
+        page14.wait_for_selector("#near-list .ask .done")
+        check("whoever picks it up may refuse poor fruit, and the buyer's page records it",
+              page14.inner_text("#near-list .ask .done") == "Marked as not taken because the quality was not good. "
+              "The seller has been told." and page14.locator("#near-list .ask .ends").count() == 0)
+        tts_done(page13)
+        page13.wait_for_function("document.getElementById('stall-asks-list').textContent.indexOf('தரம் சரியில்லை') >= 0",
+                                 timeout=15000)
+        check("and the seller is told that it was not taken, and why",
+              page13.locator("#stall-asks-list li.settled").count() == 1)
         page14.fill("#near-text", "mango")
         page14.wait_for_function("!document.getElementById('near-none').hidden", timeout=5000)
         check("asked for something no one near has listed, the page says so plainly",
