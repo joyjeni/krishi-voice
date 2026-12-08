@@ -87,7 +87,7 @@ def crop_words(lang: str) -> List[str]:
 
 
 def produce_words(lang: str) -> List[str]:
-    """The fruit a street seller may name that is not among the 55 crops (krishi_voice/nearby.py)."""
+    """The fresh fruit, vegetables and flowers a seller may name that are not among the 55 crops (nearby.py)."""
     from .nearby import EXTRA
     return _unique([item[lang] for item in EXTRA.values()])
 

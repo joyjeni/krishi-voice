@@ -550,12 +550,14 @@ STRINGS: Dict[str, Line] = {
         "ta": "விற்பவர் {time} மணிக்குச் சொன்னது. {until} வரை இங்கே.",
     },
     "near_lead": {
-        "en": "Farmers and street sellers who said, in the last {hours} hours, that they are selling within {km} km "
-              "of you.",
-        "kn": "ಕಳೆದ {hours} ಗಂಟೆಗಳಲ್ಲಿ, ನಿಮ್ಮಿಂದ {km} ಕಿ.ಮೀ ಒಳಗೆ ಮಾರುತ್ತಿದ್ದೇವೆ ಎಂದು ಹೇಳಿದ ರೈತರು ಮತ್ತು ಬೀದಿ ಮಾರಾಟಗಾರರು.",
-        "hi": "पिछले {hours} घंटों में जिन किसानों और रेहड़ी वालों ने बताया कि वे आपसे {km} किमी के भीतर बेच रहे हैं।",
-        "ta": "கடந்த {hours} மணி நேரத்தில், உங்களிடமிருந்து {km} கி.மீ.க்குள் விற்பதாகச் சொன்ன விவசாயிகளும் தெரு "
-              "விற்பனையாளர்களும்.",
+        "en": "Small businesses that said, in the last {hours} hours, that they are selling fresh fruits, vegetables "
+              "or flowers within {km} km of you.",
+        "kn": "ಕಳೆದ {hours} ಗಂಟೆಗಳಲ್ಲಿ, ನಿಮ್ಮಿಂದ {km} ಕಿ.ಮೀ ಒಳಗೆ ತಾಜಾ ಹಣ್ಣು, ತರಕಾರಿ ಅಥವಾ ಹೂವು ಮಾರುತ್ತಿದ್ದೇವೆ ಎಂದು ಹೇಳಿದ "
+              "ಸಣ್ಣ ವ್ಯಾಪಾರಿಗಳು.",
+        "hi": "पिछले {hours} घंटों में जिन छोटे व्यापारियों ने बताया कि वे आपसे {km} किमी के भीतर ताज़े फल, सब्ज़ी या "
+              "फूल बेच रहे हैं।",
+        "ta": "கடந்த {hours} மணி நேரத்தில், உங்களிடமிருந்து {km} கி.மீ.க்குள் புதிய பழம், காய்கறி அல்லது பூ விற்பதாகச் "
+              "சொன்ன சிறு வியாபாரிகள்.",
     },
     "near_none": {
         "en": "No seller has listed anything within {km} km of you in the last {hours} hours.",
@@ -577,21 +579,21 @@ STRINGS: Dict[str, Line] = {
     },
     # ---- picking it up with a code: no names, no numbers (krishi_voice/nearby.py). Written 8 December 2026 ----
     "ask_code": {
-        "en": "Your code is {code}. The seller gives the fruit to the person who says it.",
-        "kn": "ನಿಮ್ಮ ಕೋಡ್ {code}. ಈ ಕೋಡ್ ಹೇಳುವವರಿಗೆ ಮಾರುವವರು ಹಣ್ಣು ಕೊಡುತ್ತಾರೆ.",
-        "hi": "आपका कोड {code} है। जो यह कोड बताएगा, विक्रेता उसी को फल देंगे।",
-        "ta": "உங்கள் குறியீடு {code}. இதைச் சொல்பவரிடம் விற்பவர் பழத்தைக் கொடுப்பார்.",
+        "en": "Your code is {code}. The seller hands the item to the person who says it.",
+        "kn": "ನಿಮ್ಮ ಕೋಡ್ {code}. ಈ ಕೋಡ್ ಹೇಳುವವರಿಗೆ ಮಾರುವವರು ವಸ್ತುವನ್ನು ಕೊಡುತ್ತಾರೆ.",
+        "hi": "आपका कोड {code} है। जो यह कोड बताएगा, विक्रेता उसी को सामान देंगे।",
+        "ta": "உங்கள் குறியீடு {code}. இதைச் சொல்பவரிடம் விற்பவர் பொருளைக் கொடுப்பார்.",
     },
     # The note a buyer hands to someone sent to pick the item up. Whoever picks it up may refuse poor produce.
     "ask_note": {
-        "en": "Pick up {item} from the street seller at this place: {link} Say the code {code} to the seller. Look "
-              "at the fruit first. If it is not good, do not take it.",
-        "kn": "ಈ ಜಾಗದಲ್ಲಿರುವ ಬೀದಿ ಮಾರಾಟಗಾರರಿಂದ {item} ತೆಗೆದುಕೊಂಡು ಬನ್ನಿ: {link} ಮಾರುವವರಿಗೆ {code} ಕೋಡ್ ಹೇಳಿ. ಮೊದಲು ಹಣ್ಣು "
+        "en": "Pick up {item} from the seller at this place: {link} Say the code {code} to the seller. Look at it "
+              "first. If it is not good, do not take it.",
+        "kn": "ಈ ಜಾಗದಲ್ಲಿರುವ ಮಾರುವವರಿಂದ {item} ತೆಗೆದುಕೊಂಡು ಬನ್ನಿ: {link} ಮಾರುವವರಿಗೆ {code} ಕೋಡ್ ಹೇಳಿ. ಮೊದಲು ಅದನ್ನು "
               "ನೋಡಿ. ಚೆನ್ನಾಗಿಲ್ಲದಿದ್ದರೆ ತೆಗೆದುಕೊಳ್ಳಬೇಡಿ.",
-        "hi": "इस जगह पर खड़े विक्रेता से {item} ले आइए: {link} विक्रेता को कोड {code} बताइए। पहले फल देख लीजिए। "
+        "hi": "इस जगह पर खड़े विक्रेता से {item} ले आइए: {link} विक्रेता को कोड {code} बताइए। पहले सामान देख लीजिए। "
               "अच्छा न हो तो मत लीजिए।",
-        "ta": "இந்த இடத்தில் உள்ள தெரு விற்பனையாளரிடமிருந்து {item} எடுத்து வாருங்கள்: {link} விற்பவரிடம் {code} "
-              "என்ற குறியீட்டைச் சொல்லுங்கள். முதலில் பழத்தைப் பாருங்கள். நன்றாக இல்லையென்றால் எடுக்க வேண்டாம்.",
+        "ta": "இந்த இடத்தில் உள்ள விற்பவரிடமிருந்து {item} எடுத்து வாருங்கள்: {link} விற்பவரிடம் {code} "
+              "என்ற குறியீட்டைச் சொல்லுங்கள். முதலில் பொருளைப் பாருங்கள். நன்றாக இல்லையென்றால் எடுக்க வேண்டாம்.",
     },
     "ask_gone": {
         "en": "This seller is no longer listed, so the code no longer works.",

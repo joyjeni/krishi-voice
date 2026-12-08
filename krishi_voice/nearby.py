@@ -1,6 +1,7 @@
-"""Sellers nearby: a farmer or street seller says what they are selling, and buyers close by can see it.
+"""Sellers nearby: a small business that sells fresh fruit, vegetables or flowers says what it is selling, and
+buyers close by can see it.
 
-A farmer who brings fruit to a street corner is often not found by the people who would buy it, though they sit
+Someone who grows or sells fresh produce is often not found by the people who would buy it, though they sit
 fifty metres away. The seller cannot be asked to type a listing and keep it up to date. Here the seller says
 one sentence, in Kannada, Hindi, Tamil or English, and that is the listing.
 
@@ -53,7 +54,7 @@ MAX_ASKS_PER_LISTING = 20    # live requests one listing may hold
 HOW = ("self", "sent")       # the buyer comes, or the buyer sends someone
 OUTCOMES = ("taken", "refused", "cancelled")
 
-# Fruit sold on the street that is not among the 55 crops of the price and pest services. Same shape as
+# Fresh fruit, vegetables and flowers that are not among the 55 crops of the price and pest services. Same shape as
 # catalogue.CROPS, so the router's own matching reads them. They are for selling only: the mandi price and the
 # pest advisory do not cover them.
 EXTRA = {
@@ -118,9 +119,187 @@ EXTRA = {
         "en": "ice apple", "kn": "ತಾಟಿನಿಂಗು", "hi": "ताड़गोला", "ta": "நுங்கு",
         "alias": ["ice apple", "ice apples", "tadgola", "nungu", "taati ningu", "palm fruit"],
         "kn_alt": ["ತಾಟಿ ನಿಂಗು", "ತಾಳೆ ಹಣ್ಣು"], "hi_alt": ["ताडगोला"], "ta_stem": ["நுங்கு"]},
+    # ---- added 8 December 2026: vegetables and greens, more fruit, flowers and leaves. All are grown in
+    # Karnataka, in a neighbouring state or elsewhere in India, and are sold fresh.
+    "cucumber": {
+        "en": "cucumber", "kn": "ಸೌತೆಕಾಯಿ", "hi": "खीरा", "ta": "வெள்ளரிக்காய்",
+        "alias": ["cucumber", "cucumbers", "kheera", "khira", "southekai", "southekayi", "vellarikkai"],
+        "kn_alt": ["ಸೌತೆಕಾಯ", "ಸೌತೆ"], "hi_alt": ["खीरे", "ककड़ी"], "ta_stem": ["வெள்ளரி"]},
+    "cauliflower": {
+        "en": "cauliflower", "kn": "ಹೂಕೋಸು", "hi": "फूलगोभी", "ta": "காலிஃபிளவர்",
+        "alias": ["cauliflower", "cauliflowers", "phool gobi", "phool gobhi", "gobi", "gobhi", "hookosu"],
+        "kn_alt": ["ಹೂ ಕೋಸ", "ಹೂಕೋಸ", "ಕಾಲಿಫ್ಲವರ್"], "hi_alt": ["फूल गोभी", "गोभी"],
+        "ta_stem": ["காலிஃபிளவர", "காலிபிளவர", "பூக்கோசு"]},
+    "capsicum": {
+        "en": "capsicum", "kn": "ದೊಣ್ಣೆ ಮೆಣಸಿನಕಾಯಿ", "hi": "शिमला मिर्च", "ta": "குடைமிளகாய்",
+        "alias": ["capsicum", "capsicums", "bell pepper", "bell peppers", "shimla mirch"],
+        "kn_alt": ["ದೊಣ್ಣೆ ಮೆಣಸಿನಕಾಯ", "ದಪ್ಪ ಮೆಣಸಿನಕಾಯಿ", "ದಪ್ಪ ಮೆಣಸಿನಕಾಯ", "ಕ್ಯಾಪ್ಸಿಕಂ", "ಕ್ಯಾಪ್ಸಿಕಮ್"],
+        "hi_alt": ["शिमला मिर्ची"], "ta_stem": ["குடைமிளகாய", "குடை மிளகாய"]},
+    "bittergourd": {
+        "en": "bitter gourd", "kn": "ಹಾಗಲಕಾಯಿ", "hi": "करेला", "ta": "பாகற்காய்",
+        "alias": ["bitter gourd", "bitter gourds", "bittergourd", "karela", "hagalakai", "pavakkai"],
+        "kn_alt": ["ಹಾಗಲಕಾಯ", "ಹಾಗಲ"], "hi_alt": ["करेले"], "ta_stem": ["பாகற்கா", "பாவக்கா"]},
+    "bottlegourd": {
+        "en": "bottle gourd", "kn": "ಸೋರೆಕಾಯಿ", "hi": "लौकी", "ta": "சுரைக்காய்",
+        "alias": ["bottle gourd", "bottle gourds", "lauki", "sorekai", "suraikkai"],
+        "kn_alt": ["ಸೋರೆಕಾಯ"], "hi_alt": ["घिया"], "ta_stem": ["சுரைக்கா"]},
+    "ridgegourd": {
+        "en": "ridge gourd", "kn": "ಹೀರೇಕಾಯಿ", "hi": "तोरई", "ta": "பீர்க்கங்காய்",
+        "alias": ["ridge gourd", "ridge gourds", "turai", "torai", "heerekai", "peerkangai"],
+        "kn_alt": ["ಹೀರೇಕಾಯ", "ಹೀರೆಕಾಯ"], "hi_alt": ["तुरई", "तोरी"], "ta_stem": ["பீர்க்கங்கா"]},
+    "snakegourd": {
+        "en": "snake gourd", "kn": "ಪಡವಲಕಾಯಿ", "hi": "चिचिंडा", "ta": "புடலங்காய்",
+        "alias": ["snake gourd", "snake gourds", "chichinda", "padavalakai", "pudalangai"],
+        "kn_alt": ["ಪಡವಲಕಾಯ", "ಪಡವಲ"], "hi_alt": ["चिचिण्डा"], "ta_stem": ["புடலங்கா"]},
+    "pumpkin": {
+        "en": "pumpkin", "kn": "ಕುಂಬಳಕಾಯಿ", "hi": "कद्दू", "ta": "பூசணிக்காய்",
+        "alias": ["pumpkin", "pumpkins", "kaddu", "kumbalakai"],
+        "kn_alt": ["ಕುಂಬಳಕಾಯ", "ಸಿಹಿಗುಂಬಳ", "ಸಿಹಿ ಕುಂಬಳ"], "hi_alt": [], "ta_stem": ["பூசணி", "பரங்கிக்கா"]},
+    "ivygourd": {
+        "en": "ivy gourd", "kn": "ತೊಂಡೆಕಾಯಿ", "hi": "कुंदरू", "ta": "கோவைக்காய்",
+        "alias": ["ivy gourd", "ivy gourds", "tindora", "kundru", "thondekai", "kovakkai"],
+        "kn_alt": ["ತೊಂಡೆಕಾಯ"], "hi_alt": ["कुन्दरू", "टिंडोरा"], "ta_stem": ["கோவைக்கா"]},
+    "radish": {
+        "en": "radish", "kn": "ಮೂಲಂಗಿ", "hi": "मूली", "ta": "முள்ளங்கி",
+        "alias": ["radish", "radishes", "mooli", "muli", "moolangi", "mullangi"],
+        "kn_alt": [], "hi_alt": [], "ta_stem": ["முள்ளங்கி"]},
+    "beetroot": {
+        "en": "beetroot", "kn": "ಬೀಟ್ರೂಟ್", "hi": "चुकंदर", "ta": "பீட்ரூட்",
+        "alias": ["beetroot", "beetroots", "beet root", "beet"],
+        "kn_alt": ["ಬೀಟ್ ರೂಟ್"], "hi_alt": ["चुकन्दर"], "ta_stem": ["பீட்ரூட"]},
+    "spinach": {
+        "en": "spinach", "kn": "ಪಾಲಕ್ ಸೊಪ್ಪು", "hi": "पालक", "ta": "பசலைக்கீரை",
+        "alias": ["spinach", "palak"],
+        "kn_alt": ["ಪಾಲಕ್", "ಪಾಲಕ ಸೊಪ್ಪ"], "hi_alt": [], "ta_stem": ["பசலை", "பாலக்"]},
+    "amaranth": {
+        "en": "amaranth greens", "kn": "ದಂಟಿನ ಸೊಪ್ಪು", "hi": "चौलाई", "ta": "தண்டுக்கீரை",
+        "alias": ["amaranth greens", "amaranth", "chaulai", "harive soppu", "dantina soppu", "thandu keerai"],
+        "kn_alt": ["ದಂಟಿನ ಸೊಪ್ಪ", "ದಂಟು ಸೊಪ್ಪ", "ಹರಿವೆ ಸೊಪ್ಪ"], "hi_alt": [],
+        "ta_stem": ["தண்டுக்கீரை", "தண்டு கீரை", "அரைக்கீரை", "முளைக்கீரை"]},
+    "methi": {
+        "en": "fenugreek leaves", "kn": "ಮೆಂತ್ಯ ಸೊಪ್ಪು", "hi": "मेथी", "ta": "வெந்தயக்கீரை",
+        "alias": ["fenugreek leaves", "fenugreek", "methi", "menthya soppu"],
+        "kn_alt": ["ಮೆಂತ್ಯ ಸೊಪ್ಪ", "ಮೆಂತೆ ಸೊಪ್ಪ", "ಮೆಂತ್ಯೆ ಸೊಪ್ಪ"], "hi_alt": [],
+        "ta_stem": ["வெந்தயக்கீரை", "வெந்தய கீரை"]},
+    "mint": {
+        "en": "mint", "kn": "ಪುದೀನ", "hi": "पुदीना", "ta": "புதினா",
+        "alias": ["mint", "mint leaves", "pudina"],
+        "kn_alt": ["ಪುದಿನ"], "hi_alt": ["पोदीना"], "ta_stem": ["புதினா"]},
+    "curryleaf": {
+        "en": "curry leaves", "kn": "ಕರಿಬೇವು", "hi": "करी पत्ता", "ta": "கறிவேப்பிலை",
+        "alias": ["curry leaves", "curry leaf", "kadi patta", "karibevu", "karuveppilai"],
+        "kn_alt": ["ಕರಿಬೇವಿನ"], "hi_alt": ["कढ़ी पत्ता", "कड़ी पत्ता"], "ta_stem": ["கறிவேப்பில", "கருவேப்பில"]},
+    "peas": {
+        "en": "green peas", "kn": "ಬಟಾಣಿ", "hi": "मटर", "ta": "பட்டாணி",
+        "alias": ["green peas", "peas", "matar", "mutter", "batani", "pattani"],
+        "kn_alt": ["ಹಸಿ ಬಟಾಣಿ"], "hi_alt": ["हरी मटर"], "ta_stem": ["பட்டாணி"]},
+    "sweetpotato": {
+        "en": "sweet potato", "kn": "ಗೆಣಸು", "hi": "शकरकंद", "ta": "சர்க்கரைவள்ளிக்கிழங்கு",
+        "alias": ["sweet potato", "sweet potatoes", "shakarkand", "genasu"],
+        "kn_alt": ["ಸಿಹಿ ಗೆಣಸ", "ಸಿಹಿಗೆಣಸ", "ಗೆಣಸಿನ"], "hi_alt": ["शकरकंदी", "शकरकन्द"],
+        "ta_stem": ["சர்க்கரைவள்ளி", "சர்க்கரை வள்ளி", "சக்கரவள்ளி"]},
+    "tapioca": {
+        "en": "tapioca", "kn": "ಮರಗೆಣಸು", "hi": "टैपिओका", "ta": "மரவள்ளிக்கிழங்கு",
+        "alias": ["tapioca", "cassava", "maragenasu", "maravalli"],
+        "kn_alt": ["ಮರ ಗೆಣಸು", "ಮರಗೆಣಸಿನ"], "hi_alt": ["कसावा"], "ta_stem": ["மரவள்ளி"]},
+    "yam": {
+        "en": "elephant foot yam", "kn": "ಸುವರ್ಣಗೆಡ್ಡೆ", "hi": "सूरन", "ta": "சேனைக்கிழங்கு",
+        "alias": ["elephant foot yam", "elephant yam", "yam", "yams", "suran", "jimikand", "suvarna gedde"],
+        "kn_alt": ["ಸುವರ್ಣ ಗೆಡ್ಡೆ", "ಸುವರ್ಣಗಡ್ಡೆ"], "hi_alt": ["जिमीकंद", "जिमीकन्द"],
+        "ta_stem": ["சேனைக்கிழங்க", "சேனை கிழங்க"]},
+    "mushroom": {
+        "en": "mushroom", "kn": "ಅಣಬೆ", "hi": "मशरूम", "ta": "காளான்",
+        "alias": ["mushroom", "mushrooms"],
+        "kn_alt": [], "hi_alt": ["खुंभी"], "ta_stem": ["காளான"]},
+    "avare": {
+        "en": "field beans (avarekai)", "kn": "ಅವರೆಕಾಯಿ", "hi": "सेम फली", "ta": "அவரைக்காய்",
+        "alias": ["field beans", "avarekai", "avarekalu", "hyacinth beans", "broad beans", "avarakkai"],
+        "kn_alt": ["ಅವರೆಕಾಯ", "ಅವರೆ ಕಾಯ", "ಅವರೆಕಾಳ", "ಅವರೆ ಕಾಳ"], "hi_alt": ["सेम की फली"],
+        "ta_stem": ["அவரைக்கா", "அவரக்கா"]},
+    "knolkhol": {
+        "en": "knol khol", "kn": "ನವಿಲುಕೋಸು", "hi": "गांठ गोभी", "ta": "நூல்கோல்",
+        "alias": ["knol khol", "knolkhol", "kohlrabi", "navilkosu", "noolkol"],
+        "kn_alt": ["ನವಿಲುಕೋಸ", "ನವಿಲು ಕೋಸ", "ನವಿಲ್ ಕೋಸ"], "hi_alt": ["गाँठ गोभी"], "ta_stem": ["நூல்கோல", "நூக்கல"]},
+    "tendercoconut": {
+        "en": "tender coconut", "kn": "ಎಳನೀರು", "hi": "नारियल पानी", "ta": "இளநீர்",
+        "alias": ["tender coconut", "tender coconuts", "coconut water", "elaneer", "ilaneer", "yelneer"],
+        "kn_alt": ["ಎಳೆನೀರು", "ಎಳ ನೀರು", "ಸೀಯಾಳ"], "hi_alt": ["कच्चा नारियल", "डाब"], "ta_stem": ["இளநீர", "இளநி"]},
+    "fig": {
+        "en": "fig", "kn": "ಅಂಜೂರ", "hi": "अंजीर", "ta": "அத்திப்பழம்",
+        "alias": ["fig", "figs", "anjeer", "anjir", "anjura", "athipazham"],
+        "kn_alt": [], "hi_alt": [], "ta_stem": ["அத்திப்பழ", "அத்தி பழ"]},
+    "strawberry": {
+        "en": "strawberry", "kn": "ಸ್ಟ್ರಾಬೆರಿ", "hi": "स्ट्रॉबेरी", "ta": "ஸ்ட்ராபெர்ரி",
+        "alias": ["strawberry", "strawberries"],
+        "kn_alt": ["ಸ್ಟ್ರಾಬೆರ್ರಿ"], "hi_alt": ["स्ट्राबेरी"], "ta_stem": ["ஸ்ட்ராபெர்ரி", "ஸ்ட்ராபெரி"]},
+    "dragonfruit": {
+        "en": "dragon fruit", "kn": "ಡ್ರ್ಯಾಗನ್ ಫ್ರೂಟ್", "hi": "ड्रैगन फ्रूट", "ta": "டிராகன் பழம்",
+        "alias": ["dragon fruit", "dragon fruits", "dragonfruit", "pitaya"],
+        "kn_alt": ["ಡ್ರ್ಯಾಗನ್ ಹಣ್ಣ", "ಡ್ರಾಗನ್ ಫ್ರೂಟ್", "ಡ್ರಾಗನ್ ಹಣ್ಣ"], "hi_alt": ["ड्रैगन फल"],
+        "ta_stem": ["டிராகன் பழ", "டிராகன்"]},
+    "avocado": {
+        "en": "avocado (butter fruit)", "kn": "ಬೆಣ್ಣೆ ಹಣ್ಣು", "hi": "एवोकाडो", "ta": "வெண்ணெய் பழம்",
+        "alias": ["avocado", "avocados", "butter fruit", "butter fruits"],
+        "kn_alt": ["ಬೆಣ್ಣೆ ಹಣ್ಣ", "ಬೆಣ್ಣೆಹಣ್ಣ", "ಅವಕಾಡೊ", "ಆವಕಾಡೊ"], "hi_alt": ["मक्खन फल", "एवोकैडो"],
+        "ta_stem": ["வெண்ணெய் பழ", "வெண்ணெய்ப்பழ", "அவகாடோ"]},
+    "litchi": {
+        "en": "litchi", "kn": "ಲಿಚಿ", "hi": "लीची", "ta": "லிச்சி",
+        "alias": ["litchi", "litchis", "lychee", "lychees", "lichi"],
+        "kn_alt": [], "hi_alt": [], "ta_stem": ["லிச்சி"]},
+    "pomelo": {
+        "en": "pomelo", "kn": "ಚಕ್ಕೋತ", "hi": "चकोतरा", "ta": "பம்பளிமாஸ்",
+        "alias": ["pomelo", "pomelos", "chakkota", "chakotra", "pamplimas"],
+        "kn_alt": ["ಚಕೋತ"], "hi_alt": [], "ta_stem": ["பம்பளிமாஸ", "பம்ப்ளிமாஸ"]},
+    "crossandra": {
+        "en": "crossandra (kanakambara)", "kn": "ಕನಕಾಂಬರ", "hi": "अबोली", "ta": "கனகாம்பரம்",
+        "alias": ["crossandra", "kanakambara", "kanakambaram", "aboli"],
+        "kn_alt": [], "hi_alt": [], "ta_stem": ["கனகாம்பர"]},
+    "tuberose": {
+        "en": "tuberose", "kn": "ಸುಗಂಧರಾಜ", "hi": "रजनीगंधा", "ta": "சம்பங்கி",
+        "alias": ["tuberose", "tuberoses", "rajnigandha", "sugandharaja", "sampangi"],
+        "kn_alt": [], "hi_alt": ["रजनीगन्धा"], "ta_stem": ["சம்பங்கி"]},
+    "lotus": {
+        "en": "lotus", "kn": "ತಾವರೆ", "hi": "कमल", "ta": "தாமரை",
+        "alias": ["lotus", "lotuses", "kamal", "tavare", "thamarai"],
+        "kn_alt": ["ಕಮಲದ ಹೂ"], "hi_alt": [], "ta_stem": ["தாமரை"]},
+    "hibiscus": {
+        "en": "hibiscus", "kn": "ದಾಸವಾಳ", "hi": "गुड़हल", "ta": "செம்பருத்தி",
+        "alias": ["hibiscus", "dasavala", "gudhal", "sembaruthi"],
+        "kn_alt": [], "hi_alt": ["जवाकुसुम"], "ta_stem": ["செம்பருத்தி"]},
+    "champak": {
+        "en": "champak (sampige)", "kn": "ಸಂಪಿಗೆ", "hi": "चंपा", "ta": "செண்பகம்",
+        "alias": ["champak", "champa", "sampige", "shenbagam"],
+        "kn_alt": [], "hi_alt": ["चम्पा"], "ta_stem": ["செண்பக"]},
+    "tulsi": {
+        "en": "tulsi", "kn": "ತುಳಸಿ", "hi": "तुलसी", "ta": "துளசி",
+        "alias": ["tulsi", "tulasi", "holy basil"],
+        "kn_alt": [], "hi_alt": [], "ta_stem": ["துளசி"]},
+    "betelleaf": {
+        "en": "betel leaves", "kn": "ವೀಳ್ಯದೆಲೆ", "hi": "पान का पत्ता", "ta": "வெற்றிலை",
+        "alias": ["betel leaves", "betel leaf", "paan leaves", "paan leaf", "veelyadele", "vetrilai"],
+        "kn_alt": ["ವೀಳ್ಯದ ಎಲೆ", "ವೀಳೆಯದೆಲೆ"], "hi_alt": ["पान के पत्ते", "पान पत्ता"], "ta_stem": ["வெற்றில"]},
 }
 ITEMS: Dict[str, Dict[str, Any]] = dict(cat.CROPS)
 ITEMS.update(EXTRA)
+# The price service does not take the bare word "rose" for the flower ("the price rose"). A seller's own
+# sentence does: "I am selling rose".
+ITEMS["rose"] = dict(cat.CROPS["rose"], alias=cat.CROPS["rose"]["alias"] + ["rose"])
+
+# What is sold fresh, by kind: the fruit, vegetables and flowers among the 55 crops and all of EXTRA. The other
+# crops of the price service (grain, pulses, oilseeds, cotton and so on) can still be named in a listing.
+FRESH = {
+    "fruit": ["banana", "mango", "grapes", "pomegranate", "papaya", "sapota", "watermelon", "lemon", "guava",
+              "coconut", "pineapple", "orange", "apple", "jackfruit", "sweetlime", "muskmelon", "custardapple",
+              "soursop", "starfruit", "ber", "jamun", "amla", "woodapple", "iceapple", "tendercoconut", "fig",
+              "strawberry", "dragonfruit", "avocado", "litchi", "pomelo"],
+    "vegetable": ["tomato", "onion", "potato", "brinjal", "cabbage", "beans", "okra", "garlic", "carrot",
+                  "coriander", "drumstick", "chilli", "ginger", "cucumber", "cauliflower", "capsicum",
+                  "bittergourd", "bottlegourd", "ridgegourd", "snakegourd", "pumpkin", "ivygourd", "radish",
+                  "beetroot", "spinach", "amaranth", "methi", "mint", "curryleaf", "peas", "sweetpotato",
+                  "tapioca", "yam", "mushroom", "avare", "knolkhol"],
+    "flower": ["marigold", "chrysanthemum", "jasmine", "rose", "crossandra", "tuberose", "lotus", "hibiscus",
+               "champak", "tulsi", "betelleaf"],
+}
 
 # "I am selling", in the first person only. "Selling price of onion" and "where can I sell" are not offers.
 SELLING = ["i am selling", "i m selling", "im selling", "we are selling", "we re selling", "am selling",
