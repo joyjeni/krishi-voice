@@ -227,8 +227,9 @@ class App:
                 "unknown": phrase("near_unknown") if text and not item else None}
 
     def ask(self, body: Dict[str, Any]) -> Dict[str, Any]:
-        """A buyer asks a seller to keep an item, and is given a code. No name, no number. The buyer's place,
-        if the page sends it, is used once to say roughly how far away the buyer is, and is not kept."""
+        """A buyer asks a seller to keep an item, with how much if the page sends it. The request waits for the
+        seller's yes; the code is given only then. No name, no number. The buyer's place, if the page sends it,
+        is used once to say roughly how far away the buyer is, and is not kept."""
         stall = getattr(self.dialogue, "stall", None)
         if stall is None:
             raise ValueError("sellers nearby is switched off")
@@ -237,8 +238,21 @@ class App:
             listing = next(x for x in stall.live(now) if x.id == str(body.get("listing") or ""))
             place = nearby.read_place(body)
             metres = nearby.metres_between(place, listing.place) if place else None
-            ask = stall.ask(listing.id, str(body.get("how") or ""), now, metres)
+            amount, unit = nearby.read_amount(str(body.get("amount") or ""), listing.unit)
+            ask = stall.ask(listing.id, str(body.get("how") or ""), now, metres, amount, unit)
         except (StopIteration, LookupError):
+            return {"ok": False, "say": phrase("ask_gone")}
+        return nearby.ask_for_buyer(ask, listing)
+
+    def ask_status(self, body: Dict[str, Any]) -> Dict[str, Any]:
+        """For the buyer's page while it waits: has the seller said yes or no? The code is in the reply only
+        once the seller has said yes."""
+        stall = getattr(self.dialogue, "stall", None)
+        if stall is None:
+            raise ValueError("sellers nearby is switched off")
+        try:
+            ask, listing = stall.look(str(body.get("key") or ""), self.dialogue._clock())
+        except LookupError:
             return {"ok": False, "say": phrase("ask_gone")}
         return nearby.ask_for_buyer(ask, listing)
 
@@ -261,7 +275,7 @@ class App:
         if stall is None or not isinstance(sid, str) or not sid:
             raise ValueError("session_id is needed")
         now = self.dialogue._clock()
-        return {"ok": True, "listings": len(stall.listings_of(sid, now)),
+        return {"ok": True, "listings": len(stall.listings_of(sid, now)), "yes": phrase("yes"), "no": phrase("no"),
                 "asks": [nearby.ask_for_seller(ask, listing) for ask, listing in stall.asks_of(sid, now)]}
 
     def read(self, body: Dict[str, Any]) -> Dict[str, Any]:
@@ -382,7 +396,8 @@ def make_handler(app: App):
         def do_POST(self) -> None:
             path = urlparse(self.path).path
             posts = {"/api/turn": app.turn, "/api/read": app.read, "/api/listen": app.listen, "/api/near": app.near,
-                     "/api/ask": app.ask, "/api/ask/done": app.ask_done, "/api/stall": app.stall}
+                     "/api/ask": app.ask, "/api/ask/done": app.ask_done, "/api/ask/status": app.ask_status,
+                     "/api/stall": app.stall}
             if path not in posts:
                 return self._json(404, {"error": "not found"})
             try:

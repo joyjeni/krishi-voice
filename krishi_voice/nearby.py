@@ -52,6 +52,8 @@ ROUGH_PLACE_M = 150          # a place known less exactly than this is shown as 
 ASK_MINUTES = 45             # a request to keep an item, and its code, end by themselves after this long
 MAX_ASKS_PER_LISTING = 20    # live requests one listing may hold
 HOW = ("self", "sent")       # the buyer comes, or the buyer sends someone
+ASK_STATES = ("asked", "agreed", "declined")     # a request waits for the seller's yes; the code comes with it
+MAX_AMOUNT = 999             # the most a buyer may ask for, or a seller may say there is, in one unit
 OUTCOMES = ("taken", "refused", "cancelled")
 
 # Fresh fruit, vegetables and flowers that are not among the 55 crops of the price and pest services. Same shape as
@@ -328,6 +330,7 @@ _RUPEE_AFTER = re.compile("(" + _NUMBER + r")\s*(?:/-)?\s*" + _RUPEE)
 _UNIT = "(?:" + "|".join(re.escape(w) for w in sorted(KG + DOZEN, key=len, reverse=True)) + ")"
 _ONE_OF_A_UNIT = re.compile(r"(?<!\d)1\s*(?=" + _UNIT + ")")
 # "2 kg for 50", "three dozen for a hundred": a price for several. It cannot be said as a price for one.
+_QUANTITY = re.compile(r"(?<![\d.,])(\d{1,3})\s*(" + _UNIT + ")")
 _SEVERAL = re.compile(r"(?<![\d.,])(?!1\s*" + _UNIT + r")\d+\s*" + _UNIT
                       + r"|\b(?:two|three|four|five|six|seven|eight|nine|ten|half)\s+(?:a\s+)?" + _UNIT)
 _ONES = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9}
@@ -341,6 +344,8 @@ class Offer(NamedTuple):
     items: Tuple[str, ...]       # every item the sentence names, as keys of ITEMS
     price: Optional[int]         # rupees, as said; None when no price could be read
     unit: Optional[str]          # "kg", "dozen" or "each"; None when no unit was said
+    stock: Optional[int] = None        # how much the seller says there is ("20 kilos"), counted in stock_unit
+    stock_unit: Optional[str] = None   # "kg" or "dozen"
 
     @property
     def item(self) -> Optional[str]:
@@ -364,6 +369,8 @@ class Listing:
     place: Place
     at: dt.datetime
     until: dt.datetime
+    stock: Optional[int] = None  # how much the seller said there is, as said; the app does not count it down
+    stock_unit: Optional[str] = None
 
 
 @dataclass
@@ -377,6 +384,9 @@ class Ask:
     at: dt.datetime
     until: dt.datetime
     outcome: Optional[str] = None      # one of OUTCOMES, once the buyer's page has said what happened
+    amount: Optional[int] = None       # how much the buyer asks for, counted in unit; None when no amount was given
+    unit: Optional[str] = None         # "kg" or "dozen"; None for a plain count
+    state: str = "asked"               # one of ASK_STATES: the code is given to the buyer only once agreed
 
 
 # ------------------------------------------------------------------ reading the seller's sentence
@@ -427,11 +437,15 @@ def find_price(text: str) -> Optional[int]:
     A number next to a rupee word is the price. With no rupee word, a sentence with exactly one number means
     that number. Digits may be in Kannada, Devanagari or Tamil. Number words are read in English only.
     A price for several ("2 kg for 50") is not read: the listing then goes without a price, and the say-back
-    tells the seller so.
+    tells the seller so. An amount beside a price for one ("20 kilos, 30 rupees a kilo") is how much there is,
+    not part of the price: see find_stock.
     """
     plain = text.translate(_NATIVE_DIGITS).lower()
     if _SEVERAL.search(plain):
-        return None
+        stock = find_stock(text)
+        if stock is None:
+            return None
+        plain = stock[2]
     value = lambda number: int(number.replace(",", ""))
     marked = [value(n) for n in _RUPEE_BEFORE.findall(plain) + _RUPEE_AFTER.findall(plain)]
     if marked:
@@ -443,6 +457,49 @@ def find_price(text: str) -> Optional[int]:
     if len(found) != 1 or not 1 <= found[0] <= MAX_PRICE:
         return None
     return found[0]
+
+
+def find_stock(text: str) -> Optional[Tuple[int, str, str]]:
+    """How much the seller says there is, when the sentence gives that and a price for one: "20 kilos, 30
+    rupees a kilo". Returns the amount, its unit, and the sentence without those words.
+
+    None when no amount is given, and None for a price for several ("2 kg for 50 rupees"): there the amount is
+    part of the price. The two are told apart by what is left once the amount is taken out. If that still
+    names a kilo, a dozen or "each", and holds exactly one number beside a rupee word, the amount stood alone.
+    """
+    plain = text.translate(_NATIVE_DIGITS).lower()
+    amounts = [m for m in _QUANTITY.finditer(plain) if int(m.group(1)) > 1]
+    if len(amounts) != 1:
+        return None
+    m = amounts[0]
+    rest = plain[:m.start()] + " " + plain[m.end():]
+    if _SEVERAL.search(rest):
+        return None
+    marked = set(_RUPEE_BEFORE.findall(rest) + _RUPEE_AFTER.findall(rest))
+    for_one = re.search(_UNIT, rest) or router._any_hit(EACH, router._sentence(rest))
+    if len(marked) != 1 or not for_one or not 1 < int(m.group(1)) <= MAX_AMOUNT:
+        return None
+    return int(m.group(1)), "kg" if m.group(2) in KG else "dozen", rest
+
+
+def read_amount(text: str, listed_unit: Optional[str]) -> Tuple[Optional[int], Optional[str]]:
+    """How much a buyer asks for: the first number in what was typed or dictated ("5", "5 kilos", "೫ ಕೆಜಿ",
+    "five"), from 1 to MAX_AMOUNT. Number words are read in English only. The unit is the one the buyer said,
+    else the one the seller's price is in, when that is a kilo or a dozen. No number: no amount, and the
+    request goes without one."""
+    plain = (text or "").translate(_NATIVE_DIGITS).lower()[:60]
+    found = re.search(r"(?<![\d.,])\d{1,4}(?![\d.,]*\d)", plain)
+    if found:
+        amount = int(found.group(0))
+    else:
+        words = router._sentence(plain).latin.split()
+        spoken = _spoken_numbers(words) or [_ONES[w] for w in words if w in _ONES]
+        amount = spoken[0] if spoken else 0
+    if not 1 <= amount <= MAX_AMOUNT:
+        return None, None
+    said = find_unit(plain)
+    unit = said if said in ("kg", "dozen") else listed_unit if listed_unit in ("kg", "dozen") else None
+    return amount, unit
 
 
 def find_unit(text: str) -> Optional[str]:
@@ -462,7 +519,12 @@ def read_offer(text: str) -> Optional[Offer]:
     if not router._any_hit(SELLING, s) or router._any_hit(ASKING, s):
         return None
     price = find_price(text)
-    return Offer(tuple(find_items(text)), price, find_unit(text) if price is not None else None)
+    if price is None:
+        return Offer(tuple(find_items(text)), None, None)
+    stock = find_stock(text)
+    if stock is None:
+        return Offer(tuple(find_items(text)), price, find_unit(text))
+    return Offer(tuple(find_items(text)), price, find_unit(stock[2]), stock[0], stock[1])
 
 
 def read_place(given: Any) -> Optional[Place]:
@@ -492,6 +554,20 @@ def price_words(price: Optional[int], unit: Optional[str]) -> Line:
         return phrase("sell_price_none")
     return phrase({"kg": "sell_price_kg", "dozen": "sell_price_dozen", "each": "sell_price_each"}
                   .get(unit or "", "sell_price_plain"), n=price)
+
+
+def amount_words(amount: int, unit: Optional[str]) -> Line:
+    """5 kg; 2 dozen; 3. A plain count is the number alone, the same in every language."""
+    if unit not in ("kg", "dozen"):
+        return {lang: "%d" % amount for lang in CODES}
+    return phrase("amount_" + unit, n=amount)
+
+
+def offer_words(price: Optional[int], unit: Optional[str], stock: Optional[int] = None,
+                stock_unit: Optional[str] = None) -> Line:
+    """The price as said and, when the seller said how much there is, that too: 30 rupees a kilo, 20 kg in all."""
+    words = price_words(price, unit)
+    return phrase("sell_with_stock", price=words, amount=amount_words(stock, stock_unit)) if stock else words
 
 
 def clock_words(when: dt.datetime) -> Line:
@@ -550,7 +626,7 @@ class Stall:
             while len(self._listings) >= MAX_LISTINGS:
                 del self._listings[min(self._listings.values(), key=lambda x: x.at).id]
             listing = Listing(uuid.uuid4().hex[:12], seller, offer.item, offer.price, offer.unit, place, now,
-                              now + dt.timedelta(hours=LISTING_HOURS))
+                              now + dt.timedelta(hours=LISTING_HOURS), offer.stock, offer.stock_unit)
             self._listings[listing.id] = listing
             for ask in self._asks.values():                    # a buyer on the way keeps the code already given
                 if ask.listing in replaced:
@@ -559,8 +635,10 @@ class Stall:
             return listing
 
     # ---- picking it up
-    def ask(self, listing_id: str, how: str, now: dt.datetime, metres: Optional[float] = None) -> Ask:
-        """A buyer asks for one listing and is given a code. LookupError: the listing is gone, or full."""
+    def ask(self, listing_id: str, how: str, now: dt.datetime, metres: Optional[float] = None,
+            amount: Optional[int] = None, unit: Optional[str] = None) -> Ask:
+        """A buyer asks for one listing. The request waits for the seller's yes, and its code is given to the
+        buyer only then (see answer). LookupError: the listing is gone, or full."""
         if how not in HOW:
             raise ValueError("how must be one of: " + ", ".join(HOW))
         with self._lock:
@@ -568,16 +646,46 @@ class Stall:
             if listing_id not in self._listings:
                 raise LookupError("gone")
             taken = {a.code for a in self._asks.values() if a.listing == listing_id}
-            if len([a for a in self._asks.values() if a.listing == listing_id and not a.outcome]) >= MAX_ASKS_PER_LISTING:
+            if len([a for a in self._asks.values() if a.listing == listing_id and not a.outcome
+                    and a.state != "declined"]) >= MAX_ASKS_PER_LISTING:
                 raise LookupError("full")
             code = "%04d" % secrets.randbelow(10000)
             while code in taken:
                 code = "%04d" % secrets.randbelow(10000)
             near = None if metres is None else max(10, int(round(metres / 10.0)) * 10)
             ask = Ask(secrets.token_urlsafe(16), code, listing_id, how, near, now,
-                      min(now + dt.timedelta(minutes=ASK_MINUTES), self._listings[listing_id].until))
+                      min(now + dt.timedelta(minutes=ASK_MINUTES), self._listings[listing_id].until),
+                      amount=amount, unit=unit if amount else None)
             self._asks[ask.key] = ask
             return ask
+
+    def answer(self, seller: str, yes: bool, now: dt.datetime, code: Optional[str] = None
+               ) -> Optional[Tuple[Ask, Listing]]:
+        """The seller says yes or no to a buyer's request: the one with this code, else the oldest one still
+        waiting. None: no such request is waiting. Said once: a second word does not change the first."""
+        with self._lock:
+            self._prune(now)
+            waiting = sorted((a for a in self._asks.values() if a.state == "asked" and not a.outcome
+                              and self._listings[a.listing].seller == seller and code in (None, a.code)),
+                             key=lambda a: a.at)
+            if not waiting:
+                return None
+            waiting[0].state = "agreed" if yes else "declined"
+            return waiting[0], self._listings[waiting[0].listing]
+
+    def waiting_of(self, seller: str, now: dt.datetime) -> List[Tuple[Ask, Listing]]:
+        """The requests a seller has not yet said yes or no to, oldest first."""
+        return [(ask, listing) for ask, listing in self.asks_of(seller, now)
+                if ask.state == "asked" and not ask.outcome]
+
+    def look(self, key: str, now: dt.datetime) -> Tuple[Ask, Listing]:
+        """A buyer's own request, by its secret. LookupError: it has ended, or the listing has."""
+        with self._lock:
+            self._prune(now)
+            ask = self._asks.get(key)
+            if ask is None:
+                raise LookupError("gone")
+            return ask, self._listings[ask.listing]
 
     def settle(self, key: str, outcome: str, now: dt.datetime) -> Tuple[Ask, Listing]:
         """The buyer's page says what happened. Said once: a second word does not change the first."""
@@ -629,7 +737,9 @@ class Stall:
 def seller_view(listing: Listing, metres: float) -> Dict[str, Any]:
     """One listing as a buyer sees it. Only what the seller agreed to show."""
     rough = listing.place.accuracy is not None and listing.place.accuracy > ROUGH_PLACE_M
-    return {"id": listing.id, "item": item_name(listing.item), "price": price_words(listing.price, listing.unit),
+    return {"id": listing.id, "item": item_name(listing.item),
+            "price": offer_words(listing.price, listing.unit, listing.stock, listing.stock_unit),
+            "unit": amount_words(1, listing.unit) if listing.unit in ("kg", "dozen") else None,
             "metres": int(round(metres)), "away": phrase("near_away", distance=distance_words(metres)),
             "listed": phrase("near_listed", time=clock_words(listing.at), until=clock_words(listing.until)),
             "rough": rough, "walk": map_link(listing.place)}
@@ -641,20 +751,40 @@ def spoken_code(code: str) -> str:
 
 
 def ask_for_buyer(ask: Ask, listing: Listing) -> Dict[str, Any]:
-    """What the buyer's page is given: the code, and for someone who is sent, a note to hand them."""
+    """What the buyer's page is given. While the seller has not said yes there is no code in it. Once agreed:
+    the code, and for someone who is sent, a note to hand them."""
     name = item_name(listing.item)
-    return {"ok": True, "key": ask.key, "code": ask.code, "how": ask.how, "listing": listing.id, "item": name,
-            "price": price_words(listing.price, listing.unit), "until": clock_words(ask.until)["en"],
-            "told": phrase("ask_code", code=ask.code), "outcome": ask.outcome,
+    wants = amount_words(ask.amount, ask.unit) if ask.amount else None
+    agreed = ask.state == "agreed"
+    if agreed:
+        told = phrase("ask_code", code=ask.code)
+    elif ask.state == "declined":
+        told = phrase("ask_declined", item=name)
+    else:
+        told = phrase("ask_wait", item=name, amount=wants) if wants else phrase("ask_wait_plain", item=name)
+    return {"ok": True, "key": ask.key, "state": ask.state, "code": ask.code if agreed else None, "how": ask.how,
+            "listing": listing.id, "item": name, "wants": wants,
+            "price": offer_words(listing.price, listing.unit, listing.stock, listing.stock_unit),
+            "until": clock_words(ask.until)["en"], "told": told, "outcome": ask.outcome,
             "note": phrase("ask_note", item=name, code=ask.code, link=map_link(listing.place))
-            if ask.how == "sent" else None}
+            if agreed and ask.how == "sent" else None}
 
 
 def ask_for_seller(ask: Ask, listing: Listing) -> Dict[str, Any]:
     """What the seller's page is given. Nothing in it can lead back to the buyer."""
     name, code = item_name(listing.item), spoken_code(ask.code)
-    say = phrase({None: "sell_ask_" + ask.how, "taken": "sell_ask_taken", "refused": "sell_ask_refused",
-                  "cancelled": "sell_ask_cancelled"}[ask.outcome], item=name, code=code)
-    return {"code": ask.code, "how": ask.how, "item": name, "time": clock_words(ask.at)["en"],
+    wants = amount_words(ask.amount, ask.unit) if ask.amount else None
+    if ask.outcome:
+        say = phrase({"taken": "sell_ask_taken", "refused": "sell_ask_refused",
+                      "cancelled": "sell_ask_cancelled"}[ask.outcome], item=name, code=code)
+    elif ask.state == "asked":
+        say = phrase("sell_ask_request", item=name, amount=wants) if wants \
+            else phrase("sell_ask_request_plain", item=name)
+    elif ask.state == "declined":
+        say = phrase("sell_ask_declined", item=name)
+    else:
+        say = phrase("sell_ask_" + ask.how, item=name, code=code)
+    return {"code": ask.code, "state": ask.state, "how": ask.how, "item": name, "wants": wants,
+            "time": clock_words(ask.at)["en"],
             "away": phrase("sell_ask_away", distance=distance_words(ask.metres)) if ask.metres is not None else None,
             "outcome": ask.outcome, "say": say}

@@ -444,6 +444,12 @@ STRINGS: Dict[str, Line] = {
     "sell_price_each": {"en": "{n} rupees each", "kn": "ಒಂದಕ್ಕೆ {n} ರೂಪಾಯಿ", "hi": "एक का {n} रुपये",
                         "ta": "ஒன்று {n} ரூபாய்"},
     "sell_price_plain": {"en": "{n} rupees", "kn": "{n} ರೂಪಾಯಿ", "hi": "{n} रुपये", "ta": "{n} ரூபாய்"},
+    # An amount: how much a buyer asks for, or how much a seller says there is.
+    "amount_kg": {"en": "{n} kg", "kn": "{n} ಕೆಜಿ", "hi": "{n} किलो", "ta": "{n} கிலோ"},
+    "amount_dozen": {"en": "{n} dozen", "kn": "{n} ಡಜನ್", "hi": "{n} दर्जन", "ta": "{n} டஜன்"},
+    # The price with how much there is, when the seller said both ("20 kilos, 30 rupees a kilo").
+    "sell_with_stock": {"en": "{price}, {amount} in all", "kn": "{price}, ಒಟ್ಟು {amount}",
+                        "hi": "{price}, कुल {amount}", "ta": "{price}, மொத்தம் {amount}"},
     # Said when no price was given, and also when the price could not be read as one number (2 kilos for 50).
     "sell_price_none": {"en": "without a price", "kn": "ಬೆಲೆ ಇಲ್ಲದೆ", "hi": "बिना दाम के", "ta": "விலை இல்லாமல்"},
     # The seller is asked before anything is shown, whether the words were spoken or typed: a listing shows
@@ -595,6 +601,25 @@ STRINGS: Dict[str, Line] = {
         "ta": "இந்த இடத்தில் உள்ள விற்பவரிடமிருந்து {item} எடுத்து வாருங்கள்: {link} விற்பவரிடம் {code} "
               "என்ற குறியீட்டைச் சொல்லுங்கள். முதலில் பொருளைப் பாருங்கள். நன்றாக இல்லையென்றால் எடுக்க வேண்டாம்.",
     },
+    # A buyer has asked. Nothing is kept, and no code is given, until the seller says yes.
+    "ask_wait": {
+        "en": "Asked: {item}, {amount}. Waiting for the seller to say yes.",
+        "kn": "ಕೇಳಲಾಗಿದೆ: {item}, {amount}. ಮಾರುವವರು ಹೌದು ಎನ್ನುವವರೆಗೆ ಕಾಯುತ್ತಿದೆ.",
+        "hi": "पूछा गया: {item}, {amount}। विक्रेता के हाँ कहने का इंतज़ार है।",
+        "ta": "கேட்கப்பட்டது: {item}, {amount}. விற்பவர் ஆம் என்று சொல்லக் காத்திருக்கிறது.",
+    },
+    "ask_wait_plain": {
+        "en": "Asked: {item}. Waiting for the seller to say yes.",
+        "kn": "ಕೇಳಲಾಗಿದೆ: {item}. ಮಾರುವವರು ಹೌದು ಎನ್ನುವವರೆಗೆ ಕಾಯುತ್ತಿದೆ.",
+        "hi": "पूछा गया: {item}। विक्रेता के हाँ कहने का इंतज़ार है।",
+        "ta": "கேட்கப்பட்டது: {item}. விற்பவர் ஆம் என்று சொல்லக் காத்திருக்கிறது.",
+    },
+    "ask_declined": {
+        "en": "The seller cannot keep {item} for you now. Nothing is booked.",
+        "kn": "ಮಾರುವವರು ಈಗ {item} ಇಡಲು ಆಗುವುದಿಲ್ಲ ಎಂದಿದ್ದಾರೆ. ಏನೂ ಕಾಯ್ದಿರಿಸಿಲ್ಲ.",
+        "hi": "विक्रेता अभी {item} नहीं रख सकते। कुछ भी बुक नहीं हुआ।",
+        "ta": "விற்பவரால் இப்போது {item} வைத்திருக்க முடியாது. எதுவும் பதிவு செய்யப்படவில்லை.",
+    },
     "ask_gone": {
         "en": "This seller is no longer listed, so the code no longer works.",
         "kn": "ಈ ಮಾರಾಟಗಾರರು ಈಗ ಪಟ್ಟಿಯಲ್ಲಿ ಇಲ್ಲ, ಹಾಗಾಗಿ ಕೋಡ್ ಕೆಲಸ ಮಾಡುವುದಿಲ್ಲ.",
@@ -620,6 +645,49 @@ STRINGS: Dict[str, Line] = {
         "ta": "இதற்காக யாரும் வரவில்லை என்று விற்பவருக்குத் தெரிவிக்கப்பட்டது.",
     },
     # What the seller hears and sees. The code is read digit by digit.
+    # Read to the seller when a buyer asks. The seller answers by voice or by a tap; the code comes with the yes.
+    "sell_ask_request": {
+        "en": "A buyer asks for {item}, {amount}. Can you keep it? Say yes or no.",
+        "kn": "ಒಬ್ಬ ಖರೀದಿದಾರರು {item}, {amount} ಕೇಳುತ್ತಿದ್ದಾರೆ. ಇಡಬಹುದೇ? ಹೌದು ಅಥವಾ ಇಲ್ಲ ಎಂದು ಹೇಳಿ.",
+        "hi": "एक खरीदार {item}, {amount} माँग रहे हैं। क्या आप रख सकते हैं? हाँ या नहीं कहिए।",
+        "ta": "ஒரு வாங்குபவர் {item}, {amount} கேட்கிறார். வைத்திருக்க முடியுமா? ஆம் அல்லது இல்லை என்று சொல்லுங்கள்.",
+    },
+    "sell_ask_request_plain": {
+        "en": "A buyer asks for {item}. Can you keep it? Say yes or no.",
+        "kn": "ಒಬ್ಬ ಖರೀದಿದಾರರು {item} ಕೇಳುತ್ತಿದ್ದಾರೆ. ಇಡಬಹುದೇ? ಹೌದು ಅಥವಾ ಇಲ್ಲ ಎಂದು ಹೇಳಿ.",
+        "hi": "एक खरीदार {item} माँग रहे हैं। क्या आप रख सकते हैं? हाँ या नहीं कहिए।",
+        "ta": "ஒரு வாங்குபவர் {item} கேட்கிறார். வைத்திருக்க முடியுமா? ஆம் அல்லது இல்லை என்று சொல்லுங்கள்.",
+    },
+    "sell_keep_yes": {
+        "en": "Kept: {item}, {amount}. The code is {code}. Hand it over to the person who says this code.",
+        "kn": "ಇಡಲಾಗಿದೆ: {item}, {amount}. ಕೋಡ್ {code}. ಈ ಕೋಡ್ ಹೇಳುವವರಿಗೆ ಕೊಡಿ.",
+        "hi": "रख लिया: {item}, {amount}। कोड {code} है। जो यह कोड बताए, उसी को दीजिए।",
+        "ta": "வைக்கப்பட்டது: {item}, {amount}. குறியீடு {code}. இந்தக் குறியீட்டைச் சொல்பவரிடம் கொடுங்கள்.",
+    },
+    "sell_keep_yes_plain": {
+        "en": "Kept: {item}. The code is {code}. Hand it over to the person who says this code.",
+        "kn": "ಇಡಲಾಗಿದೆ: {item}. ಕೋಡ್ {code}. ಈ ಕೋಡ್ ಹೇಳುವವರಿಗೆ ಕೊಡಿ.",
+        "hi": "रख लिया: {item}। कोड {code} है। जो यह कोड बताए, उसी को दीजिए।",
+        "ta": "வைக்கப்பட்டது: {item}. குறியீடு {code}. இந்தக் குறியீட்டைச் சொல்பவரிடம் கொடுங்கள்.",
+    },
+    "sell_keep_no": {
+        "en": "All right. The buyer is told that you cannot keep {item}. No code was given.",
+        "kn": "ಸರಿ. ನೀವು {item} ಇಡಲು ಆಗುವುದಿಲ್ಲ ಎಂದು ಖರೀದಿದಾರರಿಗೆ ತಿಳಿಸಲಾಗಿದೆ. ಕೋಡ್ ಕೊಟ್ಟಿಲ್ಲ.",
+        "hi": "ठीक है। खरीदार को बता दिया गया कि आप {item} नहीं रख सकते। कोई कोड नहीं दिया गया।",
+        "ta": "சரி. உங்களால் {item} வைத்திருக்க முடியாது என்று வாங்குபவருக்குத் தெரிவிக்கப்பட்டது. குறியீடு தரப்படவில்லை.",
+    },
+    "sell_ask_declined": {
+        "en": "You said no to a buyer who asked for {item}.",
+        "kn": "{item} ಕೇಳಿದ ಒಬ್ಬ ಖರೀದಿದಾರರಿಗೆ ನೀವು ಇಲ್ಲ ಎಂದಿರಿ.",
+        "hi": "{item} माँगने वाले एक खरीदार को आपने मना किया।",
+        "ta": "{item} கேட்ட ஒரு வாங்குபவருக்கு நீங்கள் இல்லை என்றீர்கள்.",
+    },
+    "sell_ask_none": {
+        "en": "No buyer is waiting for an answer now.",
+        "kn": "ಈಗ ಯಾವ ಖರೀದಿದಾರರೂ ಉತ್ತರಕ್ಕಾಗಿ ಕಾಯುತ್ತಿಲ್ಲ.",
+        "hi": "अभी कोई खरीदार जवाब का इंतज़ार नहीं कर रहा।",
+        "ta": "இப்போது எந்த வாங்குபவரும் பதிலுக்காகக் காத்திருக்கவில்லை.",
+    },
     "sell_ask_self": {
         "en": "A buyer is coming for {item}. The code is {code}.",
         "kn": "ಒಬ್ಬ ಖರೀದಿದಾರರು {item} ಗಾಗಿ ಬರುತ್ತಿದ್ದಾರೆ. ಕೋಡ್ {code}.",
@@ -820,6 +888,8 @@ UI: Dict[str, Line] = {
                   "hi": "खुद आकर लेना है। रख दीजिए", "ta": "நான் வருகிறேன். எனக்காக வையுங்கள்"},
     "near_send": {"en": "Send someone to pick it up", "kn": "ತೆಗೆದುಕೊಂಡು ಬರಲು ಒಬ್ಬರನ್ನು ಕಳುಹಿಸಿ",
                   "hi": "लेने के लिए किसी को भेजना है", "ta": "எடுத்து வர ஒருவரை அனுப்ப"},
+    "near_amount": {"en": "How much? For example 5", "kn": "ಎಷ್ಟು ಬೇಕು? ಉದಾಹರಣೆಗೆ 5", "hi": "कितना चाहिए? जैसे 5",
+                    "ta": "எவ்வளவு வேண்டும்? உதாரணம் 5"},
     "near_copy": {"en": "Copy the note for the rider", "kn": "ರೈಡರ್‌ಗಾಗಿ ಟಿಪ್ಪಣಿ ನಕಲಿಸಿ",
                   "hi": "राइडर के लिए नोट कॉपी कीजिए", "ta": "ரைடருக்கான குறிப்பை நகலெடு"},
     "near_copied": {"en": "Copied", "kn": "ನಕಲಾಗಿದೆ", "hi": "कॉपी हो गया", "ta": "நகலெடுக்கப்பட்டது"},

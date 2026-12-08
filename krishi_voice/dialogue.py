@@ -94,6 +94,8 @@ ROUTES = {
     "none": "Not routed: no word points to a service. The app gives the helpline and does not guess.",
     "offer": "A seller's offer: the sentence says, in the first person, that the speaker is selling something. "
              "It goes to none of the six services. It is said back, and shown to buyers nearby only after a yes.",
+    "ask": "A seller's answer to a buyer: a buyer's page had asked this seller to keep an item, the request was "
+           "read out, and the seller says yes or no. With a yes the code is given to both; with a no, to nobody.",
 }
 
 # What the app is waiting for after it has asked something, in the words of the judge panel.
@@ -104,6 +106,7 @@ WAITING = {
     "district": "the district",
     "crop": "the crop",
     "offer": "a yes or a no (shall the app show this offer to buyers nearby)",
+    "ask": "a yes or a no (can the seller keep the item for a buyer who has asked)",
 }
 
 # Where the text of an answer comes from, in the words of the judge panel.
@@ -468,6 +471,8 @@ class Dialogue:
             self._note(s, "The microphone heard nothing.")
             return self._miss(s, phrase("not_heard"), heard="", outcome="nothing heard")
         if kind == "button":
+            if self.stall is not None and (choice or "").startswith("ask:"):
+                return self._ask_button(s, choice or "")
             if self.stall is not None and (choice == "stall:stop" or (choice in ("yes", "no") and s.offer)):
                 return self._stall_button(s, choice or "")
             s.offer = None                      # a tap on anything else leaves an offer that was waiting
@@ -486,6 +491,9 @@ class Dialogue:
             sold = self._selling(s, text, reading)
             if sold is not None:
                 return sold
+            kept = self._keeping(s, text, reading)
+            if kept is not None:
+                return kept
         if s.pending:
             self._note(s, "The app had asked a question and was waiting for %s." % WAITING[s.pending["type"]])
             return self._waiting(s, text, reading)
@@ -534,11 +542,66 @@ class Dialogue:
         return self._offer_check(s, text, offer, text)
 
     def _offer_facts(self, s: Session, offer: Any, origin: str) -> Tuple[Line, Line]:
-        name, price = nearby.item_name(offer.item), nearby.price_words(offer.price, offer.unit)
+        name = nearby.item_name(offer.item)
+        price = nearby.offer_words(offer.price, offer.unit, offer.stock, offer.stock_unit)
         self._fact(s, "Item for sale", name["en"], origin)
-        self._fact(s, "Price", price["en"], origin if offer.price is not None
+        self._fact(s, "Price", nearby.price_words(offer.price, offer.unit)["en"], origin if offer.price is not None
                    else origin + "; no single number in it could be read as a price")
+        if offer.stock:
+            self._fact(s, "How much there is", nearby.amount_words(offer.stock, offer.stock_unit)["en"],
+                       origin + "; shown to buyers as said, and not counted down by the app")
         return name, price
+
+    # ---- a buyer has asked: the seller's yes or no
+    def _keeping(self, s: Session, text: str, reading: Reading) -> Optional[Dict[str, Any]]:
+        """A yes or a no to a buyer who has asked this seller to keep an item. None: no buyer is waiting, the
+        app is waiting on a question of its own, or the sentence is neither a yes nor a no."""
+        if s.pending or not self.stall.waiting_of(s.id, self._clock()):
+            return None
+        yes_no = reading.yes_no if reading.words <= 8 else None
+        if not yes_no:
+            return None
+        self._note(s, "A buyer had asked this seller to keep an item, and the page had read the request out. "
+                      "The reply is a %s." % yes_no)
+        return self._ask_reply(s, text, yes_no)
+
+    def _ask_button(self, s: Session, choice: str) -> Dict[str, Any]:
+        parts = choice.split(":")
+        yes_no = parts[1] if len(parts) > 1 and parts[1] in ("yes", "no") else "no"
+        code = parts[2] if len(parts) > 2 and parts[2].isdigit() else None
+        label = s.current["raw"] = phrase(yes_no)["en"]
+        self._note(s, "Tapped: %s, beside a buyer's request on the seller's own page." % label)
+        return self._ask_reply(s, label, yes_no, code)
+
+    def _ask_reply(self, s: Session, heard: str, yes_no: str, code: Optional[str] = None) -> Dict[str, Any]:
+        """The seller's answer goes to the buyer. A yes gives the code to both; a no gives it to nobody."""
+        stop = [{"id": "stall:stop", "label": phrase("sell_stop")}]
+        answered = self.stall.answer(s.id, yes_no == "yes", self._clock(), code)
+        if answered is None:
+            self._note(s, "No request of a buyer is waiting for this seller's answer.")
+            return self._out(s, "LISTEN", [phrase("sell_ask_none")], heard=heard, outcome="no buyer is waiting",
+                             options=stop if self.stall.listings_of(s.id, self._clock()) else None)
+        ask, listing = answered
+        self._routed(s, "ask")
+        name = nearby.item_name(listing.item)
+        wants = nearby.amount_words(ask.amount, ask.unit) if ask.amount else None
+        self._fact(s, "Buyer's request", name["en"] + (", " + wants["en"] if wants else ""),
+                   "sent by the buyer's page. The app holds no name, no number and no place of the buyer")
+        spoken = nearby.spoken_code(ask.code)
+        if yes_no == "yes":
+            line = phrase("sell_keep_yes", item=name, amount=wants, code=spoken) if wants \
+                else phrase("sell_keep_yes_plain", item=name, code=spoken)
+            self._note(s, "The seller said yes. Only now is the four-digit code given to the buyer's page, and "
+                          "the same code is read to the seller. Whoever says it is handed the item.")
+        else:
+            line = phrase("sell_keep_no", item=name)
+            self._note(s, "The seller said no. The buyer's page is told, and no code is given to anyone.")
+        s.misses, s.noes = 0, 0
+        reply = self._out(s, "LISTEN", [line], heard=heard, options=stop,
+                          outcome="buyer's request agreed: code given" if yes_no == "yes"
+                          else "buyer's request declined: no code given")
+        reply["ask_answered"] = {"code": ask.code, "state": ask.state}
+        return reply
 
     def _offer_check(self, s: Session, heard: str, offer: Any, text: str, again: bool = False) -> Dict[str, Any]:
         """Say the offer back, with what will be shown and until when, and wait for a yes or a no."""
