@@ -13,8 +13,10 @@ Two ways the farmer's voice reaches the app through Wispr Flow:
 What the API is told, and why (field names from https://api-docs.wisprflow.ai/request_schema):
 
     audio                      16 kHz WAV, base64
-    language                   one code, the language chosen on the page. A list of one makes Flow write in that
-                               language instead of guessing it, which its documentation says is more accurate.
+    language                   the page's language first, then Hindi and English (see languages_for), so that
+                               Flow picks among two or three languages and a farmer may change language between
+                               one sentence and the next. WISPR_FLOW_ONE_LANGUAGE=1 holds Flow to the page's
+                               language alone, which Flow's documentation says is the most accurate.
     context.app                {"name": "Krishi Voice", "type": "ai"}
     context.dictionary_context the names a farmer is likely to say at this point of the conversation, in that
                                language: district names when the app has just asked for the district, crop
@@ -84,6 +86,12 @@ def crop_words(lang: str) -> List[str]:
     return _unique([c[lang] for c in cat.CROPS.values()])
 
 
+def produce_words(lang: str) -> List[str]:
+    """The fruit a street seller may name that is not among the 55 crops (krishi_voice/nearby.py)."""
+    from .nearby import EXTRA
+    return _unique([item[lang] for item in EXTRA.values()])
+
+
 def yes_no_words(lang: str) -> List[str]:
     return _unique([w for w in cat.YES_WORDS + cat.NO_WORDS if _in_script(w, lang)])
 
@@ -106,7 +114,7 @@ def dictionary_context(lang: str, waiting_for: Optional[str] = None) -> List[str
     elif waiting_for in ("understood", "service_yes_no"):
         words = yes_no_words(lang) + district_words(lang) + crop_words(lang)
     else:
-        words = service_words(lang) + district_words(lang) + crop_words(lang)
+        words = service_words(lang) + district_words(lang) + crop_words(lang) + produce_words(lang)
     return _unique(words)[:MAX_DICTIONARY]
 
 
@@ -135,10 +143,32 @@ def check_wav(data: bytes) -> float:
     return frames / SAMPLE_RATE
 
 
-def build_request(wav: bytes, lang: str, waiting_for: Optional[str] = None, asked: str = "",
-                  conversation_id: str = "") -> Dict[str, Any]:
-    """The body sent to Flow for one sentence."""
+# The two of the app's languages that Flow's own help pages list among those it can tell from speech alone.
+# Kannada and Tamil are not on that list, and the same pages say to choose only one such language at a time,
+# because two together may come out in the wrong one. So Flow is never offered Kannada and Tamil together.
+TOLD_FROM_SPEECH = ("hi", "en")
+
+
+def languages_for(lang: str) -> List[str]:
+    """The languages Flow may write one sentence in: the page's own first, then Hindi and English.
+
+    A farmer on the Kannada page who asks in Hindi or in English is written down in that language, and the page
+    follows. A Tamil speaker chooses Tamil on the page once; after that Tamil, Hindi and English are offered.
+    """
     if lang not in CODES:
+        raise ValueError("language must be one of: " + ", ".join(CODES))
+    return [lang] + [code for code in TOLD_FROM_SPEECH if code != lang]
+
+
+def build_request(wav: bytes, lang: str, waiting_for: Optional[str] = None, asked: str = "",
+                  conversation_id: str = "", languages: Optional[List[str]] = None) -> Dict[str, Any]:
+    """The body sent to Flow for one sentence.
+
+    lang is the page's language: the dictionary is in it. languages is every language Flow may write in, the
+    page's own first. Left out, Flow is held to the page's language alone.
+    """
+    languages = list(languages or [lang])
+    if lang not in CODES or any(code not in CODES for code in languages) or languages[0] != lang:
         raise ValueError("language must be one of: " + ", ".join(CODES))
     context: Dict[str, Any] = {"app": dict(APP), "dictionary_context": dictionary_context(lang, waiting_for)}
     asked = " ".join(str(asked or "").split())[:600]
@@ -146,7 +176,7 @@ def build_request(wav: bytes, lang: str, waiting_for: Optional[str] = None, aske
         context["conversation"] = {"id": conversation_id or "krishi-voice", "participants": [],
                                    "messages": [{"role": "assistant", "content": asked}]}
         context["content_text"] = asked
-    return {"audio": base64.b64encode(wav).decode("ascii"), "language": [lang], "context": context}
+    return {"audio": base64.b64encode(wav).decode("ascii"), "language": languages, "context": context}
 
 
 class Ears:
@@ -173,12 +203,12 @@ class Ears:
         return True
 
     def hear(self, wav: bytes, lang: str, waiting_for: Optional[str] = None, asked: str = "",
-             conversation_id: str = "") -> Dict[str, Any]:
+             conversation_id: str = "", languages: Optional[List[str]] = None) -> Dict[str, Any]:
         """{"text", "language", "ms", "seconds", "dictionary": how many names were handed over}."""
         if not self.key:
             raise FlowError("off")
         seconds = check_wav(wav)
-        body = build_request(wav, lang, waiting_for, asked, conversation_id)
+        body = build_request(wav, lang, waiting_for, asked, conversation_id, languages)
         if not self._allow():
             raise FlowError("busy", "too many sentences in one minute")
         request = urllib.request.Request(self.url, data=json.dumps(body).encode("utf-8"), method="POST",
@@ -203,7 +233,7 @@ class Ears:
 # ---------------------------------------------------------------------- the kit for the Wispr Flow app
 def dictionary_file(lang: str) -> str:
     """One word or phrase to a line, no header: the layout Flow's Dictionary page imports (desktop)."""
-    words = _unique(service_words(lang) + district_words(lang) + crop_words(lang))
+    words = _unique(service_words(lang) + district_words(lang) + crop_words(lang) + produce_words(lang))
     return "".join('"%s"\n' % w.replace('"', '""') if "," in w else w + "\n" for w in words if len(w) <= 60)
 
 

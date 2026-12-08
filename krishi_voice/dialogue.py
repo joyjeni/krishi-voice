@@ -44,11 +44,12 @@ import threading
 import time
 import uuid
 from dataclasses import dataclass, field
-from typing import Any, Callable, Dict, List, Optional
+from typing import Any, Callable, Dict, List, Optional, Tuple
 
 from . import catalogue as cat
 from .prices import PriceBook
 from .router import Reading, guess_district, spare_words, understand
+from . import nearby
 from .languages import CODES, Line
 from .mandi import NAMED_FORMS
 from .strings import date_words, join, phrase
@@ -91,6 +92,8 @@ ROUTES = {
                  "checked source for it, so it says so and gives the helpline. It does not guess.",
     "short": "Not routed: too little was said, so the app asks to say it again.",
     "none": "Not routed: no word points to a service. The app gives the helpline and does not guess.",
+    "offer": "A seller's offer: the sentence says, in the first person, that the speaker is selling something. "
+             "It goes to none of the six services. It is said back, and shown to buyers nearby only after a yes.",
 }
 
 # What the app is waiting for after it has asked something, in the words of the judge panel.
@@ -100,6 +103,7 @@ WAITING = {
     "service": "a choice between two services",
     "district": "the district",
     "crop": "the crop",
+    "offer": "a yes or a no (shall the app show this offer to buyers nearby)",
 }
 
 # Where the text of an answer comes from, in the words of the judge panel.
@@ -109,6 +113,7 @@ SOURCE_KINDS = {
     "file": "a row of the owner's price file",
     "report": "dated rows of the official mandi price reports, kept in data/mandi",
     "fixed": "a fixed line written into the app",
+    "seller": "the seller's own words, said back and confirmed by the seller; not checked by the app",
     "none": "no source could be used, so no answer is given",
 }
 
@@ -121,6 +126,7 @@ class Session:
     last_service: Optional[str] = None
     last_question: Optional[str] = None
     pending: Optional[Dict[str, Any]] = None      # a question the app has asked and is waiting on
+    offer: Optional[Dict[str, Any]] = None        # a seller's offer said back, waiting for a yes (nearby.py)
     misses: int = 0                               # turns in a row that were not heard or not understood
     noes: int = 0                                 # "no" answers in a row to "I understood this: ..."
     spoken: bool = False                          # the question in hand came by microphone
@@ -139,7 +145,7 @@ class Session:
 
     def forget(self) -> None:
         """Start over: forget the district, the crop and the last question. The test log is kept."""
-        self.district = self.crop = self.last_service = self.last_question = self.pending = None
+        self.district = self.crop = self.last_service = self.last_question = self.pending = self.offer = None
         self.origins = {}
         self.misses = self.noes = 0
         self.slow_asked = self.buttons = self.spoken = self.checked = False
@@ -244,17 +250,22 @@ def reading_view(reading: Reading) -> Dict[str, Any]:
 
 class Dialogue:
     def __init__(self, forecasts: Forecasts, prices: PriceBook,
-                 clock: Optional[Callable[[], dt.datetime]] = None, mandi: Optional[Any] = None) -> None:
+                 clock: Optional[Callable[[], dt.datetime]] = None, mandi: Optional[Any] = None,
+                 stall: Optional[Any] = None) -> None:
         self.forecasts = forecasts
         self.prices = prices
         self.mandi = mandi          # a mandi.MandiBook: the official price reports. None: only the owner's file.
+        self.stall = stall          # a nearby.Stall: sellers' listings. None: offers are not taken.
         self._clock = clock or (lambda: dt.datetime.now(IST))
 
     # ------------------------------------------------------------------ one turn
     def turn(self, s: Session, kind: str, text: str = "", confidence: Optional[float] = None,
              source: str = "mic", choice: Optional[str] = None, simulated: bool = False,
-             forecast_down: bool = False, new_question: bool = False, alone: bool = False) -> Dict[str, Any]:
+             forecast_down: bool = False, new_question: bool = False, alone: bool = False,
+             place: Any = None) -> Dict[str, Any]:
         """kind: "start", "utterance", "silence" or "button". source: "mic" or "typed".
+
+        place: where the phone is, {"lat", "lon", "accuracy"}, sent only with the reply to a seller's offer.
 
         The last four are test switches for judge mode. Each one is written into the steps of the turn:
         simulated      this turn was sent in place of the microphone; the log says so
@@ -270,7 +281,7 @@ class Dialogue:
             raw = (text or "").strip()[:500] if kind == "utterance" else (choice or "") if kind == "button" else ""
             s.current = {"input": arrived + (" (simulated)" if simulated else ""), "confidence": confidence,
                          "raw": raw, "trail": [], "reading": None, "source": None, "ranking": None, "route": None,
-                         "evidence": [], "alone": bool(alone),
+                         "evidence": [], "alone": bool(alone), "place": place,
                          "forecast_down": bool(forecast_down), "started": time.perf_counter()}
             if simulated:
                 self._note(s, "Sent from judge mode in place of the microphone.")
@@ -457,6 +468,9 @@ class Dialogue:
             self._note(s, "The microphone heard nothing.")
             return self._miss(s, phrase("not_heard"), heard="", outcome="nothing heard")
         if kind == "button":
+            if self.stall is not None and (choice == "stall:stop" or (choice in ("yes", "no") and s.offer)):
+                return self._stall_button(s, choice or "")
+            s.offer = None                      # a tap on anything else leaves an offer that was waiting
             return self._button(s, choice or "")
         text = (text or "").strip()[:500]
         if not text:
@@ -468,10 +482,134 @@ class Dialogue:
                           "now, so it says so and gives the helpline." % reading.other_script)
             return self._out(s, "LISTEN", [phrase("other_language", number=cat.HELPLINE_NUMBER)], heard=text,
                              helpline=True, outcome="other language (%s script)" % reading.other_script)
+        if self.stall is not None:
+            sold = self._selling(s, text, reading)
+            if sold is not None:
+                return sold
         if s.pending:
             self._note(s, "The app had asked a question and was waiting for %s." % WAITING[s.pending["type"]])
             return self._waiting(s, text, reading)
         return self._question(s, text, reading, confidence, source)
+
+    # ------------------------------------------------------------------ sellers nearby (krishi_voice/nearby.py)
+    def _selling(self, s: Session, text: str, reading: Reading) -> Optional[Dict[str, Any]]:
+        """A seller's offer, or the reply to one. None: this sentence is neither, and is read as any other."""
+        waiting = s.offer
+        if waiting and s.pending:               # another question has taken over since: the offer is dropped
+            s.offer = waiting = None
+        if waiting:
+            yes_no = reading.yes_no if reading.words <= 8 else None
+            if yes_no:
+                self._note(s, "The app had asked whether to show the offer to buyers nearby. The reply is a %s."
+                           % yes_no)
+                return self._offer_reply(s, text, yes_no)
+        offer = nearby.read_offer(text)
+        if offer is None:
+            if not waiting:
+                return None
+            if waiting["asked_again"]:
+                s.offer = None
+                self._note(s, "The app had asked twice whether to show the offer and heard neither a yes nor a "
+                              "no. The offer is dropped, nothing was shown to anyone, and this sentence is read "
+                              "as a new one.")
+                return None
+            self._note(s, "The app had asked whether to show the offer to buyers nearby. This reply is neither a "
+                          "yes nor a no, so it asks once more.")
+            return self._offer_check(s, text, waiting["offer"], waiting["text"], again=True)
+        if s.pending:
+            s.pending = None
+            self._note(s, "The app was waiting on an earlier question. A seller's offer is a new matter, so that "
+                          "question is dropped.")
+        s.offer = None
+        self._routed(s, "offer")
+        self._note(s, "The sentence says, in the first person, that the speaker is selling something, and it is "
+                      "not a question. It is read as a seller's offer (krishi_voice/nearby.py), not as a question "
+                      "for one of the six services.")
+        if len(offer.items) != 1:
+            self._note(s, "%s. Nothing is listed; the app asks for one item in one sentence."
+                       % ("No item it knows is named" if not offer.items else "More than one item is named: "
+                          + ", ".join(nearby.ITEMS[key]["en"] for key in offer.items)))
+            return self._out(s, "LISTEN", [phrase("sell_what" if not offer.items else "sell_one_item")], heard=text,
+                             outcome="offer without one known item: nothing shown")
+        return self._offer_check(s, text, offer, text)
+
+    def _offer_facts(self, s: Session, offer: Any, origin: str) -> Tuple[Line, Line]:
+        name, price = nearby.item_name(offer.item), nearby.price_words(offer.price, offer.unit)
+        self._fact(s, "Item for sale", name["en"], origin)
+        self._fact(s, "Price", price["en"], origin if offer.price is not None
+                   else origin + "; no single number in it could be read as a price")
+        return name, price
+
+    def _offer_check(self, s: Session, heard: str, offer: Any, text: str, again: bool = False) -> Dict[str, Any]:
+        """Say the offer back, with what will be shown and until when, and wait for a yes or a no."""
+        asked = s.offer["turn"] if again and s.offer else s.turns
+        s.offer = {"offer": offer, "text": text, "turn": asked, "asked_again": again}
+        name, price = self._offer_facts(s, offer, "this turn: said in the sentence" if not again
+                                        else "turn %d: said in the sentence" % asked)
+        until = self._clock() + dt.timedelta(hours=nearby.LISTING_HOURS)
+        self._note(s, "Nothing is shown to buyers yet. A listing shows where the seller is, so the offer is said "
+                      "back, with what will be shown and until when, and the app waits for a yes. This is done "
+                      "for typed words too.")
+        lines = ([phrase("sell_yes_or_no")] if again else []) + \
+                [phrase("sell_check", item=name, price=price, time=nearby.clock_words(until))]
+        reply = self._out(s, "CONFIRM", lines, heard=heard, options=YES_NO, outcome="offer said back")
+        reply["wants_place"] = True             # the page asks the phone where it is, for the turn that says yes
+        return reply
+
+    def _offer_reply(self, s: Session, text: str, yes_no: str) -> Dict[str, Any]:
+        waiting = s.offer
+        offer = waiting["offer"]
+        s.current["sentence_turn"] = waiting["turn"]
+        self._routed(s, "offer")
+        if yes_no == "no":
+            s.offer = None
+            self._note(s, "The seller said no: the offer is dropped and nothing was shown to anyone.")
+            return self._out(s, "LISTEN", [phrase("sell_dropped")], heard=text, outcome="offer dropped: nothing shown")
+        place = nearby.read_place(s.current.get("place"))
+        if place is None:
+            self._note(s, "The seller said yes, but the phone sent no place with it. Without a place nothing is "
+                          "listed. The app asks for location to be allowed and keeps the offer.")
+            reply = self._out(s, "CONFIRM", [phrase("sell_no_place")], heard=text, options=YES_NO,
+                              outcome="yes, but no place: nothing shown")
+            reply["wants_place"] = True
+            return reply
+        now = self._clock()
+        listing = self.stall.add(s.id, offer, place, now)
+        s.offer = None
+        name, price = self._offer_facts(s, offer, "turn %d: said in the sentence, and confirmed by the yes of "
+                                                  "this turn" % waiting["turn"])
+        self._fact(s, "Place", "the phone's location at the yes%s" % (
+            ", good to about %d m" % round(place.accuracy) if place.accuracy is not None else ""),
+            "this turn: sent by the phone with the yes")
+        until = nearby.clock_words(listing.until)
+        answer = phrase("sell_listed", km="%g" % nearby.NEAR_KM, item=name, price=price, time=until)
+        source = phrase("sell_source")
+        card = {"service": phrase("sell_name"), "answer": answer,
+                "source": phrase("source_line", source=source, time=time_words(now)),
+                "share": phrase("sell_share", item=name, price=price, time=until, link=nearby.map_link(place))}
+        s.current["source"] = {"kind": "seller", "how": SOURCE_KINDS["seller"], "name": "The seller's own words",
+                               "time": time_words(now)["en"]}
+        self._note(s, "The seller said yes and the phone sent its place: the offer is listed until %s. It is "
+                      "shown to buyers as the seller's own words. The app has not checked the produce or the "
+                      "price." % until["en"])
+        s.misses, s.noes, s.slow_asked, s.buttons = 0, 0, False, False
+        return self._out(s, "ANSWER", [answer, phrase("sell_after")], heard=waiting["text"], card=card,
+                         message=phrase("sell_after"),
+                         options=[{"id": "stall:stop", "label": phrase("sell_stop")}],
+                         outcome="listed for buyers nearby")
+
+    def _stall_button(self, s: Session, choice: str) -> Dict[str, Any]:
+        if choice == "stall:stop":
+            s.current["raw"] = phrase("sell_stop")["en"]
+            ended = self.stall.stop(s.id)
+            s.offer = None
+            self._note(s, "Tapped: Stop showing me. %d listing(s) of this seller ended; buyers no longer see them."
+                       % ended)
+            return self._out(s, "LISTEN", [phrase("sell_stopped" if ended else "sell_nothing_to_stop")],
+                             outcome="listing ended by the seller" if ended else "nothing to end")
+        label = s.current["raw"] = phrase(choice)["en"]
+        self._note(s, "Tapped: %s. The app had asked whether to show the offer to buyers nearby." % label)
+        return self._offer_reply(s, label, choice)
 
     # ------------------------------------------------------------------ a new question
     @staticmethod
@@ -1168,7 +1306,7 @@ class Dialogue:
             "memory": {"district": cat.DISTRICTS[s.district]["en"] if s.district else None,
                        "crop": cat.CROPS[s.crop]["en"] if s.crop else None,
                        "last_service": cat.SERVICES[s.last_service]["name"]["en"] if s.last_service else None},
-            "waiting_for": WAITING[s.pending["type"]] if s.pending else None,
+            "waiting_for": WAITING[s.pending["type"]] if s.pending else WAITING["offer"] if s.offer else None,
             "model": "none",                                     # no language model is in the answer path
             "server_ms": round((time.perf_counter() - now.get("started", time.perf_counter())) * 1000, 1),
         }

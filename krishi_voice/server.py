@@ -5,14 +5,21 @@ Standard library only, so the app starts with no installs and no keys.
     GET  /               the page (add ?judge=1 to open it in judge mode)
     GET  /check          the listening check: five sentences read aloud in any of the four languages
     GET  /static/<file>  page files
+    GET  /manifest.webmanifest   so that a phone can put the page on its home screen (see docs/android_demo.md)
+
+Every reply is sent with "Cache-Control: no-store", and there is no service worker: the app lives on the server,
+and a browser that opens it keeps no copy of the page or of an answer.
     GET  /api/ui         page labels, the languages, the helpline number, the services and the test sentences
-    POST /api/turn       one turn: {"session_id", "kind", "text", "confidence", "source", "choice"}
+    POST /api/turn       one turn: {"session_id", "kind", "text", "confidence", "source", "choice"}; and
+                         "place" with the yes to a seller's offer
                          (judge-mode switches: "simulated", "forecast_down", "new_question", "alone")
     POST /api/read       how one sentence is read, with no conversation: {"text"}
     POST /api/listen     one recorded sentence, sent to Wispr Flow to be written down: {"audio", "lang",
                          "session_id", "asked"}. Only when WISPR_FLOW_API_KEY is set (see krishi_voice/flow.py).
     GET  /api/health     {"ok": true}
     GET  /log            the test log: the turns held in memory (see LOG_PAGE below)
+    GET  /near           the buyer's page: sellers within 2 km, as each seller said it (krishi_voice/nearby.py)
+    POST /api/near       sellers near a place: {"lat", "lon", "text"}. The place is used and not kept
     GET  /analysis       what the backend did, turn by turn, on a page of its own (same LOG_PAGE rule)
     GET  /api/analysis   the same as JSON: ?session=<id>
 
@@ -37,19 +44,20 @@ from . import __version__
 from . import catalogue as cat
 from .dialogue import SOURCE_KINDS, Dialogue, Sessions, reading_view
 from .examples import FIVE, TRY
-from .flow import Ears, FlowError
+from .flow import Ears, FlowError, languages_for
+from . import nearby
 from .languages import CODES, DEFAULT, LANGUAGES
 from .mandi import MandiBook
 from .prices import PriceBook
 from .router import understand
-from .strings import UI
+from .strings import UI, phrase
 from .weather import Forecasts
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 STATIC = os.path.join(ROOT, "static")
 TYPES = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8",
          ".css": "text/css; charset=utf-8", ".svg": "image/svg+xml", ".png": "image/png",
-         ".ico": "image/x-icon"}
+         ".ico": "image/x-icon", ".webmanifest": "application/manifest+json; charset=utf-8"}
 MAX_BODY = 8 * 1024
 MAX_SOUND_BODY = 1400 * 1024      # one sentence of at most 30 seconds, as base64, with room for the other fields
 KINDS = ("start", "utterance", "silence", "button")
@@ -67,7 +75,8 @@ class App:
         self.ears = ears or Ears(os.environ.get("WISPR_FLOW_API_KEY"), os.environ.get("WISPR_FLOW_API_URL"))
         self.dialogue = dialogue or Dialogue(
             Forecasts(), PriceBook(os.path.join(ROOT, "data", "prices.csv")),
-            mandi=MandiBook(os.path.join(ROOT, "data", "mandi"), key=os.environ.get("DATA_GOV_IN_API_KEY")))
+            mandi=MandiBook(os.path.join(ROOT, "data", "mandi"), key=os.environ.get("DATA_GOV_IN_API_KEY")),
+            stall=nearby.Stall())
         chosen = (log_page if log_page is not None else os.environ.get("LOG_PAGE", "own")).strip().lower()
         self.log_all = chosen == "all"
 
@@ -85,7 +94,8 @@ class App:
                                    simulated=body.get("simulated") is True,
                                    forecast_down=body.get("forecast_down") is True,
                                    new_question=body.get("new_question") is True,
-                                   alone=body.get("alone") is True)
+                                   alone=body.get("alone") is True,
+                                   place=body.get("place") if isinstance(body.get("place"), dict) else None)
         heard_by = body.get("heard_by")
         came = {"start": "start", "silence": "silence", "button": "button"}.get(kind, "typed")
         if kind == "utterance" and body.get("source") != "typed" and isinstance(reply.get("explain"), dict):
@@ -144,7 +154,7 @@ class App:
             "asked": count(lambda t: t["state"] == "ASK"),
             "answered": count(answered),
             "answered_by_kind": {kind: count(lambda t, kind=kind: answered(t) and t["source_kind"] == kind)
-                                 for kind in ("live", "copy", "report", "file", "fixed")},
+                                 for kind in ("live", "copy", "report", "file", "fixed", "seller")},
             "refused": count(lambda t: t["kind"] == "refused"),
             "not_understood": count(lambda t: t["kind"] == "not_understood"),
         }
@@ -178,12 +188,40 @@ class App:
         sid = body.get("session_id") if isinstance(body.get("session_id"), str) else None
         session = self.sessions.find(sid) if sid else None
         waiting_for = session.pending["type"] if session and session.pending else None
+        if session and session.offer and not waiting_for:      # a seller's offer waits for a yes or a no
+            waiting_for = "understood"
         try:
+            one = os.environ.get("WISPR_FLOW_ONE_LANGUAGE", "").strip().lower() in ("1", "true", "yes")
             heard = self.ears.hear(wav, lang, waiting_for, asked=str(body.get("asked") or ""),
-                                   conversation_id=sid or "")
+                                   conversation_id=sid or "", languages=None if one else languages_for(lang))
         except FlowError as exc:
             return {"ok": False, "reason": exc.reason}
         return dict(heard, ok=True, waiting_for=waiting_for)
+
+    def near(self, body: Dict[str, Any]) -> Dict[str, Any]:
+        """Sellers near a buyer, nearest first. The buyer's place is used for the distances and is not kept:
+        it is written to no log, no conversation and no listing."""
+        stall = getattr(self.dialogue, "stall", None)
+        place = nearby.read_place(body)
+        if stall is None or place is None:
+            raise ValueError("lat and lon must be a place on the earth" if stall is not None
+                             else "sellers nearby is switched off")
+        text = str(body.get("text") or "").strip()[:100]
+        items = nearby.find_items(text) if text else []
+        item = items[0] if len(items) == 1 else None
+        now = self.dialogue._clock()
+        sellers = [nearby.seller_view(listing, metres) for listing, metres in stall.near(place, now, item)]
+        km, hours = "%g" % nearby.NEAR_KM, nearby.LISTING_HOURS
+        if sellers:
+            none = None
+        elif item:
+            none = phrase("near_none_item", km=km, item=nearby.item_name(item))
+        else:
+            none = phrase("near_none", km=km, hours=hours)
+        return {"ok": True, "time": nearby.clock_words(now)["en"], "km": nearby.NEAR_KM, "hours": hours,
+                "lead": phrase("near_lead", km=km, hours=hours), "sellers": sellers, "none": none,
+                "looked_for": nearby.item_name(item) if item else None,
+                "unknown": phrase("near_unknown") if text and not item else None}
 
     def read(self, body: Dict[str, Any]) -> Dict[str, Any]:
         """How one sentence is read. Nothing is remembered and no conversation is touched."""
@@ -199,6 +237,9 @@ class App:
         said = lambda item: {lang: item[lang] for lang in CODES}
         return {"ui": UI, "helpline": cat.HELPLINE_NUMBER, "version": __version__,
                 "flow": {"ears": self.ears.on},
+                "stall": {"on": getattr(self.dialogue, "stall", None) is not None, "km": nearby.NEAR_KM,
+                          "hours": nearby.LISTING_HOURS,
+                          "lead": phrase("near_lead", km="%g" % nearby.NEAR_KM, hours=nearby.LISTING_HOURS)},
                 "languages": [dict(LANGUAGES[code], code=code) for code in CODES], "default_language": DEFAULT,
                 "services": [{"id": k, "name": v["name"], "mode": v["mode"]} for k, v in cat.SERVICES.items()],
                 "try": [dict(said(t), id=t["id"], shows=t["shows"]) for t in TRY],
@@ -275,6 +316,8 @@ def make_handler(app: App):
                 return self._file("check.html")
             if url.path == "/favicon.ico":
                 return self._file("icon.svg")
+            if url.path == "/manifest.webmanifest":       # what a phone reads to put the page on its home screen
+                return self._file("manifest.webmanifest")
             if url.path.startswith("/static/"):
                 return self._file(url.path[len("/static/"):])
             if url.path == "/api/health":
@@ -283,6 +326,8 @@ def make_handler(app: App):
                 return self._json(200, app.ui())
             if url.path in ("/analysis", "/analysis.html"):
                 return self._file("analysis.html")
+            if url.path in ("/near", "/near.html"):       # the buyer's page: sellers near me
+                return self._file("near.html")
             if url.path == "/api/analysis":
                 only = (parse_qs(url.query).get("session") or [None])[0]
                 return self._json(200, app.analysis(only))
@@ -295,7 +340,7 @@ def make_handler(app: App):
 
         def do_POST(self) -> None:
             path = urlparse(self.path).path
-            if path not in ("/api/turn", "/api/read", "/api/listen"):
+            if path not in ("/api/turn", "/api/read", "/api/listen", "/api/near"):
                 return self._json(404, {"error": "not found"})
             try:
                 length = int(self.headers.get("Content-Length") or 0)
@@ -314,7 +359,7 @@ def make_handler(app: App):
                 if not isinstance(body, dict):
                     raise ValueError("the request must be a JSON object")
                 reply = (app.turn(body) if path == "/api/turn" else app.listen(body) if path == "/api/listen"
-                         else app.read(body))
+                         else app.near(body) if path == "/api/near" else app.read(body))
             except (ValueError, UnicodeDecodeError) as exc:
                 return self._json(400, {"error": str(exc)})
             self._json(200, reply)
