@@ -109,12 +109,12 @@ Blanks such as `{district}` are filled in when the line is used. These lines are
 | 76 | `near_km` | about {n} km | சுமார் {n} கி.மீ |  | |
 | 77 | `near_away` | {distance} from you | உங்களிடமிருந்து {distance} |  | |
 | 78 | `near_listed` | Said by the seller at {time}. Here until {until}. | விற்பவர் {time} மணிக்குச் சொன்னது. {until} வரை இங்கே. |  | |
-| 79 | `near_lead` | Farmers and street sellers who said, in the last {hours} hours, that they are selling within {km} km of you. | கடந்த {hours} மணி நேரத்தில், உங்களிடமிருந்து {km} கி.மீ.க்குள் விற்பதாகச் சொன்ன விவசாயிகளும் தெரு விற்பனையாளர்களும். |  | |
+| 79 | `near_lead` | Small businesses that said, in the last {hours} hours, that they are selling fresh fruits, vegetables or flowers within {km} km of you. | கடந்த {hours} மணி நேரத்தில், உங்களிடமிருந்து {km} கி.மீ.க்குள் புதிய பழம், காய்கறி அல்லது பூ விற்பதாகச் சொன்ன சிறு வியாபாரிகள். |  | |
 | 80 | `near_none` | No seller has listed anything within {km} km of you in the last {hours} hours. | கடந்த {hours} மணி நேரத்தில் உங்களிடமிருந்து {km} கி.மீ.க்குள் யாரும் எதையும் பட்டியலிடவில்லை. |  | |
 | 81 | `near_none_item` | No seller within {km} km of you has listed {item}. | உங்களிடமிருந்து {km} கி.மீ.க்குள் யாரும் {item} பட்டியலிடவில்லை. |  | |
 | 82 | `near_unknown` | That item is not on the list, so every seller near you is shown. | அந்தப் பொருள் பட்டியலில் இல்லை, அதனால் அருகிலுள்ள எல்லோரும் காட்டப்படுகிறார்கள். |  | |
-| 83 | `ask_code` | Your code is {code}. The seller gives the fruit to the person who says it. | உங்கள் குறியீடு {code}. இதைச் சொல்பவரிடம் விற்பவர் பழத்தைக் கொடுப்பார். |  | |
-| 84 | `ask_note` | Pick up {item} from the street seller at this place: {link} Say the code {code} to the seller. Look at the fruit first. If it is not good, do not take it. | இந்த இடத்தில் உள்ள தெரு விற்பனையாளரிடமிருந்து {item} எடுத்து வாருங்கள்: {link} விற்பவரிடம் {code} என்ற குறியீட்டைச் சொல்லுங்கள். முதலில் பழத்தைப் பாருங்கள். நன்றாக இல்லையென்றால் எடுக்க வேண்டாம். |  | |
+| 83 | `ask_code` | Your code is {code}. The seller hands the item to the person who says it. | உங்கள் குறியீடு {code}. இதைச் சொல்பவரிடம் விற்பவர் பொருளைக் கொடுப்பார். |  | |
+| 84 | `ask_note` | Pick up {item} from the seller at this place: {link} Say the code {code} to the seller. Look at it first. If it is not good, do not take it. | இந்த இடத்தில் உள்ள விற்பவரிடமிருந்து {item} எடுத்து வாருங்கள்: {link} விற்பவரிடம் {code} என்ற குறியீட்டைச் சொல்லுங்கள். முதலில் பொருளைப் பாருங்கள். நன்றாக இல்லையென்றால் எடுக்க வேண்டாம். |  | |
 | 85 | `ask_gone` | This seller is no longer listed, so the code no longer works. | இந்த விற்பனையாளர் இப்போது பட்டியலில் இல்லை, அதனால் குறியீடு வேலை செய்யாது. |  | |
 | 86 | `ask_done_taken` | Marked as picked up. The seller has been told. | எடுக்கப்பட்டதாகக் குறிக்கப்பட்டது. விற்பவருக்குத் தெரிவிக்கப்பட்டது. |  | |
 | 87 | `ask_done_refused` | Marked as not taken because the quality was not good. The seller has been told. | தரம் சரியில்லாததால் எடுக்கப்படவில்லை என்று குறிக்கப்பட்டது. விற்பவருக்குத் தெரிவிக்கப்பட்டது. |  | |

@@ -4,12 +4,13 @@ Written 8 December 2026. The code is `krishi_voice/nearby.py`; the buyer's page 
 
 ## The gap
 
-A farmer brings pineapples to a street corner. Fifty metres away, people in an office and in the flats above
-would buy them, and do not know the farmer is there. The farmer has no delivery partner and no way to tell
-them. By evening the fruit is unsold.
+A small business sells fresh fruit, vegetables or flowers from a cart, a basket or a stall: a grower who has
+brought pineapples to a corner, a vegetable seller, a woman with jasmine. Fifty metres away, people in an office
+and in the flats above would buy, and do not know the seller is there. The seller has no delivery partner and no
+way to tell them. By evening the produce is unsold.
 
-Apps that list street sellers on a map exist already (see the end of this page). A listing is only useful
-while it is true: this fruit, this price, this corner, now. A seller with a cart will not type that into an app
+Apps that list such sellers on a map exist already (see the end of this page). A listing is only useful
+while it is true: this item, this price, this corner, now. A seller with a cart will not type that into an app
 several times a day. That is the part voice can change.
 
 ## What was built
@@ -77,14 +78,35 @@ number to a stranger.
 - There is no record of a seller's past refusals for later buyers to see. With no accounts, anyone could mark
   a refusal, so such a record would be easy to abuse.
 
-## Fruit of the villages
+## What can be listed: fresh fruit, vegetables and flowers
 
-Besides the 55 crops, fourteen fruits can be listed: pineapple, orange, apple, jackfruit, sweet lime,
-muskmelon, custard apple, soursop, star fruit, Indian plum (ber), jamun, amla, wood apple and ice apple, each
-by its Kannada, Hindi, Tamil and English name. "Sour soup" is read as soursop, since that is how the word is
-often heard and typed. They are for selling only: the mandi price and the pest advisory do not cover them.
+What a seller can name is fresh produce that is grown in Karnataka, in a neighbouring state or elsewhere in
+India. 78 items are sorted by kind (`nearby.FRESH`), each with its Kannada, Hindi, Tamil and English name:
 
-The app names a fruit. It says nothing about what a fruit does for health, in any language, and a test holds
+- **31 fruits:** banana, mango, grapes, pomegranate, papaya, sapota, watermelon, lemon, guava, coconut,
+  pineapple, orange, apple, jackfruit, sweet lime, muskmelon, custard apple, soursop, star fruit, Indian plum
+  (ber), jamun, amla, wood apple, ice apple, tender coconut, fig, strawberry, dragon fruit, avocado (butter
+  fruit), litchi and pomelo.
+- **36 vegetables and greens:** tomato, onion, potato, brinjal, cabbage, beans, okra, garlic, carrot,
+  coriander, drumstick, chilli, ginger, cucumber, cauliflower, capsicum, bitter gourd, bottle gourd, ridge
+  gourd, snake gourd, pumpkin, ivy gourd, radish, beetroot, spinach, amaranth greens, fenugreek leaves, mint,
+  curry leaves, green peas, sweet potato, tapioca, elephant foot yam, mushroom, field beans (avarekai) and
+  knol khol.
+- **11 flowers and leaves:** marigold, chrysanthemum, jasmine, rose, crossandra (kanakambara), tuberose,
+  lotus, hibiscus, champak (sampige), tulsi and betel leaves.
+
+27 of these are among the 55 crops of the price service; the other 51 are for selling only, and the mandi
+price and the pest advisory do not cover them. The remaining crops of the price service (grain, pulses,
+oilseeds, cotton and the like) can still be named in a listing. "Sour soup" is read as soursop, since that is
+how the word is often heard and typed. A name inside a longer name is one item, not two: capsicum (ದೊಣ್ಣೆ
+ಮೆಣಸಿನಕಾಯಿ, शिमला मिर्च) is not also chilli, sweet potato is not also potato, tender coconut is not also coconut.
+Everyday words that look like a name are left alone: அவரை ("him") is not field beans.
+
+An item that is not on the list cannot be listed yet. Flowers are priced by the kilo, the dozen or each;
+the length of a string of flowers (ಮೊಳ, முழம்) is not a unit the app knows yet. The names in Kannada, Hindi and
+Tamil have not been checked by a speaker of each language.
+
+The app names an item. It says nothing about what it does for health, in any language, and a test holds
 it to that.
 
 ## The rules
@@ -111,17 +133,17 @@ it to that.
 
 | | |
 |---|---|
-| The seller cannot type a listing | Flow writes the sentence. The app hands Flow the names a seller is likely to say: the 55 crops and fourteen street and village fruits, as `dictionary_context` |
+| The seller cannot type a listing | Flow writes the sentence. The app hands Flow the names a seller is likely to say: the 55 crops and the 51 other fruits, vegetables and flowers, as `dictionary_context` (150 names at most; the English list is now exactly 150) |
 | A wrong word would publish a wrong listing | The same say-back as every spoken question: nothing is listed on Flow's word alone |
 | The yes | While an offer is waiting, Flow is handed the yes and no words first |
 | The buyer | The box on `/near` takes dictation from the Flow app like any text box |
-| The Flow app's own dictionary | `flow/dictionary_<lang>.csv` now carries the fourteen fruits too |
+| The Flow app's own dictionary | `flow/dictionary_<lang>.csv` carries those 51 names too |
 
 ## What is tested and what is not
 
 | | |
 |---|---|
-| Reading an offer in the four languages: item, price, unit; what is not an offer; the code, the note and what each side is told | 83 tests in `tests/test_nearby.py`, as text |
+| Reading an offer in the four languages: item, price, unit; what is not an offer; the code, the note and what each side is told | 185 tests in `tests/test_nearby.py`, as text |
 | Nothing listed before the yes; nothing listed without a place; the no; Stop showing me; four-hour end | Tested |
 | Seller on one phone-sized page and buyer on another, fifty metres apart; the share message; no place; the code shown to the buyer and read out to the seller; a refusal for quality | 19 page checks in headless Chromium (`tests/ui_check.py`), with a made-up location for each |
 | A real phone's location, indoors and on the street | Not tried. Indoors a phone can be tens of metres off, so distances are always said as "about" |
@@ -134,7 +156,7 @@ it to that.
   says, or exists. A deployment for an organisation would give its own sellers a code. Not built.
 - Listings live in the server's memory. A restart clears them.
 - The app shows a place and a price. It takes no order and no payment.
-- A street seller's place is published only by the seller's own yes, for four hours, and can be withdrawn at
+- A seller's place is published only by the seller's own yes, for four hours, and can be withdrawn at
   once. Whether a seller may stand at a given spot is a matter for the city's vending rules, not the app.
 
 ## Who would pay for this
@@ -143,8 +165,8 @@ A judgement, not market research. Nobody has been asked yet.
 
 - The buyers are organisations that already have sellers or buyers and want the other side: farmer producer
   organisations and cooperatives that run their own stalls and vans; apartment and office community apps that
-  already have the residents; programmes that bring street sellers online. The government's PM SVANidhi
-  scheme alone reports more than 75 lakh street vendors reached
+  already have the residents; programmes that bring small sellers online. The government's PM SVANidhi
+  scheme, whose own word for them is street vendors, alone reports more than 75 lakh reached
   ([PIB, 30 May 2026](https://static.pib.gov.in/WriteReadData/specificdocs/documents/2026/may/doc2026530879701.pdf)).
 - What they would pay for is the part they lack: a listing a seller can keep true by saying one sentence, in
   the seller's own language, confirmed before it is shown.

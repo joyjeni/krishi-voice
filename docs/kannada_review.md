@@ -110,12 +110,12 @@ Blanks such as `{district}` are filled in when the line is used. These lines are
 | 76 | `near_km` | about {n} km | ಸುಮಾರು {n} ಕಿ.ಮೀ |  | |
 | 77 | `near_away` | {distance} from you | ನಿಮ್ಮಿಂದ {distance} |  | |
 | 78 | `near_listed` | Said by the seller at {time}. Here until {until}. | ಮಾರುವವರು {time} ಕ್ಕೆ ಹೇಳಿದ್ದು. {until} ವರೆಗೆ ಇಲ್ಲಿ. |  | |
-| 79 | `near_lead` | Farmers and street sellers who said, in the last {hours} hours, that they are selling within {km} km of you. | ಕಳೆದ {hours} ಗಂಟೆಗಳಲ್ಲಿ, ನಿಮ್ಮಿಂದ {km} ಕಿ.ಮೀ ಒಳಗೆ ಮಾರುತ್ತಿದ್ದೇವೆ ಎಂದು ಹೇಳಿದ ರೈತರು ಮತ್ತು ಬೀದಿ ಮಾರಾಟಗಾರರು. |  | |
+| 79 | `near_lead` | Small businesses that said, in the last {hours} hours, that they are selling fresh fruits, vegetables or flowers within {km} km of you. | ಕಳೆದ {hours} ಗಂಟೆಗಳಲ್ಲಿ, ನಿಮ್ಮಿಂದ {km} ಕಿ.ಮೀ ಒಳಗೆ ತಾಜಾ ಹಣ್ಣು, ತರಕಾರಿ ಅಥವಾ ಹೂವು ಮಾರುತ್ತಿದ್ದೇವೆ ಎಂದು ಹೇಳಿದ ಸಣ್ಣ ವ್ಯಾಪಾರಿಗಳು. |  | |
 | 80 | `near_none` | No seller has listed anything within {km} km of you in the last {hours} hours. | ಕಳೆದ {hours} ಗಂಟೆಗಳಲ್ಲಿ ನಿಮ್ಮಿಂದ {km} ಕಿ.ಮೀ ಒಳಗೆ ಯಾರೂ ಏನನ್ನೂ ಪಟ್ಟಿ ಮಾಡಿಲ್ಲ. |  | |
 | 81 | `near_none_item` | No seller within {km} km of you has listed {item}. | ನಿಮ್ಮಿಂದ {km} ಕಿ.ಮೀ ಒಳಗೆ ಯಾರೂ {item} ಪಟ್ಟಿ ಮಾಡಿಲ್ಲ. |  | |
 | 82 | `near_unknown` | That item is not on the list, so every seller near you is shown. | ಆ ವಸ್ತು ಪಟ್ಟಿಯಲ್ಲಿ ಇಲ್ಲ, ಹಾಗಾಗಿ ಹತ್ತಿರದ ಎಲ್ಲರನ್ನೂ ತೋರಿಸಲಾಗಿದೆ. |  | |
-| 83 | `ask_code` | Your code is {code}. The seller gives the fruit to the person who says it. | ನಿಮ್ಮ ಕೋಡ್ {code}. ಈ ಕೋಡ್ ಹೇಳುವವರಿಗೆ ಮಾರುವವರು ಹಣ್ಣು ಕೊಡುತ್ತಾರೆ. |  | |
-| 84 | `ask_note` | Pick up {item} from the street seller at this place: {link} Say the code {code} to the seller. Look at the fruit first. If it is not good, do not take it. | ಈ ಜಾಗದಲ್ಲಿರುವ ಬೀದಿ ಮಾರಾಟಗಾರರಿಂದ {item} ತೆಗೆದುಕೊಂಡು ಬನ್ನಿ: {link} ಮಾರುವವರಿಗೆ {code} ಕೋಡ್ ಹೇಳಿ. ಮೊದಲು ಹಣ್ಣು ನೋಡಿ. ಚೆನ್ನಾಗಿಲ್ಲದಿದ್ದರೆ ತೆಗೆದುಕೊಳ್ಳಬೇಡಿ. |  | |
+| 83 | `ask_code` | Your code is {code}. The seller hands the item to the person who says it. | ನಿಮ್ಮ ಕೋಡ್ {code}. ಈ ಕೋಡ್ ಹೇಳುವವರಿಗೆ ಮಾರುವವರು ವಸ್ತುವನ್ನು ಕೊಡುತ್ತಾರೆ. |  | |
+| 84 | `ask_note` | Pick up {item} from the seller at this place: {link} Say the code {code} to the seller. Look at it first. If it is not good, do not take it. | ಈ ಜಾಗದಲ್ಲಿರುವ ಮಾರುವವರಿಂದ {item} ತೆಗೆದುಕೊಂಡು ಬನ್ನಿ: {link} ಮಾರುವವರಿಗೆ {code} ಕೋಡ್ ಹೇಳಿ. ಮೊದಲು ಅದನ್ನು ನೋಡಿ. ಚೆನ್ನಾಗಿಲ್ಲದಿದ್ದರೆ ತೆಗೆದುಕೊಳ್ಳಬೇಡಿ. |  | |
 | 85 | `ask_gone` | This seller is no longer listed, so the code no longer works. | ಈ ಮಾರಾಟಗಾರರು ಈಗ ಪಟ್ಟಿಯಲ್ಲಿ ಇಲ್ಲ, ಹಾಗಾಗಿ ಕೋಡ್ ಕೆಲಸ ಮಾಡುವುದಿಲ್ಲ. |  | |
 | 86 | `ask_done_taken` | Marked as picked up. The seller has been told. | ತೆಗೆದುಕೊಂಡಿದೆ ಎಂದು ಗುರುತಿಸಲಾಗಿದೆ. ಮಾರುವವರಿಗೆ ತಿಳಿಸಲಾಗಿದೆ. |  | |
 | 87 | `ask_done_refused` | Marked as not taken because the quality was not good. The seller has been told. | ಗುಣಮಟ್ಟ ಸರಿಯಿಲ್ಲದ ಕಾರಣ ತೆಗೆದುಕೊಂಡಿಲ್ಲ ಎಂದು ಗುರುತಿಸಲಾಗಿದೆ. ಮಾರುವವರಿಗೆ ತಿಳಿಸಲಾಗಿದೆ. |  | |

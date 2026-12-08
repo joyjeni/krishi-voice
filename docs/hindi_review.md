@@ -110,12 +110,12 @@ Blanks such as `{district}` are filled in when the line is used. These lines are
 | 76 | `near_km` | about {n} km | लगभग {n} किमी |  | |
 | 77 | `near_away` | {distance} from you | आपसे {distance} |  | |
 | 78 | `near_listed` | Said by the seller at {time}. Here until {until}. | विक्रेता ने {time} बजे बताया। {until} तक यहाँ। |  | |
-| 79 | `near_lead` | Farmers and street sellers who said, in the last {hours} hours, that they are selling within {km} km of you. | पिछले {hours} घंटों में जिन किसानों और रेहड़ी वालों ने बताया कि वे आपसे {km} किमी के भीतर बेच रहे हैं। |  | |
+| 79 | `near_lead` | Small businesses that said, in the last {hours} hours, that they are selling fresh fruits, vegetables or flowers within {km} km of you. | पिछले {hours} घंटों में जिन छोटे व्यापारियों ने बताया कि वे आपसे {km} किमी के भीतर ताज़े फल, सब्ज़ी या फूल बेच रहे हैं। |  | |
 | 80 | `near_none` | No seller has listed anything within {km} km of you in the last {hours} hours. | पिछले {hours} घंटों में आपसे {km} किमी के भीतर किसी ने कुछ नहीं बताया है। |  | |
 | 81 | `near_none_item` | No seller within {km} km of you has listed {item}. | आपसे {km} किमी के भीतर किसी ने {item} नहीं बताया है। |  | |
 | 82 | `near_unknown` | That item is not on the list, so every seller near you is shown. | वह चीज़ सूची में नहीं है, इसलिए पास के सभी विक्रेता दिखाए गए हैं। |  | |
-| 83 | `ask_code` | Your code is {code}. The seller gives the fruit to the person who says it. | आपका कोड {code} है। जो यह कोड बताएगा, विक्रेता उसी को फल देंगे। |  | |
-| 84 | `ask_note` | Pick up {item} from the street seller at this place: {link} Say the code {code} to the seller. Look at the fruit first. If it is not good, do not take it. | इस जगह पर खड़े विक्रेता से {item} ले आइए: {link} विक्रेता को कोड {code} बताइए। पहले फल देख लीजिए। अच्छा न हो तो मत लीजिए। |  | |
+| 83 | `ask_code` | Your code is {code}. The seller hands the item to the person who says it. | आपका कोड {code} है। जो यह कोड बताएगा, विक्रेता उसी को सामान देंगे। |  | |
+| 84 | `ask_note` | Pick up {item} from the seller at this place: {link} Say the code {code} to the seller. Look at it first. If it is not good, do not take it. | इस जगह पर खड़े विक्रेता से {item} ले आइए: {link} विक्रेता को कोड {code} बताइए। पहले सामान देख लीजिए। अच्छा न हो तो मत लीजिए। |  | |
 | 85 | `ask_gone` | This seller is no longer listed, so the code no longer works. | यह विक्रेता अब सूची में नहीं है, इसलिए कोड अब काम नहीं करेगा। |  | |
 | 86 | `ask_done_taken` | Marked as picked up. The seller has been told. | ले लिया गया, यह दर्ज हो गया। विक्रेता को बता दिया गया है। |  | |
 | 87 | `ask_done_refused` | Marked as not taken because the quality was not good. The seller has been told. | गुणवत्ता ठीक न होने के कारण नहीं लिया गया, यह दर्ज हो गया। विक्रेता को बता दिया गया है। |  | |
