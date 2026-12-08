@@ -31,8 +31,11 @@
               cap: null, done: null, sent: false, busy: false, micState: "idle", notice: null, judge: false, turns: [], shown: -1,
               boxAtSend: "" };
 
-  function stored(key) { try { return localStorage.getItem(key); } catch (e) { return null; } }
-  function store(key, value) { try { localStorage.setItem(key, value); } catch (e) { /* no storage */ } }
+  // Opened in a browser tab, the page keeps nothing on the device: no storage, no cookie, no copy of itself.
+  // Only when it has been put on a phone's home screen as an app does it remember one thing, the language.
+  var installed = !!(window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
+  function stored(key) { try { return installed ? localStorage.getItem(key) : null; } catch (e) { return null; } }
+  function store(key, value) { try { if (installed) { localStorage.setItem(key, value); } } catch (e) { /* no storage */ } }
 
   // The language: ?lang= in the address, else the one chosen last time, else the browser's own
   // language if it is Hindi, Tamil or Kannada, else Kannada. A browser set to English gets Kannada
@@ -82,6 +85,10 @@
     $("restart").textContent = t("start_over");
     $("log-link").textContent = t("test_log");
     $("analysis-link").textContent = t("analysis_link");
+    $("near-link").textContent = t("near_link");
+    $("near-link").href = "/near?lang=" + app.lang;
+    $("sell-hint").textContent = t("sell_hint");
+    $("card-share").textContent = t("share");
     $("judge-toggle").textContent = t("how_decided");
     $("prototype-note").textContent = t("prototype_note");
     paintMic();
@@ -117,17 +124,27 @@
     if (app.busy) { return; }
     app.busy = true;
     app.boxAtSend = $("heard").value;                    // see show(): has the farmer typed on since?
-    if (body.kind === "utterance") { app.dictationMode = body.heard_by === "dictation"; }
+    if (body.kind === "utterance") {
+      app.dictationMode = body.heard_by === "dictation";
+      followLanguage(body.text);                         // answer in the language the farmer used
+    }
     setMic("thinking");
     body.session_id = app.session;
     if (app.judge && $("judge-down").checked) { body.forecast_down = true; }
     if (app.judge && $("judge-alone").checked) { body.alone = true; }   // hand nothing on from earlier turns
-    fetch("/api/turn", { method: "POST", headers: { "Content-Type": "application/json" },
-                         body: JSON.stringify(body) })
+    // The place goes only with a reply to a seller's offer, which is the one time the app has asked for it.
+    var ready = app.wantsPlace && app.placeWait && body.kind !== "start" ? app.placeWait : Promise.resolve();
+    ready.then(function () {
+      if (app.wantsPlace && app.place && body.kind !== "start") { body.place = app.place; }
+      return fetch("/api/turn", { method: "POST", headers: { "Content-Type": "application/json" },
+                                  body: JSON.stringify(body) });
+    })
       .then(function (r) { if (!r.ok) { throw new Error("status " + r.status); } return r.json(); })
       .then(function (reply) {
         app.session = reply.session_id;
         app.last = reply;
+        app.wantsPlace = !!reply.wants_place;
+        if (app.wantsPlace) { askPlace(); } else { app.place = app.placeWait = null; }
         if (reply.explain) { app.turns.push(reply.explain); app.shown = app.turns.length - 1; }
         if (app.notice === "server_down") { notice(null); }
         show(reply);
@@ -144,6 +161,29 @@
       })
       .catch(function () { notice("server_down"); })
       .then(function () { app.busy = false; setMic("idle"); });
+  }
+
+  // Where the phone is, asked for only after the app has said a seller's offer back ("Shall I show this to
+  // buyers nearby, with the place where you are now?"). The turn that carries the yes waits for it.
+  function askPlace() {
+    app.place = null;
+    if (!navigator.geolocation) { app.placeWait = null; return; }
+    app.placeWait = new Promise(function (done) {
+      navigator.geolocation.getCurrentPosition(function (found) {
+        app.place = { lat: found.coords.latitude, lon: found.coords.longitude, accuracy: found.coords.accuracy };
+        done();
+      }, function () { done(); }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 });
+    });
+  }
+
+  // Send the listing to a group of buyers: the phone's own share sheet, or the clipboard where there is none.
+  function shareListing() {
+    var card = app.last && app.last.card;
+    if (!card || !card.share) { return; }
+    var words = pick(card.share);
+    var copied = function () { $("card-share").textContent = t("share_copied"); };
+    if (navigator.share) { navigator.share({ text: words }).catch(function () { /* closed without sending */ }); }
+    else if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(words).then(copied, function () {}); }
   }
 
   // Bring the reply into view, unless all of it is already on screen (as it is on a wide screen).
@@ -207,6 +247,8 @@
       $("card-answer").textContent = pick(card.answer);
       paintRows(card.rows);
       $("card-source").textContent = pick(card.source);
+      $("card-share").hidden = !card.share;
+      $("card-share").textContent = t("share");
     }
     $("message").textContent = pick(reply.message);
     chips($("options"), reply.options);
@@ -239,6 +281,7 @@
     $("can-ask").hidden = !greeting || !app.services.length;
     $("can-ask").textContent = greeting
       ? t("can_ask") + ": " + app.services.map(function (s) { return pick(s.name); }).join(", ") + "." : "";
+    $("sell-hint").hidden = !greeting || !app.stall;
 
     var log = "/log?session=" + encodeURIComponent(reply.session_id);
     $("analysis-link").href = "/analysis?session=" + encodeURIComponent(reply.session_id);
@@ -514,6 +557,7 @@
           app.flowHeard = heard;
           if (!heard.text) { turn({ kind: "silence" }); return; }
           $("heard").value = heard.text;
+          followLanguage(heard.text, heard.language);       // Flow's own word on the language spoken
           turn({ kind: "utterance", source: "mic", text: heard.text, confidence: null, heard_by: "flow_api" });
         })
         .catch(function () { app.busy = false; setMic("idle"); notice("server_down"); });
@@ -874,6 +918,7 @@
     window.setTimeout(function () { if (box.value === was) { selectBox(); } }, 0);
   });
   $("replay").addEventListener("click", function () { if (app.last) { speak(app.last.say); } });
+  $("card-share").addEventListener("click", shareListing);
   $("restart").addEventListener("click", function () {
     stopListening();
     hush();
@@ -885,6 +930,29 @@
     stopListening();
     turn({ kind: "silence", simulated: true });
   });
+  // The language the words are written in, told from their letters. Wispr Flow writes each language in its
+  // own script, so a farmer who switches from Kannada to Tamil in the middle of a conversation is answered in
+  // Tamil without touching a button. Latin letters alone change nothing: English and Hinglish both use them.
+  var LETTERS = { kn: /[\u0C80-\u0CFF]/g, hi: /[\u0900-\u097F]/g, ta: /[\u0B80-\u0BFF]/g };
+  function languageOf(text) {
+    var best = null, most = 1;
+    Object.keys(LETTERS).forEach(function (code) {
+      var count = (String(text || "").match(LETTERS[code]) || []).length;
+      if (count > most) { most = count; best = code; }
+    });
+    return best;
+  }
+  // told: the language Wispr Flow says it heard, when the words came through Flow's API. It decides only when
+  // the letters cannot: a question in plain English on the Kannada page is then answered in English.
+  function followLanguage(text, told) {
+    var code = String(told || "").slice(0, 2).toLowerCase();
+    var spoken = languageOf(text) || (LETTERS[code] || code === "en" ? code : null);
+    if (!spoken || spoken === app.lang || !SPEECH[spoken]) { return; }
+    app.lang = spoken;
+    store("krishi-voice-lang", spoken);
+    paintLabels();
+  }
+
   function setLang(lang) {
     if (!SPEECH[lang]) { return; }
     app.lang = lang;
@@ -909,6 +977,7 @@
     app.services = data.services || [];
     app.tries = data.try || [];
     app.flowEars = !!(data.flow && data.flow.ears);
+    app.stall = !!(data.stall && data.stall.on);
     paintLabels();
     turn({ kind: "start" });
   }).catch(function () {

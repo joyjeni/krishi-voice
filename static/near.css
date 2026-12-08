@@ -1,0 +1,27 @@
+/* The buyer's page: sellers near me. It borrows the farmer's page colours and type (style.css). */
+body.near main { max-width: 40rem; margin: 0 auto; padding: 1rem 1rem 3rem; }
+.near h1 { margin: 1.1rem 0 0.3rem; font-size: 1.7rem; line-height: 1.25; }
+.near .lead { margin: 0; color: var(--slate); }
+.near .find { display: block; width: 100%; margin-top: 1.2rem; min-height: 56px; padding: 0.6rem 1rem;
+  background: var(--marigold); color: var(--ink); border: 2px solid var(--ink); border-radius: 999px;
+  font-size: 1.1rem; font-weight: 700; }
+.near .notice { margin: 0.8rem 0 0; padding: 0.7rem 0.9rem; background: var(--marigold-pale);
+  border-left: 6px solid var(--marigold); }
+.near .looking { display: block; margin-top: 1.3rem; color: var(--slate); font-size: 0.95rem; }
+.near input { width: 100%; margin-top: 0.3rem; min-height: 50px; padding: 0.5rem 0.8rem; background: var(--card);
+  border: 2px solid var(--ink); border-radius: 10px; }
+.near .quiet-line, .near .none { margin: 1rem 0 0; color: var(--slate); }
+.near .none { padding: 0.9rem 1rem; background: var(--card); border: 1px solid var(--line); border-radius: 10px; }
+.near .sellers { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; gap: 0.7rem; }
+.near .sellers li { background: var(--card); border: 1px solid var(--line); border-left: 6px solid var(--marigold);
+  border-radius: 10px; padding: 0.9rem 1rem; }
+.near .sellers .item { margin: 0; font-size: 1.3rem; font-weight: 700; }
+.near .sellers .item::first-letter { text-transform: uppercase; }
+.near .sellers .price { margin: 0.1rem 0 0; font-size: 1.15rem; }
+.near .sellers .away { margin: 0.5rem 0 0; font-weight: 600; }
+.near .sellers .listed { margin: 0.1rem 0 0; color: var(--slate); font-size: 0.95rem; }
+.near .sellers a { display: inline-block; margin-top: 0.7rem; min-height: 44px; padding: 0.55rem 1.1rem;
+  background: var(--ink); color: var(--card); border-radius: 999px; text-decoration: none; font-weight: 600; }
+.near .note { margin: 1.4rem 0 0; color: var(--slate); font-size: 0.9rem; }
+.near .note a { color: var(--blue); }
+.near :focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }

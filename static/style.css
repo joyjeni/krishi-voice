@@ -290,3 +290,6 @@ body.check .lede a, .check-foot a { color: var(--blue); }
 .card .rows th { font-weight: 600; color: var(--slate); }
 .card .rows td.num, .card .rows th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .flow-hint { margin: 0.5rem 0 0; color: var(--slate); font-size: 0.9rem; }
+/* A seller's listing: one press sends it to a group of buyers. */
+.card .share { margin-top: 0.9rem; min-height: 48px; padding: 0.4rem 1.1rem; background: var(--ink);
+  color: var(--card); border: 2px solid var(--ink); border-radius: 999px; font-weight: 600; }

@@ -7,6 +7,9 @@
   <meta name="description" content="Krishi Voice: ask a farm question by voice, in Kannada, Hindi, Tamil or English, and be taken to the right service.">
   <title>Krishi Voice | ಕೃಷಿ ವಾಯ್ಸ್ | कृषि वॉइस | கிருஷி வாய்ஸ்</title>
   <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/static/icon-192.png">
+  <meta name="mobile-web-app-capable" content="yes">
   <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
@@ -61,6 +64,7 @@
             <p id="card-answer" class="answer"></p>
             <div id="card-rows" class="rows" hidden></div>
             <p id="card-source" class="source"></p>
+            <button type="button" id="card-share" class="share" hidden></button>
           </article>
           <p id="message" class="message"></p>
           <div id="options" class="options"></div>
@@ -75,6 +79,7 @@
             <span id="replay-label">ಮತ್ತೆ ಕೇಳಿಸಿ</span>
           </button>
           <p id="can-ask" class="can-ask" hidden></p>
+          <p id="sell-hint" class="can-ask" hidden></p>
         </section>
 
         <!-- Judge mode. For testers, so it is in English whatever the page language is. -->
@@ -132,6 +137,7 @@
       <button type="button" id="restart" class="quiet">ಮೊದಲಿನಿಂದ ಶುರು ಮಾಡಿ</button>
       <span class="tester-links">
         <button type="button" id="judge-toggle" class="quiet" aria-pressed="false" aria-controls="judge">ಹೇಗೆ ನಿರ್ಧರಿಸಿತು?</button>
+        <a id="near-link" href="/near" target="_blank" rel="noopener">ನನ್ನ ಹತ್ತಿರದ ಮಾರಾಟಗಾರರು</a>
         <a id="analysis-link" href="/analysis" target="_blank" rel="noopener">ಹಿನ್ನೆಲೆ ವಿಶ್ಲೇಷಣೆ</a>
         <a id="log-link" href="/log">ಪರೀಕ್ಷಾ ದಾಖಲೆ</a>
       </span>

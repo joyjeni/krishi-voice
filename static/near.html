@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sellers near you | Krishi Voice</title>
+  <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="stylesheet" href="/static/near.css">
+</head>
+<body class="near">
+  <main>
+    <header>
+      <div class="lang" id="near-lang" role="group" aria-label="Language">
+        <button type="button" data-lang="kn" aria-pressed="false">ಕನ್ನಡ</button>
+        <button type="button" data-lang="hi" aria-pressed="false">हिन्दी</button>
+        <button type="button" data-lang="ta" aria-pressed="false">தமிழ்</button>
+        <button type="button" data-lang="en" aria-pressed="true">English</button>
+      </div>
+      <h1 id="near-title">Sellers near you</h1>
+      <p id="near-lead" class="lead"></p>
+    </header>
+
+    <button type="button" id="near-find" class="find">Show sellers near me</button>
+    <p id="near-notice" class="notice" hidden></p>
+
+    <label class="looking" for="near-text" id="near-looking">What are you looking for?</label>
+    <input id="near-text" type="text" inputmode="text" autocomplete="off" maxlength="100">
+
+    <p id="near-unknown" class="quiet-line" hidden></p>
+    <p id="near-none" class="none" hidden></p>
+    <ol id="near-list" class="sellers" aria-live="polite"></ol>
+
+    <p id="near-note" class="note"></p>
+    <p class="note"><a id="near-sell" href="/">Selling something? Say it here</a></p>
+  </main>
+  <script src="/static/near.js"></script>
+</body>
+</html>

@@ -19,7 +19,7 @@
   }
   function clear(node) { while (node.firstChild) { node.removeChild(node.firstChild); } return node; }
 
-  var CAME = { flow_api: "Wispr Flow API", dictation: "Wispr Flow keyboard", browser: "Browser listening",
+  var CAME = { flow_api: "Wispr Flow API", dictation: "Wispr Flow app", browser: "Browser listening",
                stand_in: "Stand-in microphone", typed: "Typed", button: "Button", silence: "Silence",
                start: "Page opened" };
   var DID = { opening: "Greeted", said_back: "Said it back, waits for yes or no", asked: "Asked for what is missing",
