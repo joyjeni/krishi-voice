@@ -77,6 +77,10 @@ HTTPS address:
   app, so set the port back to **Private** when you have finished.
 - Or a hosted copy (see the end of this page).
 
+In Chrome on the phone, the three-dot menu has **Add to Home screen**, then **Install**: the page gets its own
+icon and opens full screen, like an app. [android_demo.md](android_demo.md) has the steps for a phone demo
+with nothing on a computer.
+
 ## Listening and reading aloud, per language
 
 | | What does it | What it needs |
@@ -129,6 +133,7 @@ All optional. See `.env.example`.
 | `PORT` | `8000` | The port to listen on |
 | `HOST` | `127.0.0.1` (Docker: `0.0.0.0`) | The address to listen on |
 | `LOG_PAGE` | `own` | `own`: the test log shows one conversation. `all`: it shows every conversation. Keep `own` on a public link |
+| `WISPR_FLOW_ONE_LANGUAGE` | not set | Only with a Flow key. Not set: Flow is offered the page's language, then Hindi and English. `1`: the page's language alone |
 
 A page can be opened straight in a language or in judge mode:
 

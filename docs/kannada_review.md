@@ -87,8 +87,35 @@ Blanks such as `{district}` are filled in when the line is used. These lines are
 | 53 | `source_line` | Source: {source}, {time} | ಮೂಲ: {source}, {time} |  | |
 | 54 | `source_spoken` | Source: {source}. | ಮೂಲ: {source}. |  | |
 | 55 | `no_source` | no source available, so no answer is given | ಮೂಲ ಲಭ್ಯವಿಲ್ಲ, ಹಾಗಾಗಿ ಉತ್ತರ ನೀಡಿಲ್ಲ |  | |
-| 56 | `yes` | Yes | ಹೌದು |  | |
-| 57 | `no` | No | ಇಲ್ಲ |  | |
+| 56 | `sell_name` | Selling nearby | ಹತ್ತಿರದಲ್ಲಿ ಮಾರಾಟ |  | |
+| 57 | `sell_price_kg` | {n} rupees a kilo | ಕೆಜಿಗೆ {n} ರೂಪಾಯಿ |  | |
+| 58 | `sell_price_dozen` | {n} rupees a dozen | ಡಜನ್‌ಗೆ {n} ರೂಪಾಯಿ |  | |
+| 59 | `sell_price_each` | {n} rupees each | ಒಂದಕ್ಕೆ {n} ರೂಪಾಯಿ |  | |
+| 60 | `sell_price_plain` | {n} rupees | {n} ರೂಪಾಯಿ |  | |
+| 61 | `sell_price_none` | without a price | ಬೆಲೆ ಇಲ್ಲದೆ |  | |
+| 62 | `sell_check` | I understood this: you are selling {item}, {price}. Shall I show this to buyers nearby, with the place where you are now, until {time}? Say yes or no. | ನನಗೆ ಅರ್ಥವಾದದ್ದು: ನೀವು {item} ಮಾರುತ್ತಿದ್ದೀರಿ, {price}. ಇದನ್ನು, ನೀವು ಈಗ ಇರುವ ಜಾಗದ ಜೊತೆ, ಹತ್ತಿರದ ಖರೀದಿದಾರರಿಗೆ {time} ವರೆಗೆ ತೋರಿಸಲೇ? ತೋರಿಸಬೇಕಾದರೆ ಹೌದು ಸರಿ ಎನ್ನಿ. ಬೇಡವಾದರೆ ಇಲ್ಲ ತಪ್ಪು ಎನ್ನಿ. |  | |
+| 63 | `sell_yes_or_no` | Please say yes or no. | ದಯವಿಟ್ಟು ಹೌದು ಸರಿ ಅಥವಾ ಇಲ್ಲ ತಪ್ಪು ಎನ್ನಿ. |  | |
+| 64 | `sell_no_place` | I cannot show you to buyers without knowing where you are. Allow location on this phone, then say yes again. | ನೀವು ಎಲ್ಲಿದ್ದೀರಿ ಎಂದು ತಿಳಿಯದೆ ಖರೀದಿದಾರರಿಗೆ ತೋರಿಸಲು ಆಗುವುದಿಲ್ಲ. ಈ ಫೋನ್‌ನಲ್ಲಿ ಲೊಕೇಶನ್‌ಗೆ ಅನುಮತಿ ಕೊಡಿ, ನಂತರ ಮತ್ತೆ ಹೌದು ಸರಿ ಎನ್ನಿ. |  | |
+| 65 | `sell_listed` | Done. Buyers within {km} km can now see this: {item}, {price}, at the place where you are, until {time}. | ಆಯಿತು. {km} ಕಿ.ಮೀ ಒಳಗಿನ ಖರೀದಿದಾರರು ಈಗ ಇದನ್ನು ನೋಡಬಹುದು: {item}, {price}, ನೀವು ಇರುವ ಜಾಗ, {time} ವರೆಗೆ. |  | |
+| 66 | `sell_after` | To change it, say it again. To stop, press Stop showing me. | ಬದಲಾಯಿಸಲು ಮತ್ತೆ ಹೇಳಿ. ನಿಲ್ಲಿಸಲು ನನ್ನನ್ನು ತೋರಿಸಬೇಡಿ ಒತ್ತಿ. |  | |
+| 67 | `sell_stop` | Stop showing me | ನನ್ನನ್ನು ತೋರಿಸಬೇಡಿ |  | |
+| 68 | `sell_stopped` | You are no longer shown to buyers. | ನಿಮ್ಮನ್ನು ಇನ್ನು ಖರೀದಿದಾರರಿಗೆ ತೋರಿಸುವುದಿಲ್ಲ. |  | |
+| 69 | `sell_nothing_to_stop` | Nothing of yours is being shown to buyers. | ನಿಮ್ಮದು ಯಾವುದನ್ನೂ ಖರೀದಿದಾರರಿಗೆ ತೋರಿಸುತ್ತಿಲ್ಲ. |  | |
+| 70 | `sell_dropped` | All right. Nothing was shown to anyone. Say it again when you are ready. | ಸರಿ. ಯಾರಿಗೂ ಏನೂ ತೋರಿಸಿಲ್ಲ. ಸಿದ್ಧವಾದಾಗ ಮತ್ತೆ ಹೇಳಿ. |  | |
+| 71 | `sell_what` | I did not catch what you are selling. Say it in one sentence, for example: I am selling pineapple, 40 rupees each. | ನೀವು ಏನು ಮಾರುತ್ತಿದ್ದೀರಿ ಎಂದು ತಿಳಿಯಲಿಲ್ಲ. ಒಂದೇ ವಾಕ್ಯದಲ್ಲಿ ಹೇಳಿ, ಉದಾಹರಣೆಗೆ: ನಾನು ಅನಾನಸ್ ಮಾರುತ್ತಿದ್ದೇನೆ, ಒಂದಕ್ಕೆ 40 ರೂಪಾಯಿ. |  | |
+| 72 | `sell_one_item` | One at a time, please. Say one item and its price. | ದಯವಿಟ್ಟು ಒಂದೊಂದಾಗಿ ಹೇಳಿ. ಒಂದು ವಸ್ತು ಮತ್ತು ಅದರ ಬೆಲೆ ಹೇಳಿ. |  | |
+| 73 | `sell_source` | your own words, said back to you and confirmed by you. The app has not checked the produce or the price | ನಿಮ್ಮದೇ ಮಾತು, ನಿಮಗೆ ಮತ್ತೆ ಹೇಳಿ ನೀವು ಒಪ್ಪಿದ್ದು. ಆ್ಯಪ್ ಉತ್ಪನ್ನ ಅಥವಾ ಬೆಲೆಯನ್ನು ಪರಿಶೀಲಿಸಿಲ್ಲ |  | |
+| 74 | `sell_share` | {item} for sale, {price}. The seller is here until {time}: {link} | {item} ಮಾರಾಟಕ್ಕಿದೆ, {price}. ಮಾರುವವರು {time} ವರೆಗೆ ಇಲ್ಲಿ ಇರುತ್ತಾರೆ: {link} |  | |
+| 75 | `near_m` | about {n} m | ಸುಮಾರು {n} ಮೀಟರ್ |  | |
+| 76 | `near_km` | about {n} km | ಸುಮಾರು {n} ಕಿ.ಮೀ |  | |
+| 77 | `near_away` | {distance} from you | ನಿಮ್ಮಿಂದ {distance} |  | |
+| 78 | `near_listed` | Said by the seller at {time}. Here until {until}. | ಮಾರುವವರು {time} ಕ್ಕೆ ಹೇಳಿದ್ದು. {until} ವರೆಗೆ ಇಲ್ಲಿ. |  | |
+| 79 | `near_lead` | Farmers and street sellers who said, in the last {hours} hours, that they are selling within {km} km of you. | ಕಳೆದ {hours} ಗಂಟೆಗಳಲ್ಲಿ, ನಿಮ್ಮಿಂದ {km} ಕಿ.ಮೀ ಒಳಗೆ ಮಾರುತ್ತಿದ್ದೇವೆ ಎಂದು ಹೇಳಿದ ರೈತರು ಮತ್ತು ಬೀದಿ ಮಾರಾಟಗಾರರು. |  | |
+| 80 | `near_none` | No seller has listed anything within {km} km of you in the last {hours} hours. | ಕಳೆದ {hours} ಗಂಟೆಗಳಲ್ಲಿ ನಿಮ್ಮಿಂದ {km} ಕಿ.ಮೀ ಒಳಗೆ ಯಾರೂ ಏನನ್ನೂ ಪಟ್ಟಿ ಮಾಡಿಲ್ಲ. |  | |
+| 81 | `near_none_item` | No seller within {km} km of you has listed {item}. | ನಿಮ್ಮಿಂದ {km} ಕಿ.ಮೀ ಒಳಗೆ ಯಾರೂ {item} ಪಟ್ಟಿ ಮಾಡಿಲ್ಲ. |  | |
+| 82 | `near_unknown` | That item is not on the list, so every seller near you is shown. | ಆ ವಸ್ತು ಪಟ್ಟಿಯಲ್ಲಿ ಇಲ್ಲ, ಹಾಗಾಗಿ ಹತ್ತಿರದ ಎಲ್ಲರನ್ನೂ ತೋರಿಸಲಾಗಿದೆ. |  | |
+| 83 | `yes` | Yes | ಹೌದು |  | |
+| 84 | `no` | No | ಇಲ್ಲ |  | |
 
 ## Labels on the page
 
@@ -128,6 +155,19 @@ Shown, not spoken.
 | 30 | `remembered` | I remember | ನನಗೆ ನೆನಪಿದೆ | New on 29 Nov. Shown as, for example, “ನನಗೆ ನೆನಪಿದೆ: ತುಮಕೂರು, ರಾಗಿ”. | |
 | 31 | `can_ask` | You can ask about | ಇವುಗಳ ಬಗ್ಗೆ ಕೇಳಬಹುದು | New on 29 Nov. Shown on the greeting, followed by the six service names. | |
 | 32 | `prototype_note` | Prototype. The Kannada, Hindi and Tamil text has not yet been checked by speakers of those languages. | ಇದು ಮಾದರಿ. ಕನ್ನಡ ಪಠ್ಯವನ್ನು ಕನ್ನಡ ಬಲ್ಲವರು ಇನ್ನೂ ಪರಿಶೀಲಿಸಿಲ್ಲ. | Shorten to “ಇದು ಮಾದರಿ.” once this review is done. | |
+| 33 | `share` | Send to buyers | ಖರೀದಿದಾರರಿಗೆ ಕಳುಹಿಸಿ |  | |
+| 34 | `share_copied` | Copied. Paste it in your group. | ನಕಲಾಗಿದೆ. ನಿಮ್ಮ ಗುಂಪಿನಲ್ಲಿ ಅಂಟಿಸಿ. |  | |
+| 35 | `sell_hint` | Selling today? Say: I am selling pineapple, 40 rupees each. | ಇಂದು ಮಾರುತ್ತಿದ್ದೀರಾ? ಹೀಗೆ ಹೇಳಿ: ನಾನು ಅನಾನಸ್ ಮಾರುತ್ತಿದ್ದೇನೆ, ಒಂದಕ್ಕೆ 40 ರೂಪಾಯಿ. |  | |
+| 36 | `near_link` | Sellers near me | ನನ್ನ ಹತ್ತಿರದ ಮಾರಾಟಗಾರರು |  | |
+| 37 | `near_title` | Sellers near you | ನಿಮ್ಮ ಹತ್ತಿರದ ಮಾರಾಟಗಾರರು |  | |
+| 38 | `near_find` | Show sellers near me | ನನ್ನ ಹತ್ತಿರದವರನ್ನು ತೋರಿಸಿ |  | |
+| 39 | `near_looking` | What are you looking for? Type or dictate, for example pineapple | ಏನು ಬೇಕು? ಟೈಪ್ ಮಾಡಿ ಅಥವಾ ಹೇಳಿ, ಉದಾಹರಣೆಗೆ ಅನಾನಸ್ |  | |
+| 40 | `near_walk` | Walk there | ಅಲ್ಲಿಗೆ ನಡೆದು ಹೋಗಿ |  | |
+| 41 | `near_rough` | The seller's place is rough | ಮಾರುವವರ ಜಾಗ ಅಂದಾಜು ಮಾತ್ರ |  | |
+| 42 | `near_note` | Each line is the seller's own words. Krishi Voice has not checked the produce or the price. Your place is used to work out the distance and is not kept. | ಪ್ರತಿ ಸಾಲು ಮಾರುವವರದೇ ಮಾತು. ಆ್ಯಪ್ ಉತ್ಪನ್ನ ಅಥವಾ ಬೆಲೆಯನ್ನು ಪರಿಶೀಲಿಸಿಲ್ಲ. ನಿಮ್ಮ ಜಾಗವನ್ನು ದೂರ ಲೆಕ್ಕ ಹಾಕಲು ಮಾತ್ರ ಬಳಸಲಾಗುತ್ತದೆ, ಇಟ್ಟುಕೊಳ್ಳುವುದಿಲ್ಲ. |  | |
+| 43 | `near_no_place` | This page needs your location to work out who is near. Allow location and press the button again. | ಹತ್ತಿರ ಯಾರಿದ್ದಾರೆ ಎಂದು ತಿಳಿಯಲು ಈ ಪುಟಕ್ಕೆ ನಿಮ್ಮ ಲೊಕೇಶನ್ ಬೇಕು. ಅನುಮತಿ ಕೊಟ್ಟು ಬಟನ್ ಮತ್ತೆ ಒತ್ತಿ. |  | |
+| 44 | `near_down` | The server cannot be reached. Trying again. | ಸರ್ವರ್ ಸಿಗುತ್ತಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸುತ್ತಿದೆ. |  | |
+| 45 | `near_sell` | Selling something? Say it here | ಏನಾದರೂ ಮಾರಬೇಕೇ? ಇಲ್ಲಿ ಹೇಳಿ |  | |
 
 ## Names
 

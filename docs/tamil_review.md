@@ -86,8 +86,35 @@ Blanks such as `{district}` are filled in when the line is used. These lines are
 | 53 | `source_line` | Source: {source}, {time} | மூலம்: {source}, {time} | Look closely. மூலம் is used for “Source”. It can also mean “through”. | |
 | 54 | `source_spoken` | Source: {source}. | மூலம்: {source}. |  | |
 | 55 | `no_source` | no source available, so no answer is given | மூலம் கிடைக்கவில்லை, அதனால் பதில் தரப்படவில்லை |  | |
-| 56 | `yes` | Yes | ஆம் |  | |
-| 57 | `no` | No | இல்லை |  | |
+| 56 | `sell_name` | Selling nearby | அருகில் விற்பனை |  | |
+| 57 | `sell_price_kg` | {n} rupees a kilo | கிலோ {n} ரூபாய் |  | |
+| 58 | `sell_price_dozen` | {n} rupees a dozen | டஜன் {n} ரூபாய் |  | |
+| 59 | `sell_price_each` | {n} rupees each | ஒன்று {n} ரூபாய் |  | |
+| 60 | `sell_price_plain` | {n} rupees | {n} ரூபாய் |  | |
+| 61 | `sell_price_none` | without a price | விலை இல்லாமல் |  | |
+| 62 | `sell_check` | I understood this: you are selling {item}, {price}. Shall I show this to buyers nearby, with the place where you are now, until {time}? Say yes or no. | நான் புரிந்துகொண்டது: நீங்கள் {item} விற்கிறீர்கள், {price}. இதை, நீங்கள் இப்போது இருக்கும் இடத்துடன், அருகிலுள்ள வாங்குபவர்களுக்கு {time} வரை காட்டட்டுமா? ஆம் அல்லது இல்லை என்று சொல்லுங்கள். |  | |
+| 63 | `sell_yes_or_no` | Please say yes or no. | தயவுசெய்து ஆம் அல்லது இல்லை என்று சொல்லுங்கள். |  | |
+| 64 | `sell_no_place` | I cannot show you to buyers without knowing where you are. Allow location on this phone, then say yes again. | நீங்கள் எங்கே இருக்கிறீர்கள் என்று தெரியாமல் வாங்குபவர்களுக்குக் காட்ட முடியாது. இந்த ஃபோனில் இருப்பிட அனுமதி கொடுங்கள், பிறகு மீண்டும் ஆம் என்று சொல்லுங்கள். |  | |
+| 65 | `sell_listed` | Done. Buyers within {km} km can now see this: {item}, {price}, at the place where you are, until {time}. | ஆயிற்று. {km} கி.மீ.க்குள் உள்ள வாங்குபவர்கள் இப்போது இதைப் பார்க்கலாம்: {item}, {price}, நீங்கள் இருக்கும் இடம், {time} வரை. |  | |
+| 66 | `sell_after` | To change it, say it again. To stop, press Stop showing me. | மாற்ற மீண்டும் சொல்லுங்கள். நிறுத்த என்னைக் காட்ட வேண்டாம் என்பதை அழுத்துங்கள். |  | |
+| 67 | `sell_stop` | Stop showing me | என்னைக் காட்ட வேண்டாம் |  | |
+| 68 | `sell_stopped` | You are no longer shown to buyers. | இனி நீங்கள் வாங்குபவர்களுக்குக் காட்டப்பட மாட்டீர்கள். |  | |
+| 69 | `sell_nothing_to_stop` | Nothing of yours is being shown to buyers. | உங்களுடைய எதுவும் வாங்குபவர்களுக்குக் காட்டப்படவில்லை. |  | |
+| 70 | `sell_dropped` | All right. Nothing was shown to anyone. Say it again when you are ready. | சரி. யாருக்கும் எதுவும் காட்டப்படவில்லை. தயாரானதும் மீண்டும் சொல்லுங்கள். |  | |
+| 71 | `sell_what` | I did not catch what you are selling. Say it in one sentence, for example: I am selling pineapple, 40 rupees each. | நீங்கள் என்ன விற்கிறீர்கள் என்று புரியவில்லை. ஒரே வாக்கியத்தில் சொல்லுங்கள், உதாரணமாக: நான் அன்னாசி விற்கிறேன், ஒன்று 40 ரூபாய். |  | |
+| 72 | `sell_one_item` | One at a time, please. Say one item and its price. | தயவுசெய்து ஒவ்வொன்றாகச் சொல்லுங்கள். ஒரு பொருளையும் அதன் விலையையும் சொல்லுங்கள். |  | |
+| 73 | `sell_source` | your own words, said back to you and confirmed by you. The app has not checked the produce or the price | உங்கள் சொந்த வார்த்தைகள், திரும்பச் சொல்லி நீங்கள் உறுதி செய்தவை. ஆப் பொருளையோ விலையையோ சரிபார்க்கவில்லை |  | |
+| 74 | `sell_share` | {item} for sale, {price}. The seller is here until {time}: {link} | {item} விற்பனைக்கு, {price}. விற்பவர் {time} வரை இங்கே இருக்கிறார்: {link} |  | |
+| 75 | `near_m` | about {n} m | சுமார் {n} மீட்டர் |  | |
+| 76 | `near_km` | about {n} km | சுமார் {n} கி.மீ |  | |
+| 77 | `near_away` | {distance} from you | உங்களிடமிருந்து {distance} |  | |
+| 78 | `near_listed` | Said by the seller at {time}. Here until {until}. | விற்பவர் {time} மணிக்குச் சொன்னது. {until} வரை இங்கே. |  | |
+| 79 | `near_lead` | Farmers and street sellers who said, in the last {hours} hours, that they are selling within {km} km of you. | கடந்த {hours} மணி நேரத்தில், உங்களிடமிருந்து {km} கி.மீ.க்குள் விற்பதாகச் சொன்ன விவசாயிகளும் தெரு விற்பனையாளர்களும். |  | |
+| 80 | `near_none` | No seller has listed anything within {km} km of you in the last {hours} hours. | கடந்த {hours} மணி நேரத்தில் உங்களிடமிருந்து {km} கி.மீ.க்குள் யாரும் எதையும் பட்டியலிடவில்லை. |  | |
+| 81 | `near_none_item` | No seller within {km} km of you has listed {item}. | உங்களிடமிருந்து {km} கி.மீ.க்குள் யாரும் {item} பட்டியலிடவில்லை. |  | |
+| 82 | `near_unknown` | That item is not on the list, so every seller near you is shown. | அந்தப் பொருள் பட்டியலில் இல்லை, அதனால் அருகிலுள்ள எல்லோரும் காட்டப்படுகிறார்கள். |  | |
+| 83 | `yes` | Yes | ஆம் |  | |
+| 84 | `no` | No | இல்லை |  | |
 
 ## Labels on the page
 
@@ -127,6 +154,19 @@ Shown, not spoken.
 | 30 | `remembered` | I remember | எனக்கு நினைவிருப்பது |  | |
 | 31 | `can_ask` | You can ask about | இவற்றைப் பற்றிக் கேட்கலாம் |  | |
 | 32 | `prototype_note` | Prototype. The Kannada, Hindi and Tamil text has not yet been checked by speakers of those languages. | இது முன்மாதிரி. தமிழ் உரையைத் தமிழ் அறிந்தவர் இன்னும் சரிபார்க்கவில்லை. | Shorten to “இது முன்மாதிரி.” once this review is done. | |
+| 33 | `share` | Send to buyers | வாங்குபவர்களுக்கு அனுப்புங்கள் |  | |
+| 34 | `share_copied` | Copied. Paste it in your group. | நகலெடுக்கப்பட்டது. உங்கள் குழுவில் ஒட்டுங்கள். |  | |
+| 35 | `sell_hint` | Selling today? Say: I am selling pineapple, 40 rupees each. | இன்று விற்கிறீர்களா? இப்படிச் சொல்லுங்கள்: நான் அன்னாசி விற்கிறேன், ஒன்று 40 ரூபாய். |  | |
+| 36 | `near_link` | Sellers near me | என் அருகிலுள்ள விற்பனையாளர்கள் |  | |
+| 37 | `near_title` | Sellers near you | உங்கள் அருகிலுள்ள விற்பனையாளர்கள் |  | |
+| 38 | `near_find` | Show sellers near me | என் அருகில் உள்ளவர்களைக் காட்டு |  | |
+| 39 | `near_looking` | What are you looking for? Type or dictate, for example pineapple | என்ன வேண்டும்? தட்டச்சு செய்யுங்கள் அல்லது சொல்லுங்கள், உதாரணமாக அன்னாசி |  | |
+| 40 | `near_walk` | Walk there | அங்கே நடந்து செல்லுங்கள் |  | |
+| 41 | `near_rough` | The seller's place is rough | விற்பவரின் இடம் தோராயமானது |  | |
+| 42 | `near_note` | Each line is the seller's own words. Krishi Voice has not checked the produce or the price. Your place is used to work out the distance and is not kept. | ஒவ்வொரு வரியும் விற்பவரின் சொந்த வார்த்தைகள். ஆப் பொருளையோ விலையையோ சரிபார்க்கவில்லை. உங்கள் இடம் தூரத்தைக் கணக்கிட மட்டுமே பயன்படுகிறது, சேமிக்கப்படுவதில்லை. |  | |
+| 43 | `near_no_place` | This page needs your location to work out who is near. Allow location and press the button again. | அருகில் யார் இருக்கிறார்கள் என்று அறிய இந்தப் பக்கத்திற்கு உங்கள் இருப்பிடம் தேவை. அனுமதி கொடுத்து பட்டனை மீண்டும் அழுத்துங்கள். |  | |
+| 44 | `near_down` | The server cannot be reached. Trying again. | சர்வரை அடைய முடியவில்லை. மீண்டும் முயல்கிறது. |  | |
+| 45 | `near_sell` | Selling something? Say it here | ஏதாவது விற்க வேண்டுமா? இங்கே சொல்லுங்கள் |  | |
 
 ## Names
 

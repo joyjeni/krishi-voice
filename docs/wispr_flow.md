@@ -2,13 +2,13 @@
 
 Krishi Voice is for a farmer in Karnataka who asks a question aloud, in Kannada first. Wispr Flow is how that
 voice becomes words. This page lists every Wispr Flow feature the app uses, where in the code, and how far each
-has been tested. Written 5 December 2026.
+has been tested. Written 5 December 2026, languages section revised 7 December 2026.
 
 ## Three ways a farmer's voice gets in
 
 | Way in | Who it suits | What Wispr Flow does | What Krishi Voice does |
 |---|---|---|---|
-| 1. The round button, heard by Flow's API | A farmer on any phone or computer, with nothing installed | Writes down the recorded sentence, in the language chosen on the page, with the app's own names as a dictionary | Records until the voice stops, sends the sound, says the question back, answers after a yes |
+| 1. The round button, heard by Flow's API | A farmer on any phone or computer, with nothing installed | Writes down the recorded sentence, in the page's language or in Hindi or English, with the app's own names as a dictionary | Records until the voice stops, sends the sound, says the question back, answers after a yes |
 | 2. The Wispr Flow app typing into the box | A farmer with Flow on an Android phone or iPhone; a help-desk worker at a Raitha Samparka Kendra or an FPO with Flow on a computer | Types what was said into the box, with the user's own Flow dictionary and snippets | Sees that the words arrived in one step, sends them with no button press, says the question back, answers after a yes |
 | 3. The round button, heard by the browser | Anyone, when there is no Flow key and no Flow app | Nothing | As before: the browser's own speech recognition (Chrome) |
 
@@ -20,7 +20,8 @@ the page drops to it by itself if Flow cannot be reached.
 | Wispr Flow feature | How Krishi Voice uses it | Where | Tested |
 |---|---|---|---|
 | Voice Interface API, REST: `POST /api/v1/dash/api` with 16 kHz WAV as base64 ([docs](https://api-docs.wisprflow.ai/rest_api_transcribe)) | The page records with the microphone, hears from the sound level when the farmer has stopped (1.2 seconds of quiet, 0.8 for a short reply), writes a 16 kHz WAV and sends it through the app's server | `static/app.js` (`listenWithFlow`), `krishi_voice/flow.py` (`Ears`), `POST /api/listen` | Against a stand-in for Flow that checks every request against the published schema: 26 tests and 8 page checks. **Not yet called with a real key** |
-| `language`: a list of one code | The language picked on the page (Kannada by default) is sent as the only language, so Flow writes in it and does not guess. Flow's documentation says leaving it out "is less accurate" | `build_request` | As above |
+| `language`: a short list of codes | The language picked on the page (Kannada by default) goes first, then Hindi and English, so Flow picks among two or three languages and not among a hundred. Flow's documentation says leaving the list out "is less accurate". Kannada and Tamil are never sent together: Flow's help pages list Hindi and English among the languages it can tell from speech, not Kannada or Tamil, and say to choose only one such language at a time. `WISPR_FLOW_ONE_LANGUAGE=1` sends the page's language alone | `languages_for`, `build_request` | As above. Whether Flow keeps to Kannada when Hindi and English are also offered is the second thing to measure with a key |
+| `detected_language` in Flow's reply, and the script of the words | The page follows the language spoken: words in Kannada, Devanagari or Tamil letters turn the page, the reading voice and the listening to that language, with no button pressed | `static/app.js` (`followLanguage`) | 5 page checks and 12 tests, as text and with a stand-in for Flow. Not yet with Flow's own words |
 | `context.dictionary_context`: names the user may say | The app's own word lists, in that language. For a new question: the six services, 31 districts, 55 crops. After "Which district?": only the districts. After "Which crop?": only the crops. After "Is that right?": the yes and no words first | `dictionary_context` | As above. This is aimed at the weakest point of the browser's hearing: a district said alone was heard right 13 times in 31 (`docs/karnataka_test.md`). Whether Flow does better with the dictionary is the first thing to measure with a key |
 | `context.conversation` and `context.content_text` | The question the app has just asked aloud is sent along, so a one-word reply is heard as a reply to it | `build_request` | As above |
 | `context.app` | `{"name": "Krishi Voice", "type": "ai"}` | `flow.APP` | As above |
@@ -48,11 +49,16 @@ spend the owner's key.
 
 **The Flow app (way 2).**
 
-1. In Flow, open Settings, General, Languages and choose Kannada (and any of Hindi, Hinglish, Tamil, English).
+1. In Flow, open Settings, General, Languages and choose Kannada, with Hindi, Hinglish or English if wanted.
+   On Android: Settings, Languages, Add more, choose, Done, then Save; there is no automatic detection there.
+   Do not choose Kannada and Tamil together
+   ([Flow's help page](https://docs.wisprflow.ai/articles/3191899797-use-flow-with-multiple-languages)).
 2. On a Mac or Windows computer: Dictionary, Import, and choose `flow/dictionary_kn.csv`. Then Snippets,
    Import, and choose the snippets file for your district. Flow syncs both to the phone.
 3. Open Krishi Voice, put the cursor in the box, and speak with Flow (hold Fn on a Mac, Ctrl and the Windows
-   key on Windows, or use the Flow keyboard on a phone). Do not press Ask.
+   key on Windows, Flow's floating button on Android, or the Flow keyboard on an iPhone). Do not press Ask.
+
+[android_demo.md](android_demo.md) has the phone steps and the sentences for a demo.
 
 ## What is sent where
 
@@ -66,7 +72,13 @@ spend the owner's key.
 - How well Flow writes Kannada farm speech, with or without the dictionary. No Kannada sentence has gone
   through Flow in this project.
 - Whether a Kannada snippet cue fires reliably.
-- How the Flow keyboards on Android and iPhone hand text to a web page. The page treats a paste, a drop, and any
+- Flow writes one dictation in one language, and if the speaker changes language inside it, the language
+  spoken longest is written
+  ([Flow's help page](https://docs.wisprflow.ai/articles/4048537120-what-to-expect-from-flow-accuracy-and-known-limitations)).
+  The app therefore follows the language from one question to the next. A question that is half Kannada and
+  half English is read by the app's own word lists, whichever letters Flow writes the English words in; that
+  has been tested as text only.
+- How Flow on Android (a floating button) and on an iPhone (a keyboard) hand text to a web page. The page treats a paste, a drop, and any
   step of 8 or more characters as dictation, and after a dictated question any step of 2 or more. If a Flow
   keyboard hands over text letter by letter, the words still land in the box and Ask still sends them, but
   they would be answered as typed, without being said back.

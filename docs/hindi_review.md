@@ -87,8 +87,35 @@ Blanks such as `{district}` are filled in when the line is used. These lines are
 | 53 | `source_line` | Source: {source}, {time} | स्रोत: {source}, {time} |  | |
 | 54 | `source_spoken` | Source: {source}. | स्रोत: {source}। |  | |
 | 55 | `no_source` | no source available, so no answer is given | कोई स्रोत उपलब्ध नहीं है, इसलिए जवाब नहीं दिया गया |  | |
-| 56 | `yes` | Yes | हाँ |  | |
-| 57 | `no` | No | नहीं |  | |
+| 56 | `sell_name` | Selling nearby | पास में बिक्री |  | |
+| 57 | `sell_price_kg` | {n} rupees a kilo | {n} रुपये प्रति किलो |  | |
+| 58 | `sell_price_dozen` | {n} rupees a dozen | {n} रुपये प्रति दर्जन |  | |
+| 59 | `sell_price_each` | {n} rupees each | एक का {n} रुपये |  | |
+| 60 | `sell_price_plain` | {n} rupees | {n} रुपये |  | |
+| 61 | `sell_price_none` | without a price | बिना दाम के |  | |
+| 62 | `sell_check` | I understood this: you are selling {item}, {price}. Shall I show this to buyers nearby, with the place where you are now, until {time}? Say yes or no. | मैंने यह समझा: आपके पास बेचने के लिए {item} है, {price}। क्या इसे, आपकी अभी की जगह के साथ, पास के खरीदारों को {time} तक दिखाया जाए? हाँ या नहीं बोलिए। |  | |
+| 63 | `sell_yes_or_no` | Please say yes or no. | कृपया हाँ या नहीं बोलिए। |  | |
+| 64 | `sell_no_place` | I cannot show you to buyers without knowing where you are. Allow location on this phone, then say yes again. | आपकी जगह जाने बिना खरीदारों को दिखाना संभव नहीं है। इस फ़ोन में लोकेशन की अनुमति दीजिए, फिर दोबारा हाँ बोलिए। |  | |
+| 65 | `sell_listed` | Done. Buyers within {km} km can now see this: {item}, {price}, at the place where you are, until {time}. | हो गया। {km} किमी के भीतर के खरीदार अब यह देख सकते हैं: {item}, {price}, आपकी जगह, {time} तक। |  | |
+| 66 | `sell_after` | To change it, say it again. To stop, press Stop showing me. | बदलने के लिए दोबारा बोलिए। रोकने के लिए मुझे दिखाना बंद करें दबाइए। |  | |
+| 67 | `sell_stop` | Stop showing me | मुझे दिखाना बंद करें |  | |
+| 68 | `sell_stopped` | You are no longer shown to buyers. | अब आप खरीदारों को नहीं दिखेंगे। |  | |
+| 69 | `sell_nothing_to_stop` | Nothing of yours is being shown to buyers. | आपका कुछ भी खरीदारों को नहीं दिखाया जा रहा है। |  | |
+| 70 | `sell_dropped` | All right. Nothing was shown to anyone. Say it again when you are ready. | ठीक है। किसी को कुछ नहीं दिखाया गया। तैयार होने पर दोबारा बोलिए। |  | |
+| 71 | `sell_what` | I did not catch what you are selling. Say it in one sentence, for example: I am selling pineapple, 40 rupees each. | आप क्या बेच रहे हैं, यह समझ नहीं आया। एक वाक्य में बोलिए, जैसे: हम अनानास बेच रहे हैं, एक का 40 रुपये। |  | |
+| 72 | `sell_one_item` | One at a time, please. Say one item and its price. | कृपया एक-एक करके बोलिए। एक चीज़ और उसका दाम बताइए। |  | |
+| 73 | `sell_source` | your own words, said back to you and confirmed by you. The app has not checked the produce or the price | आपके अपने शब्द, दोहराकर आपसे पुष्टि किए हुए। ऐप ने उपज या दाम की जाँच नहीं की है |  | |
+| 74 | `sell_share` | {item} for sale, {price}. The seller is here until {time}: {link} | {item} बिक्री के लिए, {price}। बेचने वाले {time} तक यहाँ हैं: {link} |  | |
+| 75 | `near_m` | about {n} m | लगभग {n} मीटर |  | |
+| 76 | `near_km` | about {n} km | लगभग {n} किमी |  | |
+| 77 | `near_away` | {distance} from you | आपसे {distance} |  | |
+| 78 | `near_listed` | Said by the seller at {time}. Here until {until}. | विक्रेता ने {time} बजे बताया। {until} तक यहाँ। |  | |
+| 79 | `near_lead` | Farmers and street sellers who said, in the last {hours} hours, that they are selling within {km} km of you. | पिछले {hours} घंटों में जिन किसानों और रेहड़ी वालों ने बताया कि वे आपसे {km} किमी के भीतर बेच रहे हैं। |  | |
+| 80 | `near_none` | No seller has listed anything within {km} km of you in the last {hours} hours. | पिछले {hours} घंटों में आपसे {km} किमी के भीतर किसी ने कुछ नहीं बताया है। |  | |
+| 81 | `near_none_item` | No seller within {km} km of you has listed {item}. | आपसे {km} किमी के भीतर किसी ने {item} नहीं बताया है। |  | |
+| 82 | `near_unknown` | That item is not on the list, so every seller near you is shown. | वह चीज़ सूची में नहीं है, इसलिए पास के सभी विक्रेता दिखाए गए हैं। |  | |
+| 83 | `yes` | Yes | हाँ |  | |
+| 84 | `no` | No | नहीं |  | |
 
 ## Labels on the page
 
@@ -128,6 +155,19 @@ Shown, not spoken.
 | 30 | `remembered` | I remember | मुझे याद है |  | |
 | 31 | `can_ask` | You can ask about | आप इनके बारे में पूछ सकते हैं |  | |
 | 32 | `prototype_note` | Prototype. The Kannada, Hindi and Tamil text has not yet been checked by speakers of those languages. | यह प्रोटोटाइप है। हिंदी पाठ की जाँच अभी किसी हिंदी जानकार ने नहीं की है। | Shorten to “यह प्रोटोटाइप है।” once this review is done. | |
+| 33 | `share` | Send to buyers | खरीदारों को भेजिए |  | |
+| 34 | `share_copied` | Copied. Paste it in your group. | कॉपी हो गया। अपने ग्रुप में चिपकाइए। |  | |
+| 35 | `sell_hint` | Selling today? Say: I am selling pineapple, 40 rupees each. | आज कुछ बेच रहे हैं? ऐसे बोलिए: हम अनानास बेच रहे हैं, एक का 40 रुपये। |  | |
+| 36 | `near_link` | Sellers near me | मेरे पास के विक्रेता |  | |
+| 37 | `near_title` | Sellers near you | आपके पास के विक्रेता |  | |
+| 38 | `near_find` | Show sellers near me | मेरे पास के विक्रेता दिखाइए |  | |
+| 39 | `near_looking` | What are you looking for? Type or dictate, for example pineapple | क्या चाहिए? लिखिए या बोलिए, जैसे अनानास |  | |
+| 40 | `near_walk` | Walk there | वहाँ पैदल जाइए |  | |
+| 41 | `near_rough` | The seller's place is rough | विक्रेता की जगह अंदाज़न है |  | |
+| 42 | `near_note` | Each line is the seller's own words. Krishi Voice has not checked the produce or the price. Your place is used to work out the distance and is not kept. | हर पंक्ति विक्रेता के अपने शब्द हैं। ऐप ने उपज या दाम की जाँच नहीं की है। आपकी जगह केवल दूरी निकालने के लिए ली जाती है, रखी नहीं जाती। |  | |
+| 43 | `near_no_place` | This page needs your location to work out who is near. Allow location and press the button again. | पास में कौन है यह जानने के लिए इस पेज को आपकी लोकेशन चाहिए। अनुमति देकर बटन दोबारा दबाइए। |  | |
+| 44 | `near_down` | The server cannot be reached. Trying again. | सर्वर तक पहुँच नहीं हो रही। फिर कोशिश हो रही है। |  | |
+| 45 | `near_sell` | Selling something? Say it here | कुछ बेचना है? यहाँ बोलिए |  | |
 
 ## Names
 
