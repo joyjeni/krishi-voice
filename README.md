@@ -125,8 +125,9 @@ Flow (see `assets/README.md`).
 
 ## Sold by voice, found by a buyer fifty metres away
 
-Added on 8 December 2026. A farmer who brings fruit to a street corner is often not found by the people who
-would buy it, though they sit fifty metres away. In Krishi Voice the farmer can now say one sentence:
+Added on 8 December 2026. A small business that sells fresh fruit, vegetables or flowers is often not found by
+the people who would buy from it, though they sit fifty metres away. In Krishi Voice the seller can now say one
+sentence:
 
 > ನಾನು ಅನಾನಸ್ ಮಾರುತ್ತಿದ್ದೇನೆ, ಒಂದಕ್ಕೆ 40 ರೂಪಾಯಿ (I am selling pineapple, 40 rupees each)
 
@@ -144,7 +145,7 @@ and can stop it at once.
 **Picking it up, with no names and no numbers.** A buyer who wants the item presses **I am coming** or **Send
 someone to pick it up** and is given a four-digit code. The seller's phone shows the code and reads it out, and
 the seller hands the item to whoever says it. For someone who is sent, the buyer's page writes a note to hand
-them: the item, the place, the code, and that poor fruit is to be refused. Whoever picks it up looks first;
+them: the item, the place, the code, and that poor produce is to be refused. Whoever picks it up looks first;
 the buyer's page records "picked up" or "not taken: the quality was not good", and the seller is told. Neither
 side gives a name or a phone number. The app does not book or pay a rider.
 
@@ -153,9 +154,11 @@ side gives a name or a phone number. The app does not book or pay a rider.
   <img src="assets/13_seller_hears_code.png" width="230" alt="The seller's phone, in Tamil: under the listing, a box headed Buyers who have asked, with the code 8413 and a line saying a buyer is sending someone and to give the item to the person who says the code">
 </p>
 
-Fourteen street and village fruits can be listed besides the 55 crops, among them soursop, star fruit, Indian
-plum (ber), jamun, amla, wood apple and ice apple. The app names a fruit and says nothing about what it does
-for health.
+What can be listed is fresh produce grown in Karnataka, in a neighbouring state or elsewhere in India: 78 items
+in all, 31 fruits, 36 vegetables and greens, and 11 flowers and leaves. Among them are soursop, star fruit, Indian
+plum (ber), jamun, wood apple and ice apple; cucumber, the gourds, field beans (avarekai) and greens; jasmine,
+crossandra (kanakambara), tuberose and betel leaves. The other crops of the price service can still be named.
+The app names an item and says nothing about what it does for health.
 
 The app does not check the produce or the price, and says so on both pages. A buyer's place is used for the
 distance and is not kept. Listings are held in memory and end by themselves. There is no check on who lists.
@@ -380,7 +383,7 @@ Each line carries one of three labels: **Actual result**, **Prototype assumption
 
 | Statement | Label |
 |---|---|
-| 2,180 automated tests pass (`python -m pytest -q`), run on 8 December 2026 with Python 3.13. 1,423 of them are the spoken questions of the Karnataka set, one test each | Actual result |
+| 2,282 automated tests pass (`python -m pytest -q`), run on 8 December 2026 with Python 3.13. 1,423 of them are the spoken questions of the Karnataka set, one test each | Actual result |
 | A Karnataka-wide set of 1,423 spoken questions in Kannada: all 31 districts, all 55 crops, every service, topics the app does not cover, single words, everyday and north Karnataka speech, and 172 sentences and names as Chrome's speech recognition wrote them. No question was answered before the app had said it back, and the app never said back a different question from the one asked. Where a service covers the question and the words are in the lists, it said back the right question (service, district, crop, day) every time. See [docs/karnataka_test.md](docs/karnataka_test.md) (`tests/karnataka_set.py`, `tests/test_karnataka.py`) | Actual result, with the sentences sent as microphone input, not spoken. The sentences and the word lists were written by the same hand, so the set shows that the rules hold, not how well a farmer is understood. The Kannada has not been checked by a Kannada speaker |
 | What the voice test of 5 December 2026 changed. A district's name said alone was heard right 13 times in 31, and with ಜಿಲ್ಲೆ ("district") after it 30 times in 31: the app now asks for "Kolar district". ಹೌದು and ಇಲ್ಲ said alone were heard right 2 times in 4, while the two-word replies (ಹೌದು ಸರಿ, ಇಲ್ಲ ತಪ್ಪು and four others) were read correctly as a yes or a no 12 times in 12: the Kannada prompts now ask for the two words. A district cut short in hearing (ಕೋಲಾ for ಕೋಲಾರ) is taken as the nearest name and said back (`docs/karnataka_test.md`) | Actual result, with synthetic speech from one voice, one clip of each, in Chrome on a Mac |
 | 36 Kannada questions, 35 of them written from real Kisan Call Centre calls (data.gov.in). Typed, all 36 get the right result: 28 are answered by the right service, and 8 that nothing covers get a plain "I cannot answer". As submitted for Round 2 it was 30 right, with 2 that went to a wrong service (`tests/test_kannada_kcc.py`, `docs/kannada_voice_test.md`) | Actual result, tested as text. The Kannada wording has not been checked by a Kannada speaker |
@@ -403,7 +406,7 @@ Each line carries one of three labels: **Actual result**, **Prototype assumption
 | On Python 3.14, in a GitHub codespace on 30 November 2026, the app started and answered, and `tests/record_check.py` gave the same numbers | Actual result. The pytest tests were not run there: pytest is not installed in that codespace |
 | The app runs on Python 3.9 and 3.10 | Prototype assumption. The code keeps to the grammar of 3.9 (checked), but was not run on 3.9 or 3.10 |
 | 142 of 142 page checks pass in headless Chromium (`python tests/ui_check.py`), in all four languages, at a phone's size (390 by 844), with a stand-in microphone and loudspeaker | Actual result |
-| A seller's offer in any of the four languages is read for its item, price and unit, said back, and listed only after a yes and only with the phone's place. A question is never taken for an offer, and none of the 1,423 spoken questions is. A buyer fifty metres away sees the listing with its distance; the buyer's place is not kept. The seller can stop it at once, and it ends after four hours. A buyer who asks is given a code and nothing about the buyer reaches the seller but the code and a rough distance; whoever picks the item up may refuse it, and the seller is told (`tests/test_nearby.py`, 83 tests; 19 page checks) | Actual result as text, with a made-up place for each phone. Not yet tried with real phones' locations, a seller's voice, or Wispr Flow |
+| A seller's offer in any of the four languages is read for its item, price and unit, said back, and listed only after a yes and only with the phone's place. A question is never taken for an offer, and none of the 1,423 spoken questions is. A buyer fifty metres away sees the listing with its distance; the buyer's place is not kept. The seller can stop it at once, and it ends after four hours. A buyer who asks is given a code and nothing about the buyer reaches the seller but the code and a rough distance; whoever picks the item up may refuse it, and the seller is told (`tests/test_nearby.py`, 185 tests; 19 page checks). Each of the 78 fresh items is read from a seller's sentence in all four languages, and a name inside a longer name is one item, not two: capsicum is not also chilli | Actual result as text, with a made-up place for each phone. Not yet tried with real phones' locations, a seller's voice, or Wispr Flow |
 | The page follows the language of the words: Kannada dictated on the English page is said back in Kannada, a yes in Tamil is taken as a yes and the answer is given in Tamil; a question that changes language half way is read as one question (`tests/ui_check.py`, `tests/test_install.py`) | Actual result with text inserted in one step. Not yet tried with the Flow app |
 | A browser that opens the app keeps nothing from it: every reply carries `Cache-Control: no-store`, no cookie is set, and after a whole conversation in a tab there is no storage, no kept copy and no service worker. The manifest and icons a phone needs to put the page on its home screen are served (`tests/test_install.py`, `tests/ui_check.py`) | Actual result in headless Chromium. Putting the page on the home screen of a real Android phone has not been tried yet |
 | The judge-mode list of thirteen sentences does what it says in each of the four languages (`tests/test_examples.py`) | Actual result |
