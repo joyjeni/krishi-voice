@@ -114,8 +114,20 @@ Blanks such as `{district}` are filled in when the line is used. These lines are
 | 80 | `near_none` | No seller has listed anything within {km} km of you in the last {hours} hours. | ಕಳೆದ {hours} ಗಂಟೆಗಳಲ್ಲಿ ನಿಮ್ಮಿಂದ {km} ಕಿ.ಮೀ ಒಳಗೆ ಯಾರೂ ಏನನ್ನೂ ಪಟ್ಟಿ ಮಾಡಿಲ್ಲ. |  | |
 | 81 | `near_none_item` | No seller within {km} km of you has listed {item}. | ನಿಮ್ಮಿಂದ {km} ಕಿ.ಮೀ ಒಳಗೆ ಯಾರೂ {item} ಪಟ್ಟಿ ಮಾಡಿಲ್ಲ. |  | |
 | 82 | `near_unknown` | That item is not on the list, so every seller near you is shown. | ಆ ವಸ್ತು ಪಟ್ಟಿಯಲ್ಲಿ ಇಲ್ಲ, ಹಾಗಾಗಿ ಹತ್ತಿರದ ಎಲ್ಲರನ್ನೂ ತೋರಿಸಲಾಗಿದೆ. |  | |
-| 83 | `yes` | Yes | ಹೌದು |  | |
-| 84 | `no` | No | ಇಲ್ಲ |  | |
+| 83 | `ask_code` | Your code is {code}. The seller gives the fruit to the person who says it. | ನಿಮ್ಮ ಕೋಡ್ {code}. ಈ ಕೋಡ್ ಹೇಳುವವರಿಗೆ ಮಾರುವವರು ಹಣ್ಣು ಕೊಡುತ್ತಾರೆ. |  | |
+| 84 | `ask_note` | Pick up {item} from the street seller at this place: {link} Say the code {code} to the seller. Look at the fruit first. If it is not good, do not take it. | ಈ ಜಾಗದಲ್ಲಿರುವ ಬೀದಿ ಮಾರಾಟಗಾರರಿಂದ {item} ತೆಗೆದುಕೊಂಡು ಬನ್ನಿ: {link} ಮಾರುವವರಿಗೆ {code} ಕೋಡ್ ಹೇಳಿ. ಮೊದಲು ಹಣ್ಣು ನೋಡಿ. ಚೆನ್ನಾಗಿಲ್ಲದಿದ್ದರೆ ತೆಗೆದುಕೊಳ್ಳಬೇಡಿ. |  | |
+| 85 | `ask_gone` | This seller is no longer listed, so the code no longer works. | ಈ ಮಾರಾಟಗಾರರು ಈಗ ಪಟ್ಟಿಯಲ್ಲಿ ಇಲ್ಲ, ಹಾಗಾಗಿ ಕೋಡ್ ಕೆಲಸ ಮಾಡುವುದಿಲ್ಲ. |  | |
+| 86 | `ask_done_taken` | Marked as picked up. The seller has been told. | ತೆಗೆದುಕೊಂಡಿದೆ ಎಂದು ಗುರುತಿಸಲಾಗಿದೆ. ಮಾರುವವರಿಗೆ ತಿಳಿಸಲಾಗಿದೆ. |  | |
+| 87 | `ask_done_refused` | Marked as not taken because the quality was not good. The seller has been told. | ಗುಣಮಟ್ಟ ಸರಿಯಿಲ್ಲದ ಕಾರಣ ತೆಗೆದುಕೊಂಡಿಲ್ಲ ಎಂದು ಗುರುತಿಸಲಾಗಿದೆ. ಮಾರುವವರಿಗೆ ತಿಳಿಸಲಾಗಿದೆ. |  | |
+| 88 | `ask_done_cancelled` | The seller has been told that nobody is coming for this. | ಇದಕ್ಕಾಗಿ ಯಾರೂ ಬರುತ್ತಿಲ್ಲ ಎಂದು ಮಾರುವವರಿಗೆ ತಿಳಿಸಲಾಗಿದೆ. |  | |
+| 89 | `sell_ask_self` | A buyer is coming for {item}. The code is {code}. | ಒಬ್ಬ ಖರೀದಿದಾರರು {item} ಗಾಗಿ ಬರುತ್ತಿದ್ದಾರೆ. ಕೋಡ್ {code}. |  | |
+| 90 | `sell_ask_sent` | A buyer is sending someone to pick up {item}. Give it to the person who says the code {code}. | ಒಬ್ಬ ಖರೀದಿದಾರರು {item} ತೆಗೆದುಕೊಂಡು ಹೋಗಲು ಒಬ್ಬರನ್ನು ಕಳುಹಿಸುತ್ತಿದ್ದಾರೆ. {code} ಕೋಡ್ ಹೇಳುವವರಿಗೆ ಕೊಡಿ. |  | |
+| 91 | `sell_ask_taken` | Code {code}: {item} was picked up. | ಕೋಡ್ {code}: {item} ತೆಗೆದುಕೊಂಡು ಹೋಗಿದ್ದಾರೆ. |  | |
+| 92 | `sell_ask_refused` | Code {code}: {item} was not taken. The person who came said the quality was not good. | ಕೋಡ್ {code}: {item} ತೆಗೆದುಕೊಳ್ಳಲಿಲ್ಲ. ಬಂದವರು ಗುಣಮಟ್ಟ ಸರಿಯಿಲ್ಲ ಎಂದರು. |  | |
+| 93 | `sell_ask_cancelled` | Code {code}: nobody is coming for {item} after all. | ಕೋಡ್ {code}: {item} ಗಾಗಿ ಯಾರೂ ಬರುತ್ತಿಲ್ಲ. |  | |
+| 94 | `sell_ask_away` | {distance} away | {distance} ದೂರದಲ್ಲಿ |  | |
+| 95 | `yes` | Yes | ಹೌದು |  | |
+| 96 | `no` | No | ಇಲ್ಲ |  | |
 
 ## Labels on the page
 
@@ -168,6 +180,16 @@ Shown, not spoken.
 | 43 | `near_no_place` | This page needs your location to work out who is near. Allow location and press the button again. | ಹತ್ತಿರ ಯಾರಿದ್ದಾರೆ ಎಂದು ತಿಳಿಯಲು ಈ ಪುಟಕ್ಕೆ ನಿಮ್ಮ ಲೊಕೇಶನ್ ಬೇಕು. ಅನುಮತಿ ಕೊಟ್ಟು ಬಟನ್ ಮತ್ತೆ ಒತ್ತಿ. |  | |
 | 44 | `near_down` | The server cannot be reached. Trying again. | ಸರ್ವರ್ ಸಿಗುತ್ತಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸುತ್ತಿದೆ. |  | |
 | 45 | `near_sell` | Selling something? Say it here | ಏನಾದರೂ ಮಾರಬೇಕೇ? ಇಲ್ಲಿ ಹೇಳಿ |  | |
+| 46 | `near_keep` | I am coming. Keep it for me | ನಾನು ಬರುತ್ತಿದ್ದೇನೆ. ನನಗಾಗಿ ಇಡಿ |  | |
+| 47 | `near_send` | Send someone to pick it up | ತೆಗೆದುಕೊಂಡು ಬರಲು ಒಬ್ಬರನ್ನು ಕಳುಹಿಸಿ |  | |
+| 48 | `near_copy` | Copy the note for the rider | ರೈಡರ್‌ಗಾಗಿ ಟಿಪ್ಪಣಿ ನಕಲಿಸಿ |  | |
+| 49 | `near_copied` | Copied | ನಕಲಾಗಿದೆ |  | |
+| 50 | `near_rider_note` | Krishi Voice does not book or pay a rider. Book one in the parcel app you already use, and paste this note for the rider. | ಈ ಆ್ಯಪ್ ರೈಡರ್ ಬುಕ್ ಮಾಡುವುದಿಲ್ಲ, ಹಣವನ್ನೂ ಕೊಡುವುದಿಲ್ಲ. ನೀವು ಬಳಸುವ ಪಾರ್ಸೆಲ್ ಆ್ಯಪ್‌ನಲ್ಲಿ ಬುಕ್ ಮಾಡಿ, ಈ ಟಿಪ್ಪಣಿಯನ್ನು ರೈಡರ್‌ಗಾಗಿ ಅಂಟಿಸಿ. |  | |
+| 51 | `near_taken` | Picked up | ತೆಗೆದುಕೊಂಡಾಯಿತು |  | |
+| 52 | `near_refused` | Not taken: the quality was not good | ತೆಗೆದುಕೊಳ್ಳಲಿಲ್ಲ: ಗುಣಮಟ್ಟ ಸರಿಯಿಲ್ಲ |  | |
+| 53 | `near_cancel` | Nobody is coming | ಯಾರೂ ಬರುತ್ತಿಲ್ಲ |  | |
+| 54 | `near_private` | No name and no phone number is asked for. The seller is told only the code. | ಹೆಸರು ಅಥವಾ ಫೋನ್ ನಂಬರ್ ಕೇಳುವುದಿಲ್ಲ. ಮಾರುವವರಿಗೆ ಕೋಡ್ ಮಾತ್ರ ತಿಳಿಸಲಾಗುತ್ತದೆ. |  | |
+| 55 | `stall_asks` | Buyers who have asked | ಕೇಳಿರುವ ಖರೀದಿದಾರರು |  | |
 
 ## Names
 

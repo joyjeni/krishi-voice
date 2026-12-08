@@ -114,8 +114,20 @@ Blanks such as `{district}` are filled in when the line is used. These lines are
 | 80 | `near_none` | No seller has listed anything within {km} km of you in the last {hours} hours. | पिछले {hours} घंटों में आपसे {km} किमी के भीतर किसी ने कुछ नहीं बताया है। |  | |
 | 81 | `near_none_item` | No seller within {km} km of you has listed {item}. | आपसे {km} किमी के भीतर किसी ने {item} नहीं बताया है। |  | |
 | 82 | `near_unknown` | That item is not on the list, so every seller near you is shown. | वह चीज़ सूची में नहीं है, इसलिए पास के सभी विक्रेता दिखाए गए हैं। |  | |
-| 83 | `yes` | Yes | हाँ |  | |
-| 84 | `no` | No | नहीं |  | |
+| 83 | `ask_code` | Your code is {code}. The seller gives the fruit to the person who says it. | आपका कोड {code} है। जो यह कोड बताएगा, विक्रेता उसी को फल देंगे। |  | |
+| 84 | `ask_note` | Pick up {item} from the street seller at this place: {link} Say the code {code} to the seller. Look at the fruit first. If it is not good, do not take it. | इस जगह पर खड़े विक्रेता से {item} ले आइए: {link} विक्रेता को कोड {code} बताइए। पहले फल देख लीजिए। अच्छा न हो तो मत लीजिए। |  | |
+| 85 | `ask_gone` | This seller is no longer listed, so the code no longer works. | यह विक्रेता अब सूची में नहीं है, इसलिए कोड अब काम नहीं करेगा। |  | |
+| 86 | `ask_done_taken` | Marked as picked up. The seller has been told. | ले लिया गया, यह दर्ज हो गया। विक्रेता को बता दिया गया है। |  | |
+| 87 | `ask_done_refused` | Marked as not taken because the quality was not good. The seller has been told. | गुणवत्ता ठीक न होने के कारण नहीं लिया गया, यह दर्ज हो गया। विक्रेता को बता दिया गया है। |  | |
+| 88 | `ask_done_cancelled` | The seller has been told that nobody is coming for this. | विक्रेता को बता दिया गया है कि इसके लिए कोई नहीं आ रहा है। |  | |
+| 89 | `sell_ask_self` | A buyer is coming for {item}. The code is {code}. | एक खरीदार {item} लेने आ रहे हैं। कोड {code} है। |  | |
+| 90 | `sell_ask_sent` | A buyer is sending someone to pick up {item}. Give it to the person who says the code {code}. | एक खरीदार ने {item} लेने के लिए किसी को भेजा है। जो कोड {code} बताए, उसे दीजिए। |  | |
+| 91 | `sell_ask_taken` | Code {code}: {item} was picked up. | कोड {code}: {item} ले लिया गया। |  | |
+| 92 | `sell_ask_refused` | Code {code}: {item} was not taken. The person who came said the quality was not good. | कोड {code}: {item} नहीं लिया गया। आने वाले ने कहा कि गुणवत्ता ठीक नहीं थी। |  | |
+| 93 | `sell_ask_cancelled` | Code {code}: nobody is coming for {item} after all. | कोड {code}: {item} के लिए अब कोई नहीं आ रहा है। |  | |
+| 94 | `sell_ask_away` | {distance} away | {distance} दूर |  | |
+| 95 | `yes` | Yes | हाँ |  | |
+| 96 | `no` | No | नहीं |  | |
 
 ## Labels on the page
 
@@ -168,6 +180,16 @@ Shown, not spoken.
 | 43 | `near_no_place` | This page needs your location to work out who is near. Allow location and press the button again. | पास में कौन है यह जानने के लिए इस पेज को आपकी लोकेशन चाहिए। अनुमति देकर बटन दोबारा दबाइए। |  | |
 | 44 | `near_down` | The server cannot be reached. Trying again. | सर्वर तक पहुँच नहीं हो रही। फिर कोशिश हो रही है। |  | |
 | 45 | `near_sell` | Selling something? Say it here | कुछ बेचना है? यहाँ बोलिए |  | |
+| 46 | `near_keep` | I am coming. Keep it for me | खुद आकर लेना है। रख दीजिए |  | |
+| 47 | `near_send` | Send someone to pick it up | लेने के लिए किसी को भेजना है |  | |
+| 48 | `near_copy` | Copy the note for the rider | राइडर के लिए नोट कॉपी कीजिए |  | |
+| 49 | `near_copied` | Copied | कॉपी हो गया |  | |
+| 50 | `near_rider_note` | Krishi Voice does not book or pay a rider. Book one in the parcel app you already use, and paste this note for the rider. | यह ऐप राइडर बुक नहीं करता और भुगतान नहीं करता। जिस पार्सल ऐप का आप उपयोग करते हैं उसमें बुक कीजिए, और यह नोट राइडर के लिए चिपका दीजिए। |  | |
+| 51 | `near_taken` | Picked up | ले लिया गया |  | |
+| 52 | `near_refused` | Not taken: the quality was not good | नहीं लिया: गुणवत्ता ठीक नहीं थी |  | |
+| 53 | `near_cancel` | Nobody is coming | कोई नहीं आ रहा |  | |
+| 54 | `near_private` | No name and no phone number is asked for. The seller is told only the code. | नाम या फ़ोन नंबर नहीं माँगा जाता। विक्रेता को केवल कोड बताया जाता है। |  | |
+| 55 | `stall_asks` | Buyers who have asked | जिन खरीदारों ने माँगा है |  | |
 
 ## Names
 

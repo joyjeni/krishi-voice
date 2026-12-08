@@ -96,8 +96,11 @@ location for the page when Chrome asks.
 | 2 | Seller | ஆம் சரி (yes) | "Done. Buyers within 2 km can now see this: pineapple, 40 rupees each, at the place where you are, until ..." |
 | 3 | Buyer's phone, the address ending in `/near` | Presses **Show sellers near me** and allows location | The seller is listed: pineapple, 40 rupees each, about so many metres from you, the time it was said, **Walk there** |
 | 4 | Buyer | Types or dictates "mango" in the box | "No seller within 2 km of you has listed mango." |
-| 5 | Seller | Presses **Send to buyers** | The phone's share sheet opens with a ready message and a walking link, for a group of flats or an office |
-| 6 | Seller | Presses **Stop showing me** | Within 15 seconds the buyer's list is empty again |
+| 5 | Buyer | Presses **Send someone to pick it up** | A four-digit code in large digits, and a note for the rider with the place and the code. No name or number is asked for |
+| 6 | Seller | Waits a few seconds | The phone reads out: a buyer is sending someone; give it to the person who says the code, digit by digit. The code is on the screen |
+| 7 | Buyer | Presses **Not taken: the quality was not good** (or **Picked up**) | The seller's phone says the item was not taken, and why |
+| 8 | Seller | Presses **Send to buyers** | The phone's share sheet opens with a ready message and a walking link, for a group of flats or an office |
+| 9 | Seller | Presses **Stop showing me** | Within 15 seconds the buyer's list is empty again |
 
 Inside a building two phones can each be tens of metres off, so the distance may read 30 m for phones that
 are side by side. It is always said as "about". This demo has not been tried on real phones yet.

@@ -113,8 +113,20 @@ Blanks such as `{district}` are filled in when the line is used. These lines are
 | 80 | `near_none` | No seller has listed anything within {km} km of you in the last {hours} hours. | கடந்த {hours} மணி நேரத்தில் உங்களிடமிருந்து {km} கி.மீ.க்குள் யாரும் எதையும் பட்டியலிடவில்லை. |  | |
 | 81 | `near_none_item` | No seller within {km} km of you has listed {item}. | உங்களிடமிருந்து {km} கி.மீ.க்குள் யாரும் {item} பட்டியலிடவில்லை. |  | |
 | 82 | `near_unknown` | That item is not on the list, so every seller near you is shown. | அந்தப் பொருள் பட்டியலில் இல்லை, அதனால் அருகிலுள்ள எல்லோரும் காட்டப்படுகிறார்கள். |  | |
-| 83 | `yes` | Yes | ஆம் |  | |
-| 84 | `no` | No | இல்லை |  | |
+| 83 | `ask_code` | Your code is {code}. The seller gives the fruit to the person who says it. | உங்கள் குறியீடு {code}. இதைச் சொல்பவரிடம் விற்பவர் பழத்தைக் கொடுப்பார். |  | |
+| 84 | `ask_note` | Pick up {item} from the street seller at this place: {link} Say the code {code} to the seller. Look at the fruit first. If it is not good, do not take it. | இந்த இடத்தில் உள்ள தெரு விற்பனையாளரிடமிருந்து {item} எடுத்து வாருங்கள்: {link} விற்பவரிடம் {code} என்ற குறியீட்டைச் சொல்லுங்கள். முதலில் பழத்தைப் பாருங்கள். நன்றாக இல்லையென்றால் எடுக்க வேண்டாம். |  | |
+| 85 | `ask_gone` | This seller is no longer listed, so the code no longer works. | இந்த விற்பனையாளர் இப்போது பட்டியலில் இல்லை, அதனால் குறியீடு வேலை செய்யாது. |  | |
+| 86 | `ask_done_taken` | Marked as picked up. The seller has been told. | எடுக்கப்பட்டதாகக் குறிக்கப்பட்டது. விற்பவருக்குத் தெரிவிக்கப்பட்டது. |  | |
+| 87 | `ask_done_refused` | Marked as not taken because the quality was not good. The seller has been told. | தரம் சரியில்லாததால் எடுக்கப்படவில்லை என்று குறிக்கப்பட்டது. விற்பவருக்குத் தெரிவிக்கப்பட்டது. |  | |
+| 88 | `ask_done_cancelled` | The seller has been told that nobody is coming for this. | இதற்காக யாரும் வரவில்லை என்று விற்பவருக்குத் தெரிவிக்கப்பட்டது. |  | |
+| 89 | `sell_ask_self` | A buyer is coming for {item}. The code is {code}. | ஒரு வாங்குபவர் {item} வாங்க வருகிறார். குறியீடு {code}. |  | |
+| 90 | `sell_ask_sent` | A buyer is sending someone to pick up {item}. Give it to the person who says the code {code}. | ஒரு வாங்குபவர் {item} எடுத்துச் செல்ல ஒருவரை அனுப்புகிறார். {code} என்ற குறியீட்டைச் சொல்பவரிடம் கொடுங்கள். |  | |
+| 91 | `sell_ask_taken` | Code {code}: {item} was picked up. | குறியீடு {code}: {item} எடுத்துச் செல்லப்பட்டது. |  | |
+| 92 | `sell_ask_refused` | Code {code}: {item} was not taken. The person who came said the quality was not good. | குறியீடு {code}: {item} எடுக்கப்படவில்லை. வந்தவர் தரம் சரியில்லை என்றார். |  | |
+| 93 | `sell_ask_cancelled` | Code {code}: nobody is coming for {item} after all. | குறியீடு {code}: {item} வாங்க யாரும் வரவில்லை. |  | |
+| 94 | `sell_ask_away` | {distance} away | {distance} தொலைவில் |  | |
+| 95 | `yes` | Yes | ஆம் |  | |
+| 96 | `no` | No | இல்லை |  | |
 
 ## Labels on the page
 
@@ -167,6 +179,16 @@ Shown, not spoken.
 | 43 | `near_no_place` | This page needs your location to work out who is near. Allow location and press the button again. | அருகில் யார் இருக்கிறார்கள் என்று அறிய இந்தப் பக்கத்திற்கு உங்கள் இருப்பிடம் தேவை. அனுமதி கொடுத்து பட்டனை மீண்டும் அழுத்துங்கள். |  | |
 | 44 | `near_down` | The server cannot be reached. Trying again. | சர்வரை அடைய முடியவில்லை. மீண்டும் முயல்கிறது. |  | |
 | 45 | `near_sell` | Selling something? Say it here | ஏதாவது விற்க வேண்டுமா? இங்கே சொல்லுங்கள் |  | |
+| 46 | `near_keep` | I am coming. Keep it for me | நான் வருகிறேன். எனக்காக வையுங்கள் |  | |
+| 47 | `near_send` | Send someone to pick it up | எடுத்து வர ஒருவரை அனுப்ப |  | |
+| 48 | `near_copy` | Copy the note for the rider | ரைடருக்கான குறிப்பை நகலெடு |  | |
+| 49 | `near_copied` | Copied | நகலெடுக்கப்பட்டது |  | |
+| 50 | `near_rider_note` | Krishi Voice does not book or pay a rider. Book one in the parcel app you already use, and paste this note for the rider. | இந்த ஆப் ரைடரைப் பதிவு செய்யாது, பணமும் செலுத்தாது. நீங்கள் பயன்படுத்தும் பார்சல் ஆப்பில் பதிவு செய்து, இந்தக் குறிப்பை ரைடருக்காக ஒட்டுங்கள். |  | |
+| 51 | `near_taken` | Picked up | எடுக்கப்பட்டது |  | |
+| 52 | `near_refused` | Not taken: the quality was not good | எடுக்கவில்லை: தரம் சரியில்லை |  | |
+| 53 | `near_cancel` | Nobody is coming | யாரும் வரவில்லை |  | |
+| 54 | `near_private` | No name and no phone number is asked for. The seller is told only the code. | பெயரோ ஃபோன் எண்ணோ கேட்கப்படுவதில்லை. விற்பவருக்குக் குறியீடு மட்டுமே தெரிவிக்கப்படும். |  | |
+| 55 | `stall_asks` | Buyers who have asked | கேட்டுள்ள வாங்குபவர்கள் |  | |
 
 ## Names
 

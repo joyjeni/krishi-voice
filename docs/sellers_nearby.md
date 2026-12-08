@@ -37,6 +37,56 @@ nearest first: "Pineapple. 40 rupees each. About 50 m from you. Said by the sell
 
 Both pictures are from the automated page check, with a made-up place for each phone.
 
+## Picking it up, with no names and no numbers
+
+Added later on 8 December 2026. The buyer may not want to walk, and neither side should have to hand a phone
+number to a stranger.
+
+1. On `/near` the buyer presses **I am coming. Keep it for me** or **Send someone to pick it up**. The page
+   shows a four-digit code. Nothing is typed: no name, no number.
+2. The seller's phone, which is watching its own listing, shows the code and reads it out digit by digit: "A
+   buyer is sending someone to pick up pineapple. Give it to the person who says the code 8 4 1 3." It is told
+   roughly how far away the buyer was, and nothing else.
+3. For someone who is sent (a neighbour, a rider from a parcel app) the buyer's page writes a note to hand
+   them: the item, a walking link to the place, the code, and "Look at the fruit first. If it is not good, do
+   not take it." One press copies it.
+4. Whoever picks the item up looks at it and may refuse it. On the buyer's page: **Picked up**, **Not taken:
+   the quality was not good**, or **Nobody is coming**. The seller's phone says which.
+5. A code ends after 45 minutes, or when the listing ends. It survives the seller saying the item again at a
+   new price.
+
+<img src="../assets/12_buyer_code.png" width="260" alt="The buyer's page with the code 8413 in large digits, the note for the rider, and the three buttons that say what happened"> <img src="../assets/13_seller_hears_code.png" width="260" alt="The seller's phone, in Tamil, with the box Buyers who have asked: the code 8413 and what to do">
+
+**What each side learns about the other**
+
+| | The seller learns | The buyer learns |
+|---|---|---|
+| Name, phone number | Nothing: none is asked for or kept | Nothing: none is asked for or kept |
+| Place | That the buyer was "about 50 m away" when asking. The buyer's coordinates are used once for that and not kept | The place the seller agreed to show, for four hours |
+| Anything else | The code, and whether the item was picked up, refused or not come for | The item and the price, as the seller said them |
+
+**What this does not do**
+
+- It does not book or pay a rider. The buyer books one in a parcel app they already use and pastes the note.
+  Booking from inside the app would go through a delivery company's own service for businesses; Porter and
+  Borzo publish such services, and Uber runs one in Bengaluru. Each needs a business account. Not built.
+- A rider from a parcel app carries a parcel and does not usually judge fruit. The note asks them to look. A
+  refusal that can be relied on needs the buyer's own person, or a partner whose riders are told to check.
+- It does not put the two on a phone call. A call that shows neither number to the other needs a telephone
+  company's masked-number service. Not built. The code is there so that no call is needed.
+- There is no record of a seller's past refusals for later buyers to see. With no accounts, anyone could mark
+  a refusal, so such a record would be easy to abuse.
+
+## Fruit of the villages
+
+Besides the 55 crops, fourteen fruits can be listed: pineapple, orange, apple, jackfruit, sweet lime,
+muskmelon, custard apple, soursop, star fruit, Indian plum (ber), jamun, amla, wood apple and ice apple, each
+by its Kannada, Hindi, Tamil and English name. "Sour soup" is read as soursop, since that is how the word is
+often heard and typed. They are for selling only: the mandi price and the pest advisory do not cover them.
+
+The app names a fruit. It says nothing about what a fruit does for health, in any language, and a test holds
+it to that.
+
 ## The rules
 
 1. Only a sentence that says, in the first person, "I am selling ..." is an offer. A question never is:
@@ -61,19 +111,19 @@ Both pictures are from the automated page check, with a made-up place for each p
 
 | | |
 |---|---|
-| The seller cannot type a listing | Flow writes the sentence. The app hands Flow the names a seller is likely to say: the 55 crops and seven more street fruits (pineapple, orange, apple, jackfruit, sweet lime, muskmelon, custard apple), as `dictionary_context` |
+| The seller cannot type a listing | Flow writes the sentence. The app hands Flow the names a seller is likely to say: the 55 crops and fourteen street and village fruits, as `dictionary_context` |
 | A wrong word would publish a wrong listing | The same say-back as every spoken question: nothing is listed on Flow's word alone |
 | The yes | While an offer is waiting, Flow is handed the yes and no words first |
 | The buyer | The box on `/near` takes dictation from the Flow app like any text box |
-| The Flow app's own dictionary | `flow/dictionary_<lang>.csv` now carries the seven fruits too |
+| The Flow app's own dictionary | `flow/dictionary_<lang>.csv` now carries the fourteen fruits too |
 
 ## What is tested and what is not
 
 | | |
 |---|---|
-| Reading an offer in the four languages: item, price, unit; what is not an offer | 65 tests in `tests/test_nearby.py`, as text |
+| Reading an offer in the four languages: item, price, unit; what is not an offer; the code, the note and what each side is told | 83 tests in `tests/test_nearby.py`, as text |
 | Nothing listed before the yes; nothing listed without a place; the no; Stop showing me; four-hour end | Tested |
-| Seller on one phone-sized page and buyer on another, fifty metres apart; the share message; no place | 13 page checks in headless Chromium (`tests/ui_check.py`), with a made-up location for each |
+| Seller on one phone-sized page and buyer on another, fifty metres apart; the share message; no place; the code shown to the buyer and read out to the seller; a refusal for quality | 19 page checks in headless Chromium (`tests/ui_check.py`), with a made-up location for each |
 | A real phone's location, indoors and on the street | Not tried. Indoors a phone can be tens of metres off, so distances are always said as "about" |
 | A seller's real voice through Wispr Flow, and how Flow writes a spoken price | Not tried. Prices are read from digits in any of the four scripts; number words are read in English only |
 | The Kannada, Hindi and Tamil lines | Written on 8 December 2026 and not yet checked by speakers (the three review sheets list them) |
