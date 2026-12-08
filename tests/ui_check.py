@@ -840,12 +840,38 @@ def main(out):
 
         # ---- picking it up with a code: no names, no numbers ---------------------------------------------
         buyer_ctx.grant_permissions(["geolocation", "clipboard-read", "clipboard-write"])
+        check("the buyer is asked one thing only, how much, and may leave it empty",
+              page14.locator("#near-list input").count() == 1
+              and page14.get_attribute("#near-list .amount", "placeholder") == "How much? For example 5")
+        page14.fill("#near-list .amount", "3")
         page14.click("#near-list .acts .send")                                # Send someone to pick it up
-        page14.wait_for_selector("#near-list .ask .code")
+        page14.wait_for_selector("#near-list .ask.waiting")
+        check("the buyer asks for an amount and is given no code yet: the seller has not said yes",
+              page14.inner_text("#near-list .ask .told") == "Asked: pineapple, 3. Waiting for the seller to say yes."
+              and page14.locator("#near-list .ask .code").count() == 0
+              and page14.locator("#near-list input").count() == 0
+              and "No name and no phone number is asked for" in page14.inner_text("#near-list .ask .private"),
+              page14.inner_text("#near-list .ask"))
+        tts_done(page13)                                                      # the seller's phone is quiet again
+        page13.wait_for_function("!document.getElementById('stall-asks').hidden", timeout=15000)
+        page13.wait_for_function("window.__spoken.some(s => s.text.indexOf('வைத்திருக்க முடியுமா') >= 0)", timeout=15000)
+        asked_row = page13.inner_text("#stall-asks-list")
+        check("the seller's phone reads the request out, with how much, and shows a yes and a no but no code",
+              "ஒரு வாங்குபவர் அன்னாசி, 3 கேட்கிறார்" in asked_row and page13.inner_text("#stall-asks-list .code") == "?"
+              and [b.inner_text() for b in page13.locator("#stall-asks-list .answer button").all()] == ["ஆம்", "இல்லை"],
+              asked_row)
+        shot("25b_seller_is_asked.png", page13)
+        tts_done(page13)
+        page13.focus("#heard")
+        page13.keyboard.insert_text("ஆம் சரி")                               # the seller says yes: dictated, sent on its own
+        page13.wait_for_function("document.getElementById('message').textContent.indexOf('வைக்கப்பட்டது: அன்னாசி, 3') >= 0",
+                                 timeout=8000)
+        page14.wait_for_selector("#near-list .ask .code", timeout=8000)       # only now does the buyer's page hold a code
         code = page14.inner_text("#near-list .ask .code")
         note = page14.input_value("#near-list .ask .note")
-        check("the buyer asks and is given a four-digit code, with no name and no number asked for",
+        check("after the seller's spoken yes the buyer is given a four-digit code, with no name and no number asked for",
               len(code) == 4 and code.isdigit() and page14.locator("#near-list input").count() == 0
+              and page14.inner_text("#near-list .ask .wants").lower() == "pineapple, 3"
               and "No name and no phone number is asked for" in page14.inner_text("#near-list .ask .private"), code)
         check("for someone who is sent there is a note to hand them: the item, the place, the code, and that poor "
               "fruit is to be refused", "Pick up pineapple" in note and "Say the code %s" % code in note
@@ -855,12 +881,13 @@ def main(out):
         page14.wait_for_function("document.querySelector('#near-list .ask .copy').textContent === 'Copied'")
         check("one press copies the note for the rider", page14.evaluate("navigator.clipboard.readText()") == note)
         shot("26_buyer_code.png", page14)
-        tts_done(page13)                                                      # the seller's phone is quiet again
-        page13.wait_for_function("!document.getElementById('stall-asks').hidden", timeout=15000)
         page13.wait_for_function("x => window.__spoken.some(s => s.text.indexOf(x) >= 0)", arg=" ".join(code),
                                  timeout=15000)
-        check("the seller's phone shows the code and reads it out digit by digit, and learns nothing else of the buyer",
-              page13.inner_text("#stall-asks-list .code") == code
+        page13.wait_for_function("x => document.querySelector('#stall-asks-list .code').textContent === x", arg=code,
+                                 timeout=15000)
+        said_code = page13.evaluate("x => window.__spoken.filter(s => s.text.indexOf(x) >= 0).length", " ".join(code))
+        check("the seller's phone shows the same code and reads it out once, digit by digit, and learns nothing else "
+              "of the buyer", said_code == 1 and page13.inner_text("#stall-asks-list .code") == code
               and "சொல்பவரிடம் கொடுங்கள்" in page13.inner_text("#stall-asks-list")
               and "சுமார் 50 மீட்டர் தொலைவில்" in page13.inner_text("#stall-asks-list"),
               page13.inner_text("#stall-asks"))

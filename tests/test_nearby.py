@@ -229,7 +229,8 @@ def test_what_a_buyer_sees_is_the_item_the_price_the_distance_the_time_and_a_wal
     stall = Stall()
     listing = stall.add("the-seller", Offer(("pineapple",), 40, "each"), nearby.read_place(HERE), NOW)
     view = nearby.seller_view(listing, 49.6)
-    assert set(view) == {"id", "item", "price", "metres", "away", "listed", "rough", "walk"}
+    assert set(view) == {"id", "item", "price", "unit", "metres", "away", "listed", "rough", "walk"}
+    assert view["unit"] is None                                    # sold each: a buyer's amount is a plain count
     assert "the-seller" not in str(view)
     assert view["item"]["kn"] == "ಅನಾನಸ್" and view["price"]["en"] == "40 rupees each"
     assert view["away"]["en"] == "about 50 m from you" and view["rough"] is False
@@ -458,7 +459,9 @@ def test_a_buyer_who_asks_is_given_a_four_digit_code_and_the_request_holds_nothi
     listing = listed(stall)
     ask = stall.ask(listing.id, "sent", NOW, metres=49.6)
     assert len(ask.code) == 4 and ask.code.isdigit() and len(ask.key) >= 20 and ask.key != ask.code
-    assert set(vars(ask)) == {"key", "code", "listing", "how", "metres", "at", "until", "outcome"}   # no name, number, place
+    assert set(vars(ask)) == {"key", "code", "listing", "how", "metres", "at", "until", "outcome",
+                              "amount", "unit", "state"}                 # no name, no number, no place
+    assert (ask.state, ask.amount, ask.unit) == ("asked", None, None)    # it waits for the seller's yes
     assert ask.metres == 50 and ask.until - ask.at == dt.timedelta(minutes=nearby.ASK_MINUTES)
     with pytest.raises(ValueError):
         stall.ask(listing.id, "phone me", NOW)
@@ -481,8 +484,12 @@ def test_the_seller_is_told_the_code_and_what_became_of_it_and_never_the_buyers_
     ask = stall.ask(listing.id, "sent", NOW, metres=49.6)
     (pair,) = stall.asks_of("the-seller", NOW)
     view = nearby.ask_for_seller(*pair)
-    assert set(view) == {"code", "how", "item", "time", "away", "outcome", "say"} and ask.key not in str(view)
+    assert set(view) == {"code", "state", "how", "item", "wants", "time", "away", "outcome", "say"}
+    assert ask.key not in str(view) and view["state"] == "asked"
+    assert view["say"]["en"] == "A buyer asks for pineapple. Can you keep it? Say yes or no."
     spaced = " ".join(ask.code)
+    assert stall.answer("the-seller", True, NOW)[0] is ask
+    view = nearby.ask_for_seller(*stall.asks_of("the-seller", NOW)[0])
     assert view["say"]["en"] == ("A buyer is sending someone to pick up pineapple. Give it to the person who says "
                                  "the code %s." % spaced)
     assert view["away"]["en"] == "about 50 m away" and view["outcome"] is None
@@ -498,14 +505,21 @@ def test_the_seller_is_told_the_code_and_what_became_of_it_and_never_the_buyers_
 def test_what_the_buyer_is_given_is_the_code_and_for_someone_sent_a_note_to_hand_them():
     stall = Stall()
     listing = listed(stall)
-    sent = nearby.ask_for_buyer(stall.ask(listing.id, "sent", NOW), listing)
+    waiting = nearby.ask_for_buyer(stall.ask(listing.id, "sent", NOW), listing)
+    assert waiting["code"] is None and waiting["note"] is None and waiting["state"] == "asked"   # no code before the yes
+    assert waiting["told"]["en"] == "Asked: pineapple. Waiting for the seller to say yes."
+    assert len([d for d in str(waiting).replace(waiting["key"], "") if d.isdigit()]) < 30 and "code is" not in str(waiting)
+    ask, _ = stall.answer("the-seller", True, NOW)
+    sent = nearby.ask_for_buyer(ask, listing)
+    assert sent["code"] == ask.code and sent["state"] == "agreed"
     assert sent["told"]["en"] == "Your code is %s. The seller hands the item to the person who says it." % sent["code"]
     note = sent["note"]["en"]
     assert "Pick up pineapple from the seller at this place" in note and "destination=12.84512,77.66012" in note
     assert "street" not in note and "fruit" not in note            # the same note serves vegetables and flowers
     assert "Say the code %s to the seller" % sent["code"] in note and "If it is not good, do not take it." in note
     assert "the-seller" not in str(sent)
-    assert nearby.ask_for_buyer(stall.ask(listing.id, "self", NOW), listing)["note"] is None
+    stall.ask(listing.id, "self", NOW)
+    assert nearby.ask_for_buyer(stall.answer("the-seller", True, NOW)[0], listing)["note"] is None
 
 
 def test_a_code_ends_after_forty_five_minutes_or_with_the_listing_and_survives_a_change_of_price():
@@ -534,20 +548,129 @@ def test_a_pickup_over_http_from_the_request_to_the_refusal(served):
     (seller,) = post(base + "/api/near", FIFTY_METRES_NORTH)[1]["sellers"]
 
     sessions = len(app.sessions.all())
-    status, mine = post(base + "/api/ask", dict(FIFTY_METRES_NORTH, listing=seller["id"], how="sent"))
-    assert status == 200 and mine["ok"] is True and len(mine["code"]) == 4 and mine["note"]["en"].count(mine["code"]) == 1
+    status, mine = post(base + "/api/ask", dict(FIFTY_METRES_NORTH, listing=seller["id"], how="sent", amount="2 kilos"))
+    assert status == 200 and mine["ok"] is True and mine["state"] == "asked" and mine["code"] is None
+    assert mine["told"]["en"] == "Asked: soursop, 2 kg. Waiting for the seller to say yes." and mine["note"] is None
     assert said["session_id"] not in str(mine) and "12.84557" not in str(mine) and len(app.sessions.all()) == sessions
+    assert post(base + "/api/ask/status", {"key": mine["key"]})[1]["state"] == "asked"
 
     _, stall = post(base + "/api/stall", {"session_id": said["session_id"]})
-    assert stall["listings"] == 1 and [a["code"] for a in stall["asks"]] == [mine["code"]]
+    assert stall["listings"] == 1 and [a["state"] for a in stall["asks"]] == ["asked"]
+    assert stall["asks"][0]["say"]["en"] == "A buyer asks for soursop, 2 kg. Can you keep it? Say yes or no."
     assert stall["asks"][0]["away"]["en"] == "about 50 m away" and mine["key"] not in str(stall)
     assert "12.84557" not in str(stall)                                   # the buyer's place is nowhere in it
-    assert post(base + "/api/stall", {"session_id": "someone-else"})[1] == {"ok": True, "listings": 0, "asks": []}
+    assert post(base + "/api/stall", {"session_id": "someone-else"})[1]["asks"] == []
+
+    # the seller says yes, as a spoken word: only now is there a code, and it is the same on both sides
+    _, kept = post(base + "/api/turn", {"kind": "utterance", "source": "mic", "confidence": 0.9, "text": "Yes",
+                                        "session_id": said["session_id"]})
+    code = kept["ask_answered"]["code"]
+    assert kept["ask_answered"]["state"] == "agreed" and kept["state"] == "LISTEN"
+    assert kept["say"]["en"] == ("Kept: soursop, 2 kg. The code is %s. Hand it over to the person who says this "
+                                 "code." % " ".join(code))
+    _, mine = post(base + "/api/ask/status", {"key": mine["key"]})
+    assert mine["state"] == "agreed" and mine["code"] == code and mine["note"]["en"].count(code) == 1
+    assert mine["wants"]["en"] == "2 kg"
 
     _, done = post(base + "/api/ask/done", {"key": mine["key"], "outcome": "refused"})
     assert done == {"ok": True, "outcome": "refused", "say": STRINGS_FILLED("ask_done_refused")}
     _, stall = post(base + "/api/stall", {"session_id": said["session_id"]})
     assert stall["asks"][0]["outcome"] == "refused" and "quality was not good" in stall["asks"][0]["say"]["en"]
+
+
+# ---------------------------------------------------------------- how much, and the seller's yes
+@pytest.mark.parametrize("sentence, offer", [
+    ("I am selling tomato, 20 kilos, 30 rupees a kilo", Offer(("tomato",), 30, "kg", 20, "kg")),
+    ("I am selling tomato, 30 rupees a kilo, 20 kg", Offer(("tomato",), 30, "kg", 20, "kg")),
+    ("ನಾನು ಟೊಮೆಟೊ ಮಾರುತ್ತಿದ್ದೇನೆ, 20 ಕೆಜಿ ಇದೆ, ಕೆಜಿಗೆ 30 ರೂಪಾಯಿ", Offer(("tomato",), 30, "kg", 20, "kg")),
+    ("हम टमाटर बेच रहे हैं, 20 किलो है, 30 रुपये किलो", Offer(("tomato",), 30, "kg", 20, "kg")),
+    ("நான் தக்காளி விற்கிறேன், 20 கிலோ இருக்கு, கிலோ 30 ரூபாய்", Offer(("tomato",), 30, "kg", 20, "kg")),
+    ("I am selling banana, 5 dozen, 40 rupees a dozen", Offer(("banana",), 40, "dozen", 5, "dozen")),
+    ("I am selling pineapple, 10 kg, 40 rupees each", Offer(("pineapple",), 40, "each", 10, "kg")),
+    ("I am selling tomato, 2 kg for 50 rupees", Offer(("tomato",), None, None)),          # a price for several
+    ("I am selling tomato, 20 kilos, 30 a kilo", Offer(("tomato",), None, None)),         # no rupee word: not sure
+    ("I am selling tomato, 20 kilos and 5 kilos, 30 rupees a kilo", Offer(("tomato",), None, None)),
+    ("I am selling tomato 1 kilo 30 rupees", Offer(("tomato",), 30, "kg")),
+])
+def test_how_much_there_is_is_read_apart_from_the_price_and_a_price_for_several_is_still_not_a_price(sentence, offer):
+    assert read_offer(sentence) == offer
+
+
+def test_how_much_there_is_is_said_back_and_shown_to_buyers_as_said(market):
+    asked = market("I am selling tomato, 20 kilos, 30 rupees a kilo")
+    assert "you are selling tomato, 30 rupees a kilo, 20 kg in all." in asked["say"]["en"]
+    assert "ನೀವು ಟೊಮೆಟೊ ಮಾರುತ್ತಿದ್ದೀರಿ, ಕೆಜಿಗೆ 30 ರೂಪಾಯಿ, ಒಟ್ಟು 20 ಕೆಜಿ." in asked["say"]["kn"]
+    market("yes right", place=HERE)
+    (listing,) = market.stall.live(NOW)
+    assert (listing.price, listing.unit, listing.stock, listing.stock_unit) == (30, "kg", 20, "kg")
+    view = nearby.seller_view(listing, 50)
+    assert view["price"]["en"] == "30 rupees a kilo, 20 kg in all" and view["unit"]["en"] == "1 kg"
+
+
+@pytest.mark.parametrize("typed, listed_in, amount", [
+    ("5", "kg", (5, "kg")), ("5 kilos", None, (5, "kg")), ("೫ ಕೆಜಿ", "each", (5, "kg")), ("five", "kg", (5, "kg")),
+    ("I want 5 kilo", None, (5, "kg")), ("2 dozen", "kg", (2, "dozen")), ("3", "each", (3, None)),
+    ("12", "dozen", (12, "dozen")), ("", "kg", (None, None)), ("0", "kg", (None, None)),
+    ("1500", "kg", (None, None)), ("some", "kg", (None, None)),
+])
+def test_how_much_a_buyer_asks_for_is_the_first_number_and_the_sellers_unit_when_none_is_said(typed, listed_in, amount):
+    assert nearby.read_amount(typed, listed_in) == amount
+
+
+def test_the_seller_answers_the_oldest_request_once_and_a_no_gives_nobody_a_code():
+    stall = Stall()
+    listing = listed(stall)
+    first = stall.ask(listing.id, "self", NOW, amount=3)
+    second = stall.ask(listing.id, "self", NOW + dt.timedelta(seconds=5), amount=1)
+    assert [a.code for a, _ in stall.waiting_of("the-seller", NOW)] == [first.code, second.code]
+    assert stall.answer("another-seller", True, NOW) is None             # only the seller's own word counts
+    assert stall.answer("the-seller", False, NOW)[0] is first and first.state == "declined"
+    declined = nearby.ask_for_buyer(first, listing)
+    assert declined["code"] is None and first.code not in str(declined).replace(first.key, "")
+    assert declined["told"]["en"] == "The seller cannot keep pineapple for you now. Nothing is booked."
+    assert stall.answer("the-seller", True, NOW, code=first.code) is None                # said once
+    assert stall.answer("the-seller", True, NOW, code=second.code)[0] is second and second.state == "agreed"
+    assert stall.waiting_of("the-seller", NOW) == [] and stall.answer("the-seller", True, NOW) is None
+    assert nearby.ask_for_seller(first, listing)["say"]["en"] == "You said no to a buyer who asked for pineapple."
+    assert stall.look(second.key, NOW)[0] is second
+    with pytest.raises(LookupError):
+        stall.look("not-a-key", NOW)
+
+
+def test_a_spoken_yes_or_no_answers_a_waiting_buyer_and_only_when_the_app_has_no_question_of_its_own(market):
+    market("I am selling tomato, 30 rupees a kilo")
+    market("yes right", place=HERE)
+    (listing,) = market.stall.live(NOW)
+    nobody = market("yes")                                               # no buyer has asked: an ordinary yes
+    assert "ask_answered" not in nobody
+    ask = market.stall.ask(listing.id, "self", NOW, metres=50, amount=5, unit="kg")
+    other = market("What is the tomato price in Kolar?")                 # a question of the seller's own comes first
+    assert "ask_answered" not in other and ask.state == "asked"
+    while market.session.pending:                                        # the app's own question is answered first
+        assert "ask_answered" not in market("no")
+    said = market("ಹೌದು ಸರಿ")
+    assert said["ask_answered"] == {"code": ask.code, "state": "agreed"} and ask.state == "agreed"
+    assert said["say"]["kn"] == "ಇಡಲಾಗಿದೆ: ಟೊಮೆಟೊ, 5 ಕೆಜಿ. ಕೋಡ್ %s. ಈ ಕೋಡ್ ಹೇಳುವವರಿಗೆ ಕೊಡಿ." % " ".join(ask.code)
+    assert said["options"] == [{"id": "stall:stop", "label": STRINGS_FILLED("sell_stop")}]
+    again = market.stall.ask(listing.id, "sent", NOW, amount=2, unit="kg")
+    declined = market("no")
+    assert declined["ask_answered"] == {"code": again.code, "state": "declined"}
+    assert declined["say"]["en"] == "All right. The buyer is told that you cannot keep tomato. No code was given."
+    assert again.code not in str(declined["say"])
+
+
+def test_a_tap_on_yes_beside_a_request_answers_that_request_and_a_tap_with_nobody_waiting_says_so(market):
+    market("I am selling tomato, 30 rupees a kilo")
+    market("yes right", place=HERE)
+    (listing,) = market.stall.live(NOW)
+    first = market.stall.ask(listing.id, "self", NOW)
+    second = market.stall.ask(listing.id, "self", NOW + dt.timedelta(seconds=1))
+    tapped = market.tap("ask:yes:" + second.code)
+    assert tapped["ask_answered"] == {"code": second.code, "state": "agreed"} and first.state == "asked"
+    assert tapped["say"]["en"].startswith("Kept: tomato. The code is %s." % " ".join(second.code))
+    market.tap("ask:no:" + first.code)
+    assert first.state == "declined"
+    assert market.tap("ask:yes:" + first.code)["say"]["en"] == "No buyer is waiting for an answer now."
 
 
 def test_asking_a_seller_who_has_gone_or_ending_with_a_wrong_key_is_told_plainly(served):
