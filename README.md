@@ -76,13 +76,18 @@ The walkthrough for judges is in [docs/judges_walkthrough.md](docs/judges_walkth
 | The round button listens in | `kn-IN` | `hi-IN` | `ta-IN` | `en-IN` |
 | Open the page straight in it | `/?lang=kn` | `/?lang=hi` | `/?lang=ta` | `/?lang=en` |
 
-- The page opens in Kannada, unless the browser itself is set to Hindi or Tamil, or a language was chosen
-  before. A browser set to English opens in Kannada too: English is one tap away, or `/?lang=en`. Each
-  language button is named in its own script, so it can be found without reading English.
+- The page opens in Kannada, unless the browser itself is set to Hindi or Tamil. A browser set to English
+  opens in Kannada too: English is one tap away, or `/?lang=en`. Each language button is named in its own
+  script, so it can be found without reading English.
+- The page follows the language spoken. A question that arrives in Kannada, Devanagari or Tamil letters turns
+  the page, the reading voice and the round button's listening to that language, with no button pressed. A
+  farmer can ask in Tamil and the next person in Hindi. Words in Latin letters alone change nothing, because
+  Hindi and Kannada are typed in Latin letters too.
 - The chosen language decides what the round button listens for, which wording is shown, and which voice
   reads the reply. Every reply is prepared in all four, so switching language repaints the same answer.
-- A sentence is understood whatever the page language is, and mixed sentences are fine:
-  "Kolar ನಲ್ಲಿ tomato rate", "कोलार में tomato का rate", "Kolar ல tomato rate".
+- A sentence is understood whatever the page language is, and a sentence that changes language half way is
+  read as one question: "Kolar ನಲ್ಲಿ tomato ಬೆಲೆ ಎಷ್ಟು", "कोलार में tomato का rate क्या है",
+  "மைசூரில் இந்த வாரம் rain வருமா".
 - One conversation, one memory: the district given in Hindi is still remembered if the next question is in Tamil.
 - A sentence in a script the app does not serve (Telugu, Malayalam, Urdu and others) gets
   "I work in Kannada, Hindi, Tamil and English for now", and the helpline.
@@ -98,6 +103,49 @@ The walkthrough for judges is in [docs/judges_walkthrough.md](docs/judges_walkth
 Reading aloud uses the voices the device has. With no voice for the page's language, the answer stays on
 screen in that language, is read in English, and the page says so. See [docs/run_it.md](docs/run_it.md).
 
+## On an Android phone, as an app, with everything online
+
+The farmer's page can be put on a phone's home screen from Chrome (**Add to Home screen**, **Install**). It
+then has its own icon and opens full screen, like an app. It is the web page installed as an app, not a Play
+Store package.
+
+Nothing has to be on a computer. The code is in this repository, the server runs online (a GitHub codespace
+is enough), and a browser that opens the page keeps nothing from it: every reply is sent with
+`Cache-Control: no-store`, the app sets no cookie, writes nothing to the browser's storage in a tab, and has
+no service worker. Only on a phone's home screen does it remember one thing, the language.
+
+[docs/android_demo.md](docs/android_demo.md) has the steps, the sentences for a two-minute demo in Tamil,
+Hindi and Kannada, how to set Wispr Flow's languages on Android, and what has and has not been tried on a
+real phone.
+
+<img src="assets/9_follows_the_language.png" width="260" alt="At a phone's size: the page was opened in English, a question dictated in Kannada turned it to Kannada, the yes came in Tamil and the page turned to Tamil; the rain answer for Kolar is shown in Tamil with its source and date">
+
+In this picture the forecast is made-up test data and the words were inserted in one step in place of Wispr
+Flow (see `assets/README.md`).
+
+## Sold by voice, found by a buyer fifty metres away
+
+Added on 8 December 2026. A farmer who brings fruit to a street corner is often not found by the people who
+would buy it, though they sit fifty metres away. In Krishi Voice the farmer can now say one sentence:
+
+> ನಾನು ಅನಾನಸ್ ಮಾರುತ್ತಿದ್ದೇನೆ, ಒಂದಕ್ಕೆ 40 ರೂಪಾಯಿ (I am selling pineapple, 40 rupees each)
+
+The app says it back and asks whether to show it to buyers nearby, with the place where the seller is, for
+four hours. Only after a yes, and only with the phone's location, is it listed. A buyer opens **`/near`**,
+presses one button, and sees the sellers within 2 km, nearest first, each as the seller said it, with the
+distance and a walking link. The seller can send the same listing to a group from the phone's share sheet,
+and can stop it at once.
+
+<p>
+  <img src="assets/10_seller_listed.png" width="230" alt="The seller's phone, in Tamil: the listing card says buyers within 2 km can now see pineapple at 40 rupees each until 12:00, with a Send to buyers button and a Stop showing me button">
+  <img src="assets/11_buyer_sees_seller.png" width="230" alt="The buyer's page: pineapple, 40 rupees each, about 50 m from you, said by the seller at 08:00, here until 12:00, and a Walk there button">
+</p>
+
+The app does not check the produce or the price, and says so on both pages. A buyer's place is used for the
+distance and is not kept. Listings are held in memory and end by themselves. There is no check on who lists.
+[docs/sellers_nearby.md](docs/sellers_nearby.md) has the rules, what Wispr Flow does in it, what is tested
+and what is not, and who might pay for it.
+
 ## See what the backend did, on a page of its own
 
 The farmer's page stays clean. "Backend analysis" at its foot opens a second page for the same conversation,
@@ -105,7 +153,7 @@ The farmer's page stays clean. "Backend analysis" at its foot opens a second pag
 
 - at the top, the conversation in numbers: turns handled, said back before answering, asked for a missing
   fact, answered from a named source, understood and refused by rule, not heard or not understood, and how
-  each turn came in (Wispr Flow API, Wispr Flow keyboard, the browser's listening, typed, a button);
+  each turn came in (Wispr Flow API, Wispr Flow app, the browser's listening, typed, a button);
 - the turn being read, in five steps: how it came in, what it was read as (with the score of each service),
   the rule that decided, what the app did, and the source of the answer with the rows it used;
 - the rules that fired, in order, in the server's own words;
@@ -194,11 +242,13 @@ farmers. What it does and does not show is in [docs/conversation_record.md](docs
 
 1. **The round button, heard by Wispr Flow.** With `WISPR_FLOW_API_KEY` set, the page records the farmer,
    hears from the sound level when the voice has stopped, and the server sends the sound to Flow's Voice
-   Interface API. Flow is told the one language to write in and is handed the names the farmer is likely to
+   Interface API. Flow is offered the page's language first, then Hindi and English, so a farmer may change
+   language from one sentence to the next and the page follows; Kannada and Tamil are never offered together
+   (`WISPR_FLOW_ONE_LANGUAGE=1` holds Flow to the page's language alone). Flow is handed the names the farmer is likely to
    say at that moment: the 31 districts after "Which district?", the 55 crops after "Which crop?", the yes
    and no words after "Is that right?". The question the app has just asked goes along as context.
 2. **The Wispr Flow app, typing into the box.** Put the cursor in the box and speak with Flow, on a computer
-   or with the Flow keyboard on a phone. The words are sent on their own, with no Ask button to find, and the
+   or on a phone (Flow's floating button on Android, its keyboard on an iPhone). The words are sent on their own, with no Ask button to find, and the
    cursor stays in the box for the reply. `flow/` holds a dictionary and voice shortcuts (snippets) for Flow
    to import, written from the app's own word lists.
 3. **The round button, heard by the browser** (Web Speech API, Chrome). This is the fallback when there is no
@@ -224,7 +274,11 @@ In this picture the price row is real and a stand-in takes Flow's place (see `as
 - Not yet done: a call to Flow itself. That needs a Flow API key, which this project does not have yet. And no
   sentence has yet been dictated into the page with the Flow app. Until then, how well Flow writes Kannada farm
   speech is not known here.
-- Flow's language list has Kannada, Hindi, Hinglish and Tamil. Choose the language in Flow yourself.
+- Flow's language list has Kannada, Hindi, Hinglish and Tamil. Choose the language in Flow yourself: on
+  Android Flow has no automatic detection. Flow writes one dictation in one language, and its help pages say
+  that if the speaker changes language inside one dictation, the language spoken longest is the one written.
+  So the app follows the language from one question to the next, and reads English words inside a Kannada,
+  Hindi or Tamil question itself.
 - Hinglish, which is Hindi written in Latin letters, is read across all six services and the crops:
   "Tumakuru mein is hafte barish hogi kya", "meri ragi ke patte peele pad rahe hain", "aaj Kolar mein tamatar
   ka bhav kya hai". The safety rules hold there too: "kaun si dawa chhidkun" gets the refusal line.
@@ -310,7 +364,7 @@ Each line carries one of three labels: **Actual result**, **Prototype assumption
 
 | Statement | Label |
 |---|---|
-| 2,058 automated tests pass (`python -m pytest -q`), run on 5 December 2026 with Python 3.13. 1,423 of them are the spoken questions of the Karnataka set, one test each | Actual result |
+| 2,162 automated tests pass (`python -m pytest -q`), run on 8 December 2026 with Python 3.13. 1,423 of them are the spoken questions of the Karnataka set, one test each | Actual result |
 | A Karnataka-wide set of 1,423 spoken questions in Kannada: all 31 districts, all 55 crops, every service, topics the app does not cover, single words, everyday and north Karnataka speech, and 172 sentences and names as Chrome's speech recognition wrote them. No question was answered before the app had said it back, and the app never said back a different question from the one asked. Where a service covers the question and the words are in the lists, it said back the right question (service, district, crop, day) every time. See [docs/karnataka_test.md](docs/karnataka_test.md) (`tests/karnataka_set.py`, `tests/test_karnataka.py`) | Actual result, with the sentences sent as microphone input, not spoken. The sentences and the word lists were written by the same hand, so the set shows that the rules hold, not how well a farmer is understood. The Kannada has not been checked by a Kannada speaker |
 | What the voice test of 5 December 2026 changed. A district's name said alone was heard right 13 times in 31, and with ಜಿಲ್ಲೆ ("district") after it 30 times in 31: the app now asks for "Kolar district". ಹೌದು and ಇಲ್ಲ said alone were heard right 2 times in 4, while the two-word replies (ಹೌದು ಸರಿ, ಇಲ್ಲ ತಪ್ಪು and four others) were read correctly as a yes or a no 12 times in 12: the Kannada prompts now ask for the two words. A district cut short in hearing (ಕೋಲಾ for ಕೋಲಾರ) is taken as the nearest name and said back (`docs/karnataka_test.md`) | Actual result, with synthetic speech from one voice, one clip of each, in Chrome on a Mac |
 | 36 Kannada questions, 35 of them written from real Kisan Call Centre calls (data.gov.in). Typed, all 36 get the right result: 28 are answered by the right service, and 8 that nothing covers get a plain "I cannot answer". As submitted for Round 2 it was 30 right, with 2 that went to a wrong service (`tests/test_kannada_kcc.py`, `docs/kannada_voice_test.md`) | Actual result, tested as text. The Kannada wording has not been checked by a Kannada speaker |
@@ -324,7 +378,7 @@ Each line carries one of three labels: **Actual result**, **Prototype assumption
 | With the conversation record handed on, 32 of 40 scripted follow-up conversations are answered at once, against 8 of 40 with each sentence read on its own; no wrong answer either way (`tests/record_check.py`) | Actual result, on conversations written for the check and typed. Not a measure of real use |
 | Hindi written in Latin letters, as a voice keyboard set to Hinglish types it, reaches the right service, district and crop, and keeps the safety rules (`tests/test_router.py`, `tests/test_dialogue.py`) | Actual result, tested as text |
 | A price answer is a dated AGMARKNET report read back. For all 212 district and crop pairs in the file of 4 December 2026, the answer holds no number that is not in its reports, names the date, and says how old the price is. Dry chilli is never given as "chilli": a form of a crop is named as the source names it (`tests/test_mandi.py`, 34 tests) | Actual result. The 293 rows are real: read from data.gov.in on 5 December 2026 and checked with a checksum. The live reader was run only against a stand-in: the same request was made by hand in a browser and answered, but the reader itself has not been run with a key |
-| The round button through Wispr Flow's Voice Interface API: one press records, the page hears the voice stop, 16 kHz sound goes to Flow with one language, the app's names as dictionary and the app's question as context; what Flow writes is said back; if Flow cannot be reached the page goes back to the browser's listening (`tests/test_flow.py`, `tests/ui_check.py`) | Actual result against a stand-in for Flow that checks each request against Flow's published schema. No call has been made to Flow itself: that needs a key |
+| The round button through Wispr Flow's Voice Interface API: one press records, the page hears the voice stop, 16 kHz sound goes to Flow with the page's language first and then Hindi and English, the app's names as dictionary and the app's question as context; what Flow writes is said back; if Flow cannot be reached the page goes back to the browser's listening (`tests/test_flow.py`, `tests/ui_check.py`) | Actual result against a stand-in for Flow that checks each request against Flow's published schema. No call has been made to Flow itself: that needs a key |
 | Words that arrive in the box in one step, as from the Wispr Flow app, are sent on their own and said back; a short dictated reply too; words typed key by key wait for Ask (`tests/ui_check.py`) | Actual result in headless Chromium with text inserted in one step. Not yet tried with the Flow app |
 | After the app asks a question aloud, it listens for the reply by itself, once, and for a short reply only until the first pause (`tests/ui_check.py`) | Actual result with the stand-in microphone and loudspeaker |
 | 39 sentences of the Karnataka set as Chrome wrote them from Kannada voice clips on 5 December 2026: 26 are said back as the question meant, 4 get a question first, 9 are not answered (5 of them are topics the app does not cover). None is said back as a different question (`docs/karnataka_test.md`) | Actual result, with synthetic speech from one voice, one clip of each |
@@ -332,7 +386,10 @@ Each line carries one of three labels: **Actual result**, **Prototype assumption
 | The app also starts and answers on Python 3.11 and 3.12 (a start-and-answer check, not the full tests) | Actual result |
 | On Python 3.14, in a GitHub codespace on 30 November 2026, the app started and answered, and `tests/record_check.py` gave the same numbers | Actual result. The pytest tests were not run there: pytest is not installed in that codespace |
 | The app runs on Python 3.9 and 3.10 | Prototype assumption. The code keeps to the grammar of 3.9 (checked), but was not run on 3.9 or 3.10 |
-| 116 of 116 page checks pass in headless Chromium (`python tests/ui_check.py`), in all four languages, with a stand-in microphone and loudspeaker | Actual result |
+| 136 of 136 page checks pass in headless Chromium (`python tests/ui_check.py`), in all four languages, at a phone's size (390 by 844), with a stand-in microphone and loudspeaker | Actual result |
+| A seller's offer in any of the four languages is read for its item, price and unit, said back, and listed only after a yes and only with the phone's place. A question is never taken for an offer, and none of the 1,423 spoken questions is. A buyer fifty metres away sees the listing with its distance; the buyer's place is not kept. The seller can stop it at once, and it ends after four hours (`tests/test_nearby.py`, 65 tests; 13 page checks) | Actual result as text, with a made-up place for each phone. Not yet tried with real phones' locations, a seller's voice, or Wispr Flow |
+| The page follows the language of the words: Kannada dictated on the English page is said back in Kannada, a yes in Tamil is taken as a yes and the answer is given in Tamil; a question that changes language half way is read as one question (`tests/ui_check.py`, `tests/test_install.py`) | Actual result with text inserted in one step. Not yet tried with the Flow app |
+| A browser that opens the app keeps nothing from it: every reply carries `Cache-Control: no-store`, no cookie is set, and after a whole conversation in a tab there is no storage, no kept copy and no service worker. The manifest and icons a phone needs to put the page on its home screen are served (`tests/test_install.py`, `tests/ui_check.py`) | Actual result in headless Chromium. Putting the page on the home screen of a real Android phone has not been tried yet |
 | The judge-mode list of thirteen sentences does what it says in each of the four languages (`tests/test_examples.py`) | Actual result |
 | A real Open-Meteo reply for Tumakuru, recorded on 27 November 2026, is read correctly | Actual result |
 | The live forecast is fetched and read on a machine that can reach Open-Meteo | Actual result. In a GitHub codespace on the morning of 30 November 2026, rain questions were answered from live forecasts for Kolar (on the page in Chrome, with the follow-up "And tomorrow?"), Udupi and Bengaluru North. The weather code has not changed since; the conversation rules and the page's listening have. If the fetch fails, the app says so, and judge mode gives the reason |
@@ -371,16 +428,18 @@ data.gov.in: stand-ins take their place and check what the app sends.
     krishi_voice/prices.py        reads data/prices.csv
     krishi_voice/mandi.py         mandi price reports: the dated files and the live data.gov.in reader
     krishi_voice/flow.py          Wispr Flow: the Voice Interface API client, the names handed to Flow, the kit
+    krishi_voice/nearby.py        sellers nearby: reading an offer, the listings, the distance to a buyer
     krishi_voice/server.py        the web server, the test log and the listening check
     static/                       the pages (HTML, CSS, JavaScript; no libraries): the farmer's page,
-                                  the backend-analysis page, the listening check
+                                  the backend-analysis page, the listening check; the manifest and icons
+                                  that let a phone put the page on its home screen
     data/prices.csv               the owner's price file (header only)
     data/mandi/                   dated AGMARKNET price reports, in the source's own columns
     flow/                         dictionary and snippet files for the Wispr Flow app to import
     tests/                        automated tests, the page check, the record check and the screenshot script
     docs/                         run it, architecture, the conversation record, demo script, judges'
                                   walkthrough, three review sheets, the Kannada voice test, the Karnataka
-                                  test, open data sources, Wispr Flow
+                                  test, open data sources, Wispr Flow, the Android phone demo
     prompts/                      the Round 1 build prompt this prototype follows
     Dockerfile, docker-compose.yml, .env.example
 

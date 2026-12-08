@@ -12,4 +12,5 @@ services:
       PORT: "8000"
       LOG_PAGE: "${LOG_PAGE:-own}"      # optional, see .env.example
       WISPR_FLOW_API_KEY: "${WISPR_FLOW_API_KEY:-}"
+      WISPR_FLOW_ONE_LANGUAGE: "${WISPR_FLOW_ONE_LANGUAGE:-}"
       DATA_GOV_IN_API_KEY: "${DATA_GOV_IN_API_KEY:-}"
