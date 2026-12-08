@@ -142,16 +142,23 @@ and can stop it at once.
   <img src="assets/11_buyer_sees_seller.png" width="230" alt="The buyer's page: pineapple, 40 rupees each, about 50 m from you, said by the seller at 08:00, here until 12:00, and a Walk there button">
 </p>
 
-**Picking it up, with no names and no numbers.** A buyer who wants the item presses **I am coming** or **Send
-someone to pick it up** and is given a four-digit code. The seller's phone shows the code and reads it out, and
-the seller hands the item to whoever says it. For someone who is sent, the buyer's page writes a note to hand
-them: the item, the place, the code, and that poor produce is to be refused. Whoever picks it up looks first;
-the buyer's page records "picked up" or "not taken: the quality was not good", and the seller is told. Neither
-side gives a name or a phone number. The app does not book or pay a rider.
+**The buyer asks, the seller says yes, and a code hands it over. No names, no numbers.** A buyer who wants
+the item says how much ("5", "5 kilos") and presses **I am coming** or **Send someone to pick it up**. Nothing
+is kept yet. The seller's phone reads the request out: "A buyer asks for tomato, 5 kg. Can you keep it? Say yes
+or no." Only when the seller says yes, by voice or by a tap, is a four-digit code given, the same one to both
+sides; with a no, nobody gets a code. The seller hands the item to whoever says the code. For someone who is
+sent, the buyer's page writes a note to hand them: the item, the place, the code, and that poor produce is to
+be refused. Whoever picks it up looks first; the buyer's page records "picked up" or "not taken: the quality
+was not good", and the seller is told. Neither side gives a name or a phone number. The app does not book or
+pay a rider, and it takes no payment.
+
+A seller may also say how much there is: "I am selling tomato, 20 kilos, 30 rupees a kilo" is said back and
+shown as "30 rupees a kilo, 20 kg in all". The app shows that amount as said and does not count it down.
 
 <p>
-  <img src="assets/12_buyer_code.png" width="230" alt="The buyer's page after Send someone to pick it up: the code 8413 in large digits, a note for the rider with the item, a walking link and the code, a Copied button, and three buttons: Picked up, Not taken: the quality was not good, Nobody is coming">
-  <img src="assets/13_seller_hears_code.png" width="230" alt="The seller's phone, in Tamil: under the listing, a box headed Buyers who have asked, with the code 8413 and a line saying a buyer is sending someone and to give the item to the person who says the code">
+  <img src="assets/14_seller_is_asked.png" width="230" alt="The seller's phone, in Tamil: under the listing, a box headed Buyers who have asked, with a question mark where the code will be, the request read out with how much the buyer wants, and two buttons, yes and no">
+  <img src="assets/12_buyer_code.png" width="230" alt="The buyer's page after the seller has said yes: the item and the amount, a four-digit code in large digits, a note for the rider with the item, a walking link and the code, a Copied button, and three buttons: Picked up, Not taken: the quality was not good, Nobody is coming">
+  <img src="assets/13_seller_hears_code.png" width="230" alt="The seller's phone, in Tamil, after the yes: the box Buyers who have asked now shows the same four-digit code, and a line saying to give the item to the person who says it">
 </p>
 
 What can be listed is fresh produce grown in Karnataka, in a neighbouring state or elsewhere in India: 78 items
@@ -383,7 +390,7 @@ Each line carries one of three labels: **Actual result**, **Prototype assumption
 
 | Statement | Label |
 |---|---|
-| 2,282 automated tests pass (`python -m pytest -q`), run on 8 December 2026 with Python 3.13. 1,423 of them are the spoken questions of the Karnataka set, one test each | Actual result |
+| 2,309 automated tests pass (`python -m pytest -q`), run on 8 December 2026 with Python 3.13. 1,423 of them are the spoken questions of the Karnataka set, one test each | Actual result |
 | A Karnataka-wide set of 1,423 spoken questions in Kannada: all 31 districts, all 55 crops, every service, topics the app does not cover, single words, everyday and north Karnataka speech, and 172 sentences and names as Chrome's speech recognition wrote them. No question was answered before the app had said it back, and the app never said back a different question from the one asked. Where a service covers the question and the words are in the lists, it said back the right question (service, district, crop, day) every time. See [docs/karnataka_test.md](docs/karnataka_test.md) (`tests/karnataka_set.py`, `tests/test_karnataka.py`) | Actual result, with the sentences sent as microphone input, not spoken. The sentences and the word lists were written by the same hand, so the set shows that the rules hold, not how well a farmer is understood. The Kannada has not been checked by a Kannada speaker |
 | What the voice test of 5 December 2026 changed. A district's name said alone was heard right 13 times in 31, and with ಜಿಲ್ಲೆ ("district") after it 30 times in 31: the app now asks for "Kolar district". ಹೌದು and ಇಲ್ಲ said alone were heard right 2 times in 4, while the two-word replies (ಹೌದು ಸರಿ, ಇಲ್ಲ ತಪ್ಪು and four others) were read correctly as a yes or a no 12 times in 12: the Kannada prompts now ask for the two words. A district cut short in hearing (ಕೋಲಾ for ಕೋಲಾರ) is taken as the nearest name and said back (`docs/karnataka_test.md`) | Actual result, with synthetic speech from one voice, one clip of each, in Chrome on a Mac |
 | 36 Kannada questions, 35 of them written from real Kisan Call Centre calls (data.gov.in). Typed, all 36 get the right result: 28 are answered by the right service, and 8 that nothing covers get a plain "I cannot answer". As submitted for Round 2 it was 30 right, with 2 that went to a wrong service (`tests/test_kannada_kcc.py`, `docs/kannada_voice_test.md`) | Actual result, tested as text. The Kannada wording has not been checked by a Kannada speaker |
@@ -405,8 +412,8 @@ Each line carries one of three labels: **Actual result**, **Prototype assumption
 | The app also starts and answers on Python 3.11 and 3.12 (a start-and-answer check, not the full tests) | Actual result |
 | On Python 3.14, in a GitHub codespace on 30 November 2026, the app started and answered, and `tests/record_check.py` gave the same numbers | Actual result. The pytest tests were not run there: pytest is not installed in that codespace |
 | The app runs on Python 3.9 and 3.10 | Prototype assumption. The code keeps to the grammar of 3.9 (checked), but was not run on 3.9 or 3.10 |
-| 142 of 142 page checks pass in headless Chromium (`python tests/ui_check.py`), in all four languages, at a phone's size (390 by 844), with a stand-in microphone and loudspeaker | Actual result |
-| A seller's offer in any of the four languages is read for its item, price and unit, said back, and listed only after a yes and only with the phone's place. A question is never taken for an offer, and none of the 1,423 spoken questions is. A buyer fifty metres away sees the listing with its distance; the buyer's place is not kept. The seller can stop it at once, and it ends after four hours. A buyer who asks is given a code and nothing about the buyer reaches the seller but the code and a rough distance; whoever picks the item up may refuse it, and the seller is told (`tests/test_nearby.py`, 185 tests; 19 page checks). Each of the 78 fresh items is read from a seller's sentence in all four languages, and a name inside a longer name is one item, not two: capsicum is not also chilli | Actual result as text, with a made-up place for each phone. Not yet tried with real phones' locations, a seller's voice, or Wispr Flow |
+| 145 of 145 page checks pass in headless Chromium (`python tests/ui_check.py`), in all four languages, at a phone's size (390 by 844), with a stand-in microphone and loudspeaker | Actual result |
+| A seller's offer in any of the four languages is read for its item, price and unit, said back, and listed only after a yes and only with the phone's place. A question is never taken for an offer, and none of the 1,423 spoken questions is. A buyer fifty metres away sees the listing with its distance; the buyer's place is not kept. The seller can stop it at once, and it ends after four hours. A buyer who asks, with how much, is given no code until the seller says yes, by voice or by a tap; a no gives nobody a code. Nothing about the buyer reaches the seller but the request, the code and a rough distance; whoever picks the item up may refuse it, and the seller is told (`tests/test_nearby.py`, 212 tests; 22 page checks). Each of the 78 fresh items is read from a seller's sentence in all four languages, and a name inside a longer name is one item, not two: capsicum is not also chilli | Actual result as text, with a made-up place for each phone. Not yet tried with real phones' locations, a seller's voice, or Wispr Flow |
 | The page follows the language of the words: Kannada dictated on the English page is said back in Kannada, a yes in Tamil is taken as a yes and the answer is given in Tamil; a question that changes language half way is read as one question (`tests/ui_check.py`, `tests/test_install.py`) | Actual result with text inserted in one step. Not yet tried with the Flow app |
 | A browser that opens the app keeps nothing from it: every reply carries `Cache-Control: no-store`, no cookie is set, and after a whole conversation in a tab there is no storage, no kept copy and no service worker. The manifest and icons a phone needs to put the page on its home screen are served (`tests/test_install.py`, `tests/ui_check.py`) | Actual result in headless Chromium. Putting the page on the home screen of a real Android phone has not been tried yet |
 | The judge-mode list of thirteen sentences does what it says in each of the four languages (`tests/test_examples.py`) | Actual result |
