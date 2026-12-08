@@ -32,8 +32,10 @@ forecast is made-up test data, and the words were inserted in one step in place 
 `10_seller_listed.png` and `11_buyer_sees_seller.png` are made by `tests/ui_check.py` too
 (`24_seller_listed.png`, `25_buyer_sees_seller.png`). The place of each phone is made up, fifty metres apart.
 
-`12_buyer_code.png` and `13_seller_hears_code.png` are from the same check (`26_buyer_code.png`,
-`27_seller_hears_code.png`): the buyer's code and note, and the seller's phone showing the code.
+`14_seller_is_asked.png`, `12_buyer_code.png` and `13_seller_hears_code.png` are from the same check
+(`25b_seller_is_asked.png`, `26_buyer_code.png`, `27_seller_hears_code.png`): the seller's phone reading a
+buyer's request with a yes and a no, the buyer's code and note after the seller's yes, and the seller's phone
+showing the same code.
 
 All the pictures were remade on 8 December 2026, when the colours changed to the navy and blue of the Abigail
 Creations mark.
