@@ -15,7 +15,7 @@ import pytest
 
 from krishi_voice import catalogue as cat
 from krishi_voice import flow
-from krishi_voice.flow import Ears, FlowError, build_request, check_wav, dictionary_context
+from krishi_voice.flow import Ears, FlowError, build_request, check_wav, dictionary_context, languages_for
 from krishi_voice.languages import CODES
 from krishi_voice.router import understand
 from krishi_voice.server import App, make_server
@@ -36,15 +36,17 @@ def wav(seconds=1.0, rate=16000, channels=1, bits=16):
 class FakeFlow:
     """Stands in for Flow. Keeps each request, checks it against the schema, answers in the documented shape."""
 
-    def __init__(self, text="ಕೋಲಾರ ಜಿಲ್ಲೆ", fail=None):
+    def __init__(self, text="ಕೋಲಾರ ಜಿಲ್ಲೆ", fail=None, language=None):
         self.text, self.fail, self.requests = text, fail, []
+        self.language = language            # the language Flow says it heard; left out, the first one offered
 
     def __call__(self, request, timeout):
         body = json.loads(request.data.decode("utf-8"))
         self.requests.append({"url": request.full_url, "headers": dict(request.header_items()), "body": body,
                               "timeout": timeout})
         assert set(body) == {"audio", "language", "context"}
-        assert isinstance(body["language"], list) and len(body["language"]) == 1 and len(body["language"][0]) == 2
+        assert isinstance(body["language"], list) and 1 <= len(body["language"]) <= 4
+        assert all(code in CODES for code in body["language"]) and len(set(body["language"])) == len(body["language"])
         check_wav(base64.b64decode(body["audio"], validate=True))
         context = body["context"]
         assert set(context) <= {"app", "dictionary_context", "conversation", "content_text"}
@@ -57,7 +59,7 @@ class FakeFlow:
         if self.fail:
             raise self.fail
         reply = io.BytesIO(json.dumps({"id": "550e8400-e29b-41d4-a716-446655440000", "text": self.text,
-                                       "detected_language": body["language"][0], "total_time": 432,
+                                       "detected_language": self.language or body["language"][0], "total_time": 432,
                                        "generated_tokens": 9}).encode("utf-8"))
         reply.__enter__ = lambda *a: reply
         reply.__exit__ = lambda *a: False
@@ -116,6 +118,26 @@ def test_the_request_names_one_language_the_app_and_the_question_just_asked():
         {"role": "assistant", "content": "ನೀವು ಯಾವ ಜಿಲ್ಲೆಯಲ್ಲಿದ್ದೀರಿ?"}]}
     assert body["context"]["content_text"] == "ನೀವು ಯಾವ ಜಿಲ್ಲೆಯಲ್ಲಿದ್ದೀರಿ?"
     assert "conversation" not in build_request(wav(), "kn")["context"]
+
+
+def test_flow_is_offered_the_pages_language_then_hindi_and_english_never_kannada_with_tamil():
+    assert languages_for("kn") == ["kn", "hi", "en"]
+    assert languages_for("ta") == ["ta", "hi", "en"]
+    assert languages_for("hi") == ["hi", "en"]
+    assert languages_for("en") == ["en", "hi"]
+    for code in CODES:
+        assert not {"kn", "ta"} <= set(languages_for(code))
+    with pytest.raises(ValueError):
+        languages_for("bn")
+
+
+def test_flow_may_be_told_several_languages_with_the_pages_own_first():
+    body = build_request(wav(), "ta", languages=["ta", "en", "kn", "hi"])
+    assert body["language"] == ["ta", "en", "kn", "hi"]
+    assert "கோலார்" in body["context"]["dictionary_context"]          # the names stay in the page's language
+    for wrong in (["kn", "ta"], ["ta", "xx"]):
+        with pytest.raises(ValueError):
+            build_request(wav(), "ta", languages=wrong)
 
 
 def test_the_key_goes_in_the_authorization_header_and_nowhere_else():
@@ -195,6 +217,17 @@ def test_a_reply_to_which_district_is_heard_with_the_district_names(served):
     status, said_back = post(base + "/api/turn", {"kind": "utterance", "source": "mic", "text": heard["text"],
                                                  "session_id": asked["session_id"], "heard_by": "flow_api"})
     assert said_back["state"] == "CONFIRM" and "ಕೋಲಾರ" in said_back["say"]["kn"]   # said back, not answered
+
+
+def test_the_server_offers_flow_the_careful_set_unless_told_to_hold_to_one(served, monkeypatch):
+    base, fake = served
+    post(base + "/api/listen", {"audio": sound(), "lang": "kn"})
+    assert fake.requests[-1]["body"]["language"] == ["kn", "hi", "en"]
+    post(base + "/api/listen", {"audio": sound(), "lang": "ta"})
+    assert fake.requests[-1]["body"]["language"] == ["ta", "hi", "en"]
+    monkeypatch.setenv("WISPR_FLOW_ONE_LANGUAGE", "1")
+    post(base + "/api/listen", {"audio": sound(), "lang": "kn"})
+    assert fake.requests[-1]["body"]["language"] == ["kn"]
 
 
 def test_sound_that_is_not_base64_or_not_a_language_is_refused(served):

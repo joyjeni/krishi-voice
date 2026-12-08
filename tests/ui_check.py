@@ -31,6 +31,8 @@ from krishi_voice.server import App, make_server                 # noqa: E402
 from krishi_voice.weather import IST, Forecasts                  # noqa: E402
 from krishi_voice.flow import Ears, check_wav                    # noqa: E402
 from krishi_voice.mandi import MandiBook                         # noqa: E402
+from krishi_voice.nearby import Stall                            # noqa: E402
+from test_server import post                                     # noqa: E402
 from test_flow import FakeFlow                                   # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -205,7 +207,9 @@ def main(out):
               text("#card-answer") + " | " + text("#remembered"))
         shot("03_weather_tamil.png")
         ask_aloud("ತುಮಕೂರಿನಲ್ಲಿ ಮಳೆ ಬರುತ್ತದೆಯೇ?", 0.92)       # back to Tumakuru for the rest of the walk-through
-        check("a sentence in another of the four languages is still understood", "தும்கூர்" in text("#card-answer"))
+        check("a sentence in another of the four languages is understood, and the page follows the language used",
+              "ತುಮಕೂರು" in text("#card-answer") and page.get_attribute("#lang-kn", "aria-pressed") == "true",
+              text("#card-answer"))
 
         page.click("#lang-en")
         check("switching to English repaints the same answer", text("#card-answer").startswith("Tumakuru, next 7 days")
@@ -566,9 +570,9 @@ def main(out):
         page4 = ctx.new_page()
         page4.goto(base + "/?lang=ta&judge=1")
         page4.wait_for_function("document.getElementById('message').textContent.indexOf('வணக்கம்') === 0")
-        check("?lang=ta in the address opens the page in Tamil, and the choice is kept",
+        check("?lang=ta in the address opens the page in Tamil, and a browser tab is given nothing to keep",
               page4.get_attribute("#lang-ta", "aria-pressed") == "true"
-              and page4.evaluate("localStorage.getItem('krishi-voice-lang')") == "ta")
+              and page4.evaluate("localStorage.length") == 0)
         page4.click("#judge-try button >> nth=3")              # the insurance sentence, in Tamil
         page4.wait_for_function("document.getElementById('mic').dataset.state === 'idle'")
         page4.wait_for_timeout(150)
@@ -632,7 +636,7 @@ def main(out):
         weather2 = FakeWeather()                               # the same test forecast, moved to start on 5 December
         weather2.daily = dict(weather2.daily, time=["2026-12-%02d" % day for day in range(5, 12)])
         talk2 = Dialogue(Forecasts(fetch=weather2, clock=dec5), PriceBook(os.path.join(out, "none.csv")), dec5,
-                         mandi=MandiBook(os.path.join(ROOT, "data", "mandi")))
+                         mandi=MandiBook(os.path.join(ROOT, "data", "mandi")), stall=Stall())
         fake_flow = FakeFlow(text="ಕೋಲಾರದಲ್ಲಿ ಟೊಮೆಟೊ ಬೆಲೆ ಎಷ್ಟು")
         server2 = make_server("127.0.0.1", 0, App(talk2))
         server3 = make_server("127.0.0.1", 0, App(talk2, ears=Ears("TEST-KEY", opener=fake_flow)))
@@ -724,6 +728,153 @@ def main(out):
         check("when nothing is heard it does not start listening again on its own",
               page7.evaluate("window.__listened.length") == heard_so_far and page7.get_attribute("#mic", "data-state") == "idle")
 
+        # ---- the page as an app on a phone, and following the language that was spoken -----------------
+        page10 = ctx.new_page()
+        page10.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
+        page10.on("pageerror", lambda e: errors.append(str(e)))
+        page10.goto(base2)
+        settle(page10)
+        manifest = page10.evaluate("fetch(document.querySelector('link[rel=manifest]').href).then(r => r.json())")
+        check("a phone is given what it needs to put the page on its home screen as an app",
+              manifest["display"] == "standalone" and manifest["start_url"] == "/"
+              and {"192x192", "512x512"} <= {i["sizes"] for i in manifest["icons"]}, str(manifest)[:160])
+        page10.click("#lang-en")
+        page10.focus("#heard")
+        page10.keyboard.insert_text("Mandya ನಲ್ಲಿ ಈ ವಾರ rain ಬರುತ್ತಾ?")       # Kannada and English in one sentence
+        page10.wait_for_function("document.getElementById('options').children.length === 2", timeout=5000)
+        check("spoken in Kannada on the English page: the app follows, and says the question back in Kannada",
+              "ಮಂಡ್ಯ" in page10.inner_text("#message") and page10.get_attribute("#lang-kn", "aria-pressed") == "true"
+              and page10.evaluate("document.documentElement.lang") == "kn", page10.inner_text("#message"))
+        page10.keyboard.insert_text("ஆம் சரி")                               # the farmer answers in Tamil
+        page10.wait_for_function("!document.getElementById('card').hidden", timeout=5000)
+        check("the yes comes in Tamil: it is taken as a yes, and the answer is given in Tamil",
+              page10.get_attribute("#lang-ta", "aria-pressed") == "true"
+              and "மண்டியா" in page10.inner_text("#card-answer"), page10.inner_text("#card-answer")[:120])
+        typed("rain in Kolar", page10)
+        page10.click("#send")
+        page10.wait_for_function("document.getElementById('card-answer').textContent.indexOf('கோலார்') >= 0")
+        check("words in Latin letters alone do not change the language", page10.get_attribute("#lang-ta", "aria-pressed") == "true")
+        shot("23_follows_the_language.png", page10)
+        kept = page10.evaluate("""async () => ({
+            local: localStorage.length, tab: sessionStorage.length, cookie: document.cookie,
+            copies: (await caches.keys()).length, workers: (await navigator.serviceWorker.getRegistrations()).length,
+            stores: indexedDB.databases ? (await indexedDB.databases()).length : 0 })""")
+        check("after a whole conversation in a browser tab, the browser holds nothing from the app: "
+              "no storage, no cookie, no copy of the page, no background worker",
+              kept == {"local": 0, "tab": 0, "cookie": "", "copies": 0, "workers": 0, "stores": 0}, str(kept))
+        home = browser.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2)
+        home.add_init_script(STAND_INS + """
+            (() => { const real = window.matchMedia.bind(window);
+              window.matchMedia = q => /display-mode:\s*standalone/.test(q) ? { matches: true, media: q,
+                addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} } : real(q); })();""")
+        page11 = home.new_page()
+        page11.goto(base2)
+        settle(page11)
+        page11.click("#lang-ta")
+        page11.reload()
+        settle(page11)
+        check("on a phone's home screen as an app, it remembers one thing between visits: the language",
+              page11.get_attribute("#lang-ta", "aria-pressed") == "true"
+              and page11.evaluate("Object.keys(localStorage).join()") == "krishi-voice-lang")
+        home.close()
+
+        # ---- sellers nearby: a seller lists by voice on a phone, a buyer fifty metres away sees it --------
+        corner = {"latitude": 12.84512, "longitude": 77.66012, "accuracy": 18}
+        buyer_at = {"lat": 12.84557, "lon": 77.66012}                       # fifty metres north of the seller
+        near_now = lambda: post(base2 + "/api/near", buyer_at)[1]["sellers"]
+        stall_ctx = browser.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2,
+                                        geolocation=corner, permissions=["geolocation"])
+        stall_ctx.add_init_script(STAND_INS + """
+            window.__shared = [];
+            navigator.share = data => { window.__shared.push(data.text); return Promise.resolve(); };""")
+        page13 = stall_ctx.new_page()
+        page13.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
+        page13.on("pageerror", lambda e: errors.append(str(e)))
+        page13.goto(base2 + "/?lang=ta")
+        settle(page13)
+        check("the greeting tells a seller what to say, and the foot of the page links to the buyer's page",
+              page13.is_visible("#sell-hint") and "நான் அன்னாசி விற்கிறேன்" in page13.inner_text("#sell-hint")
+              and page13.get_attribute("#near-link", "href") == "/near?lang=ta")
+        page13.focus("#heard")
+        page13.keyboard.insert_text("நான் அன்னாசி விற்கிறேன், ஒன்று 40 ரூபாய்")      # dictated, as with Wispr Flow
+        page13.wait_for_function("document.getElementById('options').children.length === 2", timeout=5000)
+        check("a seller's sentence is said back with what buyers will see, and nothing is listed yet",
+              "நீங்கள் அன்னாசி விற்கிறீர்கள், ஒன்று 40 ரூபாய்" in page13.inner_text("#message")
+              and page13.locator("#card").is_hidden() and near_now() == [], page13.inner_text("#message"))
+        page13.keyboard.insert_text("ஆம் சரி")
+        page13.wait_for_function("!document.getElementById('card').hidden", timeout=8000)
+        listed = near_now()
+        check("after the yes the phone's place goes with it, and the offer is listed for buyers within 2 km",
+              len(listed) == 1 and listed[0]["price"]["en"] == "40 rupees each" and 40 < listed[0]["metres"] < 60
+              and "2 கி.மீ" in page13.inner_text("#card-answer"), page13.inner_text("#card-answer"))
+        check("the card says whose words these are, and offers a way to stop and a way to send it to buyers",
+              "உங்கள் சொந்த வார்த்தைகள்" in page13.inner_text("#card-source")
+              and page13.inner_text("#options") == "என்னைக் காட்ட வேண்டாம்" and page13.is_visible("#card-share"))
+        page13.click("#card-share")
+        shared = page13.evaluate("window.__shared")
+        check("one press hands the listing to the phone's share sheet, with a walking link to the seller's place",
+              len(shared) == 1 and shared[0].startswith("அன்னாசி விற்பனைக்கு, ஒன்று 40 ரூபாய்.")
+              and shared[0].endswith("destination=12.84512,77.66012"), str(shared))
+        shot("24_seller_listed.png", page13)
+
+        buyer_ctx = browser.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2,
+                                        geolocation={"latitude": buyer_at["lat"], "longitude": buyer_at["lon"]},
+                                        permissions=["geolocation"])
+        page14 = buyer_ctx.new_page()
+        page14.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
+        page14.on("pageerror", lambda e: errors.append(str(e)))
+        page14.goto(base2 + "/near?lang=en")
+        page14.wait_for_function("document.getElementById('near-note').textContent.length > 20")
+        check("the buyer's page shows nothing until the buyer asks for it", page14.locator("#near-list li").count() == 0)
+        page14.click("#near-find")
+        page14.wait_for_selector("#near-list li")
+        row = page14.inner_text("#near-list li")
+        check("a buyer fifty metres away sees the seller: item, price, distance, the time it was said, and a way there",
+              all(x in row for x in ("Pineapple", "40 rupees each", "about 50 m from you", "Said by the seller at",
+                                     "Walk there"))
+              and page14.get_attribute("#near-list li a", "href").endswith("destination=12.84512,77.66012"), row)
+        check("the buyer is told whose words these are and that the place is not kept",
+              "the seller's own words" in page14.inner_text("#near-note")
+              and "is not kept" in page14.inner_text("#near-note"))
+        shot("25_buyer_sees_seller.png", page14)
+        page14.fill("#near-text", "mango")
+        page14.wait_for_function("!document.getElementById('near-none').hidden", timeout=5000)
+        check("asked for something no one near has listed, the page says so plainly",
+              page14.inner_text("#near-none") == "No seller within 2 km of you has listed mango."
+              and page14.locator("#near-list li").count() == 0)
+        page14.fill("#near-text", "அன்னாசி")                                  # the buyer may ask in any of the four
+        page14.wait_for_selector("#near-list li")
+        page14.click("#near-lang button[data-lang=kn]")
+        check("the buyer's page works in the four languages", "ಅನಾನಸ್" in page14.inner_text("#near-list li")
+              and "ಸುಮಾರು 50 ಮೀಟರ್" in page14.inner_text("#near-list li")
+              and page14.inner_text("#near-find") == "ನನ್ನ ಹತ್ತಿರದವರನ್ನು ತೋರಿಸಿ", page14.inner_text("#near-list li"))
+        kept = page14.evaluate("""async () => ({ local: localStorage.length, tab: sessionStorage.length,
+            cookie: document.cookie, address: location.search, copies: (await caches.keys()).length })""")
+        check("the buyer's page keeps nothing in the browser, and the buyer's place is not in the address",
+              kept == {"local": 0, "tab": 0, "cookie": "", "address": "?lang=en", "copies": 0}, str(kept))
+        page13.click("#options button")                                       # the seller: Stop showing me
+        page13.wait_for_function("document.getElementById('message').textContent.indexOf('காட்டப்பட மாட்டீர்கள்') >= 0")
+        check("Stop showing me takes the seller off the buyers' list at once", near_now() == [])
+        buyer_ctx.close()
+        stall_ctx.close()
+
+        blind_ctx = browser.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2)
+        blind_ctx.add_init_script(STAND_INS)
+        page15 = blind_ctx.new_page()
+        page15.on("pageerror", lambda e: errors.append(str(e)))
+        page15.goto(base2 + "/?lang=en")
+        settle(page15)
+        page15.focus("#heard")
+        page15.keyboard.insert_text("I am selling pineapple, 40 rupees each")
+        page15.wait_for_function("document.getElementById('options').children.length === 2", timeout=5000)
+        page15.click("#options button")                                       # Yes, on a phone that gives no place
+        page15.wait_for_function("document.getElementById('message').textContent.indexOf('without knowing') >= 0",
+                                 timeout=20000)
+        check("a yes from a phone that will not say where it is lists nothing, and the app says why",
+              near_now() == [] and page15.locator("#card").is_hidden()
+              and "Allow location on this phone" in page15.inner_text("#message"), page15.inner_text("#message"))
+        blind_ctx.close()
+
         # ---- the backend-analysis page: a separate link, the farmer's page stays clean -------------------
         link = page7.get_attribute("#analysis-link", "href")
         check("the farmer's page has one link to the backend analysis, carrying the id of this conversation",
@@ -799,7 +950,7 @@ def main(out):
         first = fake_flow.requests[0] if fake_flow.requests else None
         seconds = check_wav(base64.b64decode(first["body"]["audio"])) if first else 0
         check("one press: the page records, hears the voice stop, and sends 16 kHz sound to Flow for Kannada",
-              bool(first) and first["body"]["language"] == ["kn"] and 0.5 < seconds < 5
+              bool(first) and first["body"]["language"] == ["kn", "hi", "en"] and 0.5 < seconds < 5
               and first["headers"]["Authorization"] == "Bearer TEST-KEY", "%.2f s" % seconds)
         check("Flow is handed the app's own names: services, 31 districts, 55 crops",
               bool(first) and all(x in first["body"]["context"]["dictionary_context"]
@@ -830,6 +981,17 @@ def main(out):
         page8.wait_for_function("document.getElementById('message').textContent.indexOf('ಮಂಡ್ಯ') >= 0", timeout=8000)
         check("the next press is heard by the browser, and no key ever reached the page",
               page8.evaluate("window.__listened.length") == 1 and "TEST-KEY" not in page8.content())
+        fake_flow.fail, fake_flow.text, fake_flow.language = None, "Will it rain in Mysuru this week", "en"
+        page12 = ctx2.new_page()
+        page12.on("pageerror", lambda e: errors.append(str(e)))
+        page12.goto(base3)
+        settle(page12)
+        page12.click("#mic")
+        page12.wait_for_function("document.getElementById('options').children.length === 2", timeout=15000)
+        check("Flow says the farmer spoke English on the Kannada page: the page follows Flow and says the "
+              "question back in English", page12.get_attribute("#lang-en", "aria-pressed") == "true"
+              and page12.inner_text("#message").startswith("I understood this:")
+              and "Mysuru" in page12.inner_text("#message"), page12.inner_text("#message"))
         browser2.close()
 
         check("no errors in the browser console", not errors, "; ".join(errors))

@@ -1,0 +1,383 @@
+"""Sellers nearby: a seller's offer is said back, listed only after a yes and with a place, and shown to buyers
+within two kilometres as the seller's own words (krishi_voice/nearby.py)."""
+import datetime as dt
+import threading
+
+import pytest
+
+from conftest import NOW, FakeWeather
+from karnataka_set import CASES
+from krishi_voice import catalogue as cat
+from krishi_voice import nearby
+from krishi_voice.dialogue import Dialogue, Sessions
+from krishi_voice.examples import FIVE, TRY
+from krishi_voice.flow import MAX_DICTIONARY, dictionary_context
+from krishi_voice.nearby import Offer, Place, Stall, read_offer
+from krishi_voice.prices import PriceBook
+from krishi_voice.server import App, make_server
+from krishi_voice.strings import STRINGS
+from krishi_voice.weather import Forecasts
+
+from test_server import get, post
+
+HERE = {"lat": 12.84512345, "lon": 77.66012345, "accuracy": 18}      # a street corner in Electronic City
+FIFTY_METRES_NORTH = {"lat": 12.84557, "lon": 77.66012}
+
+
+class Clock:
+    def __init__(self):
+        self.now = NOW
+
+    def __call__(self):
+        return self.now
+
+
+@pytest.fixture
+def clock():
+    return Clock()
+
+
+@pytest.fixture
+def market(price_file, clock):
+    """A dialogue that takes offers, a fresh conversation, and a way to say something in it."""
+    dialogue = Dialogue(Forecasts(fetch=FakeWeather(), clock=clock), PriceBook(price_file), clock=clock,
+                        stall=Stall())
+    session = Sessions().get(None)
+
+    def say(text, source="mic", place=None):
+        return dialogue.turn(session, "utterance", text, confidence=0.9 if source == "mic" else None,
+                             source=source, place=place)
+
+    say.dialogue, say.session, say.stall = dialogue, session, dialogue.stall
+    say.tap = lambda choice, place=None: dialogue.turn(session, "button", choice=choice, place=place)
+    return say
+
+
+# ---------------------------------------------------------------- reading the seller's sentence
+@pytest.mark.parametrize("sentence, offer", [
+    ("ನಾನು ಅನಾನಸ್ ಮಾರುತ್ತಿದ್ದೇನೆ, ಒಂದಕ್ಕೆ 40 ರೂಪಾಯಿ", Offer(("pineapple",), 40, "each")),
+    ("ನಾನು ೪೦ ರೂಪಾಯಿಗೆ ಅನಾನಸ್ ಮಾರುತ್ತಿದ್ದೇನೆ", Offer(("pineapple",), 40, None)),
+    ("ನಾನು ಟೊಮೆಟೊ ಮಾರುತ್ತಿದ್ದೇನೆ, ಕೆಜಿಗೆ 30 ರೂಪಾಯಿ", Offer(("tomato",), 30, "kg")),
+    ("मैं अनानास बेच रही हूँ, एक का 40 रुपये", Offer(("pineapple",), 40, "each")),
+    ("हम केला बेच रहे हैं, 60 रुपये दर्जन", Offer(("banana",), 60, "dozen")),
+    ("நான் அன்னாசி விற்கிறேன், ஒன்று 40 ரூபாய்", Offer(("pineapple",), 40, "each")),
+    ("நான் தக்காளி விற்கிறேன், கிலோ 30 ரூபாய்", Offer(("tomato",), 30, "kg")),
+    ("I'm selling pineapple, forty rupees each", Offer(("pineapple",), 40, "each")),
+    ("I am selling oranges at 80 a dozen", Offer(("orange",), 80, "dozen")),
+    ("I am selling custard apple 1 kg 120", Offer(("custardapple",), 120, "kg")),
+    ("We are selling mangoes, Rs. 150 per kg", Offer(("mango",), 150, "kg")),
+    ("I am selling 20 pineapples at 40 rupees each", Offer(("pineapple",), 40, "each")),   # the number by the rupee word
+    ("I am selling papaya", Offer(("papaya",), None, None)),
+    ("I am selling mango and banana", Offer(("banana", "mango"), None, None)),
+    ("We are selling ₹60 a kilo", Offer((), 60, "kg")),
+])
+def test_an_offer_is_read_for_its_item_its_price_and_its_unit(sentence, offer):
+    assert read_offer(sentence) == offer
+
+
+@pytest.mark.parametrize("sentence", [
+    "I am selling tomatoes 2 kg for 50 rupees",       # a price for several cannot be said as a price for one
+    "I am selling bananas, three dozen for a hundred rupees",
+    "ನಾನು ಟೊಮೆಟೊ ಮಾರುತ್ತಿದ್ದೇನೆ, 2 ಕೆಜಿ 50 ರೂಪಾಯಿ",
+    "I am selling guava, 30 or 40",                   # two numbers, and neither is marked as the price
+])
+def test_a_price_that_cannot_be_read_as_one_number_for_one_unit_is_left_out_not_guessed(sentence):
+    offer = read_offer(sentence)
+    assert offer is not None and len(offer.items) == 1 and offer.price is None and offer.unit is None
+
+
+@pytest.mark.parametrize("sentence", [
+    "selling price of onion in Kolar", "where can I sell tomato", "what is the price of pineapple",
+    "ನಾನು ಟೊಮೆಟೊ ಮಾರುತ್ತಿದ್ದೇನೆ, ಬೆಲೆ ಎಷ್ಟು?", "ಕೋಲಾರದಲ್ಲಿ ಟೊಮೆಟೊ ಬೆಲೆ ಎಷ್ಟು?", "टमाटर बेच रहे हैं, भाव क्या है",
+    "நான் தக்காளி விற்கிறேன், விலை என்ன", "I am selling tomato, what is the mandi price", "pineapple 40 rupees", "",
+])
+def test_a_question_or_a_sentence_without_i_am_selling_is_never_an_offer(sentence):
+    assert read_offer(sentence) is None
+
+
+def test_no_sentence_of_the_karnataka_set_or_of_the_test_lists_is_taken_for_an_offer():
+    spoken = [line for case in CASES for line in case["say"]]
+    listed = [item[lang] for item in TRY + FIVE for lang in ("kn", "hi", "ta", "en")]
+    assert len(spoken) > 1400 and not [line for line in spoken + listed if read_offer(line) is not None]
+
+
+def test_the_extra_fruit_is_named_in_all_four_languages_and_clashes_with_no_crop():
+    assert not set(nearby.EXTRA) & set(cat.CROPS) and len(nearby.ITEMS) == len(cat.CROPS) + len(nearby.EXTRA)
+    for key, item in nearby.EXTRA.items():
+        for lang in ("kn", "hi", "ta", "en"):
+            assert nearby.find_items(item[lang]) == [key], (key, lang)
+    for crop in cat.CROPS.values():                    # no crop's own name is read as one of the extra fruit
+        assert not set(nearby.find_items(crop["en"])) & set(nearby.EXTRA), crop["en"]
+
+
+@pytest.mark.parametrize("given", [None, {}, {"lat": "x", "lon": 77.6}, {"lat": 91, "lon": 77.6}, {"lat": 12.8},
+                                   {"lat": float("nan"), "lon": 77.6}, {"lat": 12.8, "lon": 181}, "12.8,77.6"])
+def test_a_place_that_is_not_a_place_is_no_place(given):
+    assert nearby.read_place(given) is None
+
+
+def test_a_place_is_kept_to_about_a_metre_and_a_bad_accuracy_is_dropped():
+    assert nearby.read_place(HERE) == Place(12.84512, 77.66012, 18.0)
+    assert nearby.read_place({"lat": 12.8, "lon": 77.6, "accuracy": -4}) == Place(12.8, 77.6, None)
+
+
+def test_distance_is_worked_out_on_the_ground_and_said_roughly():
+    here, north = nearby.read_place(HERE), nearby.read_place(FIFTY_METRES_NORTH)
+    assert 45 < nearby.metres_between(here, north) < 55
+    assert nearby.distance_words(49.6)["en"] == "about 50 m" and nearby.distance_words(3)["en"] == "about 10 m"
+    assert nearby.distance_words(1240)["en"] == "about 1.2 km" and "ಮೀಟರ್" in nearby.distance_words(50)["kn"]
+
+
+# ---------------------------------------------------------------- the listings
+def test_a_listing_ends_by_itself_after_four_hours():
+    stall, here = Stall(), nearby.read_place(HERE)
+    listing = stall.add("s1", Offer(("pineapple",), 40, "each"), here, NOW)
+    assert listing.until - listing.at == dt.timedelta(hours=nearby.LISTING_HOURS) == dt.timedelta(hours=4)
+    assert len(stall.live(NOW + dt.timedelta(hours=3, minutes=59))) == 1
+    assert stall.live(NOW + dt.timedelta(hours=4)) == []
+
+
+def test_saying_the_same_item_again_replaces_the_listing_and_a_seller_holds_five_at_most():
+    stall, here = Stall(), nearby.read_place(HERE)
+    stall.add("s1", Offer(("pineapple",), 40, "each"), here, NOW)
+    stall.add("s1", Offer(("pineapple",), 35, "each"), here, NOW + dt.timedelta(minutes=5))
+    assert [(x.item, x.price) for x in stall.live(NOW + dt.timedelta(minutes=6))] == [("pineapple", 35)]
+    for n, item in enumerate(["mango", "banana", "papaya", "guava", "orange", "apple"]):
+        stall.add("s1", Offer((item,), 10, "kg"), here, NOW + dt.timedelta(minutes=10 + n))
+    mine = [x.item for x in stall.live(NOW + dt.timedelta(minutes=30))]
+    assert len(mine) == nearby.MAX_PER_SELLER == 5 and "pineapple" not in mine and mine[-1] == "apple"
+    assert stall.stop("s1") == 5 and stall.live(NOW + dt.timedelta(minutes=31)) == []
+
+
+def test_a_buyer_is_shown_sellers_within_two_kilometres_nearest_first():
+    stall, me = Stall(), nearby.read_place(HERE)
+    stall.add("far", Offer(("mango",), 100, "kg"), Place(12.84512, 77.69, None), NOW)          # about 3.2 km east
+    stall.add("mid", Offer(("pineapple",), 45, "each"), Place(12.8521, 77.66012, None), NOW)    # about 780 m north
+    stall.add("close", Offer(("pineapple",), 40, "each"), nearby.read_place(FIFTY_METRES_NORTH), NOW)
+    found = stall.near(me, NOW)
+    assert [listing.seller for listing, _ in found] == ["close", "mid"]
+    assert 45 < found[0][1] < 55 and 700 < found[1][1] < 850
+    assert [listing.seller for listing, _ in stall.near(me, NOW, item="mango")] == []
+    assert [listing.seller for listing, _ in stall.near(me, NOW, item="mango", km=5)] == ["far"]
+
+
+def test_what_a_buyer_sees_is_the_item_the_price_the_distance_the_time_and_a_walking_link_and_nothing_else():
+    stall = Stall()
+    listing = stall.add("the-seller", Offer(("pineapple",), 40, "each"), nearby.read_place(HERE), NOW)
+    view = nearby.seller_view(listing, 49.6)
+    assert set(view) == {"id", "item", "price", "metres", "away", "listed", "rough", "walk"}
+    assert "the-seller" not in str(view)
+    assert view["item"]["kn"] == "ಅನಾನಸ್" and view["price"]["en"] == "40 rupees each"
+    assert view["away"]["en"] == "about 50 m from you" and view["rough"] is False
+    assert view["listed"]["en"] == "Said by the seller at 14:05. Here until 18:05."
+    assert view["walk"] == "https://www.google.com/maps/dir/?api=1&travelmode=walking&destination=12.84512,77.66012"
+
+
+# ---------------------------------------------------------------- the conversation with the seller
+def test_an_offer_is_said_back_and_nothing_is_listed_until_the_seller_says_yes(market):
+    out = market("ನಾನು ಅನಾನಸ್ ಮಾರುತ್ತಿದ್ದೇನೆ, ಒಂದಕ್ಕೆ 40 ರೂಪಾಯಿ")
+    assert out["state"] == "CONFIRM" and not out["card"] and out["wants_place"] is True
+    assert [o["id"] for o in out["options"]] == ["yes", "no"]
+    assert out["message"]["en"] == ("I understood this: you are selling pineapple, 40 rupees each. Shall I show this "
+                                    "to buyers nearby, with the place where you are now, until 18:05? Say yes or no.")
+    assert "ಅನಾನಸ್" in out["message"]["kn"] and "ಒಂದಕ್ಕೆ 40 ರೂಪಾಯಿ" in out["message"]["kn"]
+    assert out["explain"]["route"]["rule"] == "offer" and "shall the app show" in out["explain"]["waiting_for"]
+    assert market.stall.live(NOW) == []
+
+
+def test_typed_words_are_said_back_too_because_a_listing_shows_where_the_seller_is(market):
+    out = market("I am selling pineapple, 40 rupees each", source="typed")
+    assert out["state"] == "CONFIRM" and out["wants_place"] is True and market.stall.live(NOW) == []
+
+
+def test_a_yes_without_a_place_lists_nothing_and_asks_for_location(market):
+    market("I am selling pineapple, 40 rupees each")
+    out = market("yes")
+    assert out["state"] == "CONFIRM" and out["wants_place"] is True and not out["card"]
+    assert out["message"]["en"].startswith("I cannot show you to buyers without knowing where you are.")
+    assert market.stall.live(NOW) == [] and market.session.offer is not None
+    out = market("yes right", place=HERE)                              # location allowed: the same offer is listed
+    assert out["state"] == "ANSWER" and len(market.stall.live(NOW)) == 1
+
+
+def test_a_yes_with_a_place_lists_the_offer_and_the_card_says_what_buyers_see(market):
+    market("நான் அன்னாசி விற்கிறேன், ஒன்று 40 ரூபாய்")
+    out = market("ஆம் சரி", place=HERE)
+    assert out["state"] == "ANSWER" and "wants_place" not in out
+    card = out["card"]
+    assert card["service"]["en"] == "Selling nearby"
+    assert card["answer"]["en"] == ("Done. Buyers within 2 km can now see this: pineapple, 40 rupees each, at the "
+                                    "place where you are, until 18:05.")
+    assert "அன்னாசி" in card["answer"]["ta"] and "ஒன்று 40 ரூபாய்" in card["answer"]["ta"]
+    assert "your own words" in card["source"]["en"] and "has not checked the produce or the price" in card["source"]["en"]
+    assert card["share"]["en"] == ("pineapple for sale, 40 rupees each. The seller is here until 18:05: "
+                                   "https://www.google.com/maps/dir/?api=1&travelmode=walking&destination=12.84512,77.66012")
+    assert out["options"] == [{"id": "stall:stop", "label": STRINGS["sell_stop"]}]
+    assert out["heard"] == "நான் அன்னாசி விற்கிறேன், ஒன்று 40 ரூபாய்"
+    assert out["explain"]["source"]["kind"] == "seller" and out["explain"]["waiting_for"] is None
+    (listing,) = market.stall.live(NOW)
+    assert (listing.item, listing.price, listing.unit, listing.place) == ("pineapple", 40, "each",
+                                                                         Place(12.84512, 77.66012, 18.0))
+    assert listing.seller == market.session.id and market.session.offer is None
+
+
+def test_a_no_drops_the_offer_and_nothing_was_shown(market):
+    market("I am selling pineapple, 40 rupees each")
+    out = market("no", place=HERE)
+    assert out["state"] == "LISTEN" and out["message"]["en"].startswith("All right. Nothing was shown to anyone.")
+    assert market.stall.live(NOW) == [] and market.session.offer is None
+    assert market("yes", place=HERE)["state"] != "ANSWER" and market.stall.live(NOW) == []   # a stray yes lists nothing
+
+
+def test_the_yes_and_no_buttons_work_as_the_words_do(market):
+    market("I am selling pineapple, 40 rupees each")
+    assert market.tap("yes", place=HERE)["state"] == "ANSWER" and len(market.stall.live(NOW)) == 1
+    market("I am selling mango, 150 rupees a kilo")
+    assert market.tap("no")["state"] == "LISTEN" and [x.item for x in market.stall.live(NOW)] == ["pineapple"]
+
+
+def test_stop_showing_me_ends_the_sellers_listings_at_once(market):
+    market("I am selling pineapple, 40 rupees each")
+    market("yes", place=HERE)
+    out = market.tap("stall:stop")
+    assert out["state"] == "LISTEN" and out["message"]["en"] == "You are no longer shown to buyers."
+    assert market.stall.live(NOW) == []
+    assert market.tap("stall:stop")["message"]["en"] == "Nothing of yours is being shown to buyers."
+
+
+def test_a_reply_that_is_neither_yes_nor_no_is_asked_once_more_then_the_offer_is_dropped(market):
+    market("I am selling pineapple, 40 rupees each")
+    out = market("maybe later")
+    assert out["state"] == "CONFIRM" and out["message"]["en"].startswith("Please say yes or no. I understood this:")
+    out = market("Will it rain in Mandya this week?", place=HERE)
+    assert market.session.offer is None and market.stall.live(NOW) == []
+    assert out["state"] == "CONFIRM" and "Mandya" in out["message"]["en"]      # read as the weather question it is
+    out = market("yes", place=HERE)                                            # this yes is to the weather question
+    assert out["state"] == "ANSWER" and out["card"]["service"]["en"] != "Selling nearby"
+    assert market.stall.live(NOW) == []
+
+
+def test_a_new_offer_replaces_the_one_that_was_waiting(market):
+    market("I am selling pineapple, 40 rupees each")
+    out = market("I am selling pineapple, 35 rupees each")
+    assert out["state"] == "CONFIRM" and "35 rupees each" in out["message"]["en"]
+    market("yes", place=HERE)
+    assert [(x.item, x.price) for x in market.stall.live(NOW)] == [("pineapple", 35)]
+
+
+def test_an_offer_without_an_item_or_with_two_is_not_listed(market):
+    out = market("We are selling ₹60 a kilo")
+    assert out["state"] == "LISTEN" and out["message"]["en"].startswith("I did not catch what you are selling.")
+    out = market("I am selling mango and banana")
+    assert out["state"] == "LISTEN" and out["message"]["en"] == "One at a time, please. Say one item and its price."
+    assert market.session.offer is None and market.stall.live(NOW) == []
+
+
+def test_an_offer_with_a_price_for_several_is_said_back_without_a_price(market):
+    out = market("I am selling tomatoes 2 kg for 50 rupees")
+    assert out["state"] == "CONFIRM" and "you are selling tomato, without a price." in out["message"]["en"]
+
+
+def test_a_tap_on_a_service_button_leaves_the_offer_and_a_later_yes_lists_nothing(market):
+    market("I am selling pineapple, 40 rupees each")
+    market.tap("service:helpline")
+    assert market.session.offer is None
+    market("yes", place=HERE)
+    assert market.stall.live(NOW) == []
+
+
+def test_the_six_services_answer_as_before_when_offers_are_taken(market):
+    out = market("ಮಂಡ್ಯದಲ್ಲಿ ಈ ವಾರ ಮಳೆ ಬರುತ್ತಾ?")
+    assert out["state"] == "CONFIRM" and "wants_place" not in out and "ಮಂಡ್ಯ" in out["message"]["kn"]
+    assert market("ಹೌದು ಸರಿ")["state"] == "ANSWER"
+    assert market("selling price of onion in Kolar", source="typed")["explain"]["route"]["rule"] != "offer"
+
+
+def test_without_a_stall_an_offer_is_read_as_any_other_sentence(ask):
+    out = ask("I am selling pineapple, 40 rupees each", 0.9)
+    assert "wants_place" not in out and out["explain"]["route"]["rule"] != "offer"
+
+
+def test_starting_over_forgets_an_offer_that_was_waiting(market):
+    market("I am selling pineapple, 40 rupees each")
+    market.dialogue.turn(market.session, "start")
+    assert market.session.offer is None
+    market("yes", place=HERE)
+    assert market.stall.live(NOW) == []
+
+
+def test_the_backend_record_says_how_the_offer_was_handled(market):
+    market("I am selling pineapple, 40 rupees each")
+    out = market("yes", place=HERE)
+    steps, evidence = " ".join(out["explain"]["steps"]), {e["fact"]: e for e in out["explain"]["evidence"]}
+    assert "The seller said yes and the phone sent its place" in steps and "has not checked the produce" in steps
+    assert evidence["Item for sale"]["value"] == "pineapple" and evidence["Price"]["value"] == "40 rupees each"
+    assert evidence["Place"]["value"] == "the phone's location at the yes, good to about 18 m"
+    assert "12.845" not in str(out["explain"])                       # the record names no coordinates
+
+
+# ---------------------------------------------------------------- over HTTP: the seller, then the buyer
+@pytest.fixture
+def served(market):
+    app = App(market.dialogue)
+    server = make_server("127.0.0.1", 0, app)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    yield "http://127.0.0.1:%d" % server.server_address[1], app
+    server.shutdown()
+    server.server_close()
+
+
+def test_a_seller_lists_over_http_and_a_buyer_fifty_metres_away_sees_it(served):
+    base, app = served
+    _, said = post(base + "/api/turn", {"kind": "utterance", "source": "mic", "confidence": 0.9,
+                                        "text": "ನಾನು ಅನಾನಸ್ ಮಾರುತ್ತಿದ್ದೇನೆ, ಒಂದಕ್ಕೆ 40 ರೂಪಾಯಿ"})
+    assert said["state"] == "CONFIRM" and said["wants_place"] is True
+    _, listed = post(base + "/api/turn", {"kind": "utterance", "source": "mic", "confidence": 0.9, "text": "ಹೌದು ಸರಿ",
+                                          "session_id": said["session_id"], "place": HERE})
+    assert listed["state"] == "ANSWER" and listed["card"]["share"]["kn"].startswith("ಅನಾನಸ್ ಮಾರಾಟಕ್ಕಿದೆ")
+
+    sessions = len(app.sessions.all())
+    status, near = post(base + "/api/near", dict(FIFTY_METRES_NORTH, text="pineapple"))
+    assert status == 200 and near["ok"] is True and near["km"] == 2.0 and near["hours"] == 4
+    (seller,) = near["sellers"]
+    assert seller["item"]["en"] == "pineapple" and seller["price"]["en"] == "40 rupees each"
+    assert seller["away"]["en"] == "about 50 m from you" and seller["walk"].endswith("destination=12.84512,77.66012")
+    assert near["looked_for"]["en"] == "pineapple" and near["none"] is None and near["unknown"] is None
+    # the buyer's place is used and not kept: no conversation was made for it, and the reply does not repeat it
+    assert len(app.sessions.all()) == sessions and "12.84557" not in str(near)
+    assert said["session_id"] not in str(near)
+
+
+def test_a_buyer_asking_for_something_else_or_from_far_away_is_told_plainly(served):
+    base, _ = served
+    _, said = post(base + "/api/turn", {"kind": "utterance", "source": "typed", "text": "I am selling pineapple 40 rupees each"})
+    post(base + "/api/turn", {"kind": "button", "choice": "yes", "session_id": said["session_id"], "place": HERE})
+    _, mango = post(base + "/api/near", dict(FIFTY_METRES_NORTH, text="ಮಾವು"))
+    assert mango["sellers"] == [] and mango["none"]["en"] == "No seller within 2 km of you has listed mango."
+    _, far = post(base + "/api/near", {"lat": 13.0, "lon": 77.6})
+    assert far["sellers"] == [] and far["none"]["en"] == ("No seller has listed anything within 2 km of you in the "
+                                                         "last 4 hours.")
+    _, odd = post(base + "/api/near", dict(FIFTY_METRES_NORTH, text="umbrella"))
+    assert len(odd["sellers"]) == 1 and odd["unknown"]["en"].startswith("That item is not on the list")
+    for bad in ({}, {"lat": 12.8}, {"lat": 200, "lon": 77.6}, {"lat": "here", "lon": "there"}):
+        assert post(base + "/api/near", bad)[0] == 400
+
+
+def test_the_buyers_page_and_its_files_are_served_and_the_page_keeps_no_place(served):
+    base, _ = served
+    for path, kind in (("/near", "text/html"), ("/static/near.js", "text/javascript"), ("/static/near.css", "text/css")):
+        status, sent, body = get(base + path)
+        assert status == 200 and sent.startswith(kind), path
+    script = get(base + "/static/near.js")[2]
+    assert "localStorage" not in script and "sessionStorage" not in script and "document.cookie" not in script
+    assert '"/api/near", { method: "POST"' in script                  # the place goes in the body, not the address
+    ui = __import__("json").loads(get(base + "/api/ui")[2])
+    assert (ui["stall"]["on"], ui["stall"]["km"], ui["stall"]["hours"]) == (True, 2.0, 4)
+    assert ui["stall"]["lead"]["en"].startswith("Farmers and street sellers who said, in the last 4 hours")
+
+
+def test_flow_is_handed_the_extra_fruit_and_the_yes_and_no_words_while_an_offer_waits(market):
+    for lang in ("kn", "hi", "ta", "en"):
+        words = dictionary_context(lang)
+        assert nearby.EXTRA["pineapple"][lang] in words and len(words) <= MAX_DICTIONARY
+    assert dictionary_context("kn", "crop") == [c["kn"] for c in cat.CROPS.values()]      # the crop reply is unchanged
