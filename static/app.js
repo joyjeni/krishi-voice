@@ -88,6 +88,7 @@
     $("near-link").textContent = t("near_link");
     $("near-link").href = "/near?lang=" + app.lang;
     $("sell-hint").textContent = t("sell_hint");
+    paintStall();
     $("card-share").textContent = t("share");
     $("judge-toggle").textContent = t("how_decided");
     $("prototype-note").textContent = t("prototype_note");
@@ -144,6 +145,7 @@
         app.session = reply.session_id;
         app.last = reply;
         app.wantsPlace = !!reply.wants_place;
+        if (reply.card && reply.card.share) { watchStall(); }      // a listing was made: watch for buyers
         if (app.wantsPlace) { askPlace(); } else { app.place = app.placeWait = null; }
         if (reply.explain) { app.turns.push(reply.explain); app.shown = app.turns.length - 1; }
         if (app.notice === "server_down") { notice(null); }
@@ -174,6 +176,56 @@
         done();
       }, function () { done(); }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 });
     });
+  }
+
+  // The seller's side of a pickup. While this conversation holds a listing, the page asks the server who has
+  // asked for it. Each request is a four-digit code and nothing else about the buyer. A new request, and what
+  // became of it, is read aloud once, when the seller is not in the middle of saying something.
+  var STALL_MS = 8000;
+  function paintStall() {
+    var asks = app.stallAsks || [];
+    var list = $("stall-asks-list");
+    list.textContent = "";
+    $("stall-asks").hidden = !asks.length;
+    $("stall-asks-title").textContent = t("stall_asks");
+    asks.forEach(function (ask) {
+      var li = el("li");
+      var code = el("span", ask.code);
+      code.className = "code";
+      li.appendChild(code);
+      var what = el("span", pick(ask.say) + (ask.away && !ask.outcome ? " " + pick(ask.away) + "." : ""));
+      what.className = "what";
+      li.appendChild(what);
+      if (ask.outcome) { li.className = "settled"; }
+      list.appendChild(li);
+    });
+  }
+  function askStall() {
+    if (!app.session) { return; }
+    fetch("/api/stall", { method: "POST", headers: { "Content-Type": "application/json" },
+                          body: JSON.stringify({ session_id: app.session }) })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (data) {
+        if (!data) { return; }
+        app.stallAsks = data.listings ? data.asks || [] : [];
+        paintStall();
+        if (!data.listings) { clearInterval(app.stallTimer); app.stallTimer = null; return; }
+        var quiet = app.judge && $("judge-quiet").checked;
+        var free = !app.busy && !app.recog && !app.rec && app.micState === "idle"
+          && !document.body.classList.contains("speaking");
+        var fresh = app.stallAsks.filter(function (ask) { return !app.stallSaid[ask.code + ":" + (ask.outcome || "asked")]; });
+        if (fresh.length && free) {
+          app.stallSaid[fresh[0].code + ":" + (fresh[0].outcome || "asked")] = true;
+          if (!quiet) { speak(fresh[0].say); }
+        }
+      })
+      .catch(function () { /* the next round asks again */ });
+  }
+  function watchStall() {
+    app.stallSaid = app.stallSaid || {};
+    if (app.stallTimer) { return; }
+    app.stallTimer = setInterval(askStall, STALL_MS);
+    askStall();
   }
 
   // Send the listing to a group of buyers: the phone's own share sheet, or the clipboard where there is none.

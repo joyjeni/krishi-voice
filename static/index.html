@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#14213D">
+  <meta name="theme-color" content="#063665">
   <meta name="description" content="Krishi Voice: ask a farm question by voice, in Kannada, Hindi, Tamil or English, and be taken to the right service.">
   <title>Krishi Voice | ಕೃಷಿ ವಾಯ್ಸ್ | कृषि वॉइस | கிருஷி வாய்ஸ்</title>
   <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
@@ -17,8 +17,8 @@
     <header>
       <div class="brand">
         <svg class="mark" viewBox="0 0 32 32" width="40" height="40" aria-hidden="true" focusable="false">
-          <path d="M16 15.5C16 8.5 20.5 4 27.5 4c0 7-4.5 11.5-11.5 11.5z" fill="#F2A900" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
-          <path d="M16 20.5c0-5.5-4-9-10.5-9 0 5.5 4 9 10.5 9z" fill="#F2A900" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
+          <path d="M16 15.5C16 8.5 20.5 4 27.5 4c0 7-4.5 11.5-11.5 11.5z" fill="#389CD4" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
+          <path d="M16 20.5c0-5.5-4-9-10.5-9 0 5.5 4 9 10.5 9z" fill="#389CD4" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
           <path d="M16 13.5V29M8.5 29h15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
         </svg>
         <h1 id="title">ಕೃಷಿ ವಾಯ್ಸ್</h1>
@@ -68,6 +68,10 @@
           </article>
           <p id="message" class="message"></p>
           <div id="options" class="options"></div>
+          <section id="stall-asks" class="asks" hidden>
+            <p id="stall-asks-title" class="asks-title"></p>
+            <ul id="stall-asks-list"></ul>
+          </section>
           <div id="buttons" class="buttons"></div>
           <a id="helpline" class="helpline" hidden></a>
           <button type="button" id="replay" class="quiet replay" hidden>
