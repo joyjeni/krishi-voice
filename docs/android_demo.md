@@ -96,8 +96,9 @@ location for the page when Chrome asks.
 | 2 | Seller | ஆம் சரி (yes) | "Done. Buyers within 2 km can now see this: pineapple, 40 rupees each, at the place where you are, until ..." |
 | 3 | Buyer's phone, the address ending in `/near` | Presses **Show sellers near me** and allows location | The seller is listed: pineapple, 40 rupees each, about so many metres from you, the time it was said, **Walk there** |
 | 4 | Buyer | Types or dictates "mango" in the box | "No seller within 2 km of you has listed mango." |
-| 5 | Buyer | Presses **Send someone to pick it up** | A four-digit code in large digits, and a note for the rider with the place and the code. No name or number is asked for |
-| 6 | Seller | Waits a few seconds | The phone reads out: a buyer is sending someone; give it to the person who says the code, digit by digit. The code is on the screen |
+| 5 | Buyer | Types or dictates how much ("3"), then presses **Send someone to pick it up** | "Asked: pineapple, 3. Waiting for the seller to say yes." No code yet. No name or number is asked for |
+| 6 | Seller | Waits a few seconds | The phone reads out: a buyer asks for pineapple, 3; can you keep it? A yes and a no are on the screen |
+| 6a | Seller | ஆம் சரி (yes), spoken, dictated or tapped | "Kept: pineapple, 3. The code is ..." read digit by digit. Within a few seconds the buyer's page shows the same code, and a note for the rider with the place and the code |
 | 7 | Buyer | Presses **Not taken: the quality was not good** (or **Picked up**) | The seller's phone says the item was not taken, and why |
 | 8 | Seller | Presses **Send to buyers** | The phone's share sheet opens with a ready message and a walking link, for a group of flats or an office |
 | 9 | Seller | Presses **Stop showing me** | Within 15 seconds the buyer's list is empty again |

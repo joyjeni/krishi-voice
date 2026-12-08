@@ -43,20 +43,34 @@ Both pictures are from the automated page check, with a made-up place for each p
 Added later on 8 December 2026. The buyer may not want to walk, and neither side should have to hand a phone
 number to a stranger.
 
-1. On `/near` the buyer presses **I am coming. Keep it for me** or **Send someone to pick it up**. The page
-   shows a four-digit code. Nothing is typed: no name, no number.
-2. The seller's phone, which is watching its own listing, shows the code and reads it out digit by digit: "A
-   buyer is sending someone to pick up pineapple. Give it to the person who says the code 8 4 1 3." It is told
-   roughly how far away the buyer was, and nothing else.
-3. For someone who is sent (a neighbour, a rider from a parcel app) the buyer's page writes a note to hand
-   them: the item, a walking link to the place, the code, and "Look at the fruit first. If it is not good, do
-   not take it." One press copies it.
-4. Whoever picks the item up looks at it and may refuse it. On the buyer's page: **Picked up**, **Not taken:
+1. On `/near` the buyer may say how much: a number is enough ("5"), and "5 kilos" or "2 dozen" is read too.
+   With no number the request goes without an amount. Then the buyer presses **I am coming. Keep it for me**
+   or **Send someone to pick it up**. No name and no number is typed. **Nothing is kept yet and there is no
+   code yet:** the buyer's page says "Asked: tomato, 5 kg. Waiting for the seller to say yes."
+2. The seller's phone, which is watching its own listing, reads the request out: "A buyer asks for tomato,
+   5 kg. Can you keep it? Say yes or no." It shows a yes and a no, and is told roughly how far away the buyer
+   was, and nothing else.
+3. **The seller says yes or no,** by voice, by a voice keyboard, or by a tap. With a yes, a four-digit code is
+   given to both: the seller hears "Kept: tomato, 5 kg. The code is 8 4 1 3. Hand it over to the person who
+   says this code.", and the buyer's page shows the code within a few seconds. With a no, the buyer is told
+   "The seller cannot keep tomato for you now. Nothing is booked.", and nobody is given a code.
+4. For someone who is sent (a neighbour, a rider from a parcel app) the buyer's page writes a note to hand
+   them: the item, a walking link to the place, the code, and "Look at it first. If it is not good, do not
+   take it." One press copies it.
+5. Whoever picks the item up looks at it and may refuse it. On the buyer's page: **Picked up**, **Not taken:
    the quality was not good**, or **Nobody is coming**. The seller's phone says which.
-5. A code ends after 45 minutes, or when the listing ends. It survives the seller saying the item again at a
-   new price.
+6. A request and its code end after 45 minutes, or when the listing ends. They survive the seller saying the
+   item again at a new price.
 
-<img src="../assets/12_buyer_code.png" width="260" alt="The buyer's page with the code 8413 in large digits, the note for the rider, and the three buttons that say what happened"> <img src="../assets/13_seller_hears_code.png" width="260" alt="The seller's phone, in Tamil, with the box Buyers who have asked: the code 8413 and what to do">
+The yes is the seller's, as the yes before a listing is: nothing is promised to a buyer by the app alone. A
+spoken yes answers the oldest request still waiting. It answers a buyer only when the app is not waiting on a
+question of its own; a yes to "Shall I show this to buyers nearby?" is never taken for a yes to a buyer.
+
+**How much there is.** A seller may say it: "I am selling tomato, 20 kilos, 30 rupees a kilo" is read as 30
+rupees a kilo with 20 kg in all, said back that way, and shown to buyers that way. The app does not count it
+down as buyers ask. "2 kg for 50 rupees" is still a price for several, and is still listed without a price.
+
+<img src="../assets/14_seller_is_asked.png" width="260" alt="The seller's phone, in Tamil: a buyer's request read out with how much, a question mark where the code will be, and a yes and a no"> <img src="../assets/12_buyer_code.png" width="260" alt="The buyer's page after the seller's yes: the item and amount, the code in large digits, the note for the rider, and the three buttons that say what happened"> <img src="../assets/13_seller_hears_code.png" width="260" alt="The seller's phone, in Tamil, after the yes: the box Buyers who have asked with the same code and what to do with it">
 
 **What each side learns about the other**
 
@@ -143,7 +157,7 @@ it to that.
 
 | | |
 |---|---|
-| Reading an offer in the four languages: item, price, unit; what is not an offer; the code, the note and what each side is told | 185 tests in `tests/test_nearby.py`, as text |
+| Reading an offer in the four languages: item, price, unit; what is not an offer; the code, the note and what each side is told | 212 tests in `tests/test_nearby.py`, as text |
 | Nothing listed before the yes; nothing listed without a place; the no; Stop showing me; four-hour end | Tested |
 | Seller on one phone-sized page and buyer on another, fifty metres apart; the share message; no place; the code shown to the buyer and read out to the seller; a refusal for quality | 19 page checks in headless Chromium (`tests/ui_check.py`), with a made-up location for each |
 | A real phone's location, indoors and on the street | Not tried. Indoors a phone can be tens of metres off, so distances are always said as "about" |

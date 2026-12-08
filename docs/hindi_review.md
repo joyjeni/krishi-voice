@@ -92,42 +92,55 @@ Blanks such as `{district}` are filled in when the line is used. These lines are
 | 58 | `sell_price_dozen` | {n} rupees a dozen | {n} रुपये प्रति दर्जन |  | |
 | 59 | `sell_price_each` | {n} rupees each | एक का {n} रुपये |  | |
 | 60 | `sell_price_plain` | {n} rupees | {n} रुपये |  | |
-| 61 | `sell_price_none` | without a price | बिना दाम के |  | |
-| 62 | `sell_check` | I understood this: you are selling {item}, {price}. Shall I show this to buyers nearby, with the place where you are now, until {time}? Say yes or no. | मैंने यह समझा: आपके पास बेचने के लिए {item} है, {price}। क्या इसे, आपकी अभी की जगह के साथ, पास के खरीदारों को {time} तक दिखाया जाए? हाँ या नहीं बोलिए। |  | |
-| 63 | `sell_yes_or_no` | Please say yes or no. | कृपया हाँ या नहीं बोलिए। |  | |
-| 64 | `sell_no_place` | I cannot show you to buyers without knowing where you are. Allow location on this phone, then say yes again. | आपकी जगह जाने बिना खरीदारों को दिखाना संभव नहीं है। इस फ़ोन में लोकेशन की अनुमति दीजिए, फिर दोबारा हाँ बोलिए। |  | |
-| 65 | `sell_listed` | Done. Buyers within {km} km can now see this: {item}, {price}, at the place where you are, until {time}. | हो गया। {km} किमी के भीतर के खरीदार अब यह देख सकते हैं: {item}, {price}, आपकी जगह, {time} तक। |  | |
-| 66 | `sell_after` | To change it, say it again. To stop, press Stop showing me. | बदलने के लिए दोबारा बोलिए। रोकने के लिए मुझे दिखाना बंद करें दबाइए। |  | |
-| 67 | `sell_stop` | Stop showing me | मुझे दिखाना बंद करें |  | |
-| 68 | `sell_stopped` | You are no longer shown to buyers. | अब आप खरीदारों को नहीं दिखेंगे। |  | |
-| 69 | `sell_nothing_to_stop` | Nothing of yours is being shown to buyers. | आपका कुछ भी खरीदारों को नहीं दिखाया जा रहा है। |  | |
-| 70 | `sell_dropped` | All right. Nothing was shown to anyone. Say it again when you are ready. | ठीक है। किसी को कुछ नहीं दिखाया गया। तैयार होने पर दोबारा बोलिए। |  | |
-| 71 | `sell_what` | I did not catch what you are selling. Say it in one sentence, for example: I am selling pineapple, 40 rupees each. | आप क्या बेच रहे हैं, यह समझ नहीं आया। एक वाक्य में बोलिए, जैसे: हम अनानास बेच रहे हैं, एक का 40 रुपये। |  | |
-| 72 | `sell_one_item` | One at a time, please. Say one item and its price. | कृपया एक-एक करके बोलिए। एक चीज़ और उसका दाम बताइए। |  | |
-| 73 | `sell_source` | your own words, said back to you and confirmed by you. The app has not checked the produce or the price | आपके अपने शब्द, दोहराकर आपसे पुष्टि किए हुए। ऐप ने उपज या दाम की जाँच नहीं की है |  | |
-| 74 | `sell_share` | {item} for sale, {price}. The seller is here until {time}: {link} | {item} बिक्री के लिए, {price}। बेचने वाले {time} तक यहाँ हैं: {link} |  | |
-| 75 | `near_m` | about {n} m | लगभग {n} मीटर |  | |
-| 76 | `near_km` | about {n} km | लगभग {n} किमी |  | |
-| 77 | `near_away` | {distance} from you | आपसे {distance} |  | |
-| 78 | `near_listed` | Said by the seller at {time}. Here until {until}. | विक्रेता ने {time} बजे बताया। {until} तक यहाँ। |  | |
-| 79 | `near_lead` | Small businesses that said, in the last {hours} hours, that they are selling fresh fruits, vegetables or flowers within {km} km of you. | पिछले {hours} घंटों में जिन छोटे व्यापारियों ने बताया कि वे आपसे {km} किमी के भीतर ताज़े फल, सब्ज़ी या फूल बेच रहे हैं। |  | |
-| 80 | `near_none` | No seller has listed anything within {km} km of you in the last {hours} hours. | पिछले {hours} घंटों में आपसे {km} किमी के भीतर किसी ने कुछ नहीं बताया है। |  | |
-| 81 | `near_none_item` | No seller within {km} km of you has listed {item}. | आपसे {km} किमी के भीतर किसी ने {item} नहीं बताया है। |  | |
-| 82 | `near_unknown` | That item is not on the list, so every seller near you is shown. | वह चीज़ सूची में नहीं है, इसलिए पास के सभी विक्रेता दिखाए गए हैं। |  | |
-| 83 | `ask_code` | Your code is {code}. The seller hands the item to the person who says it. | आपका कोड {code} है। जो यह कोड बताएगा, विक्रेता उसी को सामान देंगे। |  | |
-| 84 | `ask_note` | Pick up {item} from the seller at this place: {link} Say the code {code} to the seller. Look at it first. If it is not good, do not take it. | इस जगह पर खड़े विक्रेता से {item} ले आइए: {link} विक्रेता को कोड {code} बताइए। पहले सामान देख लीजिए। अच्छा न हो तो मत लीजिए। |  | |
-| 85 | `ask_gone` | This seller is no longer listed, so the code no longer works. | यह विक्रेता अब सूची में नहीं है, इसलिए कोड अब काम नहीं करेगा। |  | |
-| 86 | `ask_done_taken` | Marked as picked up. The seller has been told. | ले लिया गया, यह दर्ज हो गया। विक्रेता को बता दिया गया है। |  | |
-| 87 | `ask_done_refused` | Marked as not taken because the quality was not good. The seller has been told. | गुणवत्ता ठीक न होने के कारण नहीं लिया गया, यह दर्ज हो गया। विक्रेता को बता दिया गया है। |  | |
-| 88 | `ask_done_cancelled` | The seller has been told that nobody is coming for this. | विक्रेता को बता दिया गया है कि इसके लिए कोई नहीं आ रहा है। |  | |
-| 89 | `sell_ask_self` | A buyer is coming for {item}. The code is {code}. | एक खरीदार {item} लेने आ रहे हैं। कोड {code} है। |  | |
-| 90 | `sell_ask_sent` | A buyer is sending someone to pick up {item}. Give it to the person who says the code {code}. | एक खरीदार ने {item} लेने के लिए किसी को भेजा है। जो कोड {code} बताए, उसे दीजिए। |  | |
-| 91 | `sell_ask_taken` | Code {code}: {item} was picked up. | कोड {code}: {item} ले लिया गया। |  | |
-| 92 | `sell_ask_refused` | Code {code}: {item} was not taken. The person who came said the quality was not good. | कोड {code}: {item} नहीं लिया गया। आने वाले ने कहा कि गुणवत्ता ठीक नहीं थी। |  | |
-| 93 | `sell_ask_cancelled` | Code {code}: nobody is coming for {item} after all. | कोड {code}: {item} के लिए अब कोई नहीं आ रहा है। |  | |
-| 94 | `sell_ask_away` | {distance} away | {distance} दूर |  | |
-| 95 | `yes` | Yes | हाँ |  | |
-| 96 | `no` | No | नहीं |  | |
+| 61 | `amount_kg` | {n} kg | {n} किलो |  | |
+| 62 | `amount_dozen` | {n} dozen | {n} दर्जन |  | |
+| 63 | `sell_with_stock` | {price}, {amount} in all | {price}, कुल {amount} |  | |
+| 64 | `sell_price_none` | without a price | बिना दाम के |  | |
+| 65 | `sell_check` | I understood this: you are selling {item}, {price}. Shall I show this to buyers nearby, with the place where you are now, until {time}? Say yes or no. | मैंने यह समझा: आपके पास बेचने के लिए {item} है, {price}। क्या इसे, आपकी अभी की जगह के साथ, पास के खरीदारों को {time} तक दिखाया जाए? हाँ या नहीं बोलिए। |  | |
+| 66 | `sell_yes_or_no` | Please say yes or no. | कृपया हाँ या नहीं बोलिए। |  | |
+| 67 | `sell_no_place` | I cannot show you to buyers without knowing where you are. Allow location on this phone, then say yes again. | आपकी जगह जाने बिना खरीदारों को दिखाना संभव नहीं है। इस फ़ोन में लोकेशन की अनुमति दीजिए, फिर दोबारा हाँ बोलिए। |  | |
+| 68 | `sell_listed` | Done. Buyers within {km} km can now see this: {item}, {price}, at the place where you are, until {time}. | हो गया। {km} किमी के भीतर के खरीदार अब यह देख सकते हैं: {item}, {price}, आपकी जगह, {time} तक। |  | |
+| 69 | `sell_after` | To change it, say it again. To stop, press Stop showing me. | बदलने के लिए दोबारा बोलिए। रोकने के लिए मुझे दिखाना बंद करें दबाइए। |  | |
+| 70 | `sell_stop` | Stop showing me | मुझे दिखाना बंद करें |  | |
+| 71 | `sell_stopped` | You are no longer shown to buyers. | अब आप खरीदारों को नहीं दिखेंगे। |  | |
+| 72 | `sell_nothing_to_stop` | Nothing of yours is being shown to buyers. | आपका कुछ भी खरीदारों को नहीं दिखाया जा रहा है। |  | |
+| 73 | `sell_dropped` | All right. Nothing was shown to anyone. Say it again when you are ready. | ठीक है। किसी को कुछ नहीं दिखाया गया। तैयार होने पर दोबारा बोलिए। |  | |
+| 74 | `sell_what` | I did not catch what you are selling. Say it in one sentence, for example: I am selling pineapple, 40 rupees each. | आप क्या बेच रहे हैं, यह समझ नहीं आया। एक वाक्य में बोलिए, जैसे: हम अनानास बेच रहे हैं, एक का 40 रुपये। |  | |
+| 75 | `sell_one_item` | One at a time, please. Say one item and its price. | कृपया एक-एक करके बोलिए। एक चीज़ और उसका दाम बताइए। |  | |
+| 76 | `sell_source` | your own words, said back to you and confirmed by you. The app has not checked the produce or the price | आपके अपने शब्द, दोहराकर आपसे पुष्टि किए हुए। ऐप ने उपज या दाम की जाँच नहीं की है |  | |
+| 77 | `sell_share` | {item} for sale, {price}. The seller is here until {time}: {link} | {item} बिक्री के लिए, {price}। बेचने वाले {time} तक यहाँ हैं: {link} |  | |
+| 78 | `near_m` | about {n} m | लगभग {n} मीटर |  | |
+| 79 | `near_km` | about {n} km | लगभग {n} किमी |  | |
+| 80 | `near_away` | {distance} from you | आपसे {distance} |  | |
+| 81 | `near_listed` | Said by the seller at {time}. Here until {until}. | विक्रेता ने {time} बजे बताया। {until} तक यहाँ। |  | |
+| 82 | `near_lead` | Small businesses that said, in the last {hours} hours, that they are selling fresh fruits, vegetables or flowers within {km} km of you. | पिछले {hours} घंटों में जिन छोटे व्यापारियों ने बताया कि वे आपसे {km} किमी के भीतर ताज़े फल, सब्ज़ी या फूल बेच रहे हैं। |  | |
+| 83 | `near_none` | No seller has listed anything within {km} km of you in the last {hours} hours. | पिछले {hours} घंटों में आपसे {km} किमी के भीतर किसी ने कुछ नहीं बताया है। |  | |
+| 84 | `near_none_item` | No seller within {km} km of you has listed {item}. | आपसे {km} किमी के भीतर किसी ने {item} नहीं बताया है। |  | |
+| 85 | `near_unknown` | That item is not on the list, so every seller near you is shown. | वह चीज़ सूची में नहीं है, इसलिए पास के सभी विक्रेता दिखाए गए हैं। |  | |
+| 86 | `ask_code` | Your code is {code}. The seller hands the item to the person who says it. | आपका कोड {code} है। जो यह कोड बताएगा, विक्रेता उसी को सामान देंगे। |  | |
+| 87 | `ask_note` | Pick up {item} from the seller at this place: {link} Say the code {code} to the seller. Look at it first. If it is not good, do not take it. | इस जगह पर खड़े विक्रेता से {item} ले आइए: {link} विक्रेता को कोड {code} बताइए। पहले सामान देख लीजिए। अच्छा न हो तो मत लीजिए। |  | |
+| 88 | `ask_wait` | Asked: {item}, {amount}. Waiting for the seller to say yes. | पूछा गया: {item}, {amount}। विक्रेता के हाँ कहने का इंतज़ार है। |  | |
+| 89 | `ask_wait_plain` | Asked: {item}. Waiting for the seller to say yes. | पूछा गया: {item}। विक्रेता के हाँ कहने का इंतज़ार है। |  | |
+| 90 | `ask_declined` | The seller cannot keep {item} for you now. Nothing is booked. | विक्रेता अभी {item} नहीं रख सकते। कुछ भी बुक नहीं हुआ। |  | |
+| 91 | `ask_gone` | This seller is no longer listed, so the code no longer works. | यह विक्रेता अब सूची में नहीं है, इसलिए कोड अब काम नहीं करेगा। |  | |
+| 92 | `ask_done_taken` | Marked as picked up. The seller has been told. | ले लिया गया, यह दर्ज हो गया। विक्रेता को बता दिया गया है। |  | |
+| 93 | `ask_done_refused` | Marked as not taken because the quality was not good. The seller has been told. | गुणवत्ता ठीक न होने के कारण नहीं लिया गया, यह दर्ज हो गया। विक्रेता को बता दिया गया है। |  | |
+| 94 | `ask_done_cancelled` | The seller has been told that nobody is coming for this. | विक्रेता को बता दिया गया है कि इसके लिए कोई नहीं आ रहा है। |  | |
+| 95 | `sell_ask_request` | A buyer asks for {item}, {amount}. Can you keep it? Say yes or no. | एक खरीदार {item}, {amount} माँग रहे हैं। क्या आप रख सकते हैं? हाँ या नहीं कहिए। |  | |
+| 96 | `sell_ask_request_plain` | A buyer asks for {item}. Can you keep it? Say yes or no. | एक खरीदार {item} माँग रहे हैं। क्या आप रख सकते हैं? हाँ या नहीं कहिए। |  | |
+| 97 | `sell_keep_yes` | Kept: {item}, {amount}. The code is {code}. Hand it over to the person who says this code. | रख लिया: {item}, {amount}। कोड {code} है। जो यह कोड बताए, उसी को दीजिए। |  | |
+| 98 | `sell_keep_yes_plain` | Kept: {item}. The code is {code}. Hand it over to the person who says this code. | रख लिया: {item}। कोड {code} है। जो यह कोड बताए, उसी को दीजिए। |  | |
+| 99 | `sell_keep_no` | All right. The buyer is told that you cannot keep {item}. No code was given. | ठीक है। खरीदार को बता दिया गया कि आप {item} नहीं रख सकते। कोई कोड नहीं दिया गया। |  | |
+| 100 | `sell_ask_declined` | You said no to a buyer who asked for {item}. | {item} माँगने वाले एक खरीदार को आपने मना किया। |  | |
+| 101 | `sell_ask_none` | No buyer is waiting for an answer now. | अभी कोई खरीदार जवाब का इंतज़ार नहीं कर रहा। |  | |
+| 102 | `sell_ask_self` | A buyer is coming for {item}. The code is {code}. | एक खरीदार {item} लेने आ रहे हैं। कोड {code} है। |  | |
+| 103 | `sell_ask_sent` | A buyer is sending someone to pick up {item}. Give it to the person who says the code {code}. | एक खरीदार ने {item} लेने के लिए किसी को भेजा है। जो कोड {code} बताए, उसे दीजिए। |  | |
+| 104 | `sell_ask_taken` | Code {code}: {item} was picked up. | कोड {code}: {item} ले लिया गया। |  | |
+| 105 | `sell_ask_refused` | Code {code}: {item} was not taken. The person who came said the quality was not good. | कोड {code}: {item} नहीं लिया गया। आने वाले ने कहा कि गुणवत्ता ठीक नहीं थी। |  | |
+| 106 | `sell_ask_cancelled` | Code {code}: nobody is coming for {item} after all. | कोड {code}: {item} के लिए अब कोई नहीं आ रहा है। |  | |
+| 107 | `sell_ask_away` | {distance} away | {distance} दूर |  | |
+| 108 | `yes` | Yes | हाँ |  | |
+| 109 | `no` | No | नहीं |  | |
 
 ## Labels on the page
 
@@ -182,14 +195,15 @@ Shown, not spoken.
 | 45 | `near_sell` | Selling something? Say it here | कुछ बेचना है? यहाँ बोलिए |  | |
 | 46 | `near_keep` | I am coming. Keep it for me | खुद आकर लेना है। रख दीजिए |  | |
 | 47 | `near_send` | Send someone to pick it up | लेने के लिए किसी को भेजना है |  | |
-| 48 | `near_copy` | Copy the note for the rider | राइडर के लिए नोट कॉपी कीजिए |  | |
-| 49 | `near_copied` | Copied | कॉपी हो गया |  | |
-| 50 | `near_rider_note` | Krishi Voice does not book or pay a rider. Book one in the parcel app you already use, and paste this note for the rider. | यह ऐप राइडर बुक नहीं करता और भुगतान नहीं करता। जिस पार्सल ऐप का आप उपयोग करते हैं उसमें बुक कीजिए, और यह नोट राइडर के लिए चिपका दीजिए। |  | |
-| 51 | `near_taken` | Picked up | ले लिया गया |  | |
-| 52 | `near_refused` | Not taken: the quality was not good | नहीं लिया: गुणवत्ता ठीक नहीं थी |  | |
-| 53 | `near_cancel` | Nobody is coming | कोई नहीं आ रहा |  | |
-| 54 | `near_private` | No name and no phone number is asked for. The seller is told only the code. | नाम या फ़ोन नंबर नहीं माँगा जाता। विक्रेता को केवल कोड बताया जाता है। |  | |
-| 55 | `stall_asks` | Buyers who have asked | जिन खरीदारों ने माँगा है |  | |
+| 48 | `near_amount` | How much? For example 5 | कितना चाहिए? जैसे 5 |  | |
+| 49 | `near_copy` | Copy the note for the rider | राइडर के लिए नोट कॉपी कीजिए |  | |
+| 50 | `near_copied` | Copied | कॉपी हो गया |  | |
+| 51 | `near_rider_note` | Krishi Voice does not book or pay a rider. Book one in the parcel app you already use, and paste this note for the rider. | यह ऐप राइडर बुक नहीं करता और भुगतान नहीं करता। जिस पार्सल ऐप का आप उपयोग करते हैं उसमें बुक कीजिए, और यह नोट राइडर के लिए चिपका दीजिए। |  | |
+| 52 | `near_taken` | Picked up | ले लिया गया |  | |
+| 53 | `near_refused` | Not taken: the quality was not good | नहीं लिया: गुणवत्ता ठीक नहीं थी |  | |
+| 54 | `near_cancel` | Nobody is coming | कोई नहीं आ रहा |  | |
+| 55 | `near_private` | No name and no phone number is asked for. The seller is told only the code. | नाम या फ़ोन नंबर नहीं माँगा जाता। विक्रेता को केवल कोड बताया जाता है। |  | |
+| 56 | `stall_asks` | Buyers who have asked | जिन खरीदारों ने माँगा है |  | |
 
 ## Names
 

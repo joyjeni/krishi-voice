@@ -92,42 +92,55 @@ Blanks such as `{district}` are filled in when the line is used. These lines are
 | 58 | `sell_price_dozen` | {n} rupees a dozen | ಡಜನ್‌ಗೆ {n} ರೂಪಾಯಿ |  | |
 | 59 | `sell_price_each` | {n} rupees each | ಒಂದಕ್ಕೆ {n} ರೂಪಾಯಿ |  | |
 | 60 | `sell_price_plain` | {n} rupees | {n} ರೂಪಾಯಿ |  | |
-| 61 | `sell_price_none` | without a price | ಬೆಲೆ ಇಲ್ಲದೆ |  | |
-| 62 | `sell_check` | I understood this: you are selling {item}, {price}. Shall I show this to buyers nearby, with the place where you are now, until {time}? Say yes or no. | ನನಗೆ ಅರ್ಥವಾದದ್ದು: ನೀವು {item} ಮಾರುತ್ತಿದ್ದೀರಿ, {price}. ಇದನ್ನು, ನೀವು ಈಗ ಇರುವ ಜಾಗದ ಜೊತೆ, ಹತ್ತಿರದ ಖರೀದಿದಾರರಿಗೆ {time} ವರೆಗೆ ತೋರಿಸಲೇ? ತೋರಿಸಬೇಕಾದರೆ ಹೌದು ಸರಿ ಎನ್ನಿ. ಬೇಡವಾದರೆ ಇಲ್ಲ ತಪ್ಪು ಎನ್ನಿ. |  | |
-| 63 | `sell_yes_or_no` | Please say yes or no. | ದಯವಿಟ್ಟು ಹೌದು ಸರಿ ಅಥವಾ ಇಲ್ಲ ತಪ್ಪು ಎನ್ನಿ. |  | |
-| 64 | `sell_no_place` | I cannot show you to buyers without knowing where you are. Allow location on this phone, then say yes again. | ನೀವು ಎಲ್ಲಿದ್ದೀರಿ ಎಂದು ತಿಳಿಯದೆ ಖರೀದಿದಾರರಿಗೆ ತೋರಿಸಲು ಆಗುವುದಿಲ್ಲ. ಈ ಫೋನ್‌ನಲ್ಲಿ ಲೊಕೇಶನ್‌ಗೆ ಅನುಮತಿ ಕೊಡಿ, ನಂತರ ಮತ್ತೆ ಹೌದು ಸರಿ ಎನ್ನಿ. |  | |
-| 65 | `sell_listed` | Done. Buyers within {km} km can now see this: {item}, {price}, at the place where you are, until {time}. | ಆಯಿತು. {km} ಕಿ.ಮೀ ಒಳಗಿನ ಖರೀದಿದಾರರು ಈಗ ಇದನ್ನು ನೋಡಬಹುದು: {item}, {price}, ನೀವು ಇರುವ ಜಾಗ, {time} ವರೆಗೆ. |  | |
-| 66 | `sell_after` | To change it, say it again. To stop, press Stop showing me. | ಬದಲಾಯಿಸಲು ಮತ್ತೆ ಹೇಳಿ. ನಿಲ್ಲಿಸಲು ನನ್ನನ್ನು ತೋರಿಸಬೇಡಿ ಒತ್ತಿ. |  | |
-| 67 | `sell_stop` | Stop showing me | ನನ್ನನ್ನು ತೋರಿಸಬೇಡಿ |  | |
-| 68 | `sell_stopped` | You are no longer shown to buyers. | ನಿಮ್ಮನ್ನು ಇನ್ನು ಖರೀದಿದಾರರಿಗೆ ತೋರಿಸುವುದಿಲ್ಲ. |  | |
-| 69 | `sell_nothing_to_stop` | Nothing of yours is being shown to buyers. | ನಿಮ್ಮದು ಯಾವುದನ್ನೂ ಖರೀದಿದಾರರಿಗೆ ತೋರಿಸುತ್ತಿಲ್ಲ. |  | |
-| 70 | `sell_dropped` | All right. Nothing was shown to anyone. Say it again when you are ready. | ಸರಿ. ಯಾರಿಗೂ ಏನೂ ತೋರಿಸಿಲ್ಲ. ಸಿದ್ಧವಾದಾಗ ಮತ್ತೆ ಹೇಳಿ. |  | |
-| 71 | `sell_what` | I did not catch what you are selling. Say it in one sentence, for example: I am selling pineapple, 40 rupees each. | ನೀವು ಏನು ಮಾರುತ್ತಿದ್ದೀರಿ ಎಂದು ತಿಳಿಯಲಿಲ್ಲ. ಒಂದೇ ವಾಕ್ಯದಲ್ಲಿ ಹೇಳಿ, ಉದಾಹರಣೆಗೆ: ನಾನು ಅನಾನಸ್ ಮಾರುತ್ತಿದ್ದೇನೆ, ಒಂದಕ್ಕೆ 40 ರೂಪಾಯಿ. |  | |
-| 72 | `sell_one_item` | One at a time, please. Say one item and its price. | ದಯವಿಟ್ಟು ಒಂದೊಂದಾಗಿ ಹೇಳಿ. ಒಂದು ವಸ್ತು ಮತ್ತು ಅದರ ಬೆಲೆ ಹೇಳಿ. |  | |
-| 73 | `sell_source` | your own words, said back to you and confirmed by you. The app has not checked the produce or the price | ನಿಮ್ಮದೇ ಮಾತು, ನಿಮಗೆ ಮತ್ತೆ ಹೇಳಿ ನೀವು ಒಪ್ಪಿದ್ದು. ಆ್ಯಪ್ ಉತ್ಪನ್ನ ಅಥವಾ ಬೆಲೆಯನ್ನು ಪರಿಶೀಲಿಸಿಲ್ಲ |  | |
-| 74 | `sell_share` | {item} for sale, {price}. The seller is here until {time}: {link} | {item} ಮಾರಾಟಕ್ಕಿದೆ, {price}. ಮಾರುವವರು {time} ವರೆಗೆ ಇಲ್ಲಿ ಇರುತ್ತಾರೆ: {link} |  | |
-| 75 | `near_m` | about {n} m | ಸುಮಾರು {n} ಮೀಟರ್ |  | |
-| 76 | `near_km` | about {n} km | ಸುಮಾರು {n} ಕಿ.ಮೀ |  | |
-| 77 | `near_away` | {distance} from you | ನಿಮ್ಮಿಂದ {distance} |  | |
-| 78 | `near_listed` | Said by the seller at {time}. Here until {until}. | ಮಾರುವವರು {time} ಕ್ಕೆ ಹೇಳಿದ್ದು. {until} ವರೆಗೆ ಇಲ್ಲಿ. |  | |
-| 79 | `near_lead` | Small businesses that said, in the last {hours} hours, that they are selling fresh fruits, vegetables or flowers within {km} km of you. | ಕಳೆದ {hours} ಗಂಟೆಗಳಲ್ಲಿ, ನಿಮ್ಮಿಂದ {km} ಕಿ.ಮೀ ಒಳಗೆ ತಾಜಾ ಹಣ್ಣು, ತರಕಾರಿ ಅಥವಾ ಹೂವು ಮಾರುತ್ತಿದ್ದೇವೆ ಎಂದು ಹೇಳಿದ ಸಣ್ಣ ವ್ಯಾಪಾರಿಗಳು. |  | |
-| 80 | `near_none` | No seller has listed anything within {km} km of you in the last {hours} hours. | ಕಳೆದ {hours} ಗಂಟೆಗಳಲ್ಲಿ ನಿಮ್ಮಿಂದ {km} ಕಿ.ಮೀ ಒಳಗೆ ಯಾರೂ ಏನನ್ನೂ ಪಟ್ಟಿ ಮಾಡಿಲ್ಲ. |  | |
-| 81 | `near_none_item` | No seller within {km} km of you has listed {item}. | ನಿಮ್ಮಿಂದ {km} ಕಿ.ಮೀ ಒಳಗೆ ಯಾರೂ {item} ಪಟ್ಟಿ ಮಾಡಿಲ್ಲ. |  | |
-| 82 | `near_unknown` | That item is not on the list, so every seller near you is shown. | ಆ ವಸ್ತು ಪಟ್ಟಿಯಲ್ಲಿ ಇಲ್ಲ, ಹಾಗಾಗಿ ಹತ್ತಿರದ ಎಲ್ಲರನ್ನೂ ತೋರಿಸಲಾಗಿದೆ. |  | |
-| 83 | `ask_code` | Your code is {code}. The seller hands the item to the person who says it. | ನಿಮ್ಮ ಕೋಡ್ {code}. ಈ ಕೋಡ್ ಹೇಳುವವರಿಗೆ ಮಾರುವವರು ವಸ್ತುವನ್ನು ಕೊಡುತ್ತಾರೆ. |  | |
-| 84 | `ask_note` | Pick up {item} from the seller at this place: {link} Say the code {code} to the seller. Look at it first. If it is not good, do not take it. | ಈ ಜಾಗದಲ್ಲಿರುವ ಮಾರುವವರಿಂದ {item} ತೆಗೆದುಕೊಂಡು ಬನ್ನಿ: {link} ಮಾರುವವರಿಗೆ {code} ಕೋಡ್ ಹೇಳಿ. ಮೊದಲು ಅದನ್ನು ನೋಡಿ. ಚೆನ್ನಾಗಿಲ್ಲದಿದ್ದರೆ ತೆಗೆದುಕೊಳ್ಳಬೇಡಿ. |  | |
-| 85 | `ask_gone` | This seller is no longer listed, so the code no longer works. | ಈ ಮಾರಾಟಗಾರರು ಈಗ ಪಟ್ಟಿಯಲ್ಲಿ ಇಲ್ಲ, ಹಾಗಾಗಿ ಕೋಡ್ ಕೆಲಸ ಮಾಡುವುದಿಲ್ಲ. |  | |
-| 86 | `ask_done_taken` | Marked as picked up. The seller has been told. | ತೆಗೆದುಕೊಂಡಿದೆ ಎಂದು ಗುರುತಿಸಲಾಗಿದೆ. ಮಾರುವವರಿಗೆ ತಿಳಿಸಲಾಗಿದೆ. |  | |
-| 87 | `ask_done_refused` | Marked as not taken because the quality was not good. The seller has been told. | ಗುಣಮಟ್ಟ ಸರಿಯಿಲ್ಲದ ಕಾರಣ ತೆಗೆದುಕೊಂಡಿಲ್ಲ ಎಂದು ಗುರುತಿಸಲಾಗಿದೆ. ಮಾರುವವರಿಗೆ ತಿಳಿಸಲಾಗಿದೆ. |  | |
-| 88 | `ask_done_cancelled` | The seller has been told that nobody is coming for this. | ಇದಕ್ಕಾಗಿ ಯಾರೂ ಬರುತ್ತಿಲ್ಲ ಎಂದು ಮಾರುವವರಿಗೆ ತಿಳಿಸಲಾಗಿದೆ. |  | |
-| 89 | `sell_ask_self` | A buyer is coming for {item}. The code is {code}. | ಒಬ್ಬ ಖರೀದಿದಾರರು {item} ಗಾಗಿ ಬರುತ್ತಿದ್ದಾರೆ. ಕೋಡ್ {code}. |  | |
-| 90 | `sell_ask_sent` | A buyer is sending someone to pick up {item}. Give it to the person who says the code {code}. | ಒಬ್ಬ ಖರೀದಿದಾರರು {item} ತೆಗೆದುಕೊಂಡು ಹೋಗಲು ಒಬ್ಬರನ್ನು ಕಳುಹಿಸುತ್ತಿದ್ದಾರೆ. {code} ಕೋಡ್ ಹೇಳುವವರಿಗೆ ಕೊಡಿ. |  | |
-| 91 | `sell_ask_taken` | Code {code}: {item} was picked up. | ಕೋಡ್ {code}: {item} ತೆಗೆದುಕೊಂಡು ಹೋಗಿದ್ದಾರೆ. |  | |
-| 92 | `sell_ask_refused` | Code {code}: {item} was not taken. The person who came said the quality was not good. | ಕೋಡ್ {code}: {item} ತೆಗೆದುಕೊಳ್ಳಲಿಲ್ಲ. ಬಂದವರು ಗುಣಮಟ್ಟ ಸರಿಯಿಲ್ಲ ಎಂದರು. |  | |
-| 93 | `sell_ask_cancelled` | Code {code}: nobody is coming for {item} after all. | ಕೋಡ್ {code}: {item} ಗಾಗಿ ಯಾರೂ ಬರುತ್ತಿಲ್ಲ. |  | |
-| 94 | `sell_ask_away` | {distance} away | {distance} ದೂರದಲ್ಲಿ |  | |
-| 95 | `yes` | Yes | ಹೌದು |  | |
-| 96 | `no` | No | ಇಲ್ಲ |  | |
+| 61 | `amount_kg` | {n} kg | {n} ಕೆಜಿ |  | |
+| 62 | `amount_dozen` | {n} dozen | {n} ಡಜನ್ |  | |
+| 63 | `sell_with_stock` | {price}, {amount} in all | {price}, ಒಟ್ಟು {amount} |  | |
+| 64 | `sell_price_none` | without a price | ಬೆಲೆ ಇಲ್ಲದೆ |  | |
+| 65 | `sell_check` | I understood this: you are selling {item}, {price}. Shall I show this to buyers nearby, with the place where you are now, until {time}? Say yes or no. | ನನಗೆ ಅರ್ಥವಾದದ್ದು: ನೀವು {item} ಮಾರುತ್ತಿದ್ದೀರಿ, {price}. ಇದನ್ನು, ನೀವು ಈಗ ಇರುವ ಜಾಗದ ಜೊತೆ, ಹತ್ತಿರದ ಖರೀದಿದಾರರಿಗೆ {time} ವರೆಗೆ ತೋರಿಸಲೇ? ತೋರಿಸಬೇಕಾದರೆ ಹೌದು ಸರಿ ಎನ್ನಿ. ಬೇಡವಾದರೆ ಇಲ್ಲ ತಪ್ಪು ಎನ್ನಿ. |  | |
+| 66 | `sell_yes_or_no` | Please say yes or no. | ದಯವಿಟ್ಟು ಹೌದು ಸರಿ ಅಥವಾ ಇಲ್ಲ ತಪ್ಪು ಎನ್ನಿ. |  | |
+| 67 | `sell_no_place` | I cannot show you to buyers without knowing where you are. Allow location on this phone, then say yes again. | ನೀವು ಎಲ್ಲಿದ್ದೀರಿ ಎಂದು ತಿಳಿಯದೆ ಖರೀದಿದಾರರಿಗೆ ತೋರಿಸಲು ಆಗುವುದಿಲ್ಲ. ಈ ಫೋನ್‌ನಲ್ಲಿ ಲೊಕೇಶನ್‌ಗೆ ಅನುಮತಿ ಕೊಡಿ, ನಂತರ ಮತ್ತೆ ಹೌದು ಸರಿ ಎನ್ನಿ. |  | |
+| 68 | `sell_listed` | Done. Buyers within {km} km can now see this: {item}, {price}, at the place where you are, until {time}. | ಆಯಿತು. {km} ಕಿ.ಮೀ ಒಳಗಿನ ಖರೀದಿದಾರರು ಈಗ ಇದನ್ನು ನೋಡಬಹುದು: {item}, {price}, ನೀವು ಇರುವ ಜಾಗ, {time} ವರೆಗೆ. |  | |
+| 69 | `sell_after` | To change it, say it again. To stop, press Stop showing me. | ಬದಲಾಯಿಸಲು ಮತ್ತೆ ಹೇಳಿ. ನಿಲ್ಲಿಸಲು ನನ್ನನ್ನು ತೋರಿಸಬೇಡಿ ಒತ್ತಿ. |  | |
+| 70 | `sell_stop` | Stop showing me | ನನ್ನನ್ನು ತೋರಿಸಬೇಡಿ |  | |
+| 71 | `sell_stopped` | You are no longer shown to buyers. | ನಿಮ್ಮನ್ನು ಇನ್ನು ಖರೀದಿದಾರರಿಗೆ ತೋರಿಸುವುದಿಲ್ಲ. |  | |
+| 72 | `sell_nothing_to_stop` | Nothing of yours is being shown to buyers. | ನಿಮ್ಮದು ಯಾವುದನ್ನೂ ಖರೀದಿದಾರರಿಗೆ ತೋರಿಸುತ್ತಿಲ್ಲ. |  | |
+| 73 | `sell_dropped` | All right. Nothing was shown to anyone. Say it again when you are ready. | ಸರಿ. ಯಾರಿಗೂ ಏನೂ ತೋರಿಸಿಲ್ಲ. ಸಿದ್ಧವಾದಾಗ ಮತ್ತೆ ಹೇಳಿ. |  | |
+| 74 | `sell_what` | I did not catch what you are selling. Say it in one sentence, for example: I am selling pineapple, 40 rupees each. | ನೀವು ಏನು ಮಾರುತ್ತಿದ್ದೀರಿ ಎಂದು ತಿಳಿಯಲಿಲ್ಲ. ಒಂದೇ ವಾಕ್ಯದಲ್ಲಿ ಹೇಳಿ, ಉದಾಹರಣೆಗೆ: ನಾನು ಅನಾನಸ್ ಮಾರುತ್ತಿದ್ದೇನೆ, ಒಂದಕ್ಕೆ 40 ರೂಪಾಯಿ. |  | |
+| 75 | `sell_one_item` | One at a time, please. Say one item and its price. | ದಯವಿಟ್ಟು ಒಂದೊಂದಾಗಿ ಹೇಳಿ. ಒಂದು ವಸ್ತು ಮತ್ತು ಅದರ ಬೆಲೆ ಹೇಳಿ. |  | |
+| 76 | `sell_source` | your own words, said back to you and confirmed by you. The app has not checked the produce or the price | ನಿಮ್ಮದೇ ಮಾತು, ನಿಮಗೆ ಮತ್ತೆ ಹೇಳಿ ನೀವು ಒಪ್ಪಿದ್ದು. ಆ್ಯಪ್ ಉತ್ಪನ್ನ ಅಥವಾ ಬೆಲೆಯನ್ನು ಪರಿಶೀಲಿಸಿಲ್ಲ |  | |
+| 77 | `sell_share` | {item} for sale, {price}. The seller is here until {time}: {link} | {item} ಮಾರಾಟಕ್ಕಿದೆ, {price}. ಮಾರುವವರು {time} ವರೆಗೆ ಇಲ್ಲಿ ಇರುತ್ತಾರೆ: {link} |  | |
+| 78 | `near_m` | about {n} m | ಸುಮಾರು {n} ಮೀಟರ್ |  | |
+| 79 | `near_km` | about {n} km | ಸುಮಾರು {n} ಕಿ.ಮೀ |  | |
+| 80 | `near_away` | {distance} from you | ನಿಮ್ಮಿಂದ {distance} |  | |
+| 81 | `near_listed` | Said by the seller at {time}. Here until {until}. | ಮಾರುವವರು {time} ಕ್ಕೆ ಹೇಳಿದ್ದು. {until} ವರೆಗೆ ಇಲ್ಲಿ. |  | |
+| 82 | `near_lead` | Small businesses that said, in the last {hours} hours, that they are selling fresh fruits, vegetables or flowers within {km} km of you. | ಕಳೆದ {hours} ಗಂಟೆಗಳಲ್ಲಿ, ನಿಮ್ಮಿಂದ {km} ಕಿ.ಮೀ ಒಳಗೆ ತಾಜಾ ಹಣ್ಣು, ತರಕಾರಿ ಅಥವಾ ಹೂವು ಮಾರುತ್ತಿದ್ದೇವೆ ಎಂದು ಹೇಳಿದ ಸಣ್ಣ ವ್ಯಾಪಾರಿಗಳು. |  | |
+| 83 | `near_none` | No seller has listed anything within {km} km of you in the last {hours} hours. | ಕಳೆದ {hours} ಗಂಟೆಗಳಲ್ಲಿ ನಿಮ್ಮಿಂದ {km} ಕಿ.ಮೀ ಒಳಗೆ ಯಾರೂ ಏನನ್ನೂ ಪಟ್ಟಿ ಮಾಡಿಲ್ಲ. |  | |
+| 84 | `near_none_item` | No seller within {km} km of you has listed {item}. | ನಿಮ್ಮಿಂದ {km} ಕಿ.ಮೀ ಒಳಗೆ ಯಾರೂ {item} ಪಟ್ಟಿ ಮಾಡಿಲ್ಲ. |  | |
+| 85 | `near_unknown` | That item is not on the list, so every seller near you is shown. | ಆ ವಸ್ತು ಪಟ್ಟಿಯಲ್ಲಿ ಇಲ್ಲ, ಹಾಗಾಗಿ ಹತ್ತಿರದ ಎಲ್ಲರನ್ನೂ ತೋರಿಸಲಾಗಿದೆ. |  | |
+| 86 | `ask_code` | Your code is {code}. The seller hands the item to the person who says it. | ನಿಮ್ಮ ಕೋಡ್ {code}. ಈ ಕೋಡ್ ಹೇಳುವವರಿಗೆ ಮಾರುವವರು ವಸ್ತುವನ್ನು ಕೊಡುತ್ತಾರೆ. |  | |
+| 87 | `ask_note` | Pick up {item} from the seller at this place: {link} Say the code {code} to the seller. Look at it first. If it is not good, do not take it. | ಈ ಜಾಗದಲ್ಲಿರುವ ಮಾರುವವರಿಂದ {item} ತೆಗೆದುಕೊಂಡು ಬನ್ನಿ: {link} ಮಾರುವವರಿಗೆ {code} ಕೋಡ್ ಹೇಳಿ. ಮೊದಲು ಅದನ್ನು ನೋಡಿ. ಚೆನ್ನಾಗಿಲ್ಲದಿದ್ದರೆ ತೆಗೆದುಕೊಳ್ಳಬೇಡಿ. |  | |
+| 88 | `ask_wait` | Asked: {item}, {amount}. Waiting for the seller to say yes. | ಕೇಳಲಾಗಿದೆ: {item}, {amount}. ಮಾರುವವರು ಹೌದು ಎನ್ನುವವರೆಗೆ ಕಾಯುತ್ತಿದೆ. |  | |
+| 89 | `ask_wait_plain` | Asked: {item}. Waiting for the seller to say yes. | ಕೇಳಲಾಗಿದೆ: {item}. ಮಾರುವವರು ಹೌದು ಎನ್ನುವವರೆಗೆ ಕಾಯುತ್ತಿದೆ. |  | |
+| 90 | `ask_declined` | The seller cannot keep {item} for you now. Nothing is booked. | ಮಾರುವವರು ಈಗ {item} ಇಡಲು ಆಗುವುದಿಲ್ಲ ಎಂದಿದ್ದಾರೆ. ಏನೂ ಕಾಯ್ದಿರಿಸಿಲ್ಲ. |  | |
+| 91 | `ask_gone` | This seller is no longer listed, so the code no longer works. | ಈ ಮಾರಾಟಗಾರರು ಈಗ ಪಟ್ಟಿಯಲ್ಲಿ ಇಲ್ಲ, ಹಾಗಾಗಿ ಕೋಡ್ ಕೆಲಸ ಮಾಡುವುದಿಲ್ಲ. |  | |
+| 92 | `ask_done_taken` | Marked as picked up. The seller has been told. | ತೆಗೆದುಕೊಂಡಿದೆ ಎಂದು ಗುರುತಿಸಲಾಗಿದೆ. ಮಾರುವವರಿಗೆ ತಿಳಿಸಲಾಗಿದೆ. |  | |
+| 93 | `ask_done_refused` | Marked as not taken because the quality was not good. The seller has been told. | ಗುಣಮಟ್ಟ ಸರಿಯಿಲ್ಲದ ಕಾರಣ ತೆಗೆದುಕೊಂಡಿಲ್ಲ ಎಂದು ಗುರುತಿಸಲಾಗಿದೆ. ಮಾರುವವರಿಗೆ ತಿಳಿಸಲಾಗಿದೆ. |  | |
+| 94 | `ask_done_cancelled` | The seller has been told that nobody is coming for this. | ಇದಕ್ಕಾಗಿ ಯಾರೂ ಬರುತ್ತಿಲ್ಲ ಎಂದು ಮಾರುವವರಿಗೆ ತಿಳಿಸಲಾಗಿದೆ. |  | |
+| 95 | `sell_ask_request` | A buyer asks for {item}, {amount}. Can you keep it? Say yes or no. | ಒಬ್ಬ ಖರೀದಿದಾರರು {item}, {amount} ಕೇಳುತ್ತಿದ್ದಾರೆ. ಇಡಬಹುದೇ? ಹೌದು ಅಥವಾ ಇಲ್ಲ ಎಂದು ಹೇಳಿ. |  | |
+| 96 | `sell_ask_request_plain` | A buyer asks for {item}. Can you keep it? Say yes or no. | ಒಬ್ಬ ಖರೀದಿದಾರರು {item} ಕೇಳುತ್ತಿದ್ದಾರೆ. ಇಡಬಹುದೇ? ಹೌದು ಅಥವಾ ಇಲ್ಲ ಎಂದು ಹೇಳಿ. |  | |
+| 97 | `sell_keep_yes` | Kept: {item}, {amount}. The code is {code}. Hand it over to the person who says this code. | ಇಡಲಾಗಿದೆ: {item}, {amount}. ಕೋಡ್ {code}. ಈ ಕೋಡ್ ಹೇಳುವವರಿಗೆ ಕೊಡಿ. |  | |
+| 98 | `sell_keep_yes_plain` | Kept: {item}. The code is {code}. Hand it over to the person who says this code. | ಇಡಲಾಗಿದೆ: {item}. ಕೋಡ್ {code}. ಈ ಕೋಡ್ ಹೇಳುವವರಿಗೆ ಕೊಡಿ. |  | |
+| 99 | `sell_keep_no` | All right. The buyer is told that you cannot keep {item}. No code was given. | ಸರಿ. ನೀವು {item} ಇಡಲು ಆಗುವುದಿಲ್ಲ ಎಂದು ಖರೀದಿದಾರರಿಗೆ ತಿಳಿಸಲಾಗಿದೆ. ಕೋಡ್ ಕೊಟ್ಟಿಲ್ಲ. |  | |
+| 100 | `sell_ask_declined` | You said no to a buyer who asked for {item}. | {item} ಕೇಳಿದ ಒಬ್ಬ ಖರೀದಿದಾರರಿಗೆ ನೀವು ಇಲ್ಲ ಎಂದಿರಿ. |  | |
+| 101 | `sell_ask_none` | No buyer is waiting for an answer now. | ಈಗ ಯಾವ ಖರೀದಿದಾರರೂ ಉತ್ತರಕ್ಕಾಗಿ ಕಾಯುತ್ತಿಲ್ಲ. |  | |
+| 102 | `sell_ask_self` | A buyer is coming for {item}. The code is {code}. | ಒಬ್ಬ ಖರೀದಿದಾರರು {item} ಗಾಗಿ ಬರುತ್ತಿದ್ದಾರೆ. ಕೋಡ್ {code}. |  | |
+| 103 | `sell_ask_sent` | A buyer is sending someone to pick up {item}. Give it to the person who says the code {code}. | ಒಬ್ಬ ಖರೀದಿದಾರರು {item} ತೆಗೆದುಕೊಂಡು ಹೋಗಲು ಒಬ್ಬರನ್ನು ಕಳುಹಿಸುತ್ತಿದ್ದಾರೆ. {code} ಕೋಡ್ ಹೇಳುವವರಿಗೆ ಕೊಡಿ. |  | |
+| 104 | `sell_ask_taken` | Code {code}: {item} was picked up. | ಕೋಡ್ {code}: {item} ತೆಗೆದುಕೊಂಡು ಹೋಗಿದ್ದಾರೆ. |  | |
+| 105 | `sell_ask_refused` | Code {code}: {item} was not taken. The person who came said the quality was not good. | ಕೋಡ್ {code}: {item} ತೆಗೆದುಕೊಳ್ಳಲಿಲ್ಲ. ಬಂದವರು ಗುಣಮಟ್ಟ ಸರಿಯಿಲ್ಲ ಎಂದರು. |  | |
+| 106 | `sell_ask_cancelled` | Code {code}: nobody is coming for {item} after all. | ಕೋಡ್ {code}: {item} ಗಾಗಿ ಯಾರೂ ಬರುತ್ತಿಲ್ಲ. |  | |
+| 107 | `sell_ask_away` | {distance} away | {distance} ದೂರದಲ್ಲಿ |  | |
+| 108 | `yes` | Yes | ಹೌದು |  | |
+| 109 | `no` | No | ಇಲ್ಲ |  | |
 
 ## Labels on the page
 
@@ -182,14 +195,15 @@ Shown, not spoken.
 | 45 | `near_sell` | Selling something? Say it here | ಏನಾದರೂ ಮಾರಬೇಕೇ? ಇಲ್ಲಿ ಹೇಳಿ |  | |
 | 46 | `near_keep` | I am coming. Keep it for me | ನಾನು ಬರುತ್ತಿದ್ದೇನೆ. ನನಗಾಗಿ ಇಡಿ |  | |
 | 47 | `near_send` | Send someone to pick it up | ತೆಗೆದುಕೊಂಡು ಬರಲು ಒಬ್ಬರನ್ನು ಕಳುಹಿಸಿ |  | |
-| 48 | `near_copy` | Copy the note for the rider | ರೈಡರ್‌ಗಾಗಿ ಟಿಪ್ಪಣಿ ನಕಲಿಸಿ |  | |
-| 49 | `near_copied` | Copied | ನಕಲಾಗಿದೆ |  | |
-| 50 | `near_rider_note` | Krishi Voice does not book or pay a rider. Book one in the parcel app you already use, and paste this note for the rider. | ಈ ಆ್ಯಪ್ ರೈಡರ್ ಬುಕ್ ಮಾಡುವುದಿಲ್ಲ, ಹಣವನ್ನೂ ಕೊಡುವುದಿಲ್ಲ. ನೀವು ಬಳಸುವ ಪಾರ್ಸೆಲ್ ಆ್ಯಪ್‌ನಲ್ಲಿ ಬುಕ್ ಮಾಡಿ, ಈ ಟಿಪ್ಪಣಿಯನ್ನು ರೈಡರ್‌ಗಾಗಿ ಅಂಟಿಸಿ. |  | |
-| 51 | `near_taken` | Picked up | ತೆಗೆದುಕೊಂಡಾಯಿತು |  | |
-| 52 | `near_refused` | Not taken: the quality was not good | ತೆಗೆದುಕೊಳ್ಳಲಿಲ್ಲ: ಗುಣಮಟ್ಟ ಸರಿಯಿಲ್ಲ |  | |
-| 53 | `near_cancel` | Nobody is coming | ಯಾರೂ ಬರುತ್ತಿಲ್ಲ |  | |
-| 54 | `near_private` | No name and no phone number is asked for. The seller is told only the code. | ಹೆಸರು ಅಥವಾ ಫೋನ್ ನಂಬರ್ ಕೇಳುವುದಿಲ್ಲ. ಮಾರುವವರಿಗೆ ಕೋಡ್ ಮಾತ್ರ ತಿಳಿಸಲಾಗುತ್ತದೆ. |  | |
-| 55 | `stall_asks` | Buyers who have asked | ಕೇಳಿರುವ ಖರೀದಿದಾರರು |  | |
+| 48 | `near_amount` | How much? For example 5 | ಎಷ್ಟು ಬೇಕು? ಉದಾಹರಣೆಗೆ 5 |  | |
+| 49 | `near_copy` | Copy the note for the rider | ರೈಡರ್‌ಗಾಗಿ ಟಿಪ್ಪಣಿ ನಕಲಿಸಿ |  | |
+| 50 | `near_copied` | Copied | ನಕಲಾಗಿದೆ |  | |
+| 51 | `near_rider_note` | Krishi Voice does not book or pay a rider. Book one in the parcel app you already use, and paste this note for the rider. | ಈ ಆ್ಯಪ್ ರೈಡರ್ ಬುಕ್ ಮಾಡುವುದಿಲ್ಲ, ಹಣವನ್ನೂ ಕೊಡುವುದಿಲ್ಲ. ನೀವು ಬಳಸುವ ಪಾರ್ಸೆಲ್ ಆ್ಯಪ್‌ನಲ್ಲಿ ಬುಕ್ ಮಾಡಿ, ಈ ಟಿಪ್ಪಣಿಯನ್ನು ರೈಡರ್‌ಗಾಗಿ ಅಂಟಿಸಿ. |  | |
+| 52 | `near_taken` | Picked up | ತೆಗೆದುಕೊಂಡಾಯಿತು |  | |
+| 53 | `near_refused` | Not taken: the quality was not good | ತೆಗೆದುಕೊಳ್ಳಲಿಲ್ಲ: ಗುಣಮಟ್ಟ ಸರಿಯಿಲ್ಲ |  | |
+| 54 | `near_cancel` | Nobody is coming | ಯಾರೂ ಬರುತ್ತಿಲ್ಲ |  | |
+| 55 | `near_private` | No name and no phone number is asked for. The seller is told only the code. | ಹೆಸರು ಅಥವಾ ಫೋನ್ ನಂಬರ್ ಕೇಳುವುದಿಲ್ಲ. ಮಾರುವವರಿಗೆ ಕೋಡ್ ಮಾತ್ರ ತಿಳಿಸಲಾಗುತ್ತದೆ. |  | |
+| 56 | `stall_asks` | Buyers who have asked | ಕೇಳಿರುವ ಖರೀದಿದಾರರು |  | |
 
 ## Names
 

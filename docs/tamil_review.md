@@ -91,42 +91,55 @@ Blanks such as `{district}` are filled in when the line is used. These lines are
 | 58 | `sell_price_dozen` | {n} rupees a dozen | டஜன் {n} ரூபாய் |  | |
 | 59 | `sell_price_each` | {n} rupees each | ஒன்று {n} ரூபாய் |  | |
 | 60 | `sell_price_plain` | {n} rupees | {n} ரூபாய் |  | |
-| 61 | `sell_price_none` | without a price | விலை இல்லாமல் |  | |
-| 62 | `sell_check` | I understood this: you are selling {item}, {price}. Shall I show this to buyers nearby, with the place where you are now, until {time}? Say yes or no. | நான் புரிந்துகொண்டது: நீங்கள் {item} விற்கிறீர்கள், {price}. இதை, நீங்கள் இப்போது இருக்கும் இடத்துடன், அருகிலுள்ள வாங்குபவர்களுக்கு {time} வரை காட்டட்டுமா? ஆம் அல்லது இல்லை என்று சொல்லுங்கள். |  | |
-| 63 | `sell_yes_or_no` | Please say yes or no. | தயவுசெய்து ஆம் அல்லது இல்லை என்று சொல்லுங்கள். |  | |
-| 64 | `sell_no_place` | I cannot show you to buyers without knowing where you are. Allow location on this phone, then say yes again. | நீங்கள் எங்கே இருக்கிறீர்கள் என்று தெரியாமல் வாங்குபவர்களுக்குக் காட்ட முடியாது. இந்த ஃபோனில் இருப்பிட அனுமதி கொடுங்கள், பிறகு மீண்டும் ஆம் என்று சொல்லுங்கள். |  | |
-| 65 | `sell_listed` | Done. Buyers within {km} km can now see this: {item}, {price}, at the place where you are, until {time}. | ஆயிற்று. {km} கி.மீ.க்குள் உள்ள வாங்குபவர்கள் இப்போது இதைப் பார்க்கலாம்: {item}, {price}, நீங்கள் இருக்கும் இடம், {time} வரை. |  | |
-| 66 | `sell_after` | To change it, say it again. To stop, press Stop showing me. | மாற்ற மீண்டும் சொல்லுங்கள். நிறுத்த என்னைக் காட்ட வேண்டாம் என்பதை அழுத்துங்கள். |  | |
-| 67 | `sell_stop` | Stop showing me | என்னைக் காட்ட வேண்டாம் |  | |
-| 68 | `sell_stopped` | You are no longer shown to buyers. | இனி நீங்கள் வாங்குபவர்களுக்குக் காட்டப்பட மாட்டீர்கள். |  | |
-| 69 | `sell_nothing_to_stop` | Nothing of yours is being shown to buyers. | உங்களுடைய எதுவும் வாங்குபவர்களுக்குக் காட்டப்படவில்லை. |  | |
-| 70 | `sell_dropped` | All right. Nothing was shown to anyone. Say it again when you are ready. | சரி. யாருக்கும் எதுவும் காட்டப்படவில்லை. தயாரானதும் மீண்டும் சொல்லுங்கள். |  | |
-| 71 | `sell_what` | I did not catch what you are selling. Say it in one sentence, for example: I am selling pineapple, 40 rupees each. | நீங்கள் என்ன விற்கிறீர்கள் என்று புரியவில்லை. ஒரே வாக்கியத்தில் சொல்லுங்கள், உதாரணமாக: நான் அன்னாசி விற்கிறேன், ஒன்று 40 ரூபாய். |  | |
-| 72 | `sell_one_item` | One at a time, please. Say one item and its price. | தயவுசெய்து ஒவ்வொன்றாகச் சொல்லுங்கள். ஒரு பொருளையும் அதன் விலையையும் சொல்லுங்கள். |  | |
-| 73 | `sell_source` | your own words, said back to you and confirmed by you. The app has not checked the produce or the price | உங்கள் சொந்த வார்த்தைகள், திரும்பச் சொல்லி நீங்கள் உறுதி செய்தவை. ஆப் பொருளையோ விலையையோ சரிபார்க்கவில்லை |  | |
-| 74 | `sell_share` | {item} for sale, {price}. The seller is here until {time}: {link} | {item} விற்பனைக்கு, {price}. விற்பவர் {time} வரை இங்கே இருக்கிறார்: {link} |  | |
-| 75 | `near_m` | about {n} m | சுமார் {n} மீட்டர் |  | |
-| 76 | `near_km` | about {n} km | சுமார் {n} கி.மீ |  | |
-| 77 | `near_away` | {distance} from you | உங்களிடமிருந்து {distance} |  | |
-| 78 | `near_listed` | Said by the seller at {time}. Here until {until}. | விற்பவர் {time} மணிக்குச் சொன்னது. {until} வரை இங்கே. |  | |
-| 79 | `near_lead` | Small businesses that said, in the last {hours} hours, that they are selling fresh fruits, vegetables or flowers within {km} km of you. | கடந்த {hours} மணி நேரத்தில், உங்களிடமிருந்து {km} கி.மீ.க்குள் புதிய பழம், காய்கறி அல்லது பூ விற்பதாகச் சொன்ன சிறு வியாபாரிகள். |  | |
-| 80 | `near_none` | No seller has listed anything within {km} km of you in the last {hours} hours. | கடந்த {hours} மணி நேரத்தில் உங்களிடமிருந்து {km} கி.மீ.க்குள் யாரும் எதையும் பட்டியலிடவில்லை. |  | |
-| 81 | `near_none_item` | No seller within {km} km of you has listed {item}. | உங்களிடமிருந்து {km} கி.மீ.க்குள் யாரும் {item} பட்டியலிடவில்லை. |  | |
-| 82 | `near_unknown` | That item is not on the list, so every seller near you is shown. | அந்தப் பொருள் பட்டியலில் இல்லை, அதனால் அருகிலுள்ள எல்லோரும் காட்டப்படுகிறார்கள். |  | |
-| 83 | `ask_code` | Your code is {code}. The seller hands the item to the person who says it. | உங்கள் குறியீடு {code}. இதைச் சொல்பவரிடம் விற்பவர் பொருளைக் கொடுப்பார். |  | |
-| 84 | `ask_note` | Pick up {item} from the seller at this place: {link} Say the code {code} to the seller. Look at it first. If it is not good, do not take it. | இந்த இடத்தில் உள்ள விற்பவரிடமிருந்து {item} எடுத்து வாருங்கள்: {link} விற்பவரிடம் {code} என்ற குறியீட்டைச் சொல்லுங்கள். முதலில் பொருளைப் பாருங்கள். நன்றாக இல்லையென்றால் எடுக்க வேண்டாம். |  | |
-| 85 | `ask_gone` | This seller is no longer listed, so the code no longer works. | இந்த விற்பனையாளர் இப்போது பட்டியலில் இல்லை, அதனால் குறியீடு வேலை செய்யாது. |  | |
-| 86 | `ask_done_taken` | Marked as picked up. The seller has been told. | எடுக்கப்பட்டதாகக் குறிக்கப்பட்டது. விற்பவருக்குத் தெரிவிக்கப்பட்டது. |  | |
-| 87 | `ask_done_refused` | Marked as not taken because the quality was not good. The seller has been told. | தரம் சரியில்லாததால் எடுக்கப்படவில்லை என்று குறிக்கப்பட்டது. விற்பவருக்குத் தெரிவிக்கப்பட்டது. |  | |
-| 88 | `ask_done_cancelled` | The seller has been told that nobody is coming for this. | இதற்காக யாரும் வரவில்லை என்று விற்பவருக்குத் தெரிவிக்கப்பட்டது. |  | |
-| 89 | `sell_ask_self` | A buyer is coming for {item}. The code is {code}. | ஒரு வாங்குபவர் {item} வாங்க வருகிறார். குறியீடு {code}. |  | |
-| 90 | `sell_ask_sent` | A buyer is sending someone to pick up {item}. Give it to the person who says the code {code}. | ஒரு வாங்குபவர் {item} எடுத்துச் செல்ல ஒருவரை அனுப்புகிறார். {code} என்ற குறியீட்டைச் சொல்பவரிடம் கொடுங்கள். |  | |
-| 91 | `sell_ask_taken` | Code {code}: {item} was picked up. | குறியீடு {code}: {item} எடுத்துச் செல்லப்பட்டது. |  | |
-| 92 | `sell_ask_refused` | Code {code}: {item} was not taken. The person who came said the quality was not good. | குறியீடு {code}: {item} எடுக்கப்படவில்லை. வந்தவர் தரம் சரியில்லை என்றார். |  | |
-| 93 | `sell_ask_cancelled` | Code {code}: nobody is coming for {item} after all. | குறியீடு {code}: {item} வாங்க யாரும் வரவில்லை. |  | |
-| 94 | `sell_ask_away` | {distance} away | {distance} தொலைவில் |  | |
-| 95 | `yes` | Yes | ஆம் |  | |
-| 96 | `no` | No | இல்லை |  | |
+| 61 | `amount_kg` | {n} kg | {n} கிலோ |  | |
+| 62 | `amount_dozen` | {n} dozen | {n} டஜன் |  | |
+| 63 | `sell_with_stock` | {price}, {amount} in all | {price}, மொத்தம் {amount} |  | |
+| 64 | `sell_price_none` | without a price | விலை இல்லாமல் |  | |
+| 65 | `sell_check` | I understood this: you are selling {item}, {price}. Shall I show this to buyers nearby, with the place where you are now, until {time}? Say yes or no. | நான் புரிந்துகொண்டது: நீங்கள் {item} விற்கிறீர்கள், {price}. இதை, நீங்கள் இப்போது இருக்கும் இடத்துடன், அருகிலுள்ள வாங்குபவர்களுக்கு {time} வரை காட்டட்டுமா? ஆம் அல்லது இல்லை என்று சொல்லுங்கள். |  | |
+| 66 | `sell_yes_or_no` | Please say yes or no. | தயவுசெய்து ஆம் அல்லது இல்லை என்று சொல்லுங்கள். |  | |
+| 67 | `sell_no_place` | I cannot show you to buyers without knowing where you are. Allow location on this phone, then say yes again. | நீங்கள் எங்கே இருக்கிறீர்கள் என்று தெரியாமல் வாங்குபவர்களுக்குக் காட்ட முடியாது. இந்த ஃபோனில் இருப்பிட அனுமதி கொடுங்கள், பிறகு மீண்டும் ஆம் என்று சொல்லுங்கள். |  | |
+| 68 | `sell_listed` | Done. Buyers within {km} km can now see this: {item}, {price}, at the place where you are, until {time}. | ஆயிற்று. {km} கி.மீ.க்குள் உள்ள வாங்குபவர்கள் இப்போது இதைப் பார்க்கலாம்: {item}, {price}, நீங்கள் இருக்கும் இடம், {time} வரை. |  | |
+| 69 | `sell_after` | To change it, say it again. To stop, press Stop showing me. | மாற்ற மீண்டும் சொல்லுங்கள். நிறுத்த என்னைக் காட்ட வேண்டாம் என்பதை அழுத்துங்கள். |  | |
+| 70 | `sell_stop` | Stop showing me | என்னைக் காட்ட வேண்டாம் |  | |
+| 71 | `sell_stopped` | You are no longer shown to buyers. | இனி நீங்கள் வாங்குபவர்களுக்குக் காட்டப்பட மாட்டீர்கள். |  | |
+| 72 | `sell_nothing_to_stop` | Nothing of yours is being shown to buyers. | உங்களுடைய எதுவும் வாங்குபவர்களுக்குக் காட்டப்படவில்லை. |  | |
+| 73 | `sell_dropped` | All right. Nothing was shown to anyone. Say it again when you are ready. | சரி. யாருக்கும் எதுவும் காட்டப்படவில்லை. தயாரானதும் மீண்டும் சொல்லுங்கள். |  | |
+| 74 | `sell_what` | I did not catch what you are selling. Say it in one sentence, for example: I am selling pineapple, 40 rupees each. | நீங்கள் என்ன விற்கிறீர்கள் என்று புரியவில்லை. ஒரே வாக்கியத்தில் சொல்லுங்கள், உதாரணமாக: நான் அன்னாசி விற்கிறேன், ஒன்று 40 ரூபாய். |  | |
+| 75 | `sell_one_item` | One at a time, please. Say one item and its price. | தயவுசெய்து ஒவ்வொன்றாகச் சொல்லுங்கள். ஒரு பொருளையும் அதன் விலையையும் சொல்லுங்கள். |  | |
+| 76 | `sell_source` | your own words, said back to you and confirmed by you. The app has not checked the produce or the price | உங்கள் சொந்த வார்த்தைகள், திரும்பச் சொல்லி நீங்கள் உறுதி செய்தவை. ஆப் பொருளையோ விலையையோ சரிபார்க்கவில்லை |  | |
+| 77 | `sell_share` | {item} for sale, {price}. The seller is here until {time}: {link} | {item} விற்பனைக்கு, {price}. விற்பவர் {time} வரை இங்கே இருக்கிறார்: {link} |  | |
+| 78 | `near_m` | about {n} m | சுமார் {n} மீட்டர் |  | |
+| 79 | `near_km` | about {n} km | சுமார் {n} கி.மீ |  | |
+| 80 | `near_away` | {distance} from you | உங்களிடமிருந்து {distance} |  | |
+| 81 | `near_listed` | Said by the seller at {time}. Here until {until}. | விற்பவர் {time} மணிக்குச் சொன்னது. {until} வரை இங்கே. |  | |
+| 82 | `near_lead` | Small businesses that said, in the last {hours} hours, that they are selling fresh fruits, vegetables or flowers within {km} km of you. | கடந்த {hours} மணி நேரத்தில், உங்களிடமிருந்து {km} கி.மீ.க்குள் புதிய பழம், காய்கறி அல்லது பூ விற்பதாகச் சொன்ன சிறு வியாபாரிகள். |  | |
+| 83 | `near_none` | No seller has listed anything within {km} km of you in the last {hours} hours. | கடந்த {hours} மணி நேரத்தில் உங்களிடமிருந்து {km} கி.மீ.க்குள் யாரும் எதையும் பட்டியலிடவில்லை. |  | |
+| 84 | `near_none_item` | No seller within {km} km of you has listed {item}. | உங்களிடமிருந்து {km} கி.மீ.க்குள் யாரும் {item} பட்டியலிடவில்லை. |  | |
+| 85 | `near_unknown` | That item is not on the list, so every seller near you is shown. | அந்தப் பொருள் பட்டியலில் இல்லை, அதனால் அருகிலுள்ள எல்லோரும் காட்டப்படுகிறார்கள். |  | |
+| 86 | `ask_code` | Your code is {code}. The seller hands the item to the person who says it. | உங்கள் குறியீடு {code}. இதைச் சொல்பவரிடம் விற்பவர் பொருளைக் கொடுப்பார். |  | |
+| 87 | `ask_note` | Pick up {item} from the seller at this place: {link} Say the code {code} to the seller. Look at it first. If it is not good, do not take it. | இந்த இடத்தில் உள்ள விற்பவரிடமிருந்து {item} எடுத்து வாருங்கள்: {link} விற்பவரிடம் {code} என்ற குறியீட்டைச் சொல்லுங்கள். முதலில் பொருளைப் பாருங்கள். நன்றாக இல்லையென்றால் எடுக்க வேண்டாம். |  | |
+| 88 | `ask_wait` | Asked: {item}, {amount}. Waiting for the seller to say yes. | கேட்கப்பட்டது: {item}, {amount}. விற்பவர் ஆம் என்று சொல்லக் காத்திருக்கிறது. |  | |
+| 89 | `ask_wait_plain` | Asked: {item}. Waiting for the seller to say yes. | கேட்கப்பட்டது: {item}. விற்பவர் ஆம் என்று சொல்லக் காத்திருக்கிறது. |  | |
+| 90 | `ask_declined` | The seller cannot keep {item} for you now. Nothing is booked. | விற்பவரால் இப்போது {item} வைத்திருக்க முடியாது. எதுவும் பதிவு செய்யப்படவில்லை. |  | |
+| 91 | `ask_gone` | This seller is no longer listed, so the code no longer works. | இந்த விற்பனையாளர் இப்போது பட்டியலில் இல்லை, அதனால் குறியீடு வேலை செய்யாது. |  | |
+| 92 | `ask_done_taken` | Marked as picked up. The seller has been told. | எடுக்கப்பட்டதாகக் குறிக்கப்பட்டது. விற்பவருக்குத் தெரிவிக்கப்பட்டது. |  | |
+| 93 | `ask_done_refused` | Marked as not taken because the quality was not good. The seller has been told. | தரம் சரியில்லாததால் எடுக்கப்படவில்லை என்று குறிக்கப்பட்டது. விற்பவருக்குத் தெரிவிக்கப்பட்டது. |  | |
+| 94 | `ask_done_cancelled` | The seller has been told that nobody is coming for this. | இதற்காக யாரும் வரவில்லை என்று விற்பவருக்குத் தெரிவிக்கப்பட்டது. |  | |
+| 95 | `sell_ask_request` | A buyer asks for {item}, {amount}. Can you keep it? Say yes or no. | ஒரு வாங்குபவர் {item}, {amount} கேட்கிறார். வைத்திருக்க முடியுமா? ஆம் அல்லது இல்லை என்று சொல்லுங்கள். |  | |
+| 96 | `sell_ask_request_plain` | A buyer asks for {item}. Can you keep it? Say yes or no. | ஒரு வாங்குபவர் {item} கேட்கிறார். வைத்திருக்க முடியுமா? ஆம் அல்லது இல்லை என்று சொல்லுங்கள். |  | |
+| 97 | `sell_keep_yes` | Kept: {item}, {amount}. The code is {code}. Hand it over to the person who says this code. | வைக்கப்பட்டது: {item}, {amount}. குறியீடு {code}. இந்தக் குறியீட்டைச் சொல்பவரிடம் கொடுங்கள். |  | |
+| 98 | `sell_keep_yes_plain` | Kept: {item}. The code is {code}. Hand it over to the person who says this code. | வைக்கப்பட்டது: {item}. குறியீடு {code}. இந்தக் குறியீட்டைச் சொல்பவரிடம் கொடுங்கள். |  | |
+| 99 | `sell_keep_no` | All right. The buyer is told that you cannot keep {item}. No code was given. | சரி. உங்களால் {item} வைத்திருக்க முடியாது என்று வாங்குபவருக்குத் தெரிவிக்கப்பட்டது. குறியீடு தரப்படவில்லை. |  | |
+| 100 | `sell_ask_declined` | You said no to a buyer who asked for {item}. | {item} கேட்ட ஒரு வாங்குபவருக்கு நீங்கள் இல்லை என்றீர்கள். |  | |
+| 101 | `sell_ask_none` | No buyer is waiting for an answer now. | இப்போது எந்த வாங்குபவரும் பதிலுக்காகக் காத்திருக்கவில்லை. |  | |
+| 102 | `sell_ask_self` | A buyer is coming for {item}. The code is {code}. | ஒரு வாங்குபவர் {item} வாங்க வருகிறார். குறியீடு {code}. |  | |
+| 103 | `sell_ask_sent` | A buyer is sending someone to pick up {item}. Give it to the person who says the code {code}. | ஒரு வாங்குபவர் {item} எடுத்துச் செல்ல ஒருவரை அனுப்புகிறார். {code} என்ற குறியீட்டைச் சொல்பவரிடம் கொடுங்கள். |  | |
+| 104 | `sell_ask_taken` | Code {code}: {item} was picked up. | குறியீடு {code}: {item} எடுத்துச் செல்லப்பட்டது. |  | |
+| 105 | `sell_ask_refused` | Code {code}: {item} was not taken. The person who came said the quality was not good. | குறியீடு {code}: {item} எடுக்கப்படவில்லை. வந்தவர் தரம் சரியில்லை என்றார். |  | |
+| 106 | `sell_ask_cancelled` | Code {code}: nobody is coming for {item} after all. | குறியீடு {code}: {item} வாங்க யாரும் வரவில்லை. |  | |
+| 107 | `sell_ask_away` | {distance} away | {distance} தொலைவில் |  | |
+| 108 | `yes` | Yes | ஆம் |  | |
+| 109 | `no` | No | இல்லை |  | |
 
 ## Labels on the page
 
@@ -181,14 +194,15 @@ Shown, not spoken.
 | 45 | `near_sell` | Selling something? Say it here | ஏதாவது விற்க வேண்டுமா? இங்கே சொல்லுங்கள் |  | |
 | 46 | `near_keep` | I am coming. Keep it for me | நான் வருகிறேன். எனக்காக வையுங்கள் |  | |
 | 47 | `near_send` | Send someone to pick it up | எடுத்து வர ஒருவரை அனுப்ப |  | |
-| 48 | `near_copy` | Copy the note for the rider | ரைடருக்கான குறிப்பை நகலெடு |  | |
-| 49 | `near_copied` | Copied | நகலெடுக்கப்பட்டது |  | |
-| 50 | `near_rider_note` | Krishi Voice does not book or pay a rider. Book one in the parcel app you already use, and paste this note for the rider. | இந்த ஆப் ரைடரைப் பதிவு செய்யாது, பணமும் செலுத்தாது. நீங்கள் பயன்படுத்தும் பார்சல் ஆப்பில் பதிவு செய்து, இந்தக் குறிப்பை ரைடருக்காக ஒட்டுங்கள். |  | |
-| 51 | `near_taken` | Picked up | எடுக்கப்பட்டது |  | |
-| 52 | `near_refused` | Not taken: the quality was not good | எடுக்கவில்லை: தரம் சரியில்லை |  | |
-| 53 | `near_cancel` | Nobody is coming | யாரும் வரவில்லை |  | |
-| 54 | `near_private` | No name and no phone number is asked for. The seller is told only the code. | பெயரோ ஃபோன் எண்ணோ கேட்கப்படுவதில்லை. விற்பவருக்குக் குறியீடு மட்டுமே தெரிவிக்கப்படும். |  | |
-| 55 | `stall_asks` | Buyers who have asked | கேட்டுள்ள வாங்குபவர்கள் |  | |
+| 48 | `near_amount` | How much? For example 5 | எவ்வளவு வேண்டும்? உதாரணம் 5 |  | |
+| 49 | `near_copy` | Copy the note for the rider | ரைடருக்கான குறிப்பை நகலெடு |  | |
+| 50 | `near_copied` | Copied | நகலெடுக்கப்பட்டது |  | |
+| 51 | `near_rider_note` | Krishi Voice does not book or pay a rider. Book one in the parcel app you already use, and paste this note for the rider. | இந்த ஆப் ரைடரைப் பதிவு செய்யாது, பணமும் செலுத்தாது. நீங்கள் பயன்படுத்தும் பார்சல் ஆப்பில் பதிவு செய்து, இந்தக் குறிப்பை ரைடருக்காக ஒட்டுங்கள். |  | |
+| 52 | `near_taken` | Picked up | எடுக்கப்பட்டது |  | |
+| 53 | `near_refused` | Not taken: the quality was not good | எடுக்கவில்லை: தரம் சரியில்லை |  | |
+| 54 | `near_cancel` | Nobody is coming | யாரும் வரவில்லை |  | |
+| 55 | `near_private` | No name and no phone number is asked for. The seller is told only the code. | பெயரோ ஃபோன் எண்ணோ கேட்கப்படுவதில்லை. விற்பவருக்குக் குறியீடு மட்டுமே தெரிவிக்கப்படும். |  | |
+| 56 | `stall_asks` | Buyers who have asked | கேட்டுள்ள வாங்குபவர்கள் |  | |
 
 ## Names
 
