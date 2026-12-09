@@ -502,14 +502,42 @@
   }
 
   // ---------------------------------------------------------------- reading aloud
-  function voiceFor(lang, voices) {
-    var fits = voices.filter(function (v) { return v.lang.replace("_", "-").toLowerCase().indexOf(lang) === 0; });
-    if (lang === "en") {
-      var indian = fits.filter(function (v) { return /en-in/i.test(v.lang.replace("_", "-")); });
-      if (indian.length) { return indian[0]; }
-    }
-    return fits[0] || null;
+  // The reading voice: a young Indian woman's voice wherever the device has one. Browsers do not tell a voice's
+  // age or sex, so the page goes by the names of voices known to be women's: Soumya (Kannada), Vani (Tamil),
+  // Lekha (Hindi) and Veena (English, India) on Apple devices; Heera and Kalpana on Windows; Sapna, Pallavi,
+  // Swara, Neerja, Aashi, Ananya and Kavya, the natural voices in Edge; Google's Hindi voice in Chrome. Natural
+  // and enhanced voices come first, then voices on the device itself, because Chrome's Google network voices
+  // stop reading after about 15 seconds. With no Indian English woman's voice on the device, a Hindi woman's
+  // voice reads the English, with an Indian accent. The pitch is a little higher than the voice's own.
+  var WOMEN = /Soumya|Vani|Lekha|Veena|Heera|Kalpana|Sapna|Pallavi|Swara|Neerja|Aashi|Ananya|Kavya|Google हिन्दी|female/i;
+  var MEN = /Rishi|Ravi|Hemant|Valluvar|Prabhat|Madhur|Gagan|Aarav|Kunal|\bmale\b/i;
+  var YOUNG_PITCH = 1.08;
+  function langOf(v) { return String(v.lang || "").replace("_", "-").toLowerCase(); }
+  function isWoman(v) { return WOMEN.test(v.name || "") && !MEN.test(v.name || ""); }
+  function best(list) {
+    var rank = function (v) {
+      return /Natural|Neural|Enhanced|Premium/i.test(v.name || "") ? 0 : v.localService !== false ? 1
+        : /Google/i.test(v.name || "") ? 3 : 2;
+    };
+    return list.slice().sort(function (a, b) { return rank(a) - rank(b); })[0] || null;
   }
+  function voiceFor(lang, voices) {
+    var fits = voices.filter(function (v) { return langOf(v).indexOf(lang) === 0; });
+    if (lang === "en") {
+      var indian = fits.filter(function (v) { return langOf(v) === "en-in"; });
+      return best(indian.filter(isWoman))
+        || best(voices.filter(function (v) { return langOf(v).indexOf("hi") === 0 && isWoman(v); }))
+        || best(indian) || best(fits);
+    }
+    return best(fits.filter(isWoman)) || best(fits.filter(function (v) { return !MEN.test(v.name || ""); }))
+      || best(fits);
+  }
+  // For a tester: which voice the page would read each language with on this device.
+  window.krishiVoices = function () {
+    var all = synth ? synth.getVoices() || [] : [], out = {};
+    ["kn", "hi", "ta", "en"].forEach(function (l) { var v = voiceFor(l, all); out[l] = v ? v.name + " (" + v.lang + ")" : null; });
+    return out;
+  };
 
   function speaking(on) { document.body.classList.toggle("speaking", !!on); }
 
@@ -558,7 +586,8 @@
     var u = new SpeechSynthesisUtterance(say[lang]);
     u.lang = SPEECH[lang];
     if (voice) { u.voice = voice; }
-    u.rate = 0.95;
+    u.rate = 1;                                          // normal speed: slower sounded like lag
+    if (voice && isWoman(voice)) { u.pitch = YOUNG_PITCH; }
     u.onstart = function () { speaking(true); };
     u.onerror = function () { speaking(false); };
     u.onend = function () { speaking(false); if (then) { then(); } };
@@ -861,9 +890,32 @@
     sendText(text, false);
   }
   $("heard").addEventListener("compositionend", function () { app.composed = 0; });
+  // How many characters were in the box before this edit, not counting the selected words it replaces: a voice
+  // tool that puts its words in without saying what they were (event.data empty) is still seen by how much the
+  // box grew in one step.
+  $("heard").addEventListener("beforeinput", function (event) {
+    app.lenBefore = this.value.length - Math.max(0, (this.selectionEnd || 0) - (this.selectionStart || 0));
+    note("beforeinput", event.inputType, (event.data || "").length);
+  });
+  ["keydown", "paste", "focus", "blur"].forEach(function (kind) {
+    $("heard").addEventListener(kind, function (event) { note(kind, kind === "keydown" ? event.key.length > 1 ? event.key : "char" : "", 0); });
+  });
+  // The last 40 things that happened in the box, for finding out what a voice tool does there: what kind of
+  // event, its input type and how many characters. The words themselves are not kept. Read it with
+  // window.krishiBox() in the browser's console.
+  var boxLog = [];
+  function note(kind, type, chars) {
+    boxLog.push({ at: new Date().toISOString().slice(11, 23), kind: kind, type: type || "", chars: chars,
+                  length: $("heard").value.length });
+    if (boxLog.length > 40) { boxLog.shift(); }
+  }
+  window.krishiBox = function () { return boxLog.slice(); };
   $("heard").addEventListener("input", function (event) {
     var kind = event.inputType || "", data = event.data || "", step = data.length;
     if (kind === "insertCompositionText") { step = data.length - (app.composed || 0); app.composed = data.length; }
+    else if (typeof app.lenBefore === "number") { step = Math.max(step, this.value.length - app.lenBefore); }
+    app.lenBefore = null;
+    note("input", kind, step);
     // A reply to the app's question is short ("Yes", "Kolar"). Once the question itself was dictated, any
     // reply that arrives as more than one character in a step is taken as dictated too.
     // The same holds while a buyer waits for the seller's yes or no: the page has just read the request out.

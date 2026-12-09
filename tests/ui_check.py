@@ -82,7 +82,8 @@ if (!window.__no_mic) { window.SpeechRecognition = FakeRecognition; window.webki
 window.SpeechSynthesisUtterance = function (text) { this.text = text; };
 Object.defineProperty(window, 'speechSynthesis', { value: {
   cancel() {}, getVoices() { return window.__voices; }, addEventListener() {},
-  speak(u) { window.__spoken.push({ text: u.text, lang: u.lang }); window.__utterance = u; u.onstart && u.onstart(); } } });
+  speak(u) { window.__spoken.push({ text: u.text, lang: u.lang, rate: u.rate, pitch: u.pitch, voice: u.voice && u.voice.name });
+             window.__utterance = u; u.onstart && u.onstart(); } } });
 """
 
 results = []
@@ -1136,6 +1137,23 @@ def main(out):
         check("?mic=both brings the browser's listening back behind the round button",
               not flow.evaluate("document.body.classList.contains('flow-only')") and shown("#mic .mic-icon")
               and flow.inner_text("#mic-label") == "Press and speak", flow.inner_text("#mic-label"))
+        # ---- the reading voice: a young Indian woman's voice, at normal speed
+        flow.goto(base4 + "/?lang=en")
+        flow.wait_for_function("document.getElementById('mic').dataset.state === 'idle' && window.krishiVoices")
+        flow.evaluate("window.__voices = [{ lang: 'en-IN', name: 'Rishi' }, { lang: 'hi-IN', name: 'Google हिन्दी', "
+                      "localService: false }, { lang: 'hi-IN', name: 'Lekha' }, { lang: 'kn-IN', name: 'Soumya' }, "
+                      "{ lang: 'ta-IN', name: 'Vani' }]")
+        chosen = flow.evaluate("window.krishiVoices()")
+        check("answers are read by Indian women's voices; with no Indian English woman's voice, Lekha reads English",
+              chosen == {"kn": "Soumya (kn-IN)", "hi": "Lekha (hi-IN)", "ta": "Vani (ta-IN)", "en": "Lekha (hi-IN)"},
+              str(chosen))
+        flow.evaluate("window.__voices.push({ lang: 'en-IN', name: 'Veena' })")
+        check("with Veena on the device, English is read by Veena", flow.evaluate("window.krishiVoices().en") ==
+              "Veena (en-IN)", flow.evaluate("window.krishiVoices().en"))
+        flow.click("#replay")
+        read = flow.evaluate("window.__spoken[window.__spoken.length - 1]")
+        check("the answer is read at normal speed, a little higher than the voice's own pitch",
+              read["voice"] == "Veena" and read["rate"] == 1 and abs(read["pitch"] - 1.08) < 0.001, str(read))
         ctx4.close()
         server4.shutdown()
 
