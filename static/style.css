@@ -347,3 +347,17 @@ body.check .lede a, .check-foot a { color: var(--blue); }
 .flow-chip[data-used="1"] { color: var(--card); background: var(--action); border-color: var(--action); font-weight: 700; }
 .flow-chip[data-used="1"] .get-flow { display: none; }
 .get-flow { display: block; width: fit-content; margin-top: 0.3rem; color: inherit; font-weight: 700; }
+
+/* Wispr Flow only (the demo): the round button carries the sound-wave mark instead of a microphone. With the
+   cursor in the box, where the Flow app types, its ring turns sun-dried gold: Flow is ready for its key. */
+.mic .wave-icon { display: none; }
+body.flow-only .mic .mic-icon { display: none; }
+body.flow-only .mic .wave-icon { display: block; }
+.mic[data-ready="1"] { box-shadow: 0 0 0 10px var(--card), 0 0 0 13px var(--sun), 0 22px 44px rgba(24, 32, 25, 0.28); }
+/* Wispr Flow's own logo, when the owner has put the official file in static/ (flow_logo in server.py): on a
+   white disc in the round button, whatever the logo's colours, and in place of the mark beside the labels. */
+.mic .flow-logo-img { display: none; width: 6.2rem; height: 6.2rem; padding: 1rem; border-radius: 50%;
+  background: var(--card); object-fit: contain; }
+body.flow-only.has-flow-logo .mic .wave-icon { display: none; }
+body.flow-only.has-flow-logo .mic .flow-logo-img { display: block; }
+body.has-flow-logo .flow-mark::before { -webkit-mask: none; mask: none; background: var(--flow-logo) no-repeat center / contain; }

@@ -202,6 +202,39 @@ def test_the_page_is_told_whether_flow_is_listening(served, dialogue):
     assert App(dialogue, ears=Ears(None)).listen({"audio": sound(), "lang": "kn"}) == {"ok": False, "reason": "off"}
 
 
+def test_the_page_is_wispr_flow_only_unless_the_browser_is_asked_for(dialogue, monkeypatch):
+    # The demo page offers Wispr Flow alone: the round button is Flow's, and the browser's own speech
+    # recognition is never used. KRISHI_MIC=both (or App(mic="both")) brings the browser's listening back.
+    monkeypatch.delenv("KRISHI_MIC", raising=False)
+    assert App(dialogue, ears=Ears(None)).ui()["mic"] == "flow"
+    assert App(dialogue, ears=Ears(None), mic="both").ui()["mic"] == "both"
+    monkeypatch.setenv("KRISHI_MIC", "both")
+    assert App(dialogue, ears=Ears(None)).ui()["mic"] == "both"
+    monkeypatch.setenv("KRISHI_MIC", "browser")
+    assert App(dialogue, ears=Ears(None)).ui()["mic"] == "both"
+    monkeypatch.setenv("KRISHI_MIC", "anything else")
+    assert App(dialogue, ears=Ears(None)).ui()["mic"] == "flow"
+    assert App(dialogue, ears=Ears(None), mic="flow").analysis(None)["setup"]["voice_input"] == "flow"
+
+
+def test_wispr_flows_own_logo_is_shown_only_once_its_file_is_added(dialogue, tmp_path, monkeypatch):
+    from krishi_voice import server
+    monkeypatch.setattr(server, "STATIC", str(tmp_path))
+    assert App(dialogue, ears=Ears(None)).ui()["flow_logo"] is None       # the app does not draw Wispr's logo
+    (tmp_path / "wispr-flow-logo.png").write_bytes(b"\x89PNG")
+    assert App(dialogue, ears=Ears(None)).ui()["flow_logo"] == "/static/wispr-flow-logo.png"
+    (tmp_path / "wispr-flow-logo.svg").write_text("<svg/>")
+    assert App(dialogue, ears=Ears(None)).ui()["flow_logo"] == "/static/wispr-flow-logo.svg"
+
+
+def test_the_get_wispr_flow_link_carries_scalers_code():
+    page = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "static", "index.html"),
+                encoding="utf-8").read()
+    assert 'href="https://wisprflow.ai/?promo_code=SCALER&amp;creator_name=SCALER&amp;months=3&amp;v=2"' in page
+    from krishi_voice.strings import UI
+    assert all("SCALER" in UI["get_flow"][lang] for lang in ("en", "kn", "hi", "ta"))
+
+
 def test_a_reply_to_which_district_is_heard_with_the_district_names(served):
     base, fake = served
     status, asked = post(base + "/api/turn", {"kind": "utterance", "source": "mic", "text": "ಈ ವಾರ ಮಳೆ ಬರುತ್ತಾ",
