@@ -31,6 +31,23 @@
               cap: null, done: null, sent: false, busy: false, micState: "idle", notice: null, judge: false, turns: [], shown: -1,
               boxAtSend: "", lastWho: null };
 
+  // The voice service router: one voice engine, many customers. Krishi Voice is the first, with its own
+  // conversation at /api/turn. Every other customer is a config, served by /api/route: the demo customers of
+  // customers/, and "custom", the one filled in on the setup page. That one is kept in this browser (the only thing
+  // the page keeps in a tab) and sent with each turn. ?customer=<id> in the address chooses one.
+  var CUSTOM_KEY = "voice-router-customer";
+  var customerAsked = /[?&]customer=([a-z0-9_-]+)/.exec(window.location.search);
+  app.customerId = customerAsked ? customerAsked[1] : "krishi";
+  app.customer = null;                         // the customer's summary, or null for Krishi Voice
+  app.customers = [];
+  app.keep = null;                             // the router's conversation state, as its last reply gave it
+  app.krishi = { services: [], tries: [] };
+  // Is the app waiting for a reply to its own question? A said-back question, a question, or an answer that ends
+  // with one ("Shall I book a field visit?").
+  function awaiting(reply) {
+    return !!(reply && (reply.state === "CONFIRM" || reply.state === "ASK" || reply.waits));
+  }
+
   // Opened in a browser tab, the page keeps nothing on the device: no storage, no cookie, no copy of itself.
   // Only when it has been put on a phone's home screen as an app does it remember one thing, the language.
   var installed = !!(window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
@@ -84,8 +101,13 @@
     document.documentElement.lang = app.lang;
     langButtons().forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.lang === app.lang)); });
     if (!app.ui) { return; }
-    $("title").textContent = t("title");
-    $("tagline").textContent = t("tagline");
+    $("title").textContent = app.customer ? pick(app.customer.name) : t("title");
+    $("tagline").textContent = app.customer ? pick(app.customer.kind) : t("tagline");
+    var own = app.customerId === "custom";
+    $("made-up").hidden = !(app.customer && (app.customer.made_up || own));
+    $("made-up").textContent = app.customer ? t(own ? "pf_own_config" : "pf_made_up") : "";
+    $("judge-lede").textContent = app.customer ? ROUTER_LEDE : KRISHI_LEDE;
+    paintCustomers();
     $("box-label").textContent = t("box_label");
     paintHeardBy();
     $("send").textContent = t("send");
@@ -95,6 +117,7 @@
     $("analysis-link").textContent = t("analysis_link");
     $("near-link").textContent = t("near_link");
     $("near-link").href = "/near?lang=" + app.lang;
+    $("near-link").hidden = !!app.customer;                 // sellers nearby is Krishi Voice's own
     $("sell-hint").textContent = t("sell_hint");
     paintStall();
     $("card-share").textContent = t("share");
@@ -176,7 +199,89 @@
     var box = $("notice");
     app.notice = key || null;
     box.hidden = !key;
-    box.textContent = key ? t(key) : "";
+    box.textContent = key ? t(key).replace("{why}", app.customBad || "") : "";
+  }
+
+  // ---------------------------------------------------------------- who is answering
+  // A line of a config: text in each language, or one text for all of them (as the setup page writes it).
+  function asLine(value) {
+    if (typeof value === "string") { return { kn: value, hi: value, ta: value, en: value }; }
+    var line = {}, first = value && (value.en || value.kn || value.hi || value.ta) || "";
+    ["kn", "hi", "ta", "en"].forEach(function (l) { line[l] = (value && value[l]) || first; });
+    return line;
+  }
+  function customConfig() {
+    try { var raw = localStorage.getItem(CUSTOM_KEY); return raw ? JSON.parse(raw) : null; } catch (e) { return null; }
+  }
+  function addressFor(id) {
+    var keep = window.location.search.replace(/^\?/, "").split("&").filter(function (part) {
+      return part && part.indexOf("customer=") !== 0;
+    });
+    if (id !== "krishi") { keep.push("customer=" + id); }
+    return window.location.pathname + (keep.length ? "?" + keep.join("&") : "") + window.location.hash;
+  }
+  function paintCustomers() {
+    var row = $("customers"), list = $("customer-list");
+    row.hidden = !app.customers.length;
+    if (row.hidden || !app.ui) { return; }
+    $("customers-label").textContent = t("pf_engine");
+    $("setup-link").textContent = t("pf_setup");
+    list.textContent = "";
+    var all = app.customers.slice(), own = customConfig();
+    if (own && own.name) { all.push({ id: "custom", name: asLine(own.name), made_up: false }); }
+    all.forEach(function (c) {
+      var b = el("button", pick(c.name), "customer" + (c.id === "krishi" ? " first" : ""));
+      b.type = "button";
+      b.dataset.customer = c.id;
+      b.setAttribute("aria-pressed", String(c.id === app.customerId));
+      if (c.kind) { b.title = pick(c.kind); }
+      b.addEventListener("click", function () { if (c.id !== app.customerId) { useCustomer(c.id, true); } });
+      list.appendChild(b);
+    });
+  }
+  // Choose who answers. greet: start the conversation over with that customer's greeting.
+  function useCustomer(id, greet) {
+    var ready;
+    if (id === "custom") {
+      var config = customConfig();
+      ready = !config ? Promise.resolve(null).then(function () { notice("pf_no_custom"); return null; })
+        : fetch("/api/customer/check", { method: "POST", headers: { "Content-Type": "application/json" },
+                                         body: JSON.stringify({ config: config }) })
+          .then(function (r) { return r.json(); })
+          .then(function (out) {
+            if (!out.ok) { app.customBad = out.error; notice("pf_custom_bad"); return null; }
+            app.config = config;
+            return out.summary;
+          });
+    } else {
+      ready = Promise.resolve(app.customers.filter(function (c) { return c.id === id && id !== "krishi"; })[0] || null);
+    }
+    return ready.catch(function () { return null; }).then(function (summary) {
+      app.customerId = summary ? id : "krishi";
+      app.customer = summary;
+      app.keep = null;
+      if (app.customerId !== "custom") { app.config = null; }
+      app.services = summary ? summary.services : app.krishi.services;
+      app.tries = summary ? summary.try : app.krishi.tries;
+      // A customer set up in one language is answered in it, whatever the page was showing.
+      if (summary && summary.language && SPEECH[summary.language]) { app.lang = summary.language; }
+      document.body.dataset.customer = app.customerId;
+      try { window.history.replaceState(null, "", addressFor(app.customerId)); } catch (e) { /* not allowed here */ }
+      paintLabels();
+      if (greet) {
+        stopListening();
+        hush();
+        app.last = null;
+        app.turns = [];
+        app.shown = -1;
+        app.trials = [];
+        paintCompare();
+        paintJudge();
+        $("heard").value = "";
+        $("card").hidden = true;
+        turn({ kind: "start" });
+      }
+    });
   }
 
   // ---------------------------------------------------------------- talking to the server
@@ -187,7 +292,7 @@
     // For the side-by-side panel: was this a new spoken question, and who wrote it down?
     var spoken = body.kind === "utterance" && body.source === "mic" && !body.simulated;
     var how = spoken ? (body.heard_by === "flow_api" || body.heard_by === "dictation" ? "flow" : "browser") : null;
-    var replying = !!(app.last && (app.last.state === "CONFIRM" || app.last.state === "ASK"));
+    var replying = awaiting(app.last);
     app.boxAtSend = $("heard").value;                    // see show(): has the farmer typed on since?
     if (body.kind === "utterance") {
       app.dictationMode = body.heard_by === "dictation";
@@ -204,13 +309,21 @@
     var ready = app.wantsPlace && app.placeWait && body.kind !== "start" ? app.placeWait : Promise.resolve();
     ready.then(function () {
       if (app.wantsPlace && app.place && body.kind !== "start") { body.place = app.place; }
-      return fetch("/api/turn", { method: "POST", headers: { "Content-Type": "application/json" },
-                                  body: JSON.stringify(body) });
+      var url = "/api/turn";
+      if (app.customer) {                                // the voice service router: the same page, another config
+        url = "/api/route";
+        body.customer = app.customerId;
+        if (app.keep) { body.keep = app.keep; }
+        if (app.customerId === "custom") { body.config = app.config; }
+      }
+      return fetch(url, { method: "POST", headers: { "Content-Type": "application/json" },
+                          body: JSON.stringify(body) });
     })
       .then(function (r) { if (!r.ok) { throw new Error("status " + r.status); } return r.json(); })
       .then(function (reply) {
         app.session = reply.session_id;
         app.last = reply;
+        if (app.customer) { app.keep = reply.keep || null; }
         noteTrial(body, reply, how, replying);
         app.wantsPlace = !!reply.wants_place;
         if (reply.card && reply.card.share) { watchStall(); }      // a listing was made: watch for buyers
@@ -494,7 +607,7 @@
     $("can-ask").hidden = !greeting || !app.services.length;
     $("can-ask").textContent = greeting
       ? t("can_ask") + ": " + app.services.map(function (s) { return pick(s.name); }).join(", ") + "." : "";
-    $("sell-hint").hidden = !greeting || !app.stall;
+    $("sell-hint").hidden = !greeting || !app.stall || !!app.customer;
 
     var log = "/log?session=" + encodeURIComponent(reply.session_id);
     $("analysis-link").href = "/analysis?session=" + encodeURIComponent(reply.session_id);
@@ -673,7 +786,7 @@
     r.interimResults = true;
     // A reply to the app's own question is a word or two: let the browser end at the first pause. In the voice
     // test of 5 December that was as accurate for short replies and came back in 2 to 3 seconds, not 5 to 13.
-    r.continuous = !(app.last && (app.last.state === "CONFIRM" || app.last.state === "ASK"));
+    r.continuous = !awaiting(app.last);
     r.maxAlternatives = 1;
     var heard = { text: "", confidence: null };          // all that was heard so far
     var stopping = false;
@@ -726,7 +839,7 @@
       // While it keeps listening, Chrome writes words down only at a pause. A sentence said in one breath shows
       // nothing until it is over, so once speech has begun the silence clock is given more time.
       if (!heard.text && !stopping) {
-        var asked = app.last && (app.last.state === "CONFIRM" || app.last.state === "ASK");
+        var asked = awaiting(app.last);
         clearTimeout(app.timer);
         app.timer = setTimeout(function () { finish({ kind: "silence" }); }, asked ? REPLY_SPEAKING_MS : SPEAKING_MS);
       }
@@ -751,7 +864,7 @@
   // have to find the button again. If nothing is heard, it does not start again on its own: the round button
   // and the Yes and No buttons are still there.
   function replyExpected(reply, body) {
-    return (reply.state === "CONFIRM" || reply.state === "ASK") && body.kind === "utterance"
+    return awaiting(reply) && body.kind === "utterance"
       && body.source === "mic" && !body.simulated && body.heard_by !== "dictation";
   }
   // Wispr Flow only, and no Flow key on the server: the Wispr Flow app is what listens. The round button puts
@@ -831,7 +944,7 @@
     if (app.rec) { if (app.done) { app.done(); } return; }     // a second press: "I have finished"
     hush();                                              // do not let the app hear itself
     if (app.notice !== "no_own_voice") { notice(null); }
-    var asked = app.last && (app.last.state === "CONFIRM" || app.last.state === "ASK");
+    var asked = awaiting(app.last);
     var rec = { chunks: [], spoke: false, first: 0, quiet: 0, floor: null, over: false, began: Date.now(), rate: FLOW_RATE };
     app.rec = rec;
     setMic("listening");
@@ -955,7 +1068,7 @@
     // reply that arrives as more than one character in a step is taken as dictated too.
     // The same holds while a buyer waits for the seller's yes or no: the page has just read the request out.
     var asked = (app.stallAsks || []).some(function (ask) { return ask.state === "asked" && !ask.outcome; });
-    var replying = asked || (app.dictationMode && app.last && (app.last.state === "CONFIRM" || app.last.state === "ASK"));
+    var replying = asked || (app.dictationMode && awaiting(app.last));
     var burst = kind === "insertFromPaste" || kind === "insertFromDrop" || kind === "insertFromDictation"
       || step >= (replying ? 2 : DICTATED_CHARS);
     app.typedAt = Date.now();
@@ -1046,7 +1159,14 @@
                       not_covered: "a topic no service covers",
                       no_topic: "a follow-up with nothing it can be carried over to", short: "too short to route",
                       no_source: "no checked source for this crop question",
-                      none: "nothing fits" };
+                      none: "nothing fits", article: "an article of the customer's knowledge base",
+                      request: "a request filled in by voice" };
+  // The lede of the judge panel: Krishi Voice's own, as written in the page, or the router's.
+  var KRISHI_LEDE = $("judge-lede").textContent.replace(/\s+/g, " ").trim();
+  var ROUTER_LEDE = "For testers and judges. This customer is a config, not code: the same rules as every customer " +
+    "read the sentence against its services and its knowledge base, in any of the four languages. Every answer is " +
+    "the customer's own text, and no language model writes or chooses it. For every turn you can see the ranking of " +
+    "its services and articles, the routing rule that was used, and the evidence the answer rests on.";
 
   // All six services for the sentence, best first: points from its words, points from the conversation.
   function rankingTable(x) {
@@ -1312,6 +1432,8 @@
     (data.languages || []).forEach(function (l) { SPEECH[l.code] = l.speech; });
     app.services = data.services || [];
     app.tries = data.try || [];
+    app.krishi = { services: app.services, tries: app.tries };
+    app.customers = data.customers || [];
     app.flowEars = !!(data.flow && data.flow.ears);
     if (!micAsked) { app.flowFirst = data.mic !== "both"; }
     document.body.classList.toggle("flow-first", app.flowFirst);
@@ -1322,8 +1444,10 @@
     }
     app.stall = !!(data.stall && data.stall.on);
     paintLabels();
-    turn({ kind: "start" });
-    if (app.flowFirst) { $("heard").focus(); }       // Wispr Flow types where the cursor is: put it in the box
+    useCustomer(app.customerId, false).then(function () {
+      turn({ kind: "start" });
+      if (app.flowFirst) { $("heard").focus(); }     // Wispr Flow types where the cursor is: put it in the box
+    });
   }).catch(function () {
     $("message").textContent = "ಈಗ ಆ್ಯಪ್ ಸಿಗುತ್ತಿಲ್ಲ. / अभी ऐप से संपर्क नहीं हो पा रहा है। / இப்போது ஆப்பை அணுக " +
       "முடியவில்லை. / I cannot reach the app right now.";

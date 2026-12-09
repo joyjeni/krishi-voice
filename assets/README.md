@@ -12,6 +12,9 @@ The pictures the README shows. `python tests/readme_shots.py` makes them again.
 | `6_laptop.png` | The farmer's page on a laptop screen, in Kannada |
 | `8_backend_analysis.png` | The backend-analysis page on a laptop screen: one conversation, turn by turn |
 | `7_price_through_flow.png` | A Kannada price question that came in through the Wispr Flow path, answered from the AGMARKNET report of 4 December 2026 |
+| `15_router_answer.png` | The voice service router: Hasiru Crop Care, a made-up agri-input company, on the same page. A dictated question said back, then the knowledge-base answer with its route, and the offer of a field visit by voice |
+| `16_router_request_hindi.png` | Belaku Microfinance, a made-up lender, in Hindi: a loan officer's visit asked for by voice, said back, and booked with a number |
+| `17_setup_page.png` | The setup page on a laptop screen: a dairy cooperative set up from a pasted list of questions and answers, and the check of where each test question goes |
 
 What is real in them: the page, the server, the rules, and the forecast, which is the reply
 api.open-meteo.com gave for Tumakuru on 27 November 2026 (`tests/recorded_open_meteo_reply.json`), with
@@ -37,8 +40,9 @@ forecast is made-up test data, and the words were inserted in one step in place 
 buyer's request with a yes and a no, the buyer's code and note after the seller's yes, and the seller's phone
 showing the same code.
 
-All the pictures were remade on 8 December 2026, when the colours changed to the navy and blue of the Abigail
-Creations mark.
+All the pictures were remade on 9 December 2026, when the row of customers (the voice service router) was added
+at the top of the page. `15` to `17` are made by `tests/readme_shots.py`; the companies in them are made up, and
+the request numbers are sent nowhere.
 
 The other screenshots that `tests/ui_check.py` saves (into `ui_check_output/`) use a made-up test forecast.
 Do not present those as real answers.

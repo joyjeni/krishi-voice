@@ -74,7 +74,11 @@ h1 { margin: 0; font-size: 1.65rem; line-height: 1.25; font-weight: 700; }
   0%   { box-shadow: 0 0 0 10px var(--card), 0 0 0 12px var(--action), 0 0 0 12px rgba(92, 141, 62, 0.55); }
   100% { box-shadow: 0 0 0 10px var(--card), 0 0 0 12px var(--action), 0 0 0 40px rgba(92, 141, 62, 0); }
 }
-.mic-label { margin: 1.9rem 0 0; font-size: 1.35rem; font-weight: 700; text-align: center; }
+/* While the cursor is in the box the label names the key that starts Wispr Flow, and it is shorter when the cursor is
+   not. It keeps the height of two lines either way, so the page does not jump when the box gains or loses the
+   cursor: a jump between the press and the release of a tap sends the tap somewhere else (Play again, for one). */
+.mic-label { margin: 1.9rem 0 0; font-size: 1.35rem; font-weight: 700; text-align: center; min-height: 3.2em;
+  display: flex; align-items: center; justify-content: center; }
 .notice { margin: 0.8rem 0 0; padding: 0.7rem 1rem; background: var(--frond); border-left: 4px solid var(--sun); border-radius: 14px;
   font-size: 0.95rem; text-align: center; }
 
@@ -422,3 +426,45 @@ body.flow-first .mic[data-ready="1"] { box-shadow: 0 0 0 10px var(--card), 0 0 0
 .trace .chip.word { font-style: italic; }
 .trace .earlier { font-size: 0.78rem; color: var(--slate); }
 .trace .step:last-child .label { color: var(--card); background: var(--ink); border-color: var(--ink); }
+
+/* ---- the voice service router: who is answering, and the setup page ---- */
+/* One row of customers under the name. The chosen one is filled in ink, not in a brand colour: it says who is
+   answering, not whether anything is right. */
+.customers { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 0.6rem; margin: 0.9rem 0 0; }
+.customers-label { flex-basis: 100%; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.05em;
+  text-transform: uppercase; color: var(--slate); }
+.customer-list { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.customer { min-height: 38px; padding: 0.25rem 0.85rem; border: 1.5px solid var(--line); border-radius: 999px;
+  background: var(--card); color: var(--ink); font-size: 0.85rem; line-height: 1.3; }
+.customer.first { border-color: var(--ink); }
+.customer[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--card); font-weight: 700; }
+.setup-link { font-size: 0.85rem; color: var(--blue); }
+.made-up { margin: 0.35rem 0 0; color: var(--slate); font-size: 0.8rem; font-style: italic; }
+
+body.setup main { max-width: 46rem; }
+.setup .lede { color: var(--slate); margin: 0.8rem 0 0; }
+.setup h2 { font-size: 1.1rem; margin: 1.8rem 0 0.4rem; }
+.setup .hint { color: var(--slate); font-size: 0.85rem; margin: 0 0 0.6rem; }
+.setup label { display: block; margin: 0.6rem 0 0; font-size: 0.85rem; color: var(--slate); }
+.setup input, .setup textarea, .setup select { display: block; width: 100%; margin-top: 0.2rem; padding: 0.5rem 0.7rem;
+  background: var(--card); border: 1.5px solid var(--line); border-radius: 10px; color: var(--ink); font: inherit;
+  font-size: 0.95rem; line-height: 1.45; }
+.setup textarea { resize: vertical; }
+.setup input:focus, .setup textarea:focus, .setup select:focus { border-color: var(--blue); outline: none;
+  box-shadow: 0 0 0 4px var(--accent-pale); }
+.setup .items { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.8rem; }
+.setup .item { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 0.4rem 1rem 1rem; }
+.setup .item-head { display: flex; justify-content: space-between; align-items: center; margin-top: 0.4rem;
+  font-weight: 700; font-size: 0.9rem; }
+.setup .start-from { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.setup .actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 1.8rem 0 0; }
+.setup .primary { min-height: 48px; padding: 0.4rem 1.3rem; border: 0; border-radius: 14px; background: var(--action);
+  color: var(--card); font-weight: 700; }
+.setup .result { margin-top: 1rem; background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+  padding: 0.6rem 1rem 0.9rem; font-size: 0.9rem; }
+.setup .result table { width: 100%; border-collapse: collapse; margin-top: 0.4rem; }
+.setup .result td, .setup .result th { text-align: left; vertical-align: top; padding: 0.35rem 0.4rem 0.35rem 0;
+  border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+.setup .result .mark-off { font-weight: 700; }
+.setup details { margin-top: 1.8rem; }
+.setup details textarea { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.8rem; }

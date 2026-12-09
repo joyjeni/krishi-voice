@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1F4E2E">
+  <meta name="description" content="Set up a new customer of the voice service router: services, knowledge base and requests, then talk to it by voice.">
+  <title>Set up a customer | Voice Service Router</title>
+  <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="setup">
+  <main>
+    <header>
+      <div class="brand">
+        <svg class="mark" viewBox="0 0 32 32" width="40" height="40" aria-hidden="true" focusable="false">
+          <path d="M16 15.5C16 8.5 20.5 4 27.5 4c0 7-4.5 11.5-11.5 11.5z" fill="#5C8D3E" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
+          <path d="M16 20.5c0-5.5-4-9-10.5-9 0 5.5 4 9 10.5 9z" fill="#5C8D3E" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
+          <path d="M16 13.5V29M8.5 29h15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+        </svg>
+        <h1>Set up a new customer</h1>
+      </div>
+    </header>
+    <p class="lede">One voice engine serves every customer. Write down what your helpline does, add your questions and
+      answers, and talk to it straight away, by voice, in Kannada, Hindi, Tamil or English. No code: this page writes a
+      config, and the same rules that serve Krishi Voice and the demo customers read it.</p>
+
+    <h2>Start from</h2>
+    <div class="start-from" id="start-from">
+      <button type="button" class="small" data-start="blank">A blank customer</button>
+    </div>
+    <p class="hint" id="start-note"></p>
+
+    <form id="setup" autocomplete="off" novalidate>
+      <h2>1. Who you are</h2>
+      <label>Language of the text you type
+        <select id="f-language">
+          <option value="en">English</option>
+          <option value="kn" lang="kn">ಕನ್ನಡ</option>
+          <option value="hi" lang="hi">हिंदी</option>
+          <option value="ta" lang="ta">தமிழ்</option>
+        </select>
+      </label>
+      <label>Name <input id="f-name" maxlength="80" placeholder="Sahakari Dairy"></label>
+      <label>What your helpline does <input id="f-kind" maxlength="120" placeholder="Dairy cooperative helpline"></label>
+      <label>Greeting (optional) <input id="f-greeting" maxlength="300" placeholder="Namaskara. This is the Sahakari Dairy helpline."></label>
+
+      <h2>2. Services</h2>
+      <p class="hint">What your helpline does, one service each. The words are the ones callers say about it, in any
+        language, separated by commas. Each word counts 2 points; the app answers when one service clearly leads, and asks
+        when two fit equally.</p>
+      <ol class="items" id="services"></ol>
+      <p><button type="button" class="small" id="add-service">Add a service</button></p>
+
+      <h2>3. Knowledge base</h2>
+      <p class="hint">Paste your questions and answers: a question on one line (Q: is fine), its answer below it, and a
+        blank line between two. The words of each question become the words that point to its answer; change them if you
+        like. An article is chosen over its service when both fit, because it is the more exact answer.</p>
+      <label>Paste questions and answers
+        <textarea id="paste-faq" rows="6" placeholder="Q: When is the milk payment made?&#10;A: Every 10 days, to the bank account on your member card.&#10;&#10;Q: Where is the collection centre?&#10;A: Next to the bus stand, open 6 to 9 in the morning and 5 to 7 in the evening."></textarea>
+      </label>
+      <p><button type="button" class="small" id="add-faq">Add these to the knowledge base</button></p>
+      <ol class="items" id="articles"></ol>
+      <p><button type="button" class="small" id="add-article">Add an article</button></p>
+
+      <h2>4. A request taken by voice (optional)</h2>
+      <p class="hint">After an answer, the app can offer to take a request: it asks each question by voice, says the whole
+        request back, and gives a number only after a yes. Write one question a line, as Label: question.</p>
+      <label>Name of the request <input id="w-name" maxlength="80" placeholder="Vet visit"></label>
+      <label>Questions to ask, one a line
+        <textarea id="w-asks" rows="3" placeholder="Village: Which village are you in?&#10;Animal: Which animal is unwell?"></textarea>
+      </label>
+      <label>The line that confirms it (optional; {ref} is the request number)
+        <input id="w-done" maxlength="300" placeholder="Booked. Your request number is {ref}."></label>
+      <label>Request numbers start with <input id="w-prefix" maxlength="6" placeholder="REQ"></label>
+
+      <h2>5. Questions to test with</h2>
+      <p class="hint">One a line. Check it shows where each one goes.</p>
+      <textarea id="f-try" rows="4" placeholder="My milk payment has not come&#10;Where do I bring the milk?"></textarea>
+
+      <div class="actions">
+        <button type="submit" class="primary" id="talk">Talk to it by voice</button>
+        <button type="button" class="small" id="check">Check it</button>
+        <button type="button" class="small" id="download">Download the config</button>
+        <button type="button" class="small" id="clear">Remove it from this browser</button>
+      </div>
+      <section id="result" class="result" aria-live="polite" hidden></section>
+
+      <details>
+        <summary>The config, as JSON</summary>
+        <p class="hint">This is all a customer is. Save it as a file in customers/ on the server and it becomes a customer
+          for everyone, like the demo customers. Edit it here to write every line in all four languages.</p>
+        <textarea id="json" rows="18" spellcheck="false"></textarea>
+        <p><button type="button" class="small" id="use-json">Use this JSON</button></p>
+      </details>
+    </form>
+
+    <footer>
+      <a href="/">Back to the app</a>
+      <p>Kept in this browser only, until you remove it. The server reads it with each turn and keeps nothing.</p>
+    </footer>
+  </main>
+  <script src="/static/setup.js"></script>
+</body>
+</html>
