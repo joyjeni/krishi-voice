@@ -57,6 +57,9 @@
   // The farmer's page opens clean. The judge panel shows only when asked for (the button at the foot, or
   // ?judge=1) and is not kept on for the next visit: the page at /analysis is the place to read what happened.
   app.judge = !!asked && asked[1] === "1";
+  // ?mic=flow: Wispr Flow only. The browser's own microphone button is hidden and the box takes the words,
+  // as the Wispr Flow app types them (for a demo on a device that has the Flow app).
+  app.flowOnly = /[?&]mic=flow(&|$)/.test(window.location.search);
 
   function t(key) { return app.ui && app.ui[key] ? app.ui[key][app.lang] : ""; }
   // On screen, keep a phone number on one line (a hyphen that does not break).
@@ -79,7 +82,9 @@
     $("title").textContent = t("title");
     $("tagline").textContent = t("tagline");
     $("box-label").textContent = t("box_label");
-    $("flow-hint").textContent = t(app.flowEars ? "flow_ears" : "flow_hint");
+    $("get-flow").textContent = t("get_flow");
+    $("get-flow").hidden = app.flowEars;
+    document.querySelector(".speak").hidden = app.flowOnly && !app.flowEars;
     paintHeardBy();
     $("send").textContent = t("send");
     $("replay-label").textContent = t("play_again");
@@ -121,12 +126,17 @@
     line.hidden = !app.lastWho;
     line.textContent = app.lastWho ? t("heard_" + app.lastWho) : "";
     line.dataset.who = app.lastWho || "";
-    // The badge under the round button: Wispr Flow's API listening (the server holds a key), Wispr Flow in use
-    // through the Flow app dictating into the box, or ready there while the round button uses the browser.
-    var state = app.flowEars ? "wispr_on"
-      : (app.lastWho === "dictation" || app.lastWho === "flow_api") ? "wispr_in_use" : "wispr_off";
-    $("ears").textContent = t(state);
-    $("ears").dataset.on = state === "wispr_off" ? "0" : "1";
+    var byFlow = app.lastWho === "dictation" || app.lastWho === "flow_api";
+    line.classList.toggle("flow-mark", byFlow);                     // the Wispr Flow mark where Flow wrote the words
+    $("card-heard").classList.toggle("flow-mark", byFlow);
+    // Under the round button: what the button listens with. Wispr Flow when the server holds a Flow API key,
+    // else the browser's own speech recognition, said plainly so the two are never confused.
+    $("ears").textContent = t(app.flowEars ? "wispr_on" : "wispr_off");
+    $("ears").dataset.on = app.flowEars ? "1" : "0";
+    $("ears").classList.toggle("flow-mark", app.flowEars);
+    // Above the box: how to dictate with the Wispr Flow app, or, once it has, that it wrote the last question.
+    $("flow-chip").dataset.used = byFlow ? "1" : "0";
+    $("flow-hint").textContent = t(app.flowEars ? "flow_ears" : byFlow ? "wispr_in_use" : "flow_hint");
   }
 
   function notice(key) {
@@ -1087,6 +1097,7 @@
     app.stall = !!(data.stall && data.stall.on);
     paintLabels();
     turn({ kind: "start" });
+    if (app.flowOnly) { $("heard").focus(); }        // Wispr Flow types where the cursor is: put it in the box
   }).catch(function () {
     $("message").textContent = "ಈಗ ಆ್ಯಪ್ ಸಿಗುತ್ತಿಲ್ಲ. / अभी ऐप से संपर्क नहीं हो पा रहा है। / இப்போது ஆப்பை அணுக " +
       "முடியவில்லை. / I cannot reach the app right now.";
