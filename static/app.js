@@ -80,8 +80,6 @@
     $("tagline").textContent = t("tagline");
     $("box-label").textContent = t("box_label");
     $("flow-hint").textContent = t(app.flowEars ? "flow_ears" : "flow_hint");
-    $("ears").textContent = t(app.flowEars ? "wispr_on" : "wispr_off");    // is Wispr Flow listening, or the browser
-    $("ears").dataset.on = app.flowEars ? "1" : "0";
     paintHeardBy();
     $("send").textContent = t("send");
     $("replay-label").textContent = t("play_again");
@@ -123,6 +121,12 @@
     line.hidden = !app.lastWho;
     line.textContent = app.lastWho ? t("heard_" + app.lastWho) : "";
     line.dataset.who = app.lastWho || "";
+    // The badge under the round button: Wispr Flow's API listening (the server holds a key), Wispr Flow in use
+    // through the Flow app dictating into the box, or ready there while the round button uses the browser.
+    var state = app.flowEars ? "wispr_on"
+      : (app.lastWho === "dictation" || app.lastWho === "flow_api") ? "wispr_in_use" : "wispr_off";
+    $("ears").textContent = t(state);
+    $("ears").dataset.on = state === "wispr_off" ? "0" : "1";
   }
 
   function notice(key) {

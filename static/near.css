@@ -3,8 +3,8 @@ body.near main { max-width: 36rem; margin: 0 auto; padding: 1.1rem 1.1rem 3rem; 
 .near h1 { margin: 1.4rem 0 0.4rem; font-size: 1.65rem; line-height: 1.25; font-weight: 700; }
 .near .lead { margin: 0; color: var(--slate); line-height: 1.6; }
 .near .find { display: block; width: 100%; margin-top: 1.4rem; min-height: 56px; padding: 0.6rem 1rem;
-  background: linear-gradient(155deg, #0E5196 0%, var(--ink) 62%); color: var(--card); border: 0;
-  border-radius: 999px; font-size: 1.1rem; font-weight: 700; box-shadow: 0 12px 26px rgba(6, 54, 101, 0.22); }
+  background: linear-gradient(155deg, var(--shoot) 0%, var(--action) 62%); color: var(--card); border: 0;
+  border-radius: 999px; font-size: 1.1rem; font-weight: 700; box-shadow: 0 12px 26px rgba(24, 32, 25, 0.22); }
 .near .notice { margin: 0.9rem 0 0; padding: 0.75rem 1rem; background: var(--accent-pale); border-radius: 14px;
   text-align: left; }
 .near .looking { display: block; margin-top: 1.5rem; color: var(--slate); font-size: 0.95rem; }
@@ -18,7 +18,7 @@ body.near main { max-width: 36rem; margin: 0 auto; padding: 1.1rem 1.1rem 3rem; 
 .near .sellers { list-style: none; margin: 1.1rem 0 0; padding: 0; display: grid; gap: 0.9rem; }
 .near .sellers:empty { display: none; }
 .near .sellers li, .near .kept { background: var(--card); border: 1px solid var(--line); border-radius: 20px;
-  padding: 1.15rem 1.2rem; box-shadow: 0 1px 2px rgba(6, 54, 101, 0.05), 0 10px 28px rgba(6, 54, 101, 0.07); }
+  padding: 1.15rem 1.2rem; box-shadow: 0 1px 2px rgba(24, 32, 25, 0.05), 0 10px 28px rgba(24, 32, 25, 0.07); }
 .near .sellers p { margin: 0; }
 .near .sellers .item { font-size: 1.35rem; font-weight: 700; line-height: 1.3; }
 .near .sellers .item::first-letter { text-transform: uppercase; }
