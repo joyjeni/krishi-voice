@@ -824,15 +824,14 @@ UI: Dict[str, Line] = {
         "ta": "கேட்பதற்கு இணையம் தேவை, அது இப்போது கிடைக்கவில்லை. கீழே உள்ள பெட்டியைப் பயன்படுத்துங்கள்.",
     },
     "flow_hint": {
-        "en": "Wispr Flow: with the Wispr Flow app on this device, click in the box, hold Fn (Mac) or Ctrl + Win "
-              "(Windows), speak, then let go. Your words are sent on their own. On a phone, use the Flow keyboard.",
-        "kn": "Wispr Flow: ಈ ಸಾಧನದಲ್ಲಿ Wispr Flow ಆ್ಯಪ್ ಇದ್ದರೆ, ಪೆಟ್ಟಿಗೆಯಲ್ಲಿ ಕ್ಲಿಕ್ ಮಾಡಿ, Fn (Mac) ಅಥವಾ Ctrl + Win "
-              "(Windows) ಒತ್ತಿ ಹಿಡಿದು ಮಾತನಾಡಿ, ನಂತರ ಬಿಡಿ. ನಿಮ್ಮ ಮಾತು ತಾನಾಗಿಯೇ ಹೋಗುತ್ತದೆ. ಫೋನ್‌ನಲ್ಲಿ Flow ಕೀಬೋರ್ಡ್ ಬಳಸಿ.",
-        "hi": "Wispr Flow: इस डिवाइस पर Wispr Flow ऐप हो तो बॉक्स में क्लिक कीजिए, Fn (Mac) या Ctrl + Win (Windows) "
-              "दबाए रखकर बोलिए, फिर छोड़ दीजिए। आपकी बात अपने आप भेज दी जाएगी। फ़ोन पर Flow कीबोर्ड इस्तेमाल कीजिए।",
-        "ta": "Wispr Flow: இந்தச் சாதனத்தில் Wispr Flow ஆப் இருந்தால், பெட்டியில் கிளிக் செய்து, Fn (Mac) அல்லது "
-              "Ctrl + Win (Windows) அழுத்திப் பிடித்துப் பேசுங்கள், பிறகு விடுங்கள். உங்கள் சொற்கள் தானாக அனுப்பப்படும். "
-              "ஃபோனில் Flow விசைப்பலகையைப் பயன்படுத்துங்கள்.",
+        "en": "Wispr Flow: with the Wispr Flow app on this device, put the cursor in the box, hold Fn (Mac) or "
+              "Ctrl + Win (Windows), speak, then let go. Your words are sent on their own.",
+        "kn": "Wispr Flow: ಈ ಸಾಧನದಲ್ಲಿ Wispr Flow ಆ್ಯಪ್ ಇದ್ದರೆ, ಕರ್ಸರ್ ಅನ್ನು ಪೆಟ್ಟಿಗೆಯಲ್ಲಿ ಇಟ್ಟು, Fn (Mac) ಅಥವಾ "
+              "Ctrl + Win (Windows) ಒತ್ತಿ ಹಿಡಿದು ಮಾತನಾಡಿ, ನಂತರ ಬಿಡಿ. ನಿಮ್ಮ ಮಾತು ತಾನಾಗಿಯೇ ಹೋಗುತ್ತದೆ.",
+        "hi": "Wispr Flow: इस डिवाइस पर Wispr Flow ऐप हो तो कर्सर बॉक्स में रखिए, Fn (Mac) या Ctrl + Win (Windows) "
+              "दबाए रखकर बोलिए, फिर छोड़ दीजिए। आपकी बात अपने आप भेज दी जाएगी।",
+        "ta": "Wispr Flow: இந்தச் சாதனத்தில் Wispr Flow ஆப் இருந்தால், கர்சரைப் பெட்டியில் வைத்து, Fn (Mac) அல்லது "
+              "Ctrl + Win (Windows) அழுத்திப் பிடித்துப் பேசுங்கள், பிறகு விடுங்கள். உங்கள் சொற்கள் தானாக அனுப்பப்படும்.",
     },
     "flow_ears": {
         "en": "The microphone button listens through Wispr Flow.",
@@ -992,10 +991,10 @@ UI: Dict[str, Line] = {
         "ta": "உலாவி மைக்: இந்தப் பொத்தான் Wispr Flow அல்ல, உலாவியின் சொந்தக் குரல் அறிதலைப் பயன்படுத்துகிறது.",
     },
     "wispr_in_use": {
-        "en": "Wispr Flow wrote your last question into this box.",
-        "kn": "ನಿಮ್ಮ ಕೊನೆಯ ಪ್ರಶ್ನೆಯನ್ನು Wispr Flow ಈ ಪೆಟ್ಟಿಗೆಯಲ್ಲಿ ಬರೆದಿದೆ.",
-        "hi": "आपका पिछला सवाल Wispr Flow ने इस बॉक्स में लिखा।",
-        "ta": "உங்கள் கடைசிக் கேள்வியை Wispr Flow இந்தப் பெட்டியில் எழுதியது.",
+        "en": "Your last question was dictated into this box, by Wispr Flow or another voice keyboard.",
+        "kn": "ನಿಮ್ಮ ಕೊನೆಯ ಪ್ರಶ್ನೆಯನ್ನು Wispr Flow ಅಥವಾ ಬೇರೆ ಧ್ವನಿ ಕೀಬೋರ್ಡ್ ಈ ಪೆಟ್ಟಿಗೆಯಲ್ಲಿ ಬರೆದಿದೆ.",
+        "hi": "आपका पिछला सवाल Wispr Flow या किसी और वॉइस कीबोर्ड ने इस बॉक्स में लिखा।",
+        "ta": "உங்கள் கடைசிக் கேள்வியை Wispr Flow அல்லது வேறு குரல் விசைப்பலகை இந்தப் பெட்டியில் எழுதியது.",
     },
     "get_flow": {"en": "Get Wispr Flow (free plan)", "kn": "Wispr Flow ಪಡೆಯಿರಿ (ಉಚಿತ ಯೋಜನೆ)",
                  "hi": "Wispr Flow पाइए (मुफ़्त प्लान)", "ta": "Wispr Flow பெறுங்கள் (இலவசத் திட்டம்)"},

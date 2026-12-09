@@ -346,4 +346,4 @@ body.check .lede a, .check-foot a { color: var(--blue); }
   color: var(--action); background: var(--frond); border: 1px solid var(--line); }
 .flow-chip[data-used="1"] { color: var(--card); background: var(--action); border-color: var(--action); font-weight: 700; }
 .flow-chip[data-used="1"] .get-flow { display: none; }
-.get-flow { display: inline-block; margin-left: 0.3rem; color: inherit; font-weight: 700; }
+.get-flow { display: block; width: fit-content; margin-top: 0.3rem; color: inherit; font-weight: 700; }

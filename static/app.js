@@ -135,9 +135,11 @@
     $("ears").textContent = t(app.flowEars ? "wispr_on" : "wispr_off");
     $("ears").dataset.on = app.flowEars ? "1" : "0";
     $("ears").classList.toggle("flow-mark", app.flowEars);
-    // Above the box: how to dictate with the Wispr Flow app, or, once it has, that it wrote the last question.
-    $("flow-chip").dataset.used = byFlow ? "1" : "0";
-    $("flow-hint").textContent = t(app.flowEars ? "flow_ears" : byFlow ? "wispr_in_use" : "flow_hint");
+    // Above the box: how to dictate with the Wispr Flow app, or, once a voice keyboard has, that it did. The page
+    // cannot tell Wispr Flow from another voice keyboard, and says so.
+    var dictated = app.lastWho === "dictation" && !app.flowEars;
+    $("flow-chip").dataset.used = dictated ? "1" : "0";
+    $("flow-hint").textContent = t(app.flowEars ? "flow_ears" : dictated ? "wispr_in_use" : "flow_hint");
   }
 
   function notice(key) {
