@@ -41,6 +41,8 @@ def test_the_main_screen_and_its_files_load_with_no_keys(base):
     assert status == 200 and kind.startswith("text/html") and 'id="mic"' in page
     assert get(base + "/static/app.js")[0] == 200 and get(base + "/static/style.css")[0] == 200
     assert json.loads(get(base + "/api/health")[2])["ok"] is True
+    prices = json.loads(get(base + "/api/prices")[2])        # where prices come from: no key in the tests
+    assert prices["key_set"] is False and prices["live"] == [] and prices["says"]
     ui = json.loads(get(base + "/api/ui")[2])
     assert ui["ui"]["mic_idle"] == {"en": "Press and speak", "kn": "ಒತ್ತಿ ಮಾತನಾಡಿ", "hi": "दबाकर बोलिए",
                                     "ta": "அழுத்திப் பேசுங்கள்"} and len(ui["services"]) == 6

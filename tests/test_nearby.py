@@ -698,3 +698,59 @@ def test_the_fruit_of_the_villages_is_read_and_named_without_any_word_on_health(
 
 def STRINGS_FILLED(key):
     return {lang: STRINGS[key][lang] for lang in ("kn", "hi", "ta", "en")}
+
+
+# ------------------------------------------------------------------ a voice keyboard's spellings
+@pytest.mark.parametrize("sentence", [
+    "I am selling tomato, 20 kilos, 30 rupees a kilo.",
+    "I'm selling tomatoes, 20 kg, ₹30 a kilo.",
+    "I am selling tomato, twenty kilos, thirty rupees a kilo",              # numbers written as words
+    "I am selling tomato, 20 kilos, thirty rupees a kilo",
+    "I am selling tomatoes — 20 kg at ₹30/kg.",
+    "I am selling 20 kilos of tomatoes at 30 rupees a kilo.",
+    "I am selling Tomato, 20 Kilos, 30 Rupees a Kilo.",
+    "நான் தக்காளி விற்கிறேன், 20 கிலோ, கிலோ 30 ரூபாய்.",
+    "நான் தக்காளி விற்கிறேன். 20 கிலோ இருக்கு. கிலோ 30 ரூபாய்.",
+    "நான் தக்காளி விற்கிறேன், 20 கிலோ, கிலோவுக்கு 30 ரூபாய்",
+    "நான் தக்காளி விற்கிறேன், 20 கிலோ, கிலோ ரூ. 30",
+    "நான் தக்காளி விக்குறேன், 20 கிலோ, கிலோ 30 ரூபாய்",                       # the everyday verb
+    "நான் தக்காளி விற்குறேன், 20 கிலோ, கிலோ 30 ரூபாய்",
+    "நாங்கள் தக்காளி விக்கிறோம், 20 கிலோ, கிலோ 30 ரூபாய்",
+    "நான் tomato விற்கிறேன், 20 kg, கிலோ 30 ரூபாய்",                          # Tamil with English words
+])
+def test_one_offer_is_read_the_same_however_a_voice_keyboard_writes_it(sentence):
+    assert read_offer(sentence) == Offer(("tomato",), 30, "kg", 20, "kg")
+
+
+@pytest.mark.parametrize("words, digits", [
+    ("twenty kilos, thirty-five rupees a kilo", "20 kilos, 35 rupees a kilo"),
+    ("one hundred and twenty rupees a kilo", "120 rupees a kilo"),
+    ("hundred rupees a dozen", "100 rupees a dozen"),
+    ("nine hundred and ninety nine", "999"),
+    ("30 rupees for one", "30 rupees for one"),                                # "one" stays a word
+    ("one kilo thirty rupees", "one kilo 30 rupees"),
+    ("half a kilo for twenty rupees", "half a kilo for 20 rupees"),
+    ("கிலோ முப்பது ரூபாய்", "கிலோ முப்பது ரூபாய்"),                               # only English words are read
+])
+def test_english_number_words_are_read_as_digits(words, digits):
+    assert nearby._digits(words) == digits
+
+
+@pytest.mark.parametrize("sentence, price, unit, stock", [
+    ("I am selling tomato, thirty rupees a kilo", 30, "kg", None),
+    ("I am selling banana, sixty rupees a dozen, ten dozen", 60, "dozen", 10),
+    ("I am selling coconut, thirty rupees for one", 30, "each", None),
+    ("I am selling tomato, five kilos, one hundred and twenty rupees a kilo", 120, "kg", 5),
+    ("I am selling tomato, two kilos for fifty rupees", None, None, None),     # a price for several, in words too
+    ("I am selling banana, three dozen for a hundred", None, None, None),
+    ("I am selling tomato, half a kilo for twenty rupees", None, None, None),
+])
+def test_number_words_follow_the_same_rules_as_digits(sentence, price, unit, stock):
+    offer = read_offer(sentence)
+    assert (offer.price, offer.unit, offer.stock) == (price, unit, stock)
+
+
+def test_tamil_number_words_are_not_guessed():
+    """A price in Tamil words is not read yet: the listing goes without a price, and the say-back says so."""
+    offer = read_offer("நான் தக்காளி விற்கிறேன், கிலோ முப்பது ரூபாய்")
+    assert offer == Offer(("tomato",), None, None)

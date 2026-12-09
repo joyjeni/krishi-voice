@@ -269,3 +269,51 @@ def test_every_number_spoken_is_a_number_of_a_report():
         assert len(out["card"]["rows"]) == len(reports)
         checked += 1
     assert checked == 212
+
+
+
+# ------------------------------------------------------------------ where prices come from, for the owner
+def test_with_no_key_the_check_says_prices_come_from_the_dated_file():
+    seen = MandiBook(FOLDER).check(dt.date(2026, 12, 9))
+    assert seen["key_set"] is False and seen["live"] == [] and seen["error"] == ""
+    assert seen["newest_on_file"] == "2026-12-04"
+    assert seen["says"] == ("No data.gov.in key is set on this server. Prices come from the dated file of "
+                            "4 December 2026.")
+
+
+def test_with_a_key_the_check_lists_seven_days_and_names_the_newest_with_reports():
+    asked = []
+
+    def fetch(key, day):
+        asked.append(day.isoformat())
+        return RECORDED["records"] if day == dt.date(2026, 12, 8) else []
+
+    book = MandiBook(FOLDER, key="SECRET-KEY-123", fetch=fetch)
+    seen = book.check(dt.date(2026, 12, 9))
+    assert asked == ["2026-12-0%d" % d for d in (9, 8, 7, 6, 5, 4, 3)]
+    assert [d["date"] for d in seen["live"]] == asked and seen["live"][0]["reports"] == 0
+    assert seen["live"][1]["reports"] > 0 and seen["live"][1]["district_and_crop_pairs"] > 0
+    assert seen["key_set"] is True and seen["error"] == ""
+    assert seen["says"].startswith("Live prices are on. The newest day with reports the app can read is "
+                                   "8 December 2026.")
+    book.check(dt.date(2026, 12, 9))
+    assert len(asked) == 7                                  # the kept copies are used: the service is not asked again
+    assert "SECRET-KEY-123" not in json.dumps(seen)
+
+
+def test_the_check_says_why_when_the_live_service_cannot_be_read_and_never_shows_the_key():
+    def down(key, day):
+        raise OSError("data.gov.in answered with status 403")
+
+    seen = MandiBook(FOLDER, key="SECRET-KEY-123", fetch=down).check(dt.date(2026, 12, 9))
+    assert seen["live"] == [] and seen["error"] == "data.gov.in answered with status 403"
+    assert seen["says"].startswith("A key is set, but the live service could not be read (data.gov.in answered "
+                                   "with status 403). Prices come from the dated file of 4 December 2026.")
+    assert "SECRET-KEY-123" not in json.dumps(seen)
+
+
+def test_the_check_says_so_when_the_service_answers_with_nothing_the_app_can_read():
+    seen = MandiBook(FOLDER, key="K", fetch=lambda key, day: []).check(dt.date(2026, 12, 9))
+    assert len(seen["live"]) == 7 and all(d["reports"] == 0 for d in seen["live"])
+    assert seen["says"].startswith("A key is set and the live service answered, but it gave no report")
+
