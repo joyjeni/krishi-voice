@@ -248,6 +248,42 @@ class MandiBook:
         self._live[iso] = (time.monotonic(), reports)
         return reports
 
+    def check(self, today: dt.date) -> Dict[str, Any]:
+        """Where prices come from right now, for the owner to read: whether a key is set, what the dated files
+        hold and, with a key, how many reports the app could read from the live service for today and each of
+        the six days before. It uses the same kept copies as the answers do, so opening it again and again
+        asks the service no more often than answers would. The key itself is never part of it."""
+        self.reload()
+        on_file = sorted({day for days in self.by.values() for day in days})
+        newest_file = on_file[-1] if on_file else None
+        out: Dict[str, Any] = {"key_set": bool(self.key), "state": STATE, "files": list(self.files),
+                               "newest_on_file": newest_file, "live": [], "error": ""}
+        if self.key:
+            for back in range(DAYS_BACK + 1):
+                day = today - dt.timedelta(days=back)
+                reports = self._live_day(day)
+                if reports is None:
+                    out["error"] = self.last_error or "the live service could not be read"
+                    break
+                out["live"].append({"date": day.isoformat(), "reports": len(reports),
+                                    "district_and_crop_pairs": len({(r.district, r.crop) for r in reports})})
+        words = lambda iso: "%d %s" % (int(iso[8:]), dt.date.fromisoformat(iso).strftime("%B %Y"))
+        files = ("the dated file of %s" % words(newest_file)) if newest_file else "no dated file"
+        newest_live = next((d["date"] for d in out["live"] if d["reports"]), None)
+        if not self.key:
+            out["says"] = "No data.gov.in key is set on this server. Prices come from %s." % files
+        elif out["error"]:
+            out["says"] = ("A key is set, but the live service could not be read (%s). Prices come from %s. "
+                           "The service is asked again after 30 minutes." % (out["error"], files))
+        elif newest_live:
+            out["says"] = ("Live prices are on. The newest day with reports the app can read is %s. A district "
+                           "and crop with no report in these seven days is answered from %s."
+                           % (words(newest_live), files))
+        else:
+            out["says"] = ("A key is set and the live service answered, but it gave no report the app can read "
+                           "for the last seven days. Prices come from %s." % files)
+        return out
+
     def latest(self, district: str, crop: str, today: dt.date) -> Optional[Dict[str, Any]]:
         """The newest day, not after today, that has a report for this district and crop.
 

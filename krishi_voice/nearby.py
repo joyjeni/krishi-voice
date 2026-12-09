@@ -308,7 +308,8 @@ SELLING = ["i am selling", "i m selling", "im selling", "we are selling", "we re
            "ಮಾರುತ್ತಿದ್ದೇನೆ", "ಮಾರುತ್ತಿದ್ದೇವೆ", "ಮಾರುತ್ತಿದ್ದೀನಿ", "ಮಾರ್ತಿದ್ದೀನಿ", "ಮಾರ್ತಿದೀನಿ", "ಮಾರ್ತಾ ಇದ್ದೀನಿ",
            "ಮಾರಾಟ ಮಾಡುತ್ತಿದ್ದೇನೆ", "ಮಾರಾಟ ಮಾಡುತ್ತಿದ್ದೇವೆ",
            "बेच रहा", "बेच रही", "बेच रहे", "bech raha", "bech rahi", "bech rahe",
-           "விற்கிறேன்", "விற்கிறோம்", "விக்கிறேன்", "விக்கறேன்", "விற்பனை செய்கிறேன்"]
+           "விற்கிறேன்", "விற்கிறோம்", "விக்கிறேன்", "விக்கறேன்", "விக்குறேன்", "விற்குறேன்", "விக்கிறோம்",
+           "விக்குறோம்", "விற்பனை செய்கிறேன்", "விற்பனை செய்கிறோம்"]
 
 # A sentence with one of these is a question, and a question is never an offer.
 ASKING = ["what", "how", "where", "which", "when", "why", "who", "kya", "kitna", "kitne", "kitni", "kahan",
@@ -431,16 +432,63 @@ def _spoken_numbers(words: List[str]) -> List[int]:
     return out
 
 
+def _digits(plain: str) -> str:
+    """English number words written as digits, as a voice keyboard may write either: "twenty kilos, thirty-five
+    rupees a kilo" becomes "20 kilos, 35 rupees a kilo". From two to nine hundred and ninety-nine. "One" and
+    "a" stay words, because "30 rupees for one" and "a kilo" are not amounts."""
+    parts = re.findall(r"[a-z]+|[^a-z]+", plain)
+
+    def after(k: int) -> Optional[int]:
+        """The next word after word k, when only spaces or a hyphen lie between."""
+        if k + 2 < len(parts) and parts[k + 1].strip(" -") == "":
+            return k + 2
+        return None
+
+    def word(k: Optional[int]) -> str:
+        return parts[k] if k is not None and k < len(parts) else ""
+
+    out: List[str] = []
+    i = 0
+    while i < len(parts):
+        value, j, last = 0, i, i
+        if word(j) in _ONES and word(after(j)) == "hundred":
+            value, last = _ONES[word(j)] * 100, after(j)
+            j = after(last)
+        elif word(j) == "hundred":
+            value, last = 100, j
+            j = after(j)
+        if value and word(j) == "and" and (word(after(j)) in _TENS or word(after(j)) in _TEENS
+                                           or word(after(j)) in _ONES):
+            j = after(j)
+        if word(j) in _TENS:
+            value, last = value + _TENS[word(j)], j
+            j = after(j)
+            if word(j) in _ONES:
+                value, last = value + _ONES[word(j)], j
+        elif word(j) in _TEENS:
+            value, last = value + _TEENS[word(j)], j
+        elif word(j) in _ONES and (value or word(j) != "one"):
+            value, last = value + _ONES[word(j)], j
+        if value:
+            out.append(str(value))
+            i = last + 1
+        else:
+            out.append(parts[i])
+            i += 1
+    return "".join(out)
+
+
 def find_price(text: str) -> Optional[int]:
     """The price in rupees, or None when the sentence gives none or more than one that could be it.
 
     A number next to a rupee word is the price. With no rupee word, a sentence with exactly one number means
-    that number. Digits may be in Kannada, Devanagari or Tamil. Number words are read in English only.
+    that number. Digits may be in Kannada, Devanagari or Tamil. Number words are read in English only, and
+    are read as if written in digits ("thirty rupees" is "30 rupees").
     A price for several ("2 kg for 50") is not read: the listing then goes without a price, and the say-back
     tells the seller so. An amount beside a price for one ("20 kilos, 30 rupees a kilo") is how much there is,
     not part of the price: see find_stock.
     """
-    plain = text.translate(_NATIVE_DIGITS).lower()
+    plain = _digits(text.translate(_NATIVE_DIGITS).lower())
     if _SEVERAL.search(plain):
         stock = find_stock(text)
         if stock is None:
@@ -467,7 +515,7 @@ def find_stock(text: str) -> Optional[Tuple[int, str, str]]:
     part of the price. The two are told apart by what is left once the amount is taken out. If that still
     names a kilo, a dozen or "each", and holds exactly one number beside a rupee word, the amount stood alone.
     """
-    plain = text.translate(_NATIVE_DIGITS).lower()
+    plain = _digits(text.translate(_NATIVE_DIGITS).lower())
     amounts = [m for m in _QUANTITY.finditer(plain) if int(m.group(1)) > 1]
     if len(amounts) != 1:
         return None

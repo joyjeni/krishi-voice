@@ -17,6 +17,8 @@ and a browser that opens it keeps no copy of the page or of an answer.
     POST /api/listen     one recorded sentence, sent to Wispr Flow to be written down: {"audio", "lang",
                          "session_id", "asked"}. Only when WISPR_FLOW_API_KEY is set (see krishi_voice/flow.py).
     GET  /api/health     {"ok": true}
+    GET  /api/prices     where prices come from right now: is a data.gov.in key set, is the live service
+                         answering, and which days it has. For the owner; the key is never shown
     GET  /log            the test log: the turns held in memory (see LOG_PAGE below)
     GET  /near           the buyer's page: sellers within 2 km, as each seller said it (krishi_voice/nearby.py)
     POST /api/near       sellers near a place: {"lat", "lon", "text"}. The place is used and not kept
@@ -54,7 +56,7 @@ from .mandi import MandiBook
 from .prices import PriceBook
 from .router import understand
 from .strings import UI, phrase
-from .weather import Forecasts
+from .weather import IST, Forecasts
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 STATIC = os.path.join(ROOT, "static")
@@ -82,6 +84,13 @@ class App:
             stall=nearby.Stall())
         chosen = (log_page if log_page is not None else os.environ.get("LOG_PAGE", "own")).strip().lower()
         self.log_all = chosen == "all"
+
+    def prices(self) -> Dict[str, Any]:
+        """Where mandi prices come from right now (see MandiBook.check)."""
+        mandi = getattr(self.dialogue, "mandi", None)
+        if mandi is None:
+            return {"key_set": False, "live": [], "error": "", "says": "This server has no mandi price reports."}
+        return mandi.check(self.dialogue._clock().astimezone(IST).date())
 
     def turn(self, body: Dict[str, Any]) -> Dict[str, Any]:
         kind = body.get("kind")
@@ -377,6 +386,8 @@ def make_handler(app: App):
                 return self._file(url.path[len("/static/"):])
             if url.path == "/api/health":
                 return self._json(200, {"ok": True, "version": __version__})
+            if url.path == "/api/prices":
+                return self._json(200, app.prices())
             if url.path == "/api/ui":
                 return self._json(200, app.ui())
             if url.path in ("/analysis", "/analysis.html"):
