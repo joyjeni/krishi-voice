@@ -669,11 +669,18 @@ def main(out):
         page7.wait_for_function("document.getElementById('card-answer').textContent.indexOf('29 price reports') === 0")
         check("many reports for one crop: the range is spoken and every row is listed",
               page7.locator("#card-rows tr").count() == 30 and "45609" in page7.inner_text("#card-answer"))
-        typed("ragi price in Tumakuru", page7)
+        typed("sugarcane price in Tumakuru", page7)
         page7.click("#send")
         page7.wait_for_function("document.getElementById('card-answer').textContent.indexOf('I will not guess') > 0")
-        check("no report for the district: no price, no table, the helpline",
+        check("no report for the crop anywhere: no price, no table, the helpline",
               page7.locator("#card-rows").is_hidden() and page7.locator("#helpline").is_visible())
+        typed("ragi price in Tumakuru", page7)
+        page7.click("#send")
+        page7.wait_for_function("document.getElementById('card-answer').textContent.indexOf('Chitradurga') > 0")
+        check("no report for the district: it says so, then gives the nearest district's report and how far it is",
+              page7.inner_text("#card-answer").startswith("I have no ragi price for Tumakuru district. The nearest "
+                                                          "district that has one is Chitradurga, about 125 km away.")
+              and page7.locator("#card-rows").is_visible(), page7.inner_text("#card-answer"))
 
         # ---- words from a voice keyboard such as Wispr Flow ---------------------------------------------
         check("the box tells a Wispr Flow user what to do", "Wispr Flow" in page7.inner_text("#flow-hint"))

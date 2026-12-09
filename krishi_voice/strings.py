@@ -824,11 +824,14 @@ UI: Dict[str, Line] = {
         "ta": "கேட்பதற்கு இணையம் தேவை, அது இப்போது கிடைக்கவில்லை. கீழே உள்ள பெட்டியைப் பயன்படுத்துங்கள்.",
     },
     "flow_hint": {
-        "en": "Using Wispr Flow? Put the cursor in the box and dictate. Your words are sent on their own.",
-        "kn": "Wispr Flow ಬಳಸುತ್ತಿದ್ದೀರಾ? ಕರ್ಸರ್ ಅನ್ನು ಈ ಪೆಟ್ಟಿಗೆಯಲ್ಲಿ ಇಟ್ಟು ಮಾತನಾಡಿ. ನಿಮ್ಮ ಮಾತು ತಾನಾಗಿಯೇ ಹೋಗುತ್ತದೆ.",
-        "hi": "Wispr Flow इस्तेमाल कर रहे हैं? कर्सर इस बॉक्स में रखकर बोलिए। आपकी बात अपने आप भेज दी जाएगी।",
-        "ta": "Wispr Flow பயன்படுத்துகிறீர்களா? கர்சரை இந்தப் பெட்டியில் வைத்துப் பேசுங்கள். உங்கள் சொற்கள் தானாக "
-              "அனுப்பப்படும்.",
+        "en": "Wispr Flow: with the Wispr Flow app on this device, put the cursor in the box, hold Fn (Mac) or "
+              "Ctrl + Win (Windows), speak, then let go. Your words are sent on their own.",
+        "kn": "Wispr Flow: ಈ ಸಾಧನದಲ್ಲಿ Wispr Flow ಆ್ಯಪ್ ಇದ್ದರೆ, ಕರ್ಸರ್ ಅನ್ನು ಪೆಟ್ಟಿಗೆಯಲ್ಲಿ ಇಟ್ಟು, Fn (Mac) ಅಥವಾ "
+              "Ctrl + Win (Windows) ಒತ್ತಿ ಹಿಡಿದು ಮಾತನಾಡಿ, ನಂತರ ಬಿಡಿ. ನಿಮ್ಮ ಮಾತು ತಾನಾಗಿಯೇ ಹೋಗುತ್ತದೆ.",
+        "hi": "Wispr Flow: इस डिवाइस पर Wispr Flow ऐप हो तो कर्सर बॉक्स में रखिए, Fn (Mac) या Ctrl + Win (Windows) "
+              "दबाए रखकर बोलिए, फिर छोड़ दीजिए। आपकी बात अपने आप भेज दी जाएगी।",
+        "ta": "Wispr Flow: இந்தச் சாதனத்தில் Wispr Flow ஆப் இருந்தால், கர்சரைப் பெட்டியில் வைத்து, Fn (Mac) அல்லது "
+              "Ctrl + Win (Windows) அழுத்திப் பிடித்துப் பேசுங்கள், பிறகு விடுங்கள். உங்கள் சொற்கள் தானாக அனுப்பப்படும்.",
     },
     "flow_ears": {
         "en": "The microphone button listens through Wispr Flow.",
@@ -982,21 +985,19 @@ UI: Dict[str, Line] = {
         "ta": "Wispr Flow: இயக்கத்தில். வட்டப் பொத்தான் Wispr Flow வழியாகக் கேட்கிறது.",
     },
     "wispr_off": {
-        "en": "Wispr Flow: ready in the box below. Put the cursor there and dictate with the Wispr Flow app. The round "
-              "button uses this browser's own speech recognition.",
-        "kn": "Wispr Flow: ಕೆಳಗಿನ ಪೆಟ್ಟಿಗೆಯಲ್ಲಿ ಸಿದ್ಧ. ಕರ್ಸರ್ ಅಲ್ಲಿಟ್ಟು Wispr Flow ಆ್ಯಪ್ ಮೂಲಕ ಮಾತನಾಡಿ. ದುಂಡು ಬಟನ್ ಈ "
-              "ಬ್ರೌಸರ್‌ನ ಸ್ವಂತ ಧ್ವನಿ ಗುರುತಿಸುವಿಕೆಯನ್ನು ಬಳಸುತ್ತದೆ.",
-        "hi": "Wispr Flow: नीचे के बॉक्स में तैयार। कर्सर वहाँ रखकर Wispr Flow ऐप से बोलिए। गोल बटन इस ब्राउज़र की अपनी "
-              "आवाज़ पहचान से सुनता है।",
-        "ta": "Wispr Flow: கீழே உள்ள பெட்டியில் தயார். கர்சரை அங்கே வைத்து Wispr Flow ஆப் மூலம் பேசுங்கள். வட்டப் "
-              "பொத்தான் இந்த உலாவியின் சொந்தக் குரல் அறிதலைப் பயன்படுத்துகிறது.",
+        "en": "Browser mic: this button uses the browser's own speech recognition, not Wispr Flow.",
+        "kn": "ಬ್ರೌಸರ್ ಮೈಕ್: ಈ ಬಟನ್ Wispr Flow ಅಲ್ಲ, ಬ್ರೌಸರ್‌ನ ಸ್ವಂತ ಧ್ವನಿ ಗುರುತಿಸುವಿಕೆಯನ್ನು ಬಳಸುತ್ತದೆ.",
+        "hi": "ब्राउज़र माइक: यह बटन Wispr Flow नहीं, ब्राउज़र की अपनी आवाज़ पहचान इस्तेमाल करता है।",
+        "ta": "உலாவி மைக்: இந்தப் பொத்தான் Wispr Flow அல்ல, உலாவியின் சொந்தக் குரல் அறிதலைப் பயன்படுத்துகிறது.",
     },
     "wispr_in_use": {
-        "en": "Wispr Flow: in use. Your last question was dictated into the box.",
-        "kn": "Wispr Flow: ಬಳಕೆಯಲ್ಲಿದೆ. ನಿಮ್ಮ ಕೊನೆಯ ಪ್ರಶ್ನೆಯನ್ನು ಪೆಟ್ಟಿಗೆಯಲ್ಲಿ ಧ್ವನಿಯಿಂದ ಬರೆಯಲಾಗಿದೆ.",
-        "hi": "Wispr Flow: इस्तेमाल में है। आपका पिछला सवाल बॉक्स में बोलकर लिखा गया।",
-        "ta": "Wispr Flow: பயன்பாட்டில் உள்ளது. உங்கள் கடைசிக் கேள்வி பெட்டியில் குரலால் எழுதப்பட்டது.",
+        "en": "Your last question was dictated into this box, by Wispr Flow or another voice keyboard.",
+        "kn": "ನಿಮ್ಮ ಕೊನೆಯ ಪ್ರಶ್ನೆಯನ್ನು Wispr Flow ಅಥವಾ ಬೇರೆ ಧ್ವನಿ ಕೀಬೋರ್ಡ್ ಈ ಪೆಟ್ಟಿಗೆಯಲ್ಲಿ ಬರೆದಿದೆ.",
+        "hi": "आपका पिछला सवाल Wispr Flow या किसी और वॉइस कीबोर्ड ने इस बॉक्स में लिखा।",
+        "ta": "உங்கள் கடைசிக் கேள்வியை Wispr Flow அல்லது வேறு குரல் விசைப்பலகை இந்தப் பெட்டியில் எழுதியது.",
     },
+    "get_flow": {"en": "Get Wispr Flow (free plan)", "kn": "Wispr Flow ಪಡೆಯಿರಿ (ಉಚಿತ ಯೋಜನೆ)",
+                 "hi": "Wispr Flow पाइए (मुफ़्त प्लान)", "ta": "Wispr Flow பெறுங்கள் (இலவசத் திட்டம்)"},
     "heard_flow_api": {"en": "Written down by Wispr Flow.", "kn": "ಇದನ್ನು Wispr Flow ಬರೆದುಕೊಂಡಿದೆ.",
                        "hi": "इसे Wispr Flow ने लिखा।", "ta": "இதை Wispr Flow எழுதியது."},
     "heard_dictation": {

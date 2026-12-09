@@ -47,13 +47,14 @@
         </section>
 
         <form id="ask" class="box" autocomplete="off">
+          <p class="flow-chip flow-mark" id="flow-chip"><span id="flow-hint"></span>
+            <a id="get-flow" class="get-flow" href="https://wisprflow.ai" target="_blank" rel="noopener"></a></p>
           <label for="heard" id="box-label">ನನಗೆ ಕೇಳಿಸಿದ್ದು. ಇಲ್ಲಿ ಟೈಪ್ ಮಾಡಬಹುದು ಅಥವಾ ಧ್ವನಿಯಿಂದ ಬರೆಯಬಹುದು.</label>
           <div class="row">
             <textarea id="heard" rows="2" maxlength="500"></textarea>
             <button type="submit" id="send">ಕೇಳಿ</button>
           </div>
         </form>
-        <p id="flow-hint" class="flow-hint"></p>
         <p id="heard-by" class="heard-by" hidden></p>
         <p id="remembered" class="remembered" hidden></p>
       </div>
