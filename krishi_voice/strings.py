@@ -982,14 +982,20 @@ UI: Dict[str, Line] = {
         "ta": "Wispr Flow: இயக்கத்தில். வட்டப் பொத்தான் Wispr Flow வழியாகக் கேட்கிறது.",
     },
     "wispr_off": {
-        "en": "Wispr Flow: not connected. The round button uses this browser's own speech recognition. To use Flow, "
-              "dictate into the box below with the Wispr Flow app.",
-        "kn": "Wispr Flow: ಸಂಪರ್ಕವಿಲ್ಲ. ದುಂಡು ಬಟನ್ ಈ ಬ್ರೌಸರ್‌ನ ಸ್ವಂತ ಧ್ವನಿ ಗುರುತಿಸುವಿಕೆಯನ್ನು ಬಳಸುತ್ತದೆ. Flow ಬಳಸಲು, "
-              "ಕೆಳಗಿನ ಪೆಟ್ಟಿಗೆಯಲ್ಲಿ Wispr Flow ಆ್ಯಪ್ ಮೂಲಕ ಮಾತನಾಡಿ.",
-        "hi": "Wispr Flow: जुड़ा नहीं है। गोल बटन इस ब्राउज़र की अपनी आवाज़ पहचान से सुनता है। Flow इस्तेमाल करने के "
-              "लिए नीचे के बॉक्स में Wispr Flow ऐप से बोलिए।",
-        "ta": "Wispr Flow: இணைக்கப்படவில்லை. வட்டப் பொத்தான் இந்த உலாவியின் சொந்தக் குரல் அறிதலைப் பயன்படுத்துகிறது. "
-              "Flow பயன்படுத்த, கீழே உள்ள பெட்டியில் Wispr Flow ஆப் மூலம் பேசுங்கள்.",
+        "en": "Wispr Flow: ready in the box below. Put the cursor there and dictate with the Wispr Flow app. The round "
+              "button uses this browser's own speech recognition.",
+        "kn": "Wispr Flow: ಕೆಳಗಿನ ಪೆಟ್ಟಿಗೆಯಲ್ಲಿ ಸಿದ್ಧ. ಕರ್ಸರ್ ಅಲ್ಲಿಟ್ಟು Wispr Flow ಆ್ಯಪ್ ಮೂಲಕ ಮಾತನಾಡಿ. ದುಂಡು ಬಟನ್ ಈ "
+              "ಬ್ರೌಸರ್‌ನ ಸ್ವಂತ ಧ್ವನಿ ಗುರುತಿಸುವಿಕೆಯನ್ನು ಬಳಸುತ್ತದೆ.",
+        "hi": "Wispr Flow: नीचे के बॉक्स में तैयार। कर्सर वहाँ रखकर Wispr Flow ऐप से बोलिए। गोल बटन इस ब्राउज़र की अपनी "
+              "आवाज़ पहचान से सुनता है।",
+        "ta": "Wispr Flow: கீழே உள்ள பெட்டியில் தயார். கர்சரை அங்கே வைத்து Wispr Flow ஆப் மூலம் பேசுங்கள். வட்டப் "
+              "பொத்தான் இந்த உலாவியின் சொந்தக் குரல் அறிதலைப் பயன்படுத்துகிறது.",
+    },
+    "wispr_in_use": {
+        "en": "Wispr Flow: in use. Your last question was dictated into the box.",
+        "kn": "Wispr Flow: ಬಳಕೆಯಲ್ಲಿದೆ. ನಿಮ್ಮ ಕೊನೆಯ ಪ್ರಶ್ನೆಯನ್ನು ಪೆಟ್ಟಿಗೆಯಲ್ಲಿ ಧ್ವನಿಯಿಂದ ಬರೆಯಲಾಗಿದೆ.",
+        "hi": "Wispr Flow: इस्तेमाल में है। आपका पिछला सवाल बॉक्स में बोलकर लिखा गया।",
+        "ta": "Wispr Flow: பயன்பாட்டில் உள்ளது. உங்கள் கடைசிக் கேள்வி பெட்டியில் குரலால் எழுதப்பட்டது.",
     },
     "heard_flow_api": {"en": "Written down by Wispr Flow.", "kn": "ಇದನ್ನು Wispr Flow ಬರೆದುಕೊಂಡಿದೆ.",
                        "hi": "इसे Wispr Flow ने लिखा।", "ta": "இதை Wispr Flow எழுதியது."},
