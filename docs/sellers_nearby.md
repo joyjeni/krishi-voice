@@ -157,11 +157,11 @@ it to that.
 
 | | |
 |---|---|
-| Reading an offer in the four languages: item, price, unit; what is not an offer; the code, the note and what each side is told | 212 tests in `tests/test_nearby.py`, as text |
+| Reading an offer in the four languages: item, price, unit; what is not an offer; the code, the note and what each side is told | 243 tests in `tests/test_nearby.py`, as text |
 | Nothing listed before the yes; nothing listed without a place; the no; Stop showing me; four-hour end | Tested |
 | Seller on one phone-sized page and buyer on another, fifty metres apart; the share message; no place; the code shown to the buyer and read out to the seller; a refusal for quality | 19 page checks in headless Chromium (`tests/ui_check.py`), with a made-up location for each |
 | A real phone's location, indoors and on the street | Not tried. Indoors a phone can be tens of metres off, so distances are always said as "about" |
-| A seller's real voice through Wispr Flow, and how Flow writes a spoken price | Not tried. Prices are read from digits in any of the four scripts; number words are read in English only |
+| A seller's real voice through Wispr Flow, and how Flow writes a spoken price | Not tried. Prices are read from digits in any of the four scripts; number words are read in English only ("thirty rupees" is read as 30 rupees). One sentence, "tomato, 20 kilos, 30 rupees a kilo", was written on 9 December 2026 in 24 English and 22 Tamil ways a voice keyboard might write it (capitals, full stops, ₹, Rs., kg, everyday Tamil verbs, English words inside Tamil): 23 and 20 are read the same. Not read: a price written "30/-" with no rupee word, and a number in Tamil words (முப்பது). There the listing goes without a price and the say-back says so |
 | The Kannada, Hindi and Tamil lines | Written on 8 December 2026 and not yet checked by speakers (the three review sheets list them) |
 
 ## Limits to state plainly
