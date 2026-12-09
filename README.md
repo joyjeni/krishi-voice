@@ -8,17 +8,18 @@ Built for Round 2 of "India Runs on Voice", the Scaler x Wispr Flow hackathon (i
 Build for Bharat). It extends the Round 1 idea. This is a prototype of one core flow, not a full product.
 
 <p>
-  <img src="assets/1_start.png" width="190" alt="The page as it opens, in Kannada: the four language buttons, one large round microphone button, a box that shows what was heard, and the list of services the farmer can ask about">
-  <img src="assets/2_answer_hindi.png" width="190" alt="A rain question for Tumakuru asked and answered in Hindi, with the source and the time under the answer">
-  <img src="assets/3_said_back_tamil.png" width="190" alt="In Tamil, the app says back the question as it understood it and asks yes or no, before it answers">
+  <img src="assets/1_start.png" width="190" alt="The page as it opens, in Kannada: the four language buttons, one large round Wispr Flow button, the line that says voice on this page is Wispr Flow only, the box Flow types into with the steps and the Scaler offer above it, and the list of services the farmer can ask about">
+  <img src="assets/2_answer_hindi.png" width="190" alt="A rain question for Tumakuru dictated with Wispr Flow and answered in Hindi, with the source and the time under the answer">
+  <img src="assets/3_said_back_tamil.png" width="190" alt="In Tamil, a question dictated with Wispr Flow is said back as the app understood it, with yes or no, before it is answered">
   <img src="assets/4_buttons.png" width="190" alt="After two misses, in Kannada: four large buttons and the farmer helpline number">
 </p>
 
-From left to right: the page as it opens, in Kannada; a rain question asked and answered in Hindi, with its
-source and time; a spoken question said back in Tamil as the app understood it, for a yes or a no, before any
-answer; and what comes up when voice fails twice. These pictures are made by `tests/readme_shots.py`. The page, the server and the
-forecast are real (the forecast is the reply Open-Meteo gave for Tumakuru on 27 November 2026). The
-microphone is a stand-in.
+From left to right: the page as it opens, in Kannada; a rain question dictated with Wispr Flow and answered
+in Hindi, with its source and time; a spoken question said back in Tamil as the app understood it, for a yes or
+a no, before any answer; and what comes up when voice fails twice. These pictures are made by
+`tests/readme_shots.py`. The page, the server and the forecast are real (the forecast is the reply Open-Meteo
+gave for Tumakuru on 27 November 2026). Wispr Flow is a stand-in: the words are put into the box in one step,
+as the Flow app types them.
 
 ## Start it
 
@@ -201,7 +202,7 @@ visits: the page opens clean every time.
 
 Open **http://localhost:8000/?judge=1**, or press "How it decided" at the foot of the page.
 
-<img src="assets/5_judge_mode.png" width="760" alt="Judge mode on a laptop screen, for the follow-up And tomorrow: the answer card, and under it the panel with the confidence on a scale, the ranking of the six services with Weather and rain carried over by the conversation, the routing rule, the evidence with the service and the district marked as handed on from an earlier turn, and the steps of the decision">
+<img src="assets/5_judge_mode.png" width="760" alt="Judge mode on a laptop screen, for the follow-up And tomorrow, dictated with Wispr Flow: the answer card, and under it the panel with the ranking of the six services with Weather and rain carried over by the conversation, the routing rule, the evidence with the service and the district marked as handed on from an earlier turn, and the steps of the decision">
 
 For every turn the panel shows:
 
