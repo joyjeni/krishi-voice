@@ -63,6 +63,17 @@ from .weather import IST, Forecasts
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 STATIC = os.path.join(ROOT, "static")
+# Wispr Flow's own logo, when the owner has put the official file in static/. The app does not draw the
+# logo itself: without the file, the page shows its own sound-wave mark wherever Wispr Flow is used.
+FLOW_LOGO_FILES = ("wispr-flow-logo.svg", "wispr-flow-logo.png")
+
+
+def flow_logo() -> Optional[str]:
+    """The address of Wispr Flow's logo file in static/, or None when it has not been added."""
+    for name in FLOW_LOGO_FILES:
+        if os.path.isfile(os.path.join(STATIC, name)):
+            return "/static/" + name
+    return None
 TYPES = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8",
          ".css": "text/css; charset=utf-8", ".svg": "image/svg+xml", ".png": "image/png",
          ".ico": "image/x-icon", ".webmanifest": "application/manifest+json; charset=utf-8"}
@@ -78,7 +89,7 @@ class App:
     """Everything the handlers share."""
 
     def __init__(self, dialogue: Optional[Dialogue] = None, log_page: Optional[str] = None,
-                 ears: Optional[Ears] = None) -> None:
+                 ears: Optional[Ears] = None, mic: Optional[str] = None) -> None:
         self.sessions = Sessions()
         self.ears = ears or Ears(os.environ.get("WISPR_FLOW_API_KEY"), os.environ.get("WISPR_FLOW_API_URL"))
         self.dialogue = dialogue or Dialogue(
@@ -87,6 +98,13 @@ class App:
             stall=nearby.Stall(), advisor=Advisor.from_env())
         chosen = (log_page if log_page is not None else os.environ.get("LOG_PAGE", "own")).strip().lower()
         self.log_all = chosen == "all"
+        # The voice input the page offers. "flow" (the default, for the Scaler x Wispr Flow demo): Wispr Flow
+        # only. The round button puts the cursor in the box for the Wispr Flow app, or records for Flow's API
+        # when WISPR_FLOW_API_KEY is set; the browser's own speech recognition is never used. "both": Wispr
+        # Flow, with the browser's speech recognition behind the round button when there is no Flow key.
+        # KRISHI_MIC sets it for the server; ?mic=flow or ?mic=both in the address sets it for one page.
+        wanted = (mic if mic is not None else os.environ.get("KRISHI_MIC", "flow")).strip().lower()
+        self.mic = "both" if wanted in ("both", "browser") else "flow"
 
     def farm_label(self) -> Optional[str]:
         """The name of the owner's farm model, or None when there is none."""
@@ -182,7 +200,7 @@ class App:
         days = sorted({day for by_day in mandi.by.values() for day in by_day}) if mandi else []
         setup = {
             "version": __version__, "language_model": self.farm_label() or "none",
-            "flow_api_key": self.ears.on, "data_gov_in_key": bool(mandi and mandi.key),
+            "flow_api_key": self.ears.on, "voice_input": self.mic, "data_gov_in_key": bool(mandi and mandi.key),
             "mandi_files": list(mandi.files) if mandi else [], "mandi_newest": days[-1] if days else None,
             "mandi_pairs": len(mandi.by) if mandi else 0,
             "districts": len(cat.DISTRICTS), "crops": len(cat.CROPS), "services": len(cat.SERVICES),
@@ -308,7 +326,7 @@ class App:
         names = lambda table, key: table[key]["en"] if key else None
         said = lambda item: {lang: item[lang] for lang in CODES}
         return {"ui": UI, "helpline": cat.HELPLINE_NUMBER, "version": __version__,
-                "flow": {"ears": self.ears.on},
+                "flow": {"ears": self.ears.on}, "mic": self.mic, "flow_logo": flow_logo(),
                 "farm": {"on": bool(self.farm_label()), "model": self.farm_label()},
                 "stall": {"on": getattr(self.dialogue, "stall", None) is not None, "km": nearby.NEAR_KM,
                           "hours": nearby.LISTING_HOURS,

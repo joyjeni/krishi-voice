@@ -36,9 +36,18 @@
       <div class="ask-side">
         <section class="speak" aria-label="Voice">
           <button type="button" id="mic" class="mic" aria-describedby="mic-label">
-            <svg viewBox="0 0 24 24" width="72" height="72" aria-hidden="true" focusable="false">
+            <svg class="mic-icon" viewBox="0 0 24 24" width="72" height="72" aria-hidden="true" focusable="false">
               <rect x="8.5" y="2.5" width="7" height="12" rx="3.5" fill="currentColor"/>
               <path d="M5 11.5a7 7 0 0 0 14 0M12 18.5V22M8.5 22h7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+            <!-- Wispr Flow only: Wispr's own logo when its file is in static/, else the sound-wave mark
+                 drawn for this app (not Wispr's logo) -->
+            <img class="flow-logo-img" alt="" aria-hidden="true">
+            <svg class="wave-icon" viewBox="0 0 24 24" width="72" height="72" aria-hidden="true" focusable="false">
+              <rect x="2" y="9" width="3" height="6" rx="1.5" fill="currentColor"/>
+              <rect x="7.5" y="5" width="3" height="14" rx="1.5" fill="currentColor"/>
+              <rect x="13" y="2" width="3" height="20" rx="1.5" fill="currentColor"/>
+              <rect x="18.5" y="7" width="3" height="10" rx="1.5" fill="currentColor"/>
             </svg>
           </button>
           <p id="mic-label" class="mic-label">ಒತ್ತಿ ಮಾತನಾಡಿ</p>
@@ -48,7 +57,7 @@
 
         <form id="ask" class="box" autocomplete="off">
           <p class="flow-chip flow-mark" id="flow-chip"><span id="flow-hint"></span>
-            <a id="get-flow" class="get-flow" href="https://wisprflow.ai" target="_blank" rel="noopener"></a></p>
+            <a id="get-flow" class="get-flow" href="https://wisprflow.ai/?promo_code=SCALER&amp;creator_name=SCALER&amp;months=3&amp;v=2" target="_blank" rel="noopener"></a></p>
           <label for="heard" id="box-label">ನನಗೆ ಕೇಳಿಸಿದ್ದು. ಇಲ್ಲಿ ಟೈಪ್ ಮಾಡಬಹುದು ಅಥವಾ ಧ್ವನಿಯಿಂದ ಬರೆಯಬಹುದು.</label>
           <div class="row">
             <textarea id="heard" rows="2" maxlength="500"></textarea>

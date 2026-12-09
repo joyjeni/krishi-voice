@@ -57,9 +57,12 @@
   // The farmer's page opens clean. The judge panel shows only when asked for (the button at the foot, or
   // ?judge=1) and is not kept on for the next visit: the page at /analysis is the place to read what happened.
   app.judge = !!asked && asked[1] === "1";
-  // ?mic=flow: Wispr Flow only. The browser's own microphone button is hidden and the box takes the words,
-  // as the Wispr Flow app types them (for a demo on a device that has the Flow app).
-  app.flowOnly = /[?&]mic=flow(&|$)/.test(window.location.search);
+  // Wispr Flow only, the default (the server's KRISHI_MIC, see App in server.py): the round button is Wispr
+  // Flow's and the browser's own speech recognition is never used. ?mic=both in the address brings the
+  // browser's listening back behind the round button; ?mic=flow asks for Flow only.
+  var micAsked = /[?&]mic=(flow|both|browser)(?=&|$)/.exec(window.location.search);
+  app.flowOnly = micAsked ? micAsked[1] === "flow" : true;          // until the server says
+  document.body.classList.toggle("flow-only", app.flowOnly);
 
   function t(key) { return app.ui && app.ui[key] ? app.ui[key][app.lang] : ""; }
   // On screen, keep a phone number on one line (a hyphen that does not break).
@@ -84,8 +87,6 @@
     $("box-label").textContent = t("box_label");
     $("get-flow").textContent = t("get_flow");
     $("get-flow").hidden = app.flowEars;
-    var micOff = app.flowOnly && !app.flowEars;
-    ["mic", "mic-label", "ears"].forEach(function (id) { $(id).hidden = micOff; });
     paintHeardBy();
     $("send").textContent = t("send");
     $("replay-label").textContent = t("play_again");
@@ -103,14 +104,33 @@
     paintTries();
   }
 
+  // Which key starts Wispr Flow on this device: Fn on a Mac, Ctrl + Win on Windows, Flow's own button on a phone.
+  function flowGo() {
+    var agent = navigator.userAgent || "", where = navigator.platform || "";
+    if (/Android|iPhone|iPad|iPod/i.test(agent) || (where === "MacIntel" && navigator.maxTouchPoints > 1)) {
+      return "flow_go_phone";
+    }
+    return /Mac/i.test(where) ? "flow_go_mac" : /Win/i.test(where) ? "flow_go_win" : "flow_go_any";
+  }
+
   function paintMic() {
     var mic = $("mic");
     mic.dataset.state = app.micState;
     mic.disabled = false;
+    // Wispr Flow only, with no Flow key on the server: the Flow app listens and types into the box. The
+    // button puts the cursor there; while it is there, the label says which key starts Flow.
+    if (app.flowOnly && !flowReady()) {
+      var ready = app.micState === "idle" && document.activeElement === $("heard");
+      mic.dataset.ready = ready ? "1" : "0";
+      $("mic-label").textContent = t(app.micState === "thinking" ? "mic_thinking" : ready ? flowGo() : "mic_flow");
+      mic.setAttribute("aria-label", t("mic_flow"));
+      return;
+    }
+    mic.dataset.ready = "0";
     if (!Recognition && !flowReady()) {
       mic.disabled = true;
       $("mic-label").textContent = t("mic_idle");
-      if (!app.flowOnly) { notice("mic_missing"); }
+      notice("mic_missing");
       return;
     }
     $("mic-label").textContent = t(app.micState === "listening" ? "mic_listening"
@@ -130,11 +150,13 @@
     var byFlow = app.lastWho === "dictation" || app.lastWho === "flow_api";
     line.classList.toggle("flow-mark", byFlow);                     // the Wispr Flow mark where Flow wrote the words
     $("card-heard").classList.toggle("flow-mark", byFlow);
-    // Under the round button: what the button listens with. Wispr Flow when the server holds a Flow API key,
-    // else the browser's own speech recognition, said plainly so the two are never confused.
-    $("ears").textContent = t(app.flowEars ? "wispr_on" : "wispr_off");
-    $("ears").dataset.on = app.flowEars ? "1" : "0";
-    $("ears").classList.toggle("flow-mark", app.flowEars);
+    // Under the round button: what listens. Wispr Flow's API when the server holds a Flow key; Wispr Flow only
+    // (its app, typing into the box) on the demo page; else the browser's own speech recognition, said
+    // plainly so the two are never confused.
+    var ears = app.flowEars ? "wispr_on" : app.flowOnly ? "wispr_only" : "wispr_off";
+    $("ears").textContent = t(ears);
+    $("ears").dataset.on = ears === "wispr_off" ? "0" : "1";
+    $("ears").classList.toggle("flow-mark", ears !== "wispr_off");
     // Above the box: how to dictate with the Wispr Flow app, or, once a voice keyboard has, that it did. The page
     // cannot tell Wispr Flow from another voice keyboard, and says so.
     var dictated = app.lastWho === "dictation" && !app.flowEars;
@@ -494,6 +516,7 @@
      can still be cut. A check of the microphone's own sound level would close this; it is not built yet. */
   function listen() {
     if (flowReady()) { return listenWithFlow(); }
+    if (app.flowOnly) { return useFlowApp(); }
     if (!Recognition || app.busy) { return; }
     if (app.recog) { if (app.done) { app.done(); } return; }   // a second press: "I have finished"
     hush();                                              // do not let the app hear itself
@@ -585,6 +608,18 @@
     return (reply.state === "CONFIRM" || reply.state === "ASK") && body.kind === "utterance"
       && body.source === "mic" && !body.simulated && body.heard_by !== "dictation";
   }
+  // Wispr Flow only, and no Flow key on the server: the Wispr Flow app is what listens. The round button puts
+  // the cursor in the box, where Flow types; the old words are selected, so the next dictation replaces them.
+  // The browser's own speech recognition is never started.
+  function useFlowApp() {
+    var box = $("heard");
+    box.focus();
+    if (box.value) { selectBox(); }
+    paintMic();
+  }
+  $("heard").addEventListener("focus", function () { paintMic(); });
+  $("heard").addEventListener("blur", function () { paintMic(); });
+
   function listenForReply(reply) {
     if (app.last !== reply || app.busy || app.recog || app.rec || app.micState !== "idle") { return; }
     listen();
@@ -667,9 +702,11 @@
         .then(function (heard) {
           app.busy = false;
           if (!heard.ok) {
-            if (heard.reason !== "busy") { app.flowEars = false; paintLabels(); }   // fall back to the browser
+            // Fall back to the browser's listening, or on the Wispr Flow-only page to the Flow app and the box.
+            if (heard.reason !== "busy") { app.flowEars = false; paintLabels(); }
             setMic("idle");
-            notice("flow_down");
+            notice(app.flowOnly ? "flow_down_app" : "flow_down");
+            if (app.flowOnly) { $("heard").focus(); }
             return;
           }
           app.flowHeard = heard;
@@ -1097,6 +1134,13 @@
     app.services = data.services || [];
     app.tries = data.try || [];
     app.flowEars = !!(data.flow && data.flow.ears);
+    if (!micAsked) { app.flowOnly = data.mic !== "both"; }
+    document.body.classList.toggle("flow-only", app.flowOnly);
+    if (data.flow_logo) {                                // Wispr Flow's own logo, added by the owner to static/
+      document.documentElement.style.setProperty("--flow-logo", "url('" + data.flow_logo + "')");
+      document.querySelector("#mic .flow-logo-img").src = data.flow_logo;
+      document.body.classList.add("has-flow-logo");
+    }
     app.stall = !!(data.stall && data.stall.on);
     paintLabels();
     turn({ kind: "start" });
