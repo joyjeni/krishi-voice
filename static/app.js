@@ -84,7 +84,8 @@
     $("box-label").textContent = t("box_label");
     $("get-flow").textContent = t("get_flow");
     $("get-flow").hidden = app.flowEars;
-    document.querySelector(".speak").hidden = app.flowOnly && !app.flowEars;
+    var micOff = app.flowOnly && !app.flowEars;
+    ["mic", "mic-label", "ears"].forEach(function (id) { $(id).hidden = micOff; });
     paintHeardBy();
     $("send").textContent = t("send");
     $("replay-label").textContent = t("play_again");
@@ -109,7 +110,7 @@
     if (!Recognition && !flowReady()) {
       mic.disabled = true;
       $("mic-label").textContent = t("mic_idle");
-      notice("mic_missing");
+      if (!app.flowOnly) { notice("mic_missing"); }
       return;
     }
     $("mic-label").textContent = t(app.micState === "listening" ? "mic_listening"
