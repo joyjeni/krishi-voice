@@ -1066,8 +1066,9 @@ def main(out):
               and "Mysuru" in page12.inner_text("#message"), page12.inner_text("#message"))
         browser2.close()
 
-        # ------------------------------------------------------------ the demo page: Wispr Flow only
-        # The server's default (no KRISHI_MIC): the round button is Wispr Flow's and the browser never listens.
+        # ------------------------------------------------------------ the demo page: Wispr Flow first
+        # The server's default (no KRISHI_MIC): the big round button is Wispr Flow's; the browser's own listening
+        # is a small mic in the box, to compare the two.
         server4 = make_server("127.0.0.1", 0, App(talk2))
         threading.Thread(target=server4.serve_forever, daemon=True).start()
         base4 = "http://127.0.0.1:%d" % server4.server_address[1]
@@ -1080,10 +1081,14 @@ def main(out):
         flow.wait_for_function("document.getElementById('mic-label').textContent.length > 0 "
                                "&& document.getElementById('mic').dataset.state === 'idle'")
         shown = lambda sel: flow.evaluate("s => getComputedStyle(document.querySelector(s)).display !== 'none'", sel)
-        check("the demo page is Wispr Flow only: the round button carries the Flow mark, and the line under it says so",
-              flow.evaluate("document.body.classList.contains('flow-only')") and shown("#mic .wave-icon")
-              and not shown("#mic .mic-icon") and flow.inner_text("#ears") == "Voice on this page: Wispr Flow only.",
-              flow.inner_text("#ears"))
+        check("the demo page puts Wispr Flow first: the big button carries the Flow mark, the line under it says so",
+              flow.evaluate("document.body.classList.contains('flow-first')") and shown("#mic .wave-icon")
+              and not shown("#mic .mic-icon") and flow.inner_text("#ears") == "Big button: Wispr Flow. Small mic in "
+              "the box: the browser's own speech recognition, to compare.", flow.inner_text("#ears"))
+        check("the big button and the Wispr Flow lines are in Wispr Flow's lavender",
+              flow.evaluate("getComputedStyle(document.getElementById('mic')).backgroundColor") == "rgb(240, 215, 255)"
+              and flow.evaluate("getComputedStyle(document.getElementById('ears')).backgroundColor")
+              == "rgb(240, 215, 255)", flow.evaluate("getComputedStyle(document.getElementById('mic')).backgroundColor"))
         check("the cursor starts in the box where Flow types, and the button says which key starts Flow",
               flow.evaluate("document.activeElement.id") == "heard"
               and flow.inner_text("#mic-label") == "Now hold your Wispr Flow key and speak"
@@ -1106,10 +1111,25 @@ def main(out):
         check("the dictated yes brings the answer; the browser never listened, and the cursor waits in the box",
               "rain" in flow.inner_text("#card-answer") and flow.evaluate("window.__listened.length") == 0
               and flow.evaluate("document.activeElement.id") == "heard", flow.inner_text("#card-answer"))
-        link = flow.get_attribute("#get-flow", "href") or ""
-        check("the Get Wispr Flow link carries Scaler's code SCALER for 3 months of Pro",
-              "promo_code=SCALER" in link and "months=3" in link and "SCALER" in flow.inner_text("#get-flow"), link)
-        shot("28_wispr_flow_only.png", flow)
+        check("the small browser mic sits in the box, and no promo link is on the page",
+              flow.locator("#browser-mic").is_visible() and flow.inner_text("#browser-mic") == "Browser mic"
+              and flow.locator("#get-flow").count() == 0, flow.inner_text("#browser-mic"))
+        flow.evaluate("x => window.__queue.push(x)", {"text": "Will it rain in Mandya this week?", "confidence": 0.9})
+        flow.click("#browser-mic")
+        flow.wait_for_function("document.getElementById('options').children.length === 2", timeout=8000)
+        check("the small mic listens with the browser's own speech recognition; the big Wispr Flow button stays as it is",
+              flow.evaluate("window.__listened.length") == 1 and flow.inner_text("#mic-label") != "Listening. Press to stop"
+              and flow.inner_text("#heard-by").startswith("Written down by this browser"), flow.inner_text("#heard-by"))
+        flow.evaluate("x => window.__queue.push(x)", {"text": "no", "confidence": 0.9})
+        flow.evaluate("window.__utterance && window.__utterance.onend && window.__utterance.onend()")  # said back
+        flow.wait_for_function("window.__listened.length === 2", timeout=8000)       # the reply, heard the same way
+        flow.wait_for_function("document.getElementById('mic').dataset.state === 'idle' "
+                               "&& document.getElementById('browser-mic').dataset.state === 'idle'", timeout=8000)
+        panel = flow.inner_text("#compare") if flow.locator("#compare").is_visible() else ""
+        check("once both were used, the side-by-side panel shows each spoken question and how far the app got",
+              "1 of 1 spoken question understood the first time" in panel and "0 of 1 spoken question" in panel
+              and "Will it rain in Kolar this week?" in panel and "Said back, but the farmer said no" in panel, panel)
+        shot("28_wispr_flow_first.png", flow)
         flow.goto(base4 + "/?lang=en&mic=both")
         flow.wait_for_function("document.getElementById('mic-label').textContent.length > 0 "
                                "&& document.getElementById('mic').dataset.state === 'idle'")
