@@ -214,11 +214,25 @@ def test_the_answer_says_how_old_the_price_is(day, words):
         assert said.endswith(words)
 
 
-def test_no_report_means_no_price_and_the_helpline():
+def test_no_report_anywhere_means_no_price_and_the_helpline():
+    d, s = talk(MandiBook(FOLDER))
+    out = d.turn(s, "utterance", text="sugarcane price in Tumakuru", source="typed")
+    assert out["explain"]["source"]["kind"] == "none" and "rows" not in out["card"]
+    said = out["card"]["answer"]["en"]
+    assert said.startswith("I have no sugarcane price for Tumakuru district, so I will not guess.")
+    assert cat.HELPLINE_NUMBER in said
+
+
+def test_no_report_for_the_district_gives_the_nearest_district_that_has_one_and_says_whose_it_is():
     d, s = talk(MandiBook(FOLDER))
     out = d.turn(s, "utterance", text="ragi price in Tumakuru", source="typed")
-    assert out["explain"]["source"]["kind"] == "none" and "rows" not in out["card"]
-    assert "I will not guess" in out["card"]["answer"]["en"] and cat.HELPLINE_NUMBER in out["card"]["answer"]["en"]
+    said = out["card"]["answer"]["en"]
+    assert said.startswith("I have no ragi price for Tumakuru district. The nearest district that has one is "
+                           "Chitradurga, about 125 km away.")
+    assert "in Chitradurga district on 4 December 2026" in said and out["explain"]["source"]["kind"] == "report"
+    assert out["memory"]["district"] == "tumakuru"           # the farmer's own district is still the one kept
+    assert out["card"]["rows"] and "AGMARKNET" in out["card"]["source"]["en"]
+    assert any("nearest district that has one is Chitradurga" in step for step in out["explain"]["steps"])
 
 
 def test_one_form_of_a_crop_is_named_as_the_source_names_it():

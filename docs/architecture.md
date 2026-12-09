@@ -49,6 +49,7 @@
 | `krishi_voice/strings.py` | Every spoken or shown line, in all four languages |
 | `krishi_voice/weather.py` | Fetches the Open-Meteo forecast, keeps it 30 minutes, summarises it |
 | `krishi_voice/prices.py` | Reads `data/prices.csv` |
+| `krishi_voice/farm.py` | The owner's farm model, when one is set up: answers, and the district of a place |
 
 Python standard library only. No framework, no database, no build step.
 
@@ -156,15 +157,31 @@ To add a language: add it to `languages.py`, give every line in `strings.py` its
 service, district and crop in `catalogue.py` its name and its words, add its sentences to `examples.py`,
 and add a matching rule to `router.py` if its script needs one. The tests then name what is missing.
 
-## Why there is no language model in the answer path
+## The farm model: off unless the owner sets one up
+
+With no `FARM_MODEL_URL`, no language model is in the answer path:
 
 - The hackathon rule: the app must start and show its main screen with no secret keys.
 - A farmer may act on the answer. A fixed, reviewed line or a number read from a named source can be
   checked. A generated sentence cannot.
 - The same sentence always gives the same result, and judge mode and the test log show why.
 
-A language model could later help with understanding (step 5) when no word matches, behind an optional
-key, with the answers still coming from the same sources. That is not built, and it is the owner's decision.
+On 9 December 2026 the owner decided to add one, because too many real questions got only the helpline.
+`krishi_voice/farm.py` asks the model the owner chooses (an OpenAI-compatible endpoint, or a Gradio Space
+such as one running KissanAI's Dhenu2) in three places, and nowhere else:
+
+| Where | What the model does |
+|---|---|
+| A farm question no service covers ("How to grow peanut?"), a sentence with no service word, and a follow-up to such an answer | Writes the answer, in the language of the question |
+| A pest or disease question | Writes the answer, chemicals and doses included (the owner's choice). If the model cannot be reached, the fixed safety line answers as before |
+| The app asked for the district and heard a place instead ("I live in Vidyaranyapura") | Names the district, from the list of 31 only. A spoken one is said back before the answer |
+
+Prices and the rain forecast never come from the model: its instructions forbid them, and those two
+services are routed before the model is ever asked. Every model answer is marked "AI answer" on the card,
+names the model in its source line ("an AI model; written for this question and not checked by a person"),
+ends with "This answer is from an AI and can be wrong" and the helpline, and its source kind in judge mode
+and the analysis page is `model`. A spoken question is still said back before the model is asked. If the
+model cannot be reached, the app says so and gives the helpline; it does not guess.
 
 ## The eight failure cases
 
@@ -176,7 +193,7 @@ key, with the answers still coming from the same sources. That is not built, and
 | Network failure | "I cannot reach the weather forecast right now, so I will not guess". Judge mode adds the reason, and the terminal prints the full error |
 | Ambiguous request | "Is this about Pest and disease advisory or Crop insurance?" with two buttons. The same when two services each have a clear word. One word alone: "Is this about Weather and rain?" |
 | Follow-up lacks context | "I do not know what this is about. Please say the full question." |
-| Hallucination risk | Nothing is generated. A request for a chemical or a dose gets "I never give a pesticide name or a dose" |
+| Hallucination risk | With no farm model, nothing is generated, and a request for a chemical or a dose gets "I never give a pesticide name or a dose". With one, its answers are marked as AI, carry "can be wrong" and the helpline, and never give a price or a forecast |
 | Source unavailable | The card says "Source: no source available, so no answer is given" |
 
 Each one has a test in `tests/test_dialogue.py`, and the judge-mode list shows each one in every language.

@@ -51,6 +51,7 @@ from .prices import PriceBook
 from .router import Reading, guess_district, spare_words, understand
 from . import nearby
 from .languages import CODES, Line
+from .farm import LANGUAGE_NAMES, AdvisorError, language_of
 from .mandi import NAMED_FORMS
 from .strings import date_words, join, phrase
 from .weather import IST, Forecasts, WeatherUnavailable, millimetres
@@ -70,6 +71,8 @@ CARRY_SERVICES = ("weather", "price")     # a follow-up with no service word can
 
 # How a fact came into the conversation record, in the words of the judge panel.
 SAID, REPLIED, TAPPED = "said in the sentence", "given in reply to the app's question", "tapped on a button"
+PLACED = "worked out by the farm model from the place the farmer named in reply to the app's question"
+FARM_SERVICES = ("farm", "pest")          # a follow-up can lean on an answer of the farm model
 
 # The routing rules, in the words of the judge panel. The code names the one it used at the line that uses it.
 ROUTES = {
@@ -77,6 +80,8 @@ ROUTES = {
     "carried": "Carried over: no service word in this sentence, and it leans on the last question answered.",
     "backed": "Backed by the conversation: a weak match that the question before this one supports.",
     "safety": "Safety rule: a request for a chemical or a dose always gets the pest safety line.",
+    "farm": "Farm model: no checked source covers this question, so the language model the owner set up writes "
+            "the answer. It is marked as AI and given with the helpline.",
     "tap": "Chosen by a tap on a service button.",
     "yes": "Chosen by the farmer's yes to the app's question \"Is this about ...?\"",
     "picked": "Chosen by the farmer between the two services the app offered.",
@@ -117,6 +122,7 @@ SOURCE_KINDS = {
     "report": "dated rows of the official mandi price reports, kept in data/mandi",
     "fixed": "a fixed line written into the app",
     "seller": "the seller's own words, said back and confirmed by the seller; not checked by the app",
+    "model": "written for this question by the farm model the owner set up; not checked by the app or a person",
     "none": "no source could be used, so no answer is given",
 }
 
@@ -186,8 +192,17 @@ def _name(table: Dict[str, Dict[str, Any]], key: str) -> Line:
     return {lang: table[key][lang] for lang in CODES}
 
 
+def _km(a: Dict[str, Any], b: Dict[str, Any]) -> int:
+    """Kilometres between two places with lat and lon, along the earth, to the nearest 5."""
+    import math
+    la1, lo1, la2, lo2 = (math.radians(x) for x in (a["lat"], a["lon"], b["lat"], b["lon"]))
+    h = math.sin((la2 - la1) / 2) ** 2 + math.cos(la1) * math.cos(la2) * math.sin((lo2 - lo1) / 2) ** 2
+    km = 2 * 6371 * math.asin(math.sqrt(h))
+    return max(5, int(round(km / 5.0)) * 5)
+
+
 def _service_name(key: str) -> Line:
-    return dict(cat.SERVICES[key]["name"])
+    return phrase("farm_name") if key == "farm" else dict(cat.SERVICES[key]["name"])
 
 
 def _names(table: Dict[str, Dict[str, Any]], keys: Optional[List[str]] = None) -> Line:
@@ -254,11 +269,12 @@ def reading_view(reading: Reading) -> Dict[str, Any]:
 class Dialogue:
     def __init__(self, forecasts: Forecasts, prices: PriceBook,
                  clock: Optional[Callable[[], dt.datetime]] = None, mandi: Optional[Any] = None,
-                 stall: Optional[Any] = None) -> None:
+                 stall: Optional[Any] = None, advisor: Optional[Any] = None) -> None:
         self.forecasts = forecasts
         self.prices = prices
         self.mandi = mandi          # a mandi.MandiBook: the official price reports. None: only the owner's file.
         self.stall = stall          # a nearby.Stall: sellers' listings. None: offers are not taken.
+        self.advisor = advisor      # a farm.Advisor: the owner's farm model. None: no model is asked.
         self._clock = clock or (lambda: dt.datetime.now(IST))
 
     # ------------------------------------------------------------------ one turn
@@ -351,7 +367,7 @@ class Dialogue:
     def _routed(s: Session, rule: str, service: Optional[str] = None) -> None:
         """Name the routing rule this turn used (one of ROUTES)."""
         s.current["route"] = {"rule": rule, "label": ROUTES[rule], "turn": s.turns,
-                              "service": cat.SERVICES[service]["name"]["en"] if service else None}
+                              "service": _service_name(service)["en"] if service else None}
 
     @staticmethod
     def _wait(s: Session, kind: str, **more: Any) -> None:
@@ -727,6 +743,9 @@ class Dialogue:
                           district=_name(cat.DISTRICTS, reading.district or s.district))
         if service == "pest" and reading.crop:
             return phrase("q_pest_crop", crop=_name(cat.CROPS, reading.crop))
+        if service == "farm":
+            words = " ".join((reading.text or "").split())
+            return phrase("q_farm", words=words if len(words) <= 160 else words[:157] + "...")
         return phrase("q_" + service)
 
     def _check(self, s: Session, service: str, text: str, reading: Reading) -> Optional[Dict[str, Any]]:
@@ -774,6 +793,11 @@ class Dialogue:
             if top["words"] >= CLEAR_SCORE:
                 self._note(s, "%s fits by its words, but the sentence is about %s. That is not what the %s line "
                               "is for, so it is not used." % (name, about["en"], name.lower()))
+            if self.advisor:
+                self._note(s, "The sentence is about %s. None of the six services covers it, so the farm model "
+                              "answers." % about["en"])
+                self._routed(s, "farm")
+                return self._answer(s, "farm", text, reading)
             self._note(s, "The sentence is about %s. None of the six services covers it and the app has no "
                           "checked source for it: it says so and gives the helpline. It does not guess."
                        % about["en"])
@@ -783,6 +807,11 @@ class Dialogue:
 
         if top["total"] == 0:                      # nothing points to a service
             if self._leans(reading):
+                if self.advisor and s.last_service in FARM_SERVICES and s.last_question:
+                    self._note(s, "No service word matched. It reads like a follow-up to the question answered in "
+                                  "turn %s, so the farm model answers it with that question in mind." % last_turn)
+                    self._routed(s, "farm")
+                    return self._answer(s, "farm", text, reading)
                 misfit = self._misfit(reading, s.last_service) if s.last_service in CARRY_SERVICES else ""
                 if misfit:
                     self._note(s, "No service word matched. It reads like a follow-up, but the last question was "
@@ -798,6 +827,11 @@ class Dialogue:
                 self._note(s, "No service word matched. The sentence says more than a follow-up does (%s), so it "
                               "is a full question and nothing is carried over from the last one."
                            % ", ".join(spare[:6]))
+            if reading.crop and self.advisor:
+                self._note(s, "It asks something about %s that none of the six services covers, so the farm model "
+                              "answers." % cat.CROPS[reading.crop]["en"])
+                self._routed(s, "farm")
+                return self._answer(s, "farm", text, reading)
             if reading.crop:
                 self._note(s, "It asks something about %s that none of the six services covers. The app has no "
                               "checked source for it: it says so and gives the helpline. It does not guess."
@@ -812,6 +846,11 @@ class Dialogue:
                               "say it again.")
                 self._routed(s, "short")
                 return self._out(s, "LISTEN", [phrase("say_again_slowly")], heard=text, outcome="too short")
+            if self.advisor and reading.words >= 2:
+                self._note(s, "No word in the lists points to a service, so the farm model answers. It says so when "
+                              "the question is not about farming.")
+                self._routed(s, "farm")
+                return self._answer(s, "farm", text, reading)
             self._note(s, "No word in the lists points to a service. The app does not guess: it says so and gives "
                           "the helpline.")
             self._routed(s, "none")
@@ -994,17 +1033,22 @@ class Dialogue:
                                   "and says it back before answering."
                                % (cat.DISTRICTS[found]["en"], cat.DISTRICTS[nearest]["en"]))
                     found, guessed = nearest, True
+            placed = False
+            if (kind == "district" and not found and not reading.district_choices and not reading.scores
+                    and not reading.topic and self.advisor and 0 < reading.words <= 12):
+                found = self._place(s, text)
+                placed = bool(found)
             if found:
                 s.pending = None
                 again = self._read(s, p["text"])    # the first sentence, now with the missing piece filled in
-                how = TAPPED if s.current["input"].startswith("button") else REPLIED
+                how = PLACED if placed else TAPPED if s.current["input"].startswith("button") else REPLIED
                 self._remember(s, kind, found, how)
                 if kind == "district":
                     again.district = found
                     again.district_choices = []
                     s.current["district_noted"] = True
-                    self._note(s, "District given: %s. The earlier sentence is answered with it."
-                               % cat.DISTRICTS[found]["en"])
+                    self._note(s, "District %s: %s. The earlier sentence is answered with it."
+                               % ("worked out by the farm model" if placed else "given", cat.DISTRICTS[found]["en"]))
                 else:
                     again.crop = found
                     self._note(s, "Crop given: %s. The earlier sentence is answered with it." % cat.CROPS[found]["en"])
@@ -1095,16 +1139,10 @@ class Dialogue:
         ask = self._check(s, service, text, reading)
         if ask:
             return ask
+        if service == "farm" or (service == "pest" and self.advisor):
+            return self._farm(s, service, text, reading, now)
         if service == "pest":
-            self._note(s, "Pest and disease questions get one fixed safety line. The app does not diagnose, and "
-                          "never names a chemical or a dose.")
-            refuse = reading.unsafe or reading.amount
-            if reading.unsafe:
-                self._note(s, "The sentence asks for a chemical or a dose: the refusal line is added.")
-            elif reading.amount:
-                self._note(s, "The sentence has a word for an amount: the refusal line is added.")
-            parts = [phrase("pest_advice")] + ([phrase("pest_no_dose")] if refuse else [])
-            return self._card(s, service, text, parts, phrase("pest_source"), now)
+            return self._pest_line(s, text, reading, now)
         if service == "insurance":
             after_damage = s.last_service == "pest"
             if after_damage:
@@ -1125,6 +1163,88 @@ class Dialogue:
         self._note(s, "The helpline answer is a fixed line with the published toll-free number.")
         return self._card(s, "helpline", text, [phrase("helpline_advice", number=cat.HELPLINE_NUMBER)],
                           phrase("directory_source"), now, helpline=True)
+
+    def _pest_line(self, s: Session, text: str, reading: Reading, now: dt.datetime) -> Dict[str, Any]:
+        self._note(s, "Pest and disease questions get one fixed safety line. The app does not diagnose, and "
+                      "never names a chemical or a dose.")
+        refuse = reading.unsafe or reading.amount
+        if reading.unsafe:
+            self._note(s, "The sentence asks for a chemical or a dose: the refusal line is added.")
+        elif reading.amount:
+            self._note(s, "The sentence has a word for an amount: the refusal line is added.")
+        parts = [phrase("pest_advice")] + ([phrase("pest_no_dose")] if refuse else [])
+        return self._card(s, "pest", text, parts, phrase("pest_source"), now)
+
+    def _farm(self, s: Session, service: str, text: str, reading: Reading, now: dt.datetime) -> Dict[str, Any]:
+        """An answer written by the owner's farm model: for a question no checked source covers, or for a pest
+        question. It is marked as AI, names the model, and comes with the helpline."""
+        lang = language_of(text)
+        previous = (s.last_question if s.last_service in FARM_SERVICES and s.last_question
+                    and s.last_question != text else None)
+        district = reading.district or s.district
+        crop = reading.crop or (s.crop if previous else None)
+        label = self.advisor.label
+        started = time.perf_counter()
+        try:
+            words = self.advisor.answer(text, lang, district=cat.DISTRICTS[district]["en"] if district else None,
+                                        crop=cat.CROPS[crop]["en"] if crop else None, previous=previous,
+                                        pest=service == "pest")
+        except AdvisorError as why:
+            self._note(s, "The farm model (%s) could not answer: %s." % (label, why))
+            if service == "pest":
+                self._note(s, "So the fixed pest line answers instead.")
+                return self._pest_line(s, text, reading, now)
+            self._routed(s, "none")
+            return self._miss(s, phrase("farm_down", number=cat.HELPLINE_NUMBER), heard=text, helpline=True,
+                              outcome="the farm model could not answer")
+        self._note(s, "The farm model (%s) wrote the answer in %s, in %.1f seconds%s. It is marked as AI and given "
+                      "with the helpline. The app does not check it." % (
+                          label, LANGUAGE_NAMES[lang], time.perf_counter() - started,
+                          ", with the question of turn %s as context" % s.origins.get("last_service", {}).get("turn", "?")
+                          if previous else ""))
+        if district:
+            self._fact(s, "District given to the farm model", cat.DISTRICTS[district]["en"],
+                       "this sentence" if reading.district else "the conversation record", handed_on=not reading.district)
+        s.current["model"] = label
+        answer = {code: words for code in CODES}
+        return self._card(s, service, text, [answer, phrase("farm_check", number=cat.HELPLINE_NUMBER)],
+                          phrase("farm_source", model=label), now, helpline=True, kind="model",
+                          outcome="answered by the farm model (%s)" % label)
+
+    def _place(self, s: Session, text: str) -> Optional[str]:
+        """The district of a place the farmer named where the app asked for a district, from the farm model."""
+        try:
+            key = self.advisor.district(text)
+        except AdvisorError as why:
+            self._note(s, "No district name was heard, and the farm model could not be asked where the place is: "
+                          "%s." % why)
+            return None
+        if not key:
+            self._note(s, "No district name was heard, and the farm model does not know the place either.")
+            return None
+        self._note(s, "No district name was heard. The farm model (%s) puts the place the farmer named in %s "
+                      "district. %s" % (self.advisor.label, cat.DISTRICTS[key]["en"],
+                                       "The app says the district back and waits for a yes before it answers."
+                                       if s.spoken and not s.checked else
+                                       "The answer names the district, so the farmer can correct it."))
+        return key
+
+    def _nearest(self, s: Session, crop: str, district: str, now: dt.datetime
+                 ) -> Optional[Tuple[str, Dict[str, Any], int]]:
+        """The nearest other district with a mandi report for this crop: (district, report, km), or None."""
+        here, today = cat.DISTRICTS[district], now.astimezone(IST).date()
+        for other in sorted((d for d in cat.DISTRICTS if d != district), key=lambda d: _km(here, cat.DISTRICTS[d])):
+            found = self.mandi.latest(other, crop, today)
+            if found:
+                km = _km(here, cat.DISTRICTS[other])
+                self._note(s, "%s has no report for %s. The nearest district that has one is %s, about %d km away "
+                              "(between district centres): its report is given, and the answer says whose it is."
+                           % (cat.DISTRICTS[district]["en"], cat.CROPS[crop]["en"], cat.DISTRICTS[other]["en"], km))
+                self._fact(s, "District of the report", cat.DISTRICTS[other]["en"],
+                           "the nearest district to %s with a report for %s" % (cat.DISTRICTS[district]["en"],
+                                                                                 cat.CROPS[crop]["en"]))
+                return other, found, km
+        return None
 
     def _need_district(self, s: Session, service: str, text: str, reading: Reading) -> Optional[Dict[str, Any]]:
         """Ask for the district if the sentence and the session do not give one. None when it is known."""
@@ -1240,10 +1360,20 @@ class Dialogue:
                        % (cat.CROPS[crop]["en"], cat.DISTRICTS[district]["en"]))
         row = self.prices.latest(district, crop)
         if not row:
-            self._note(s, "The price file has no row for %s in %s, so no price is given."
-                       % (cat.CROPS[crop]["en"], cat.DISTRICTS[district]["en"]))
-            return self._card(s, "price", text, [phrase("price_none", number=cat.HELPLINE_NUMBER)], phrase("no_source"),
-                              now, helpline=True, outcome="no price for %s in %s" % (crop, district), kind="none")
+            near = self._nearest(s, crop, district, now) if self.mandi else None
+            if near:
+                other, found, km = near
+                intro = [phrase("price_none_here", crop=_name(cat.CROPS, crop), district=_name(cat.DISTRICTS, district)),
+                         phrase("price_nearest", near=_name(cat.DISTRICTS, other), km=str(km))]
+                return self._mandi(s, text, crop, other, found, now, intro=intro, asked=district)
+            self._note(s, "The price file has no row for %s in %s%s, so no price is given."
+                       % (cat.CROPS[crop]["en"], cat.DISTRICTS[district]["en"],
+                          ", and no other district has a report for it" if self.mandi else ""))
+            return self._card(s, "price", text, [phrase("price_none_named", crop=_name(cat.CROPS, crop),
+                                                        district=_name(cat.DISTRICTS, district),
+                                                        number=cat.HELPLINE_NUMBER)],
+                              phrase("no_source"), now, helpline=True,
+                              outcome="no price for %s in %s" % (crop, district), kind="none")
         date, price = row
         number = float(price)
         price = str(int(number)) if number == int(number) else price
@@ -1257,7 +1387,7 @@ class Dialogue:
                           outcome="price for %s in %s, row of %s" % (crop, district, date), kind="file")
 
     def _mandi(self, s: Session, text: str, crop: str, district: str, found: Dict[str, Any],
-               now: dt.datetime) -> Dict[str, Any]:
+               now: dt.datetime, intro: Optional[List[Line]] = None, asked: Optional[str] = None) -> Dict[str, Any]:
         """An answer built only from dated mandi reports: every number in it is a number of a report."""
         reports, date = found["reports"], found["date"]
         age = (now.astimezone(IST).date() - dt.date.fromisoformat(date)).days
@@ -1266,7 +1396,7 @@ class Dialogue:
         groups: Dict[str, List[Any]] = {}                    # one line for each commodity the source lists
         for r in reports:
             groups.setdefault(r.commodity, []).append(r)
-        parts = []
+        parts = list(intro or [])
         for commodity, group in groups.items():
             crop_name = _name(cat.CROPS, crop)
             if len(groups) > 1 or commodity.lower() in NAMED_FORMS:   # dry chilli is not green chilli: name it
@@ -1294,8 +1424,9 @@ class Dialogue:
         rows = [{"market": r.market, "commodity": r.commodity, "variety": r.variety, "grade": r.grade,
                  "low": amount(r.low), "high": amount(r.high), "modal": amount(r.modal)} for r in reports]
         return self._card(s, "price", text, parts, phrase("mandi_source", date=date_words(date)), now,
-                          outcome="price for %s in %s, %d report%s of %s"
-                                  % (crop, district, len(reports), "" if len(reports) == 1 else "s", date),
+                          outcome="price for %s in %s, %d report%s of %s%s"
+                                  % (crop, district, len(reports), "" if len(reports) == 1 else "s", date,
+                                     ", the nearest district to %s with one" % asked if asked else ""),
                           kind="live" if found["live"] else "report", rows=rows)
 
     # ------------------------------------------------------------------ building replies
@@ -1346,7 +1477,7 @@ class Dialogue:
                 record.append({"fact": label, "value": table[getattr(s, what)]["en"], "turn": origin.get("turn"),
                                "how": origin.get("how")})
         if s.last_service:
-            record.append({"fact": "Last service answered", "value": cat.SERVICES[s.last_service]["name"]["en"],
+            record.append({"fact": "Last service answered", "value": _service_name(s.last_service)["en"],
                            "turn": s.origins.get("last_service", {}).get("turn"), "how": "answered"})
         return {
             "turn": s.turns,
@@ -1358,7 +1489,7 @@ class Dialogue:
             "reading": reading_view(reading) if reading else None,
             "steps": list(now.get("trail", [])),
             "state": state,
-            "service": cat.SERVICES[service]["name"]["en"] if service else None,
+            "service": _service_name(service)["en"] if service else None,
             "outcome": outcome,
             "source": now.get("source"),
             "ranking": now.get("ranking"),                       # all six services for the sentence, best first
@@ -1368,9 +1499,9 @@ class Dialogue:
             "alone": bool(now.get("alone")),                     # judge-mode switch: read with an empty record
             "memory": {"district": cat.DISTRICTS[s.district]["en"] if s.district else None,
                        "crop": cat.CROPS[s.crop]["en"] if s.crop else None,
-                       "last_service": cat.SERVICES[s.last_service]["name"]["en"] if s.last_service else None},
+                       "last_service": _service_name(s.last_service)["en"] if s.last_service else None},
             "waiting_for": WAITING[s.pending["type"]] if s.pending else WAITING["offer"] if s.offer else None,
-            "model": "none",                                     # no language model is in the answer path
+            "model": now.get("model", "none"),                   # the farm model, when it wrote this answer
             "server_ms": round((time.perf_counter() - now.get("started", time.perf_counter())) * 1000, 1),
         }
 
