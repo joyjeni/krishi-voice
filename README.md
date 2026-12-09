@@ -7,6 +7,11 @@ answers from that service's source, names the source, and reads the answer aloud
 Built for Round 2 of "India Runs on Voice", the Scaler x Wispr Flow hackathon (its dashboard calls it
 Build for Bharat). It extends the Round 1 idea. This is a prototype of one core flow, not a full product.
 
+Krishi Voice is also the first customer of a **voice service router**: the same engine, with the same rules,
+serves any company whose callers need to reach the right service, request or answer, set up from a config instead
+of code. The page has three made-up demo customers (an agri-input company, a farmer producer organisation and a
+microfinance lender) and a setup page for a new one: see [One voice engine, many customers](#one-voice-engine-many-customers).
+
 <p>
   <img src="assets/1_start.png" width="190" alt="The page as it opens, in Kannada: the four language buttons, one large lavender Wispr Flow button, the line that says the big button is Wispr Flow and the small mic in the box is the browser's, the steps for Flow above the box, and the list of services the farmer can ask about">
   <img src="assets/2_answer_hindi.png" width="190" alt="A rain question for Tumakuru dictated with Wispr Flow and answered in Hindi, with the source and the time under the answer">
@@ -69,6 +74,37 @@ rain forecast for Tumakuru district for the coming days. Is that right?" The ans
 Typed into the box, they are answered at once.
 
 The walkthrough for judges is in [docs/judges_walkthrough.md](docs/judges_walkthrough.md).
+
+## One voice engine, many customers
+
+The row at the top of the page chooses who is answering. Krishi Voice is first, with its own live sources. The
+others are configs read by the same engine (`krishi_voice/platform.py`): each is one JSON file in `customers/`,
+with its services and the words that point to each, its knowledge base, the requests it takes by voice, and test
+questions. Nothing else changes: the Wispr Flow button, the four languages, the say-back, the route trace on the
+card and judge mode work the same for every customer.
+
+<p>
+  <img src="assets/15_router_answer.png" width="190" alt="Hasiru Crop Care, a made-up agri-input company, on the same page: the row of customers at the top, a dictated question about curling cotton leaves, the knowledge-base answer with its route trace, and the question Shall I book a field visit by our agronomist?">
+  <img src="assets/16_router_request_hindi.png" width="190" alt="Belaku Microfinance, a made-up lender, in Hindi: a loan officer's visit asked for by voice, with the place and the day, booked with a request number">
+  <img src="assets/17_setup_page.png" width="380" alt="The setup page on a laptop screen: a dairy cooperative's name, a service with its words and answer, two articles made from pasted questions and answers, a request taken by voice, and the check of where each test question goes">
+</p>
+
+| Customer (made up for the demo) | Say | What happens |
+|---|---|---|
+| Hasiru Crop Care, an agri-input company's helpline | My cotton leaves are curling | Said back. After a yes, the knowledge-base answer on leaf curl in cotton, and "Shall I book a field visit?" A yes asks the village and the crop by voice, says the request back and books it with a number (HCC-1234) |
+| Namma Hola FPO, a farmer producer organisation's helpdesk | ನನ್ನ ಹಣ ಇನ್ನೂ ಬಂದಿಲ್ಲ (My payment has not come yet) | The answer on late payments, in Kannada, then a payment query by voice: the slip number and the day |
+| Belaku Microfinance, a loan helpline with no "Press 1, Press 2" | इस महीने किस्त भरना मुश्किल है (I cannot pay my EMI this month) | In Hindi: tell us before the date, do not borrow from a moneylender, no calls about an overdue EMI before 9 or after 6; then a loan officer's visit by voice |
+| Hasiru Crop Care again | The leaves are curling | Two answers fit equally: "Is this about leaf curl in cotton or leaf curl in chilli?" |
+
+**Set up your own** (`/setup`) makes a new customer without code: a name, services and the words callers say
+about each, a pasted list of questions and answers (it becomes the knowledge base), one request taken by voice, and
+test questions. "Check it" shows where each test question goes; "Talk to it by voice" opens the page with the new
+customer. It is kept in that browser only and sent with each turn; the server reads it and keeps nothing. "Download
+the config" gives the file that, saved in `customers/`, makes it a customer for everyone.
+
+The three companies, their answers, prices, places and request numbers are made up, and the page says so under
+the name. A request gets a number but is sent nowhere; a live customer would name where it goes. The rules, the
+config format, the limits and the next steps are in [docs/voice_router.md](docs/voice_router.md).
 
 ## Four languages
 
@@ -432,7 +468,8 @@ Each line carries one of three labels: **Actual result**, **Prototype assumption
 
 | Statement | Label |
 |---|---|
-| 2,380 automated tests pass (`python -m pytest -q`), run on 9 December 2026 with Python 3.13. 1,423 of them are the spoken questions of the Karnataka set, one test each | Actual result |
+| 2,471 automated tests pass (`python -m pytest -q`), run on 9 December 2026 with Python 3.13. 1,423 of them are the spoken questions of the Karnataka set, one test each | Actual result |
+| The voice service router: each of the 17 test questions of the three demo customers reaches its service or article in all four languages (68 checks); every line of every demo customer is in each language's own script, with the same blanks and no gendered Hindi first-person verb; a spoken question is said back and answered only after a yes; two that fit equally are asked about; a request is taken by voice, said back and numbered only after a yes, and can be stopped; a conversation state the page did not get from the app is dropped; a config that cannot be used says what is wrong (`tests/test_platform.py`, 91 tests; 17 page checks) | Actual result, tested as text and in headless Chromium. The companies are made up; the Kannada, Hindi and Tamil of their lines have not been checked by speakers |
 | A Karnataka-wide set of 1,423 spoken questions in Kannada: all 31 districts, all 55 crops, every service, topics the app does not cover, single words, everyday and north Karnataka speech, and 172 sentences and names as Chrome's speech recognition wrote them. No question was answered before the app had said it back, and the app never said back a different question from the one asked. Where a service covers the question and the words are in the lists, it said back the right question (service, district, crop, day) every time. See [docs/karnataka_test.md](docs/karnataka_test.md) (`tests/karnataka_set.py`, `tests/test_karnataka.py`) | Actual result, with the sentences sent as microphone input, not spoken. The sentences and the word lists were written by the same hand, so the set shows that the rules hold, not how well a farmer is understood. The Kannada has not been checked by a Kannada speaker |
 | What the voice test of 5 December 2026 changed. A district's name said alone was heard right 13 times in 31, and with ಜಿಲ್ಲೆ ("district") after it 30 times in 31: the app now asks for "Kolar district". ಹೌದು and ಇಲ್ಲ said alone were heard right 2 times in 4, while the two-word replies (ಹೌದು ಸರಿ, ಇಲ್ಲ ತಪ್ಪು and four others) were read correctly as a yes or a no 12 times in 12: the Kannada prompts now ask for the two words. A district cut short in hearing (ಕೋಲಾ for ಕೋಲಾರ) is taken as the nearest name and said back (`docs/karnataka_test.md`) | Actual result, with synthetic speech from one voice, one clip of each, in Chrome on a Mac |
 | 36 Kannada questions, 35 of them written from real Kisan Call Centre calls (data.gov.in). Typed, all 36 get the right result: 28 are answered by the right service, and 8 that nothing covers get a plain "I cannot answer". As submitted for Round 2 it was 30 right, with 2 that went to a wrong service (`tests/test_kannada_kcc.py`, `docs/kannada_voice_test.md`) | Actual result, tested as text. The Kannada wording has not been checked by a Kannada speaker |
@@ -454,10 +491,10 @@ Each line carries one of three labels: **Actual result**, **Prototype assumption
 | The app also starts and answers on Python 3.11 and 3.12 (a start-and-answer check, not the full tests) | Actual result |
 | On Python 3.14, in a GitHub codespace on 30 November 2026, the app started and answered, and `tests/record_check.py` gave the same numbers | Actual result. The pytest tests were not run there: pytest is not installed in that codespace |
 | The app runs on Python 3.9 and 3.10 | Prototype assumption. The code keeps to the grammar of 3.9 (checked), but was not run on 3.9 or 3.10 |
-| 161 of 161 page checks pass in headless Chromium (`python tests/ui_check.py`), in all four languages, at a phone's size (390 by 844), with a stand-in microphone and loudspeaker | Actual result |
+| 178 of 178 page checks pass in headless Chromium (`python tests/ui_check.py`), in all four languages, at a phone's size (390 by 844), with a stand-in microphone and loudspeaker | Actual result |
 | A seller's offer in any of the four languages is read for its item, price and unit, said back, and listed only after a yes and only with the phone's place. A question is never taken for an offer, and none of the 1,423 spoken questions is. A buyer fifty metres away sees the listing with its distance; the buyer's place is not kept. The seller can stop it at once, and it ends after four hours. A buyer who asks, with how much, is given no code until the seller says yes, by voice or by a tap; a no gives nobody a code. Nothing about the buyer reaches the seller but the request, the code and a rough distance; whoever picks the item up may refuse it, and the seller is told (`tests/test_nearby.py`, 243 tests; 22 page checks). Each of the 78 fresh items is read from a seller's sentence in all four languages, and a name inside a longer name is one item, not two: capsicum is not also chilli | Actual result as text, with a made-up place for each phone. Not yet tried with real phones' locations, a seller's voice, or Wispr Flow |
 | The page follows the language of the words: Kannada dictated on the English page is said back in Kannada, a yes in Tamil is taken as a yes and the answer is given in Tamil; a question that changes language half way is read as one question (`tests/ui_check.py`, `tests/test_install.py`) | Actual result with text inserted in one step. Not yet tried with the Flow app |
-| A browser that opens the app keeps nothing from it: every reply carries `Cache-Control: no-store`, no cookie is set, and after a whole conversation in a tab there is no storage, no kept copy and no service worker. The manifest and icons a phone needs to put the page on its home screen are served (`tests/test_install.py`, `tests/ui_check.py`) | Actual result in headless Chromium. Putting the page on the home screen of a real Android phone has not been tried yet |
+| A browser that opens the app keeps nothing from it: every reply carries `Cache-Control: no-store`, no cookie is set, and after a whole conversation in a tab there is no storage, no kept copy and no service worker. The one exception is a customer made on the setup page, kept in that browser until "Remove it from this browser". The manifest and icons a phone needs to put the page on its home screen are served (`tests/test_install.py`, `tests/ui_check.py`) | Actual result in headless Chromium. Putting the page on the home screen of a real Android phone has not been tried yet |
 | The judge-mode list of thirteen sentences does what it says in each of the four languages (`tests/test_examples.py`) | Actual result |
 | A real Open-Meteo reply for Tumakuru, recorded on 27 November 2026, is read correctly | Actual result |
 | The live forecast is fetched and read on a machine that can reach Open-Meteo | Actual result. In a GitHub codespace on the morning of 30 November 2026, rain questions were answered from live forecasts for Kolar (on the page in Chrome, with the follow-up "And tomorrow?"), Udupi and Bengaluru North. The weather code has not changed since; the conversation rules and the page's listening have. If the fetch fails, the app says so, and judge mode gives the reason |
@@ -498,9 +535,11 @@ data.gov.in: stand-ins take their place and check what the app sends.
     krishi_voice/flow.py          Wispr Flow: the Voice Interface API client, the names handed to Flow, the kit
     krishi_voice/nearby.py        sellers nearby: reading an offer, the listings, the distance to a buyer
     krishi_voice/server.py        the web server, the test log and the listening check
+    krishi_voice/platform.py      the voice service router: a customer's config, the ranking, one turn
+    customers/                    the demo customers of the router, one JSON file each (all made up)
     static/                       the pages (HTML, CSS, JavaScript; no libraries): the farmer's page,
-                                  the backend-analysis page, the listening check; the manifest and icons
-                                  that let a phone put the page on its home screen
+                                  the backend-analysis page, the listening check, the setup page of the
+                                  router; the manifest and icons that let a phone put the page on its home screen
     data/prices.csv               the owner's price file (header only)
     data/mandi/                   dated AGMARKNET price reports, in the source's own columns
     flow/                         dictionary and snippet files for the Wispr Flow app to import

@@ -28,6 +28,16 @@ and a browser that opens it keeps no copy of the page or of an answer.
     GET  /analysis       what the backend did, turn by turn, on a page of its own (same LOG_PAGE rule)
     GET  /api/analysis   the same as JSON: ?session=<id>
 
+The voice service router (krishi_voice/platform.py): one voice engine, many customers. Krishi Voice is the first;
+every other customer is a config in customers/, or the one filled in on the setup page.
+    GET  /setup          the setup page: a new customer's services, knowledge base and requests, then talk to it
+    GET  /api/customer   one demo customer's config as written: ?id=<id> (the setup page's "start from")
+    POST /api/route      one turn with a customer other than Krishi Voice: {"customer", "keep", "kind", "text",
+                         "confidence", "source", "heard_by", "choice", "session_id"}, and "config" for the
+                         customer of the setup page. "keep" is the conversation state the last reply gave
+    POST /api/customer/check  a config from the setup page: can it be used, what to look at, where each test
+                         sentence goes. Nothing is kept
+
 Settings, all optional (see .env.example):
     LOG_PAGE  "own" (default): /log shows one conversation, the one whose id is in the link.
               "all": /log shows every conversation the server holds. For the owner's own machine.
@@ -43,13 +53,14 @@ import binascii
 import html
 import json
 import os
+import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any, Dict, Optional
 from urllib.parse import parse_qs, urlparse
 
 from . import __version__
 from . import catalogue as cat
-from .dialogue import SOURCE_KINDS, Dialogue, Sessions, reading_view
+from .dialogue import MAX_LOG_TURNS, SOURCE_KINDS, Dialogue, Sessions, reading_view
 from .farm import Advisor
 from .examples import FIVE, TRY
 from .flow import Ears, FlowError, languages_for
@@ -57,6 +68,8 @@ from . import nearby
 from .languages import CODES, DEFAULT, LANGUAGES
 from .mandi import MandiBook
 from .prices import PriceBook
+from .platform import CUSTOM, KRISHI, ConfigError, Router, check as check_config, customer_from_config, \
+    load_customers
 from .router import understand
 from .strings import UI, phrase
 from .weather import IST, Forecasts
@@ -78,6 +91,8 @@ TYPES = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=u
          ".css": "text/css; charset=utf-8", ".svg": "image/svg+xml", ".png": "image/png",
          ".ico": "image/x-icon", ".webmanifest": "application/manifest+json; charset=utf-8"}
 MAX_BODY = 8 * 1024
+MAX_CONFIG_BODY = 80 * 1024       # a turn or a check that carries a customer's config from the setup page
+CONFIG_PATHS = ("/api/route", "/api/customer/check")
 MAX_SOUND_BODY = 1400 * 1024      # one sentence of at most 30 seconds, as base64, with room for the other fields
 KINDS = ("start", "utterance", "silence", "button")
 HEARD_BY = {"flow_api": "Wispr Flow (Voice Interface API), from the microphone button",
@@ -89,7 +104,8 @@ class App:
     """Everything the handlers share."""
 
     def __init__(self, dialogue: Optional[Dialogue] = None, log_page: Optional[str] = None,
-                 ears: Optional[Ears] = None, mic: Optional[str] = None) -> None:
+                 ears: Optional[Ears] = None, mic: Optional[str] = None,
+                 customers: Optional[Dict[str, Any]] = None) -> None:
         self.sessions = Sessions()
         self.ears = ears or Ears(os.environ.get("WISPR_FLOW_API_KEY"), os.environ.get("WISPR_FLOW_API_URL"))
         self.dialogue = dialogue or Dialogue(
@@ -106,6 +122,10 @@ class App:
         # KRISHI_MIC sets it for the server; ?mic=flow or ?mic=both in the address sets it for one page.
         wanted = (mic if mic is not None else os.environ.get("KRISHI_MIC", "flow")).strip().lower()
         self.mic = "both" if wanted in ("both", "browser") else "flow"
+        # The voice service router: the demo customers in customers/, each one JSON file, read once at start.
+        # A file that cannot be read stops the server with its name and what is wrong with it.
+        self.customers = customers if customers is not None else load_customers(os.path.join(ROOT, "customers"))
+        self.router = Router(clock=self.dialogue._clock)
 
     def farm_label(self) -> Optional[str]:
         """The name of the owner's farm model, or None when there is none."""
@@ -146,6 +166,73 @@ class App:
         if session.trace:
             session.trace[-1]["heard_by"] = came
         return reply
+
+    def _customer(self, cid: Any, config: Any):
+        """A customer other than Krishi Voice: a demo customer by id, or the one the setup page sends."""
+        if cid == CUSTOM:
+            if not isinstance(config, dict):
+                raise ValueError("the customer of the setup page needs its config")
+            return customer_from_config(config, "the setup page, in this browser", custom=True)
+        if cid not in self.customers:
+            raise ValueError("customer must be one of: " + ", ".join([CUSTOM] + sorted(self.customers)))
+        return self.customers[cid]
+
+    def route(self, body: Dict[str, Any]) -> Dict[str, Any]:
+        """One turn with a customer of the voice service router. The same session, test log and analysis page as
+        Krishi Voice; the conversation state of the router comes and goes with the page ("keep")."""
+        kind = body.get("kind")
+        if kind not in KINDS:
+            raise ValueError("kind must be one of: " + ", ".join(KINDS))
+        try:
+            customer = self._customer(body.get("customer"), body.get("config"))
+        except ConfigError as exc:
+            raise ValueError(str(exc)) from None
+        confidence = body.get("confidence")
+        if not isinstance(confidence, (int, float)) or isinstance(confidence, bool):
+            confidence = None
+        session = self.sessions.get(body.get("session_id") if isinstance(body.get("session_id"), str) else None)
+        with session.lock:
+            session.turns += 1
+            reply = self.router.turn(customer, body.get("keep"), kind, text=str(body.get("text") or ""),
+                                     source="typed" if body.get("source") == "typed" else "mic",
+                                     confidence=confidence, choice=str(body.get("choice") or ""),
+                                     session_id=session.id, turn_no=session.turns,
+                                     simulated=body.get("simulated") is True,
+                                     new_question=body.get("new_question") is True)
+            reply["session_id"] = session.id
+            came = {"start": "start", "silence": "silence", "button": "button"}.get(kind, "typed")
+            if kind == "utterance" and body.get("source") != "typed":
+                heard_by = body.get("heard_by")
+                came = heard_by if isinstance(heard_by, str) and heard_by in HEARD_BY else "browser"
+                if body.get("simulated") is True:
+                    came = "stand_in"
+                reply["explain"]["heard_by"] = HEARD_BY.get(came, HEARD_BY["browser"])
+            self._log(session, reply, came)
+        return reply
+
+    def _log(self, session, reply: Dict[str, Any], came: str) -> None:
+        """A turn of the router in the test log and on the analysis page, the same as a Krishi Voice turn."""
+        x, card = reply["explain"], reply.get("card")
+        when = self.dialogue._clock().astimezone(IST).strftime("%Y-%m-%d %H:%M:%S")
+        session.log.append({"n": x["turn"], "time": when, "input": x["input"], "heard": reply.get("heard") or "",
+                            "confidence": x["confidence"], "state": reply["state"], "service": x["service"] or "",
+                            "outcome": "%s: %s" % (x["customer"]["name"], x["outcome"]), "said": reply["say"]["en"],
+                            "route": x["route"]["label"] if x["route"] else "",
+                            "handed_on": ["%s: %s (%s)" % (e["fact"], e["value"], e["origin"])
+                                          for e in x["evidence"] if e["handed_on"]], "steps": x["steps"]})
+        del session.log[:-MAX_LOG_TURNS]
+        session.trace.append({"at": time.time(), "time": when, "said": reply["say"]["en"], "explain": x,
+                              "source_line": card["source"]["en"] if card else "", "rows": [], "heard_by": came})
+        del session.trace[:-MAX_LOG_TURNS]
+
+    def customer_check(self, body: Dict[str, Any]) -> Dict[str, Any]:
+        """The setup page's check of a config. Nothing is kept."""
+        return check_config(body.get("config"))
+
+    def customer_config(self, cid: Optional[str]) -> Optional[Dict[str, Any]]:
+        """A demo customer's config as written, for the setup page to start from."""
+        customer = self.customers.get(cid or "")
+        return customer.raw if customer is not None else None
 
     def analysis(self, only: Optional[str]) -> Dict[str, Any]:
         """What the backend did in one conversation, turn by turn, for the page at /analysis.
@@ -193,7 +280,8 @@ class App:
             "asked": count(lambda t: t["state"] == "ASK"),
             "answered": count(answered),
             "answered_by_kind": {kind: count(lambda t, kind=kind: answered(t) and t["source_kind"] == kind)
-                                 for kind in ("live", "copy", "report", "file", "fixed", "seller", "model")},
+                                 for kind in ("live", "copy", "report", "file", "fixed", "seller", "model", "kb",
+                                              "request")},
             "refused": count(lambda t: t["kind"] == "refused"),
             "not_understood": count(lambda t: t["kind"] == "not_understood"),
         }
@@ -337,7 +425,11 @@ class App:
                 "try": [dict(said(t), id=t["id"], shows=t["shows"]) for t in TRY],
                 "five": [dict(said(f), id=f["id"], service=cat.SERVICES[f["service"]]["name"]["en"],
                               district=names(cat.DISTRICTS, f["district"]), crop=names(cat.CROPS, f["crop"]))
-                         for f in FIVE]}
+                         for f in FIVE],
+                # The voice service router: Krishi Voice first, then the demo customers of customers/.
+                "customers": [{"id": KRISHI, "name": UI["title"], "kind": UI["pf_krishi_kind"], "made_up": False,
+                               "origin": "krishi_voice/dialogue.py, with live sources"}]
+                             + [c.summary() for c in self.customers.values()]}
 
     def log_page(self, only: Optional[str]) -> str:
         e = html.escape
@@ -425,6 +517,11 @@ def make_handler(app: App):
             if url.path == "/api/analysis":
                 only = (parse_qs(url.query).get("session") or [None])[0]
                 return self._json(200, app.analysis(only))
+            if url.path in ("/setup", "/setup.html"):       # a new customer of the voice service router
+                return self._file("setup.html")
+            if url.path == "/api/customer":
+                config = app.customer_config((parse_qs(url.query).get("id") or [None])[0])
+                return self._json(200, config) if config is not None else self._json(404, {"error": "no such customer"})
             if url.path == "/log":
                 only = (parse_qs(url.query).get("session") or [None])[0]
                 return self._send(200, app.log_page(only).encode("utf-8"), TYPES[".html"])
@@ -436,14 +533,15 @@ def make_handler(app: App):
             path = urlparse(self.path).path
             posts = {"/api/turn": app.turn, "/api/read": app.read, "/api/listen": app.listen, "/api/near": app.near,
                      "/api/ask": app.ask, "/api/ask/done": app.ask_done, "/api/ask/status": app.ask_status,
-                     "/api/stall": app.stall}
+                     "/api/stall": app.stall, "/api/route": app.route, "/api/customer/check": app.customer_check}
             if path not in posts:
                 return self._json(404, {"error": "not found"})
             try:
                 length = int(self.headers.get("Content-Length") or 0)
             except ValueError:
                 length = -1
-            if length < 0 or length > (MAX_SOUND_BODY if path == "/api/listen" else MAX_BODY):
+            limit = MAX_SOUND_BODY if path == "/api/listen" else MAX_CONFIG_BODY if path in CONFIG_PATHS else MAX_BODY
+            if length < 0 or length > limit:
                 left = length if 0 < length <= 4 * MAX_SOUND_BODY else 0
                 while left > 0:                          # take what is being sent, so the refusal can be read
                     chunk = self.rfile.read(min(left, 64 * 1024))

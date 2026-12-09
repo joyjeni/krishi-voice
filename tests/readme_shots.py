@@ -120,6 +120,55 @@ def main(out):
         quiet(laptop)
         shot(laptop, "6_laptop.png", full=False)
 
+        # 15: the voice service router, one engine for many customers: a made-up agri-input company's helpline on
+        #     the same page, with the same rules. The question is dictated and said back; the yes brings the
+        #     knowledge-base answer, the route it took, and the offer of a field visit, by voice
+        hasiru = open_page(390, 780, 1.5, "/?lang=en&customer=hasiru&judge=0")
+        ask_aloud(hasiru, "My cotton leaves are curling")
+        quiet(hasiru)
+        shot(hasiru, "15_router_answer.png")
+
+        # 16: the made-up microfinance helpline in Hindi, with no Press 1, Press 2: the answer, then a loan officer's
+        #     visit asked for by voice (the place and the day), said back, and booked after a yes
+        belaku = open_page(390, 780, 1.5, "/?lang=hi&customer=belaku&judge=0")
+        ask_aloud(belaku, "इस महीने किस्त भरना मुश्किल है")
+        quiet(belaku)
+        for said in ("हाँ", "हेब्बाल", "सोमवार"):
+            hear(belaku, said)
+            quiet(belaku)
+        belaku.click("#options button >> nth=0")
+        settle(belaku)
+        quiet(belaku)
+        shot(belaku, "16_router_request_hindi.png")
+
+        # 17: the setup page on a laptop screen: a dairy cooperative set up from a pasted list of questions and
+        #     answers, checked, before Talk to it by voice
+        ctx = browser.new_context(viewport={"width": 1280, "height": 900}, device_scale_factor=1.5)
+        setup = ctx.new_page()
+        setup.goto(base + "/setup")
+        setup.wait_for_selector("#start-from button >> nth=3")
+        setup.click("#start-from [data-start='blank']")
+        setup.fill("#f-name", "Sahakari Dairy")
+        setup.fill("#f-kind", "Dairy cooperative helpline")
+        setup.click("#add-service")                          # a blank customer starts with no service
+        setup.fill("#services li:nth-child(1) label:nth-of-type(1) input", "Milk payments")
+        setup.fill("#services li:nth-child(1) label:nth-of-type(2) input", "payment, money, paid, ಹಣ, पैसा, பணம்")
+        setup.fill("#services li:nth-child(1) label:nth-of-type(3) textarea",
+                   "Milk payments go to the bank account on your member card every 10 days.")
+        setup.fill("#paste-faq", "Q: Where is the collection centre?\nA: Next to the bus stand, open 6 to 9 in the "
+                                 "morning and 5 to 7 in the evening.\n\nQ: How much is the cattle feed?\nA: 1,250 "
+                                 "rupees for a 50 kilo bag, at the society shop.")
+        setup.click("#add-faq")
+        setup.fill("#w-name", "Vet visit")
+        setup.fill("#w-asks", "Village: Which village are you in?\nAnimal: Which animal is unwell?")
+        setup.fill("#f-try", "My milk payment has not come\nWhere is the collection centre?\nHow much is cattle feed?")
+        setup.click("#check")
+        setup.wait_for_selector("#result:not([hidden])")
+        setup.evaluate("document.activeElement && document.activeElement.blur(); window.scrollTo(0, 0)")
+        setup.screenshot(path=os.path.join(out, "17_setup_page.png"), full_page=True)
+        setup.evaluate("localStorage.clear()")
+        print("saved", "17_setup_page.png")
+
         browser.close()
     server.shutdown()
     return 0

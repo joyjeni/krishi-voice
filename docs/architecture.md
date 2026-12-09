@@ -221,6 +221,30 @@ Each one has a test in `tests/test_dialogue.py`, and the judge-mode list shows e
 - No names, phone numbers or locations are asked for. The district is kept for the session only.
 - The page stores two things in the browser: the chosen language, and whether judge mode is open.
 
+## One voice engine, many customers
+
+Krishi Voice is the first customer of a voice service router (`krishi_voice/platform.py`). Every other customer is
+a config: a JSON file in `customers/` (three made-up demo customers), or the one made on the setup page (`/setup`),
+which the page keeps in that browser and sends with each turn.
+
+    Caller speaks or types                 the same page, the same Wispr Flow button and box
+              |
+    POST /api/route  {customer, keep, kind, text, ...}     (Krishi Voice stays on /api/turn)
+              |
+    platform.Router.turn
+      reads the sentence against the customer's services and knowledge base, with router.py's matching rules
+      decides: clear, two that fit equally, a weak hint, or nothing
+      by voice: says it back and waits for a yes; typed: answers
+      after an answer: offers the customer's request; asks each detail by voice; says the request back;
+      numbers it after a yes
+              |
+    reply in the shape of /api/turn's, plus "keep": the conversation state, sent back with the next turn
+
+The router keeps no conversation on the server: `keep` travels with the page and is checked against the customer
+on every turn, so any copy of the server can take any turn. Its turns go to the same test log and analysis page.
+Nothing is generated: every answer is the customer's own text, and the card names it. The config format, the
+rules and the limits are in [voice_router.md](voice_router.md).
+
 ## Hosting a live link
 
 The server listens on `HOST` and `PORT`. A hosted copy must be served over HTTPS, because browsers

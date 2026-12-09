@@ -15,6 +15,7 @@ that, open /check in Chrome on a real device.
 import base64
 import datetime as dt
 import os
+import re
 import sys
 import threading
 import urllib.error
@@ -1166,6 +1167,174 @@ def main(out):
         read = flow.evaluate("window.__spoken[window.__spoken.length - 1]")
         check("the answer is read at normal speed, a little higher than the voice's own pitch",
               read["voice"] == "Veena" and read["rate"] == 1 and abs(read["pitch"] - 1.08) < 0.001, str(read))
+        # ------------------------------------------------------------ the voice service router: many customers
+        # The same page and the same rules serve every customer; only the config differs. The demo customers are in
+        # customers/; the setup page makes one more, kept in this browser.
+        router = ctx4.new_page()
+        router.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
+        router.on("pageerror", lambda e: errors.append(str(e)))
+        router.goto(base4 + "/?lang=en")
+        router.wait_for_selector("#customers:not([hidden]) .customer")
+        router.wait_for_function("document.getElementById('message').textContent.length > 0")
+        names = router.eval_on_selector_all("#customer-list .customer", "els => els.map(e => e.textContent)")
+        pressed = router.eval_on_selector_all("#customer-list .customer[aria-pressed='true']",
+                                              "els => els.map(e => e.textContent)")
+        check("one voice engine, many customers: Krishi Voice first, then the three demo customers, and Set up your own",
+              names == ["Krishi Voice", "Hasiru Crop Care", "Namma Hola FPO", "Belaku Microfinance"]
+              and pressed == ["Krishi Voice"] and router.inner_text("#setup-link") == "Set up your own", str(names))
+        router.click("#customer-list .customer >> text=Hasiru Crop Care")
+        router.wait_for_function("document.getElementById('message').textContent.indexOf('Hasiru Crop Care') >= 0")
+        check("a tap on a customer: its name, what it is, that it is made up, its greeting, and ?customer= in the address",
+              router.inner_text("#title") == "Hasiru Crop Care" and router.inner_text("#tagline") ==
+              "Agri-input company helpline" and router.inner_text("#made-up").startswith("Demo customer:")
+              and "customer=hasiru" in router.url and not router.locator("#near-link").is_visible(),
+              router.inner_text("#title") + " | " + router.url)
+        router.click("#heard")
+        router.keyboard.insert_text("My cotton leaves are curling")                # as the Wispr Flow app types it
+        router.wait_for_function("document.getElementById('options').children.length === 2", timeout=8000)
+        check("a question dictated with Wispr Flow is said back in the customer's own words before any answer",
+              router.inner_text("#message") == "I understood this: the leaves of your cotton are curling. Is that "
+              "right? Say yes or no." and router.locator("#card").is_hidden(), router.inner_text("#message"))
+        router.keyboard.insert_text("Yes.")
+        router.wait_for_function("document.getElementById('card-service').textContent.indexOf('Agronomist') === 0 "
+                                 "&& !document.getElementById('card').hidden", timeout=8000)
+        trace = router.inner_text("#card-trace")
+        check("the yes brings the knowledge-base answer, with its route: the article, the words, the service, the source",
+              all(x in trace for x in ("Leaf curl in cotton", "\u201ccurling\u201d", "\u201ccotton\u201d",
+                                       "Agronomist: pests and diseases", "Hasiru Crop Care knowledge base"))
+              and "whiteflies" in router.inner_text("#card-answer"), trace)
+        check("the answer offers a request by voice, with Yes and No",
+              router.inner_text("#message") == "Shall I book a field visit by our agronomist? Say yes or no."
+              and router.eval_on_selector_all("#options button", "els => els.map(e => e.textContent)") == ["Yes", "No"],
+              router.inner_text("#message"))
+        for said, next_line in (("Yes", "Which village is the field in?"), ("Oorukere", "Which crop is it?"),
+                                ("cotton", "I will book a field visit to Oorukere, for cotton.")):
+            router.wait_for_function("document.getElementById('mic').dataset.state === 'idle'")
+            router.keyboard.insert_text(said)
+            router.wait_for_function("t => document.getElementById('message').textContent.indexOf(t) === 0",
+                                     arg=next_line, timeout=8000)
+        check("each detail is asked for and taken down by voice, then the whole request is said back",
+              router.inner_text("#remembered") == "I remember: Field visit request, Village: Oorukere, Crop: cotton",
+              router.inner_text("#remembered"))
+        router.wait_for_function("document.getElementById('mic').dataset.state === 'idle'")
+        router.keyboard.insert_text("yes")
+        router.wait_for_function("document.getElementById('card-service').textContent === 'Field visit request'",
+                                 timeout=8000)
+        check("the yes books it: a request number, and the card says these are the caller's words and, here, a demo",
+              re.match(r"Booked\. Your request number is HCC-\d{4}\.", router.inner_text("#card-answer")) is not None
+              and "sent nowhere" in router.inner_text("#card-source"), router.inner_text("#card-answer"))
+        shot("30_router_request.png", router)
+        router.click("#customer-list .customer >> text=Belaku Microfinance")
+        router.wait_for_function("document.getElementById('message').textContent.indexOf('press 1 or 2') >= 0")
+        router.click("#lang-hi")
+        router.click("#heard")
+        router.keyboard.insert_text("इस महीने किस्त भरना मुश्किल है")
+        router.wait_for_function("document.getElementById('options').children.length === 2", timeout=8000)
+        check("in Hindi, the microfinance helpline says the question back in Hindi: no Press 1, Press 2",
+              router.inner_text("#message").startswith("मैंने यह समझा: इस बार किस्त भरना मुश्किल है।"),
+              router.inner_text("#message"))
+        router.wait_for_function("document.getElementById('mic').dataset.state === 'idle'")
+        router.keyboard.insert_text("हाँ")
+        router.wait_for_function("document.getElementById('card-service').textContent === 'इस बार भरना मुश्किल'",
+                                 timeout=8000)
+        check("the Hindi answer says not to borrow from a moneylender, and offers a loan officer's visit",
+              "साहूकार" in router.inner_text("#card-answer")
+              and router.inner_text("#message").startswith("क्या लोन अधिकारी को आपसे मिलने भेजें?"),
+              router.inner_text("#message"))
+        router.click("#lang-en")
+        router.click("#customer-list .customer >> text=Namma Hola FPO")
+        router.wait_for_function("document.getElementById('message').textContent.indexOf('Namma Hola') >= 0")
+        router.click("#heard")
+        router.keyboard.type("What is today's ragi price?")
+        router.keyboard.press("Enter")
+        router.wait_for_function("document.getElementById('card-service').textContent === \"Today's buying price\"",
+                                 timeout=8000)
+        check("a typed question is answered at once, as on Krishi Voice: the caller has already seen the words",
+              "4,900 rupees a quintal" in router.inner_text("#card-answer"), router.inner_text("#card-answer"))
+        router.click("#judge-toggle")
+        facts = router.inner_text("#judge-facts")
+        check("judge mode shows the router's own lede, its ranking, and the customer the sentence was read for",
+              router.inner_text("#judge-lede").startswith("For testers and judges. This customer is a config, not code")
+              and "Today's buying price" in facts and "Customer: Namma Hola FPO" in facts, facts[:300])
+        router.click("#judge-toggle")
+        # ---- the setup page: a customer of one's own, from a pasted list of questions and answers
+        router.goto(base4 + "/setup")
+        router.wait_for_selector("#start-from button >> nth=3")
+        router.click("#start-from [data-start='blank']")
+        router.fill("#f-name", "Sahakari Dairy")
+        router.fill("#f-kind", "Dairy cooperative helpline")
+        router.click("#add-service")                          # a blank customer starts with no service
+        router.fill("#services li:nth-child(1) label:nth-of-type(1) input", "Milk payments")
+        router.fill("#services li:nth-child(1) label:nth-of-type(2) input", "payment, money, paid")
+        router.fill("#services li:nth-child(1) label:nth-of-type(3) textarea",
+                    "Milk payments go to your bank account every 10 days.")
+        router.fill("#paste-faq", "Q: Where is the collection centre?\nA: Next to the bus stand, open 6 to 9 in the "
+                                  "morning.\n\nQ: How much is the cattle feed?\nA: 1,250 rupees for a 50 kilo bag.")
+        router.click("#add-faq")
+        router.fill("#w-name", "Vet visit")
+        router.fill("#w-asks", "Village: Which village are you in?\nAnimal: Which animal is unwell?")
+        router.fill("#f-try", "My milk payment has not come\nWhere is the collection centre?")
+        router.click("#check")
+        router.wait_for_selector("#result:not([hidden])")
+        result = router.inner_text("#result")
+        check("the setup page turns pasted questions and answers into a knowledge base, and the check says where each "
+              "test question goes", result.startswith("Ready: Sahakari Dairy. 2 services, 2 articles")
+              and "Goes to Milk payments" in result and "Goes to Where is the collection centre" in result
+              and router.input_value("#articles li:nth-child(2) label:nth-of-type(2) input") == "cattle, feed", result)
+        shot("31_setup_page.png", router)
+        router.click("#talk")
+        router.wait_for_url("**/?customer=custom")
+        router.wait_for_function("document.getElementById('message').textContent.indexOf('Sahakari Dairy') >= 0")
+        check("Talk to it opens the voice page with the new customer, kept in this browser and named in the row",
+              router.inner_text("#title") == "Sahakari Dairy" and router.inner_text("#made-up") ==
+              "Set up on the setup page, in this browser." and "Sahakari Dairy" in router.eval_on_selector_all(
+                  "#customer-list .customer[aria-pressed='true']", "els => els.map(e => e.textContent)"),
+              router.inner_text("#title"))
+        router.click("#heard")
+        router.keyboard.type("How much is the cattle feed?")
+        router.keyboard.press("Enter")
+        router.wait_for_function("document.getElementById('card-answer').textContent.indexOf('1,250') === 0",
+                                 timeout=8000)
+        check("the new customer answers from its own knowledge base, under its help desk, with no new code",
+              router.inner_text("#card-service") == "Sahakari Dairy help desk"
+              and "Sahakari Dairy knowledge base" in router.inner_text("#card-source"), router.inner_text("#card-source"))
+        router.fill("#heard", "")                          # a second click in the box puts the cursor in the words
+        router.keyboard.type("My milk payment has not come")
+        router.keyboard.press("Enter")
+        router.wait_for_function("document.getElementById('card-service').textContent === 'Milk payments'", timeout=8000)
+        check("its own request is offered after its own answer",
+              router.inner_text("#message") == "Shall I take a request for Vet visit? Say yes or no.",
+              router.inner_text("#message"))
+        shot("32_router_own_customer.png", router)
+        # ---- as on stage: a customer made from nothing but a name and pasted questions, then asked by voice
+        router.goto(base4 + "/setup")
+        router.wait_for_selector("#start-from button >> nth=3")
+        router.click("#clear")
+        router.fill("#f-name", "Sahakari Dairy")
+        router.fill("#paste-faq", "Q: When is the milk payment made?\nA: Every 10 days, to the bank account on your "
+                                  "member card.\n\nQ: Where is the collection centre?\nA: Next to the bus stand.")
+        router.click("#add-faq")
+        router.click("#talk")
+        router.wait_for_url("**/?customer=custom")
+        router.wait_for_function("document.getElementById('message').textContent.indexOf('Sahakari Dairy') >= 0")
+        router.click("#heard")
+        router.keyboard.insert_text("When is the milk payment made?")
+        router.wait_for_function("document.getElementById('options').children.length === 2", timeout=8000)
+        said = router.inner_text("#message")
+        router.wait_for_function("document.getElementById('mic').dataset.state === 'idle'")
+        router.keyboard.insert_text("Yes")
+        router.wait_for_function("document.getElementById('card-answer').textContent.indexOf('Every 10 days') === 0",
+                                 timeout=8000)
+        check("as on stage: a name and two pasted questions make a customer that is asked by voice, says the question "
+              "back as asked, and answers after a yes", said == "I understood this: you asked, when is the milk "
+              "payment made. Is that right? Say yes or no." and router.inner_text("#card-service") ==
+              "Sahakari Dairy help desk", said)
+        router.click("#customer-list .customer.first")
+        router.wait_for_function("document.getElementById('title').textContent === 'Krishi Voice'")
+        check("back to Krishi Voice: its own title, its sellers link, and no customer in the address",
+              "customer=" not in router.url and router.locator("#near-link").is_visible()
+              and router.locator("#made-up").is_hidden(), router.url)
+        router.close()
         ctx4.close()
         server4.shutdown()
 

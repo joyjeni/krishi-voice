@@ -30,7 +30,15 @@
         <button type="button" id="lang-en" data-lang="en" aria-pressed="false" lang="en">English</button>
       </div>
     </header>
+    <!-- The voice service router: who is answering. Krishi Voice first, then the customers set up from a config
+         (customers/ on the server, or the setup page). Filled in from /api/ui. -->
+    <nav id="customers" class="customers" aria-labelledby="customers-label" hidden>
+      <span id="customers-label" class="customers-label"></span>
+      <span id="customer-list" class="customer-list"></span>
+      <a id="setup-link" class="setup-link" href="/setup"></a>
+    </nav>
     <p id="tagline">ನಿಮ್ಮ ಕೃಷಿ ಪ್ರಶ್ನೆಯನ್ನು ಮಾತಿನಲ್ಲಿ ಕೇಳಿ. ಸರಿಯಾದ ಸೇವೆಗೆ ನಾನು ಕರೆದೊಯ್ಯುತ್ತೇನೆ.</p>
+    <p id="made-up" class="made-up" hidden></p>
 
     <div class="stage">
       <div class="ask-side">
@@ -112,7 +120,7 @@
         <!-- Judge mode. For testers, so it is in English whatever the page language is. -->
         <section id="judge" class="judge" lang="en" aria-labelledby="judge-title" hidden>
           <h2 id="judge-title">How it decided</h2>
-          <p class="judge-lede">For testers and judges. Every answer is a fixed line or a number read from a named
+          <p class="judge-lede" id="judge-lede">For testers and judges. Every answer is a fixed line or a number read from a named
             source. No language model writes or chooses it, so each step below is a rule in the code. For every turn
             you can see the ranking of all six services, the routing rule that was used, and the evidence the answer
             rests on, with the turn each fact came from.</p>

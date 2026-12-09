@@ -147,3 +147,37 @@ The order on screen:
 - The round button is greyed out: the browser has no speech recognition. Use Chrome.
 - "The microphone is blocked": click the icon at the left of the address bar and allow the microphone.
   On a Mac, also check System Settings, Privacy and Security, Microphone, Google Chrome.
+
+## The finale, 13 December 2026: one voice engine, many customers (about 2 minutes, live)
+
+The point for the jury: Krishi Voice is the first customer of a platform, not a one-off project. Show one engine
+serving four customers by voice, and a fifth made in front of them, with no code. A draft for the owner to change.
+
+Before going on stage:
+
+1. Open https://krishi-voice-lovat.vercel.app/?lang=en in Chrome, with the Wispr Flow app running and its key
+   working (try one sentence). Allow the microphone.
+2. Open https://krishi-voice-lovat.vercel.app/setup in a second tab and press "Remove it from this browser", so
+   the new customer is made from nothing on stage.
+3. Keep the questions and answers below on the phone, ready to copy, or in the clipboard.
+
+| Time | Do | Say |
+|---|---|---|
+| 0:00 | Krishi Voice. Dictate a rain question with Flow ("Will it rain in Tumakuru this week?"), then "Yes" | "Krishi Voice: a farmer speaks, it routes the question to the right service, and names its source." |
+| 0:20 | Tap Hasiru Crop Care in the row at the top. Dictate "My cotton leaves are curling", then "Yes" | "Same engine, another customer: an agri-input company's helpline. It found the answer in their knowledge base, and the card shows the route: what it detected, which service, which source." |
+| 0:45 | Dictate "Yes" to the field visit, then the village, then the crop, then "Yes" | "And it takes the request by voice: each detail, said back, booked with a number. No form, no Press 1." |
+| 1:10 | Tap Belaku Microfinance, then हिंदी. Dictate "इस महीने किस्त भरना मुश्किल है" | "A microfinance lender, in Hindi. The caller speaks in her own words instead of pressing 1, 2, 3." |
+| 1:25 | Second tab. A blank customer: type a name ("Sahakari Dairy"), paste the questions and answers below, press "Add these to the knowledge base", then "Talk to it by voice". Dictate "When is the milk payment made?", then "Yes" | "A new customer in a minute: their questions and answers, pasted. It answers by voice at once. No code: one deployment serves every customer." |
+| 1:55 | Back to the row at the top | "Voice-first service routing for Bharat, powered by Wispr Flow. Krishi Voice is the first vertical." |
+
+Questions and answers to paste:
+
+    Q: When is the milk payment made?
+    A: Every 10 days, to the bank account on your member card.
+
+    Q: Where is the collection centre?
+    A: Next to the bus stand, open 6 to 9 in the morning and 5 to 7 in the evening.
+
+Say plainly, if asked: the three companies are made up for the demo, and the page says so under their names; a
+request gets a number but is sent nowhere yet; no company has been approached. The rules and the config are in
+[voice_router.md](voice_router.md).

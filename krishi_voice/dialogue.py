@@ -124,6 +124,10 @@ SOURCE_KINDS = {
     "seller": "the seller's own words, said back and confirmed by the seller; not checked by the app",
     "model": "written for this question by the farm model the owner set up; not checked by the app or a person",
     "none": "no source could be used, so no answer is given",
+    # The voice service router (platform.py): every customer other than Krishi Voice.
+    "kb": "the customer's own answer, from its config: written by the customer, not checked by this app",
+    "request": "a request filled in by voice, said back and confirmed by the caller; in this demo it is kept in the "
+               "conversation and sent nowhere",
 }
 
 
