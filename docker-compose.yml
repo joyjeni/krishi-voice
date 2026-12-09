@@ -13,7 +13,7 @@ services:
       LOG_PAGE: "${LOG_PAGE:-own}"      # optional, see .env.example
       WISPR_FLOW_API_KEY: "${WISPR_FLOW_API_KEY:-}"
       WISPR_FLOW_ONE_LANGUAGE: "${WISPR_FLOW_ONE_LANGUAGE:-}"
-      KRISHI_MIC: "${KRISHI_MIC:-flow}"   # flow: Wispr Flow is the only voice input; both: the browser's too
+      KRISHI_MIC: "${KRISHI_MIC:-flow}"   # flow: big Wispr Flow button, small browser mic; both: older layout
       FARM_MODEL_URL: "${FARM_MODEL_URL:-}"
       FARM_MODEL_KEY: "${FARM_MODEL_KEY:-}"
       FARM_MODEL: "${FARM_MODEL:-}"

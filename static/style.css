@@ -345,19 +345,62 @@ body.check .lede a, .check-foot a { color: var(--blue); }
 .flow-chip { margin: 0 0 0.7rem; padding: 0.6rem 0.85rem; border-radius: 14px; font-size: 0.88rem; line-height: 1.5;
   color: var(--action); background: var(--frond); border: 1px solid var(--line); }
 .flow-chip[data-used="1"] { color: var(--card); background: var(--action); border-color: var(--action); font-weight: 700; }
-.flow-chip[data-used="1"] .get-flow { display: none; }
-.get-flow { display: block; width: fit-content; margin-top: 0.3rem; color: inherit; font-weight: 700; }
 
-/* Wispr Flow only (the demo): the round button carries the sound-wave mark instead of a microphone. With the
-   cursor in the box, where the Flow app types, its ring turns sun-dried gold: Flow is ready for its key. */
-.mic .wave-icon { display: none; }
-body.flow-only .mic .mic-icon { display: none; }
-body.flow-only .mic .wave-icon { display: block; }
-.mic[data-ready="1"] { box-shadow: 0 0 0 10px var(--card), 0 0 0 13px var(--sun), 0 22px 44px rgba(24, 32, 25, 0.28); }
 /* Wispr Flow's own logo, when the owner has put the official file in static/ (flow_logo in server.py): on a
    white disc in the round button, whatever the logo's colours, and in place of the mark beside the labels. */
 .mic .flow-logo-img { display: none; width: 6.2rem; height: 6.2rem; padding: 1rem; border-radius: 50%;
   background: var(--card); object-fit: contain; }
-body.flow-only.has-flow-logo .mic .wave-icon { display: none; }
-body.flow-only.has-flow-logo .mic .flow-logo-img { display: block; }
+body.flow-first.has-flow-logo .mic .wave-icon { display: none; }
+body.flow-first.has-flow-logo .mic .flow-logo-img { display: block; }
 body.has-flow-logo .flow-mark::before { -webkit-mask: none; mask: none; background: var(--flow-logo) no-repeat center / contain; }
+
+/* ---------------------------------------------------------------- Wispr Flow, in Wispr Flow's own colours
+   Whatever is Wispr Flow's on the page is drawn in Flow's lavender (#f0d7ff) with its near-black ink (#1a1a1a);
+   the deep green (#034f46) is Flow's own surface colour. The rest of the page keeps the coconut-leaf palette. */
+:root { --flow: #f0d7ff; --flow-ink: #1a1a1a; --flow-deep: #034f46; --flow-soft: #f8f0ff; }
+.mic .wave-icon { display: none; }
+body.flow-first .mic .mic-icon { display: none; }
+body.flow-first .mic .wave-icon { display: block; }
+body.flow-first .mic { background: var(--flow); color: var(--flow-ink);
+  box-shadow: 0 0 0 10px var(--card), 0 0 0 12px var(--flow-ink), 0 22px 44px rgba(26, 26, 26, 0.22); }
+/* the cursor is in the box, where the Flow app types: Flow is ready for its key */
+body.flow-first .mic[data-ready="1"] { box-shadow: 0 0 0 10px var(--card), 0 0 0 15px var(--flow-deep),
+  0 22px 44px rgba(26, 26, 26, 0.22); }
+.ears[data-on="1"] { color: var(--flow-ink); background: var(--flow); border-color: var(--flow); }
+.flow-chip { color: var(--flow-ink); background: var(--flow-soft); border-color: var(--flow); }
+.flow-chip[data-used="1"] { color: var(--flow-ink); background: var(--flow); border-color: var(--flow); }
+.heard-by[data-who="flow_api"], .heard-by[data-who="dictation"] { display: inline-block; padding: 0.2rem 0.6rem;
+  border-radius: 10px; color: var(--flow-ink); background: var(--flow); }
+#card-heard.flow-mark { display: inline-block; padding: 0.15rem 0.55rem; border-radius: 10px; color: var(--flow-ink);
+  background: var(--flow); }
+
+/* The browser's own microphone: small, inside the box, in plain colours */
+.field { position: relative; flex: 1; min-width: 0; display: flex; }
+.field textarea { padding-bottom: 2.7rem; }
+.browser-mic { position: absolute; right: 0.5rem; bottom: 0.5rem; display: inline-flex; align-items: center; gap: 0.3rem;
+  padding: 0.3rem 0.7rem; border-radius: 999px; border: 1px solid var(--line); background: var(--paper);
+  color: var(--slate); font-size: 0.8rem; font-weight: 700; cursor: pointer; }
+.browser-mic[data-state="listening"] { color: var(--card); background: var(--slate); border-color: var(--slate);
+  animation: browser-listening 1.4s ease-out infinite; }
+@keyframes browser-listening {
+  0% { box-shadow: 0 0 0 0 rgba(78, 91, 80, 0.45); }
+  100% { box-shadow: 0 0 0 10px rgba(78, 91, 80, 0); }
+}
+@media (prefers-reduced-motion: reduce) { .browser-mic[data-state="listening"] { animation: none; } }
+
+/* Wispr Flow and the browser mic, side by side (for the jury and testers, in English, like "How it decided").
+   No colour says right or wrong: the words do. Flow's rows carry Flow's lavender, the browser's a plain grey. */
+.compare { margin: 1rem 0 0; padding: 0.9rem 1rem 0.6rem; border: 1px solid var(--line); border-radius: 16px;
+  background: var(--card); font-size: 0.9rem; }
+.compare h2 { margin: 0 0 0.6rem; font-size: 1rem; }
+.compare .tally { margin: 0 0 0.7rem; padding: 0; list-style: none; }
+.compare .tally li { margin: 0 0 0.3rem; }
+.compare .who { display: inline-block; min-width: 6.4rem; padding: 0.1rem 0.5rem; border-radius: 8px; font-weight: 700; }
+.compare .who-flow { color: var(--flow-ink); background: var(--flow); }
+.compare .who-browser { color: var(--ink); background: var(--line); }
+.compare ol.tries { margin: 0; padding: 0 0 0 1.2rem; }
+.compare ol.tries li { margin: 0 0 0.6rem; }
+.compare .words { font-weight: 700; }
+.compare .result { display: inline-block; margin-left: 0.3rem; padding: 0 0.45rem; border: 1px solid var(--line);
+  border-radius: 999px; font-size: 0.8rem; color: var(--slate); }
+.compare .why { margin: 0.6rem 0 0; color: var(--slate); font-size: 0.8rem; }

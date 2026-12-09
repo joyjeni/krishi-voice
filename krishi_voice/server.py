@@ -99,9 +99,10 @@ class App:
         chosen = (log_page if log_page is not None else os.environ.get("LOG_PAGE", "own")).strip().lower()
         self.log_all = chosen == "all"
         # The voice input the page offers. "flow" (the default, for the Scaler x Wispr Flow demo): Wispr Flow
-        # only. The round button puts the cursor in the box for the Wispr Flow app, or records for Flow's API
-        # when WISPR_FLOW_API_KEY is set; the browser's own speech recognition is never used. "both": Wispr
-        # Flow, with the browser's speech recognition behind the round button when there is no Flow key.
+        # first. The big round button puts the cursor in the box for the Wispr Flow app, or records for Flow's
+        # API when WISPR_FLOW_API_KEY is set; the browser's own speech recognition is a small mic in the box, to
+        # compare the two. "both": the older layout, the browser's speech recognition behind the round button
+        # when there is no Flow key.
         # KRISHI_MIC sets it for the server; ?mic=flow or ?mic=both in the address sets it for one page.
         wanted = (mic if mic is not None else os.environ.get("KRISHI_MIC", "flow")).strip().lower()
         self.mic = "both" if wanted in ("both", "browser") else "flow"
