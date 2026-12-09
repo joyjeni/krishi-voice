@@ -227,12 +227,11 @@ def test_wispr_flows_own_logo_is_shown_only_once_its_file_is_added(dialogue, tmp
     assert App(dialogue, ears=Ears(None)).ui()["flow_logo"] == "/static/wispr-flow-logo.svg"
 
 
-def test_the_get_wispr_flow_link_carries_scalers_code():
+def test_the_page_offers_the_big_wispr_flow_button_and_a_small_browser_mic_and_no_promo_link():
     page = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "static", "index.html"),
                 encoding="utf-8").read()
-    assert 'href="https://wisprflow.ai/?promo_code=SCALER&amp;creator_name=SCALER&amp;months=3&amp;v=2"' in page
-    from krishi_voice.strings import UI
-    assert all("SCALER" in UI["get_flow"][lang] for lang in ("en", "kn", "hi", "ta"))
+    assert 'id="browser-mic"' in page and 'class="wave-icon"' in page and 'id="compare"' in page
+    assert "promo_code" not in page and "get-flow" not in page
 
 
 def test_a_reply_to_which_district_is_heard_with_the_district_names(served):

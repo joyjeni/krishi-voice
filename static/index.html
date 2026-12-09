@@ -56,16 +56,25 @@
         </section>
 
         <form id="ask" class="box" autocomplete="off">
-          <p class="flow-chip flow-mark" id="flow-chip"><span id="flow-hint"></span>
-            <a id="get-flow" class="get-flow" href="https://wisprflow.ai/?promo_code=SCALER&amp;creator_name=SCALER&amp;months=3&amp;v=2" target="_blank" rel="noopener"></a></p>
+          <p class="flow-chip flow-mark" id="flow-chip"><span id="flow-hint"></span></p>
           <label for="heard" id="box-label">ನನಗೆ ಕೇಳಿಸಿದ್ದು. ಇಲ್ಲಿ ಟೈಪ್ ಮಾಡಬಹುದು ಅಥವಾ ಧ್ವನಿಯಿಂದ ಬರೆಯಬಹುದು.</label>
           <div class="row">
-            <textarea id="heard" rows="2" maxlength="500"></textarea>
+            <div class="field">
+              <textarea id="heard" rows="2" maxlength="500"></textarea>
+              <!-- the browser's own speech recognition, small, to compare with the big Wispr Flow button -->
+              <button type="button" id="browser-mic" class="browser-mic" hidden>
+                <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false">
+                  <rect x="8.5" y="2.5" width="7" height="12" rx="3.5" fill="currentColor"/>
+                  <path d="M5 11.5a7 7 0 0 0 14 0M12 18.5V22M8.5 22h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                </svg><span id="browser-mic-label"></span>
+              </button>
+            </div>
             <button type="submit" id="send">ಕೇಳಿ</button>
           </div>
         </form>
         <p id="heard-by" class="heard-by" hidden></p>
         <p id="remembered" class="remembered" hidden></p>
+        <section id="compare" class="compare" aria-live="polite" hidden></section>
       </div>
 
       <div class="reply-side">

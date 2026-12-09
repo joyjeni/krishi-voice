@@ -996,12 +996,9 @@ UI: Dict[str, Line] = {
         "hi": "आपका पिछला सवाल Wispr Flow या किसी और वॉइस कीबोर्ड ने इस बॉक्स में लिखा।",
         "ta": "உங்கள் கடைசிக் கேள்வியை Wispr Flow அல்லது வேறு குரல் விசைப்பலகை இந்தப் பெட்டியில் எழுதியது.",
     },
-    "get_flow": {"en": "Get Wispr Flow: 3 months of Pro free with Scaler's code SCALER",
-                 "kn": "Wispr Flow ಪಡೆಯಿರಿ: Scaler ಕೋಡ್ SCALER ಬಳಸಿ 3 ತಿಂಗಳು Pro ಉಚಿತ",
-                 "hi": "Wispr Flow पाइए: Scaler कोड SCALER से 3 महीने Pro मुफ़्त",
-                 "ta": "Wispr Flow பெறுங்கள்: Scaler குறியீடு SCALER மூலம் 3 மாதங்கள் Pro இலவசம்"},
-    # Wispr Flow only (the demo): the round button is Wispr Flow's. Pressed, it puts the cursor in the box,
-    # where the Flow app types, and says which key starts Flow on this device.
+    # Wispr Flow first (the demo): the big round button is Wispr Flow's. Pressed, it puts the cursor in the box,
+    # where the Flow app types, and says which key starts Flow on this device. A small browser mic sits in the
+    # box, so the two can be compared on the same question.
     "mic_flow": {"en": "Speak with Wispr Flow", "kn": "Wispr Flow ಮೂಲಕ ಮಾತನಾಡಿ", "hi": "Wispr Flow से बोलिए",
                  "ta": "Wispr Flow மூலம் பேசுங்கள்"},
     "flow_go_mac": {"en": "Now hold Fn and speak", "kn": "ಈಗ Fn ಒತ್ತಿ ಹಿಡಿದು ಮಾತನಾಡಿ", "hi": "अब Fn दबाए रखकर बोलिए",
@@ -1015,6 +1012,26 @@ UI: Dict[str, Line] = {
                     "ta": "இப்போது Wispr Flow விசையை அழுத்திப் பிடித்துப் பேசுங்கள்"},
     "wispr_only": {"en": "Voice on this page: Wispr Flow only.", "kn": "ಈ ಪುಟದಲ್ಲಿ ಧ್ವನಿ: Wispr Flow ಮಾತ್ರ.",
                    "hi": "इस पेज पर आवाज़: केवल Wispr Flow।", "ta": "இந்தப் பக்கத்தில் குரல்: Wispr Flow மட்டும்."},
+    "wispr_big": {
+        "en": "Big button: Wispr Flow. Small mic in the box: the browser's own speech recognition, to compare.",
+        "kn": "ದೊಡ್ಡ ಬಟನ್: Wispr Flow. ಪೆಟ್ಟಿಗೆಯಲ್ಲಿನ ಸಣ್ಣ ಮೈಕ್: ಹೋಲಿಕೆಗಾಗಿ ಬ್ರೌಸರ್‌ನ ಸ್ವಂತ ಧ್ವನಿ ಗುರುತಿಸುವಿಕೆ.",
+        "hi": "बड़ा बटन: Wispr Flow। बॉक्स में छोटा माइक: तुलना के लिए ब्राउज़र की अपनी आवाज़ पहचान।",
+        "ta": "பெரிய பொத்தான்: Wispr Flow. பெட்டியில் உள்ள சிறிய மைக்: ஒப்பிட, உலாவியின் சொந்தக் குரல் அறிதல்.",
+    },
+    "browser_mic": {"en": "Browser mic", "kn": "ಬ್ರೌಸರ್ ಮೈಕ್", "hi": "ब्राउज़र माइक", "ta": "உலாவி மைக்"},
+    "browser_mic_on": {"en": "Listening: tap to stop", "kn": "ಕೇಳುತ್ತಿದೆ: ನಿಲ್ಲಿಸಲು ಒತ್ತಿ",
+                       "hi": "माइक चालू: रोकने के लिए दबाइए", "ta": "கேட்கிறது: நிறுத்த அழுத்துங்கள்"},
+    "flow_wait": {
+        "en": "Nothing has come from Wispr Flow yet. Check that the Wispr Flow app is open, then hold its key (Fn on "
+              "a Mac) while you speak. The small mic in the box uses the browser instead.",
+        "kn": "Wispr Flow ಇಂದ ಇನ್ನೂ ಏನೂ ಬಂದಿಲ್ಲ. Wispr Flow ಆ್ಯಪ್ ತೆರೆದಿದೆಯೇ ಎಂದು ನೋಡಿ, ನಂತರ ಅದರ ಕೀ (Mac ನಲ್ಲಿ Fn) ಒತ್ತಿ "
+              "ಹಿಡಿದು ಮಾತನಾಡಿ. ಪೆಟ್ಟಿಗೆಯಲ್ಲಿನ ಸಣ್ಣ ಮೈಕ್ ಬದಲಿಗೆ ಬ್ರೌಸರ್ ಬಳಸುತ್ತದೆ.",
+        "hi": "Wispr Flow से अभी तक कुछ नहीं आया। देखिए कि Wispr Flow ऐप खुला है, फिर उसकी कुंजी (Mac पर Fn) दबाए "
+              "रखकर बोलिए। बॉक्स का छोटा माइक इसके बजाय ब्राउज़र इस्तेमाल करता है।",
+        "ta": "Wispr Flow-இலிருந்து இன்னும் எதுவும் வரவில்லை. Wispr Flow ஆப் திறந்திருக்கிறதா என்று பாருங்கள், பிறகு "
+              "அதன் விசையை (Mac-இல் Fn) அழுத்திப் பிடித்துப் பேசுங்கள். பெட்டியில் உள்ள சிறிய மைக் அதற்குப் பதிலாக "
+              "உலாவியைப் பயன்படுத்துகிறது.",
+    },
     "flow_down_app": {
         "en": "Wispr Flow's listening service could not be reached. Put the cursor in the box and speak with the "
               "Wispr Flow app.",
