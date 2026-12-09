@@ -280,6 +280,14 @@ farmers. What it does and does not show is in [docs/conversation_record.md](docs
 3. **The round button, heard by the browser** (Web Speech API, Chrome). This is the fallback when there is no
    Flow key and no Flow app, and the page drops to it by itself if Flow cannot be reached.
 
+On the page, a sound-wave mark (drawn for this app; it is not Wispr's logo) sits wherever Wispr Flow is used:
+above the box, with the steps for the Flow app (hold Fn on a Mac, Ctrl + Win on Windows, speak, let go), on the
+line that says who wrote the words down, and on the question shown on the answer card. The line under the round
+button says what that button listens with: the browser's own speech recognition, or Wispr Flow when the server
+holds a Flow key. The page cannot tell the Flow app from another voice keyboard, and says so.
+**`/?mic=flow`** hides the browser's button and puts the cursor in the box, for a demo on a device that has the
+Flow app.
+
 Whichever way the words come, spoken words are said back before they are answered: "I understood this: you
 want the mandi price of tomato in Kolar district. Is that right?" After the app has asked aloud, it listens for
 the reply by itself, once, so the farmer does not have to find the button again. Typing works too, and typed
@@ -414,7 +422,7 @@ Each line carries one of three labels: **Actual result**, **Prototype assumption
 | The app also starts and answers on Python 3.11 and 3.12 (a start-and-answer check, not the full tests) | Actual result |
 | On Python 3.14, in a GitHub codespace on 30 November 2026, the app started and answered, and `tests/record_check.py` gave the same numbers | Actual result. The pytest tests were not run there: pytest is not installed in that codespace |
 | The app runs on Python 3.9 and 3.10 | Prototype assumption. The code keeps to the grammar of 3.9 (checked), but was not run on 3.9 or 3.10 |
-| 145 of 145 page checks pass in headless Chromium (`python tests/ui_check.py`), in all four languages, at a phone's size (390 by 844), with a stand-in microphone and loudspeaker | Actual result |
+| 146 of 146 page checks pass in headless Chromium (`python tests/ui_check.py`), in all four languages, at a phone's size (390 by 844), with a stand-in microphone and loudspeaker | Actual result |
 | A seller's offer in any of the four languages is read for its item, price and unit, said back, and listed only after a yes and only with the phone's place. A question is never taken for an offer, and none of the 1,423 spoken questions is. A buyer fifty metres away sees the listing with its distance; the buyer's place is not kept. The seller can stop it at once, and it ends after four hours. A buyer who asks, with how much, is given no code until the seller says yes, by voice or by a tap; a no gives nobody a code. Nothing about the buyer reaches the seller but the request, the code and a rough distance; whoever picks the item up may refuse it, and the seller is told (`tests/test_nearby.py`, 243 tests; 22 page checks). Each of the 78 fresh items is read from a seller's sentence in all four languages, and a name inside a longer name is one item, not two: capsicum is not also chilli | Actual result as text, with a made-up place for each phone. Not yet tried with real phones' locations, a seller's voice, or Wispr Flow |
 | The page follows the language of the words: Kannada dictated on the English page is said back in Kannada, a yes in Tamil is taken as a yes and the answer is given in Tamil; a question that changes language half way is read as one question (`tests/ui_check.py`, `tests/test_install.py`) | Actual result with text inserted in one step. Not yet tried with the Flow app |
 | A browser that opens the app keeps nothing from it: every reply carries `Cache-Control: no-store`, no cookie is set, and after a whole conversation in a tab there is no storage, no kept copy and no service worker. The manifest and icons a phone needs to put the page on its home screen are served (`tests/test_install.py`, `tests/ui_check.py`) | Actual result in headless Chromium. Putting the page on the home screen of a real Android phone has not been tried yet |
