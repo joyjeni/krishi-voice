@@ -404,3 +404,21 @@ body.flow-first .mic[data-ready="1"] { box-shadow: 0 0 0 10px var(--card), 0 0 0
 .compare .result { display: inline-block; margin-left: 0.3rem; padding: 0 0.45rem; border: 1px solid var(--line);
   border-radius: 999px; font-size: 0.8rem; color: var(--slate); }
 .compare .why { margin: 0.6rem 0 0; color: var(--slate); font-size: 0.8rem; }
+
+/* The route an answer took, under the question: Detected, Selected, Source, Answer, joined by a down arrow.
+   Plain colours: the steps say what happened, not whether it was right. */
+.trace { list-style: none; margin: 0.7rem 0 0.9rem; padding: 0; font-size: 0.9rem; }
+.trace .step { position: relative; display: flex; align-items: baseline; gap: 0.6rem; padding: 0 0 0.85rem; }
+.trace .step:last-child { padding-bottom: 0; }
+.trace .step + .step::before { content: "\2193"; position: absolute; left: 0; top: -0.95rem; width: 5.6rem;
+  text-align: center; font-size: 0.8rem; color: var(--slate); }
+.trace .label { flex: 0 0 5.6rem; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.04em;
+  text-transform: uppercase; color: var(--slate); text-align: center; padding: 0.15rem 0; border-radius: 8px;
+  background: var(--paper); border: 1px solid var(--line); }
+.trace .what { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.trace .chip { display: inline-block; padding: 0.1rem 0.55rem; border-radius: 999px; border: 1px solid var(--line);
+  background: var(--card); color: var(--ink); }
+.trace .chip.picked { font-weight: 700; border-color: var(--ink); }
+.trace .chip.word { font-style: italic; }
+.trace .earlier { font-size: 0.78rem; color: var(--slate); }
+.trace .step:last-child .label { color: var(--card); background: var(--ink); border-color: var(--ink); }

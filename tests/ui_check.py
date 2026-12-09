@@ -1112,6 +1112,18 @@ def main(out):
         check("the dictated yes brings the answer; the browser never listened, and the cursor waits in the box",
               "rain" in flow.inner_text("#card-answer") and flow.evaluate("window.__listened.length") == 0
               and flow.evaluate("document.activeElement.id") == "heard", flow.inner_text("#card-answer"))
+        trace = flow.inner_text("#card-trace") if flow.locator("#card-trace").is_visible() else ""
+        check("the answer card shows the route it took: what was found, the service chosen, the source, the answer",
+              all(x in trace for x in ("DETECTED", "Kolar", "\u201crain\u201d", "SELECTED", "Weather and rain",
+                                       "SOURCE", "Open-Meteo", "ANSWER")) and "from earlier" not in trace, trace)
+        shot("29_route_trace.png", flow)
+        flow.keyboard.type("And tomorrow?")
+        flow.keyboard.press("Enter")
+        flow.wait_for_function("document.getElementById('card-trace').textContent.indexOf('from earlier') > 0",
+                               timeout=8000)
+        trace = flow.inner_text("#card-trace")
+        check("on a follow-up, the district and the service handed on from the last question say so",
+              "Kolar \u00b7 from earlier" in trace and "Weather and rain \u00b7 from earlier" in trace, trace)
         check("the small browser mic sits in the box, and no promo link is on the page",
               flow.locator("#browser-mic").is_visible() and flow.inner_text("#browser-mic") == "Browser mic"
               and flow.locator("#get-flow").count() == 0, flow.inner_text("#browser-mic"))

@@ -1430,13 +1430,31 @@ class Dialogue:
                           kind="live" if found["live"] else "report", rows=rows)
 
     # ------------------------------------------------------------------ building replies
+    @staticmethod
+    def _trace(s: Session, service: str, source: Line) -> Dict[str, Any]:
+        """The route an answer took, for the page to draw under the question: what was found in the words
+        (the district, the crop, and the farmer's own words that chose the service), the service chosen, and
+        the source the answer came from. A district, crop or service handed on from an earlier turn says so."""
+        reading = s.current.get("reading")
+        words = list(reading.matched.get(service, []))[:4] if reading is not None else []
+        said = (s.current.get("sentence_turn", s.turns), s.turns)
+        found = []
+        for what, table in (("district", cat.DISTRICTS), ("crop", cat.CROPS)):
+            key = getattr(s, what)
+            if key:
+                found.append({"kind": what, "name": _name(table, key),
+                              "earlier": s.origins.get(what, {}).get("turn") not in said})
+        return {"found": found, "words": words, "service": _service_name(service),
+                "service_earlier": not words, "source": source}
+
     def _card(self, s: Session, service: str, text: str, parts: List[Line], source: Line, when: dt.datetime,
               helpline: bool = False, outcome: str = "", kind: str = "fixed",
               rows: Optional[List[Dict[str, str]]] = None) -> Dict[str, Any]:
         """An answer card. kind says where its text came from: one of SOURCE_KINDS."""
         answer = join(*parts)
         card = {"service": _service_name(service), "answer": answer,
-                "source": phrase("source_line", source=source, time=time_words(when))}
+                "source": phrase("source_line", source=source, time=time_words(when)),
+                "trace": self._trace(s, service, source)}
         if rows:
             card["rows"] = rows
         s.current["source"] = {"kind": kind, "how": SOURCE_KINDS[kind], "name": source["en"],

@@ -456,6 +456,7 @@
       $("card-ai").textContent = ai ? t("ai_answer") : "";
       $("card-service").textContent = pick(card.service);
       $("card-heard").textContent = said ? t("you_said") + ": " + said : "";
+      paintTrace(card.trace);
       $("card-answer").textContent = pick(card.answer);
       paintRows(card.rows);
       $("card-source").textContent = pick(card.source);
@@ -544,6 +545,40 @@
   function hush() {
     if (synth) { synth.cancel(); }
     speaking(false);
+  }
+
+  // The route the answer took, under the question: what was found in the words, the service chosen, the source,
+  // then the answer itself. Anything handed on from an earlier turn says so.
+  function paintTrace(trace) {
+    var list = $("card-trace");
+    list.textContent = "";
+    list.hidden = !trace;
+    if (!trace) { return; }
+    list.setAttribute("aria-label", t("trace_title"));
+    function step(label, fill) {
+      var li = el("li", null, "step");
+      li.appendChild(el("span", t(label), "label"));
+      var what = el("span", null, "what");
+      fill(what);
+      li.appendChild(what);
+      list.appendChild(li);
+    }
+    function chip(holder, text, earlier, kind) {
+      var c = el("span", text, "chip" + (kind ? " " + kind : ""));
+      if (earlier) { c.appendChild(el("span", " \u00b7 " + t("trace_earlier"), "earlier")); }
+      holder.appendChild(c);
+    }
+    step("trace_found", function (what) {
+      trace.found.forEach(function (f) {
+        var name = pick(f.name);                         // English crop names are kept lower case for sentences
+        chip(what, name.charAt(0).toUpperCase() + name.slice(1), f.earlier, f.kind);
+      });
+      trace.words.forEach(function (w) { chip(what, "\u201c" + w + "\u201d", false, "word"); });
+      if (!trace.found.length && !trace.words.length) { what.appendChild(el("span", "-", "none")); }
+    });
+    step("trace_service", function (what) { chip(what, pick(trace.service), trace.service_earlier, "picked"); });
+    step("trace_source", function (what) { chip(what, pick(trace.source), false, "from"); });
+    step("trace_answer", function () {});
   }
 
   // The mandi reports behind a price answer, in the source's own words.
