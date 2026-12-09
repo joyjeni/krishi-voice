@@ -29,7 +29,7 @@
 
   var app = { lang: "kn", session: null, ui: null, services: [], tries: [], last: null, recog: null, timer: null,
               cap: null, done: null, sent: false, busy: false, micState: "idle", notice: null, judge: false, turns: [], shown: -1,
-              boxAtSend: "" };
+              boxAtSend: "", lastWho: null };
 
   // Opened in a browser tab, the page keeps nothing on the device: no storage, no cookie, no copy of itself.
   // Only when it has been put on a phone's home screen as an app does it remember one thing, the language.
@@ -80,6 +80,9 @@
     $("tagline").textContent = t("tagline");
     $("box-label").textContent = t("box_label");
     $("flow-hint").textContent = t(app.flowEars ? "flow_ears" : "flow_hint");
+    $("ears").textContent = t(app.flowEars ? "wispr_on" : "wispr_off");    // is Wispr Flow listening, or the browser
+    $("ears").dataset.on = app.flowEars ? "1" : "0";
+    paintHeardBy();
     $("send").textContent = t("send");
     $("replay-label").textContent = t("play_again");
     $("restart").textContent = t("start_over");
@@ -113,6 +116,15 @@
 
   function setMic(state) { app.micState = state; paintMic(); }
 
+  // Who wrote the last question down: Wispr Flow (its API, or the Flow app typing into the box), the
+  // browser's own speech recognition, or the farmer's own typing.
+  function paintHeardBy() {
+    var line = $("heard-by");
+    line.hidden = !app.lastWho;
+    line.textContent = app.lastWho ? t("heard_" + app.lastWho) : "";
+    line.dataset.who = app.lastWho || "";
+  }
+
   function notice(key) {
     var box = $("notice");
     app.notice = key || null;
@@ -128,6 +140,9 @@
     if (body.kind === "utterance") {
       app.dictationMode = body.heard_by === "dictation";
       followLanguage(body.text);                         // answer in the language the farmer used
+      app.lastWho = body.heard_by === "flow_api" ? "flow_api" : body.heard_by === "dictation" ? "dictation"
+        : body.simulated ? null : body.source === "mic" ? "browser" : "typed";
+      paintHeardBy();
     }
     setMic("thinking");
     body.session_id = app.session;
@@ -324,6 +339,10 @@
       // After a tap on a service button the "sentence" is that button's name: show it in the page's language.
       var tapped = app.services.filter(function (s) { return s.name.en === reply.heard; })[0];
       var said = tapped ? pick(tapped.name) : reply.heard;
+      // An answer the owner's farm model wrote is marked as AI, above everything else on the card.
+      var ai = !!(reply.explain && reply.explain.source && reply.explain.source.kind === "model");
+      $("card-ai").hidden = !ai;
+      $("card-ai").textContent = ai ? t("ai_answer") : "";
       $("card-service").textContent = pick(card.service);
       $("card-heard").textContent = said ? t("you_said") + ": " + said : "";
       $("card-answer").textContent = pick(card.answer);

@@ -347,7 +347,7 @@ def test_price_is_read_from_the_file_and_dated(ask, price_file):
     assert old["card"]["answer"]["en"].startswith("No price was reported today. The latest I have")
     assert "20 November 2026" in old["card"]["answer"]["en"]
     none = ask("ragi price in Hassan")
-    assert "I have no price for that crop and market" in none["card"]["answer"]["en"]
+    assert none["card"]["answer"]["en"].startswith("I have no ragi price for Hassan district, so I will not guess.")
 
 
 def test_price_asks_for_what_it_needs(ask, price_file):

@@ -33,6 +33,8 @@ Settings, all optional (see .env.example):
               "all": /log shows every conversation the server holds. For the owner's own machine.
     WISPR_FLOW_API_KEY   the owner's Wispr Flow API key: the microphone button then listens through Flow.
     DATA_GOV_IN_API_KEY  the owner's data.gov.in key: mandi prices are then read live, newest day first.
+    FARM_MODEL_URL       the owner's farm model (see krishi_voice/farm.py): it then answers the farm questions no
+                         checked source covers, pest questions, and the district of a place. Marked as AI.
 """
 from __future__ import annotations
 
@@ -48,6 +50,7 @@ from urllib.parse import parse_qs, urlparse
 from . import __version__
 from . import catalogue as cat
 from .dialogue import SOURCE_KINDS, Dialogue, Sessions, reading_view
+from .farm import Advisor
 from .examples import FIVE, TRY
 from .flow import Ears, FlowError, languages_for
 from . import nearby
@@ -81,9 +84,14 @@ class App:
         self.dialogue = dialogue or Dialogue(
             Forecasts(), PriceBook(os.path.join(ROOT, "data", "prices.csv")),
             mandi=MandiBook(os.path.join(ROOT, "data", "mandi"), key=os.environ.get("DATA_GOV_IN_API_KEY")),
-            stall=nearby.Stall())
+            stall=nearby.Stall(), advisor=Advisor.from_env())
         chosen = (log_page if log_page is not None else os.environ.get("LOG_PAGE", "own")).strip().lower()
         self.log_all = chosen == "all"
+
+    def farm_label(self) -> Optional[str]:
+        """The name of the owner's farm model, or None when there is none."""
+        advisor = getattr(self.dialogue, "advisor", None)
+        return advisor.label if advisor else None
 
     def prices(self) -> Dict[str, Any]:
         """Where mandi prices come from right now (see MandiBook.check)."""
@@ -166,14 +174,14 @@ class App:
             "asked": count(lambda t: t["state"] == "ASK"),
             "answered": count(answered),
             "answered_by_kind": {kind: count(lambda t, kind=kind: answered(t) and t["source_kind"] == kind)
-                                 for kind in ("live", "copy", "report", "file", "fixed", "seller")},
+                                 for kind in ("live", "copy", "report", "file", "fixed", "seller", "model")},
             "refused": count(lambda t: t["kind"] == "refused"),
             "not_understood": count(lambda t: t["kind"] == "not_understood"),
         }
         mandi = getattr(self.dialogue, "mandi", None)
         days = sorted({day for by_day in mandi.by.values() for day in by_day}) if mandi else []
         setup = {
-            "version": __version__, "language_model": "none",
+            "version": __version__, "language_model": self.farm_label() or "none",
             "flow_api_key": self.ears.on, "data_gov_in_key": bool(mandi and mandi.key),
             "mandi_files": list(mandi.files) if mandi else [], "mandi_newest": days[-1] if days else None,
             "mandi_pairs": len(mandi.by) if mandi else 0,
@@ -301,6 +309,7 @@ class App:
         said = lambda item: {lang: item[lang] for lang in CODES}
         return {"ui": UI, "helpline": cat.HELPLINE_NUMBER, "version": __version__,
                 "flow": {"ears": self.ears.on},
+                "farm": {"on": bool(self.farm_label()), "model": self.farm_label()},
                 "stall": {"on": getattr(self.dialogue, "stall", None) is not None, "km": nearby.NEAR_KM,
                           "hours": nearby.LISTING_HOURS,
                           "lead": phrase("near_lead", km="%g" % nearby.NEAR_KM, hours=nearby.LISTING_HOURS)},

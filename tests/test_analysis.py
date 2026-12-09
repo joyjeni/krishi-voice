@@ -13,12 +13,12 @@ from test_server import get
 
 
 def conversation(app):
-    """A spoken price question through Flow, a yes, a price nobody reported, and a topic no service covers."""
+    """A spoken price question through Flow, a yes, a price no district reported, and a topic no service covers."""
     said_back = app.turn({"kind": "utterance", "source": "mic", "text": "ಕೋಲಾರದಲ್ಲಿ ಟೊಮೆಟೊ ಬೆಲೆ ಎಷ್ಟು",
                           "heard_by": "flow_api"})
     sid = said_back["session_id"]
     app.turn({"kind": "button", "choice": "yes", "session_id": sid})
-    app.turn({"kind": "utterance", "source": "typed", "text": "ragi price in Tumakuru", "session_id": sid})
+    app.turn({"kind": "utterance", "source": "typed", "text": "sugarcane price in Tumakuru", "session_id": sid})
     app.turn({"kind": "utterance", "source": "mic", "text": "Which fertilizer should I use for ragi?",
               "heard_by": "dictation", "session_id": sid})
     return sid

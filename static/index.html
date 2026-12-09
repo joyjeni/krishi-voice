@@ -43,6 +43,7 @@
           </button>
           <p id="mic-label" class="mic-label">ಒತ್ತಿ ಮಾತನಾಡಿ</p>
           <p id="notice" class="notice" role="status" hidden></p>
+          <p id="ears" class="ears" data-on="0"></p>
         </section>
 
         <form id="ask" class="box" autocomplete="off">
@@ -53,12 +54,14 @@
           </div>
         </form>
         <p id="flow-hint" class="flow-hint"></p>
+        <p id="heard-by" class="heard-by" hidden></p>
         <p id="remembered" class="remembered" hidden></p>
       </div>
 
       <div class="reply-side">
         <section id="talk" class="talk" aria-live="polite">
           <article id="card" class="card" hidden>
+            <p id="card-ai" class="ai-tag" hidden></p>
             <p id="card-service" class="service"></p>
             <p id="card-heard" class="said"></p>
             <p id="card-answer" class="answer"></p>
