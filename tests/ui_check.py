@@ -97,7 +97,7 @@ def main(out):
     os.makedirs(out, exist_ok=True)
     clock = lambda: NOW
     dialogue = Dialogue(Forecasts(fetch=FakeWeather(), clock=clock), PriceBook(os.path.join(out, "none.csv")), clock)
-    server = make_server("127.0.0.1", 0, App(dialogue))
+    server = make_server("127.0.0.1", 0, App(dialogue, mic="both"))    # the browser's listening is on here
     threading.Thread(target=server.serve_forever, daemon=True).start()
     base = "http://127.0.0.1:%d" % server.server_address[1]
 
@@ -638,8 +638,8 @@ def main(out):
         talk2 = Dialogue(Forecasts(fetch=weather2, clock=dec5), PriceBook(os.path.join(out, "none.csv")), dec5,
                          mandi=MandiBook(os.path.join(ROOT, "data", "mandi")), stall=Stall())
         fake_flow = FakeFlow(text="ಕೋಲಾರದಲ್ಲಿ ಟೊಮೆಟೊ ಬೆಲೆ ಎಷ್ಟು")
-        server2 = make_server("127.0.0.1", 0, App(talk2))
-        server3 = make_server("127.0.0.1", 0, App(talk2, ears=Ears("TEST-KEY", opener=fake_flow)))
+        server2 = make_server("127.0.0.1", 0, App(talk2, mic="both"))
+        server3 = make_server("127.0.0.1", 0, App(talk2, ears=Ears("TEST-KEY", opener=fake_flow), mic="both"))
         for extra in (server2, server3):
             threading.Thread(target=extra.serve_forever, daemon=True).start()
         base2, base3 = ("http://127.0.0.1:%d" % x.server_address[1] for x in (server2, server3))
@@ -1065,6 +1065,59 @@ def main(out):
               and page12.inner_text("#message").startswith("I understood this:")
               and "Mysuru" in page12.inner_text("#message"), page12.inner_text("#message"))
         browser2.close()
+
+        # ------------------------------------------------------------ the demo page: Wispr Flow only
+        # The server's default (no KRISHI_MIC): the round button is Wispr Flow's and the browser never listens.
+        server4 = make_server("127.0.0.1", 0, App(talk2))
+        threading.Thread(target=server4.serve_forever, daemon=True).start()
+        base4 = "http://127.0.0.1:%d" % server4.server_address[1]
+        ctx4 = browser.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2)
+        ctx4.add_init_script(STAND_INS)
+        flow = ctx4.new_page()
+        flow.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
+        flow.on("pageerror", lambda e: errors.append(str(e)))
+        flow.goto(base4 + "/?lang=en")
+        flow.wait_for_function("document.getElementById('mic-label').textContent.length > 0 "
+                               "&& document.getElementById('mic').dataset.state === 'idle'")
+        shown = lambda sel: flow.evaluate("s => getComputedStyle(document.querySelector(s)).display !== 'none'", sel)
+        check("the demo page is Wispr Flow only: the round button carries the Flow mark, and the line under it says so",
+              flow.evaluate("document.body.classList.contains('flow-only')") and shown("#mic .wave-icon")
+              and not shown("#mic .mic-icon") and flow.inner_text("#ears") == "Voice on this page: Wispr Flow only.",
+              flow.inner_text("#ears"))
+        check("the cursor starts in the box where Flow types, and the button says which key starts Flow",
+              flow.evaluate("document.activeElement.id") == "heard"
+              and flow.inner_text("#mic-label") == "Now hold your Wispr Flow key and speak"
+              and flow.get_attribute("#mic", "data-ready") == "1", flow.inner_text("#mic-label"))
+        flow.evaluate("document.getElementById('heard').blur()")
+        away = flow.inner_text("#mic-label")
+        flow.click("#mic")
+        check("pressing the round button puts the cursor back in the box and never starts the browser's listening",
+              away == "Speak with Wispr Flow" and flow.evaluate("document.activeElement.id") == "heard"
+              and flow.evaluate("window.__listened.length") == 0, away)
+        flow.keyboard.insert_text("Will it rain in Kolar this week?")       # Wispr Flow types it in one step
+        flow.wait_for_function("document.getElementById('options').children.length === 2", timeout=5000)
+        check("a question dictated with Wispr Flow is sent on its own and said back, marked as Flow's",
+              flow.inner_text("#message").startswith("I understood this: you want the rain forecast")
+              and "flow-mark" in (flow.get_attribute("#heard-by", "class") or "")
+              and "flow-mark" in (flow.get_attribute("#card-heard", "class") or ""), flow.inner_text("#message"))
+        flow.keyboard.insert_text("Yes.")
+        flow.wait_for_function("document.getElementById('card-answer').textContent.indexOf('Kolar') === 0", timeout=5000)
+        flow.wait_for_function("document.getElementById('mic').dataset.state === 'idle'")
+        check("the dictated yes brings the answer; the browser never listened, and the cursor waits in the box",
+              "rain" in flow.inner_text("#card-answer") and flow.evaluate("window.__listened.length") == 0
+              and flow.evaluate("document.activeElement.id") == "heard", flow.inner_text("#card-answer"))
+        link = flow.get_attribute("#get-flow", "href") or ""
+        check("the Get Wispr Flow link carries Scaler's code SCALER for 3 months of Pro",
+              "promo_code=SCALER" in link and "months=3" in link and "SCALER" in flow.inner_text("#get-flow"), link)
+        shot("28_wispr_flow_only.png", flow)
+        flow.goto(base4 + "/?lang=en&mic=both")
+        flow.wait_for_function("document.getElementById('mic-label').textContent.length > 0 "
+                               "&& document.getElementById('mic').dataset.state === 'idle'")
+        check("?mic=both brings the browser's listening back behind the round button",
+              not flow.evaluate("document.body.classList.contains('flow-only')") and shown("#mic .mic-icon")
+              and flow.inner_text("#mic-label") == "Press and speak", flow.inner_text("#mic-label"))
+        ctx4.close()
+        server4.shutdown()
 
         check("no errors in the browser console", not errors, "; ".join(errors))
         browser.close()
