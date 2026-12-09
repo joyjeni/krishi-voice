@@ -313,7 +313,9 @@ In this picture the price row is real and a stand-in takes Flow's place (see `as
 
 ## How it decides
 
-There is no language model in the answer path. `krishi_voice/router.py` matches the words of the sentence
+With no farm model set up, there is no language model in the answer path (the owner can set one up: see
+"The farm model" in [docs/architecture.md](docs/architecture.md); its answers are marked as AI and never give
+a price or a forecast). `krishi_voice/router.py` matches the words of the sentence
 against fixed word lists in Kannada, Hindi, Tamil and English (and common words of each written in Latin
 letters), and `krishi_voice/dialogue.py` applies a short list of rules:
 
@@ -390,7 +392,7 @@ Each line carries one of three labels: **Actual result**, **Prototype assumption
 
 | Statement | Label |
 |---|---|
-| 2,344 automated tests pass (`python -m pytest -q`), run on 9 December 2026 with Python 3.13. 1,423 of them are the spoken questions of the Karnataka set, one test each | Actual result |
+| 2,374 automated tests pass (`python -m pytest -q`), run on 9 December 2026 with Python 3.13. 1,423 of them are the spoken questions of the Karnataka set, one test each | Actual result |
 | A Karnataka-wide set of 1,423 spoken questions in Kannada: all 31 districts, all 55 crops, every service, topics the app does not cover, single words, everyday and north Karnataka speech, and 172 sentences and names as Chrome's speech recognition wrote them. No question was answered before the app had said it back, and the app never said back a different question from the one asked. Where a service covers the question and the words are in the lists, it said back the right question (service, district, crop, day) every time. See [docs/karnataka_test.md](docs/karnataka_test.md) (`tests/karnataka_set.py`, `tests/test_karnataka.py`) | Actual result, with the sentences sent as microphone input, not spoken. The sentences and the word lists were written by the same hand, so the set shows that the rules hold, not how well a farmer is understood. The Kannada has not been checked by a Kannada speaker |
 | What the voice test of 5 December 2026 changed. A district's name said alone was heard right 13 times in 31, and with ಜಿಲ್ಲೆ ("district") after it 30 times in 31: the app now asks for "Kolar district". ಹೌದು and ಇಲ್ಲ said alone were heard right 2 times in 4, while the two-word replies (ಹೌದು ಸರಿ, ಇಲ್ಲ ತಪ್ಪು and four others) were read correctly as a yes or a no 12 times in 12: the Kannada prompts now ask for the two words. A district cut short in hearing (ಕೋಲಾ for ಕೋಲಾರ) is taken as the nearest name and said back (`docs/karnataka_test.md`) | Actual result, with synthetic speech from one voice, one clip of each, in Chrome on a Mac |
 | 36 Kannada questions, 35 of them written from real Kisan Call Centre calls (data.gov.in). Typed, all 36 get the right result: 28 are answered by the right service, and 8 that nothing covers get a plain "I cannot answer". As submitted for Round 2 it was 30 right, with 2 that went to a wrong service (`tests/test_kannada_kcc.py`, `docs/kannada_voice_test.md`) | Actual result, tested as text. The Kannada wording has not been checked by a Kannada speaker |

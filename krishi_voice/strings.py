@@ -722,6 +722,65 @@ STRINGS: Dict[str, Line] = {
                       "ta": "{distance} தொலைவில்"},
     "yes": {"en": "Yes", "kn": "ಹೌದು", "hi": "हाँ", "ta": "ஆம்"},
     "no": {"en": "No", "kn": "ಇಲ್ಲ", "hi": "नहीं", "ta": "இல்லை"},
+    # ---- a price for another district, when the farmer's own has none. Written 9 December 2026; not yet
+    # checked by speakers ------------------------------------------------------------------------------------
+    "price_none_named": {
+        "en": "I have no {crop} price for {district} district, so I will not guess. Ask at your APMC market, or "
+              "call the farmer helpline on {number}.",
+        "kn": "{district} ಜಿಲ್ಲೆಗೆ {crop} ಬೆಲೆ ನನ್ನ ಬಳಿ ಇಲ್ಲ, ಹಾಗಾಗಿ ನಾನು ಊಹೆ ಮಾಡುವುದಿಲ್ಲ. ನಿಮ್ಮ ಎಪಿಎಂಸಿ ಮಾರುಕಟ್ಟೆಯಲ್ಲಿ "
+              "ಕೇಳಿ, ಅಥವಾ ರೈತ ಸಹಾಯವಾಣಿ {number} ಗೆ ಕರೆ ಮಾಡಿ.",
+        "hi": "{district} ज़िले का {crop} का भाव मेरे पास नहीं है, इसलिए अंदाज़ा लगाना ठीक नहीं होगा। अपनी एपीएमसी मंडी "
+              "में पूछिए, या किसान हेल्पलाइन {number} पर कॉल कीजिए।",
+        "ta": "{district} மாவட்டத்திற்கு {crop} விலை என்னிடம் இல்லை, அதனால் நான் ஊகிக்க மாட்டேன். உங்கள் ஏபிஎம்சி "
+              "சந்தையில் கேளுங்கள், அல்லது {number} என்ற விவசாயி உதவி எண்ணை அழைக்கவும்.",
+    },
+    "price_none_here": {
+        "en": "I have no {crop} price for {district} district.",
+        "kn": "{district} ಜಿಲ್ಲೆಗೆ {crop} ಬೆಲೆ ನನ್ನ ಬಳಿ ಇಲ್ಲ.",
+        "hi": "{district} ज़िले का {crop} का भाव मेरे पास नहीं है।",
+        "ta": "{district} மாவட்டத்திற்கு {crop} விலை என்னிடம் இல்லை.",
+    },
+    "price_nearest": {
+        "en": "The nearest district that has one is {near}, about {km} km away.",
+        "kn": "ಬೆಲೆ ಇರುವ ಹತ್ತಿರದ ಜಿಲ್ಲೆ {near}, ಸುಮಾರು {km} ಕಿ.ಮೀ. ದೂರದಲ್ಲಿದೆ.",
+        "hi": "भाव वाला सबसे पास का ज़िला {near} है, लगभग {km} किलोमीटर दूर।",
+        "ta": "விலை உள்ள அருகிலுள்ள மாவட்டம் {near}, சுமார் {km} கி.மீ. தொலைவில் உள்ளது.",
+    },
+    # ---- the farm model (krishi_voice/farm.py), on only when the owner sets one up. Written 9 December 2026;
+    # not yet checked by speakers -----------------------------------------------------------------------------
+    "farm_name": {"en": "Farm advice (AI)", "kn": "ಕೃಷಿ ಸಲಹೆ (ಎಐ)", "hi": "खेती की सलाह (एआई)",
+                  "ta": "விவசாய ஆலோசனை (ஏஐ)"},
+    "q_farm": {
+        "en": "you want farm advice on this: {words}",
+        "kn": "ನಿಮಗೆ ಈ ಬಗ್ಗೆ ಕೃಷಿ ಸಲಹೆ ಬೇಕು: {words}",
+        "hi": "आपको इस पर खेती की सलाह चाहिए: {words}",
+        "ta": "உங்களுக்கு இதைப் பற்றி விவசாய ஆலோசனை வேண்டும்: {words}",
+    },
+    "farm_source": {
+        "en": "{model}, an AI model; written for this question and not checked by a person",
+        "kn": "{model}, ಒಂದು ಎಐ ಮಾದರಿ; ಈ ಪ್ರಶ್ನೆಗೆ ಬರೆದದ್ದು, ಯಾರೂ ಪರಿಶೀಲಿಸಿಲ್ಲ",
+        "hi": "{model}, एक एआई मॉडल; इसी सवाल के लिए लिखा गया, किसी व्यक्ति ने नहीं जाँचा",
+        "ta": "{model}, ஒரு ஏஐ மாதிரி; இந்தக் கேள்விக்காக எழுதியது, யாரும் சரிபார்க்கவில்லை",
+    },
+    "farm_check": {
+        "en": "This answer is from an AI and can be wrong. Before you spray or spend money, check with your Raitha "
+              "Samparka Kendra, or call the farmer helpline on {number}.",
+        "kn": "ಈ ಉತ್ತರ ಎಐ ನೀಡಿದ್ದು, ತಪ್ಪಿರಬಹುದು. ಸಿಂಪಡಿಸುವ ಅಥವಾ ಹಣ ಖರ್ಚು ಮಾಡುವ ಮೊದಲು ನಿಮ್ಮ ರೈತ ಸಂಪರ್ಕ ಕೇಂದ್ರದಲ್ಲಿ "
+              "ಖಚಿತಪಡಿಸಿಕೊಳ್ಳಿ, ಅಥವಾ ರೈತ ಸಹಾಯವಾಣಿ {number} ಗೆ ಕರೆ ಮಾಡಿ.",
+        "hi": "यह जवाब एआई का है और गलत हो सकता है। छिड़काव करने या पैसा लगाने से पहले अपने रैता संपर्क केंद्र से पक्का "
+              "कर लीजिए, या किसान हेल्पलाइन {number} पर कॉल कीजिए।",
+        "ta": "இந்தப் பதில் ஏஐ தந்தது, தவறாக இருக்கலாம். தெளிப்பதற்கு அல்லது பணம் செலவழிப்பதற்கு முன் உங்கள் ரைத "
+              "சம்பர்க கேந்திராவில் உறுதி செய்துகொள்ளுங்கள், அல்லது {number} என்ற விவசாயி உதவி எண்ணை அழைக்கவும்.",
+    },
+    "farm_down": {
+        "en": "The farm model could not answer just now, so I will not guess. Please call the farmer helpline on "
+              "{number}.",
+        "kn": "ಕೃಷಿ ಮಾದರಿ ಈಗ ಉತ್ತರಿಸಲಾಗಲಿಲ್ಲ, ಹಾಗಾಗಿ ನಾನು ಊಹೆ ಮಾಡುವುದಿಲ್ಲ. ದಯವಿಟ್ಟು ರೈತ ಸಹಾಯವಾಣಿ {number} ಗೆ ಕರೆ ಮಾಡಿ.",
+        "hi": "खेती का मॉडल अभी जवाब नहीं दे पाया, इसलिए अंदाज़ा लगाना ठीक नहीं होगा। कृपया किसान हेल्पलाइन {number} "
+              "पर कॉल कीजिए।",
+        "ta": "விவசாய மாதிரியால் இப்போது பதில் சொல்ல முடியவில்லை, அதனால் நான் ஊகிக்க மாட்டேன். தயவுசெய்து {number} "
+              "என்ற விவசாயி உதவி எண்ணை அழைக்கவும்.",
+    },
 }
 
 
@@ -915,6 +974,40 @@ UI: Dict[str, Line] = {
     },
     "stall_asks": {"en": "Buyers who have asked", "kn": "ಕೇಳಿರುವ ಖರೀದಿದಾರರು", "hi": "जिन खरीदारों ने माँगा है",
                    "ta": "கேட்டுள்ள வாங்குபவர்கள்"},
+    # ---- who is listening, and who wrote the words down. Written 9 December 2026; not yet checked by speakers --
+    "wispr_on": {
+        "en": "Wispr Flow: on. The round button listens through Wispr Flow.",
+        "kn": "Wispr Flow: ಆನ್. ದುಂಡು ಬಟನ್ Wispr Flow ಮೂಲಕ ಕೇಳುತ್ತದೆ.",
+        "hi": "Wispr Flow: चालू। गोल बटन Wispr Flow के ज़रिए सुनता है।",
+        "ta": "Wispr Flow: இயக்கத்தில். வட்டப் பொத்தான் Wispr Flow வழியாகக் கேட்கிறது.",
+    },
+    "wispr_off": {
+        "en": "Wispr Flow: not connected. The round button uses this browser's own speech recognition. To use Flow, "
+              "dictate into the box below with the Wispr Flow app.",
+        "kn": "Wispr Flow: ಸಂಪರ್ಕವಿಲ್ಲ. ದುಂಡು ಬಟನ್ ಈ ಬ್ರೌಸರ್‌ನ ಸ್ವಂತ ಧ್ವನಿ ಗುರುತಿಸುವಿಕೆಯನ್ನು ಬಳಸುತ್ತದೆ. Flow ಬಳಸಲು, "
+              "ಕೆಳಗಿನ ಪೆಟ್ಟಿಗೆಯಲ್ಲಿ Wispr Flow ಆ್ಯಪ್ ಮೂಲಕ ಮಾತನಾಡಿ.",
+        "hi": "Wispr Flow: जुड़ा नहीं है। गोल बटन इस ब्राउज़र की अपनी आवाज़ पहचान से सुनता है। Flow इस्तेमाल करने के "
+              "लिए नीचे के बॉक्स में Wispr Flow ऐप से बोलिए।",
+        "ta": "Wispr Flow: இணைக்கப்படவில்லை. வட்டப் பொத்தான் இந்த உலாவியின் சொந்தக் குரல் அறிதலைப் பயன்படுத்துகிறது. "
+              "Flow பயன்படுத்த, கீழே உள்ள பெட்டியில் Wispr Flow ஆப் மூலம் பேசுங்கள்.",
+    },
+    "heard_flow_api": {"en": "Written down by Wispr Flow.", "kn": "ಇದನ್ನು Wispr Flow ಬರೆದುಕೊಂಡಿದೆ.",
+                       "hi": "इसे Wispr Flow ने लिखा।", "ta": "இதை Wispr Flow எழுதியது."},
+    "heard_dictation": {
+        "en": "Written into the box by a voice keyboard, such as the Wispr Flow app.",
+        "kn": "ಇದನ್ನು Wispr Flow ಆ್ಯಪ್‌ನಂತಹ ಧ್ವನಿ ಕೀಬೋರ್ಡ್ ಪೆಟ್ಟಿಗೆಯಲ್ಲಿ ಬರೆದಿದೆ.",
+        "hi": "इसे Wispr Flow ऐप जैसे किसी वॉइस कीबोर्ड ने बॉक्स में लिखा।",
+        "ta": "இதை Wispr Flow ஆப் போன்ற குரல் விசைப்பலகை பெட்டியில் எழுதியது.",
+    },
+    "heard_browser": {
+        "en": "Written down by this browser's speech recognition, not by Wispr Flow.",
+        "kn": "ಇದನ್ನು Wispr Flow ಅಲ್ಲ, ಈ ಬ್ರೌಸರ್‌ನ ಧ್ವನಿ ಗುರುತಿಸುವಿಕೆ ಬರೆದುಕೊಂಡಿದೆ.",
+        "hi": "इसे Wispr Flow ने नहीं, इस ब्राउज़र की आवाज़ पहचान ने लिखा।",
+        "ta": "இதை Wispr Flow அல்ல, இந்த உலாவியின் குரல் அறிதல் எழுதியது.",
+    },
+    "heard_typed": {"en": "Typed into the box.", "kn": "ಪೆಟ್ಟಿಗೆಯಲ್ಲಿ ಟೈಪ್ ಮಾಡಿದ್ದು.", "hi": "बॉक्स में टाइप किया गया।",
+                    "ta": "பெட்டியில் தட்டச்சு செய்யப்பட்டது."},
+    "ai_answer": {"en": "AI answer", "kn": "ಎಐ ಉತ್ತರ", "hi": "एआई जवाब", "ta": "ஏஐ பதில்"},
 }
 
 

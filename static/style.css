@@ -323,3 +323,12 @@ body.check .lede a, .check-foot a { color: var(--blue); }
 .asks .answer .yes { background: var(--ink); color: var(--card); }
 .asks .answer button:hover { background: var(--accent-pale); color: var(--ink); }
 .asks .what { line-height: 1.5; }
+
+/* Who is listening (Wispr Flow or the browser), and who wrote the last question down. No red or green. */
+.ears { margin: 0.8rem auto 0; max-width: 28rem; padding: 0.5rem 0.9rem; border-radius: 12px; font-size: 0.88rem;
+        text-align: center; color: var(--slate); background: var(--card); border: 1px dashed var(--line); }
+.ears[data-on="1"] { color: #FFFFFF; background: var(--blue); border: 1px solid var(--blue); font-weight: 700; }
+.heard-by { margin: 0.35rem 0 0; font-size: 0.9rem; color: var(--slate); }
+.heard-by[data-who="flow_api"], .heard-by[data-who="dictation"] { color: var(--blue); font-weight: 700; }
+.ai-tag { display: inline-block; margin: 0 0 0.5rem; padding: 0.15rem 0.65rem; border-radius: 999px;
+          font-size: 0.8rem; font-weight: 700; color: var(--blue); background: var(--sky); border: 1px solid var(--blue); }
