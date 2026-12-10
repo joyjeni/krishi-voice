@@ -1180,7 +1180,7 @@ def main(out):
         pressed = router.eval_on_selector_all("#customer-list .customer[aria-pressed='true']",
                                               "els => els.map(e => e.textContent)")
         check("one voice engine, many customers: Krishi Voice first, then the four demo customers, and Set up your own",
-              names == ["Krishi Voice", "Chiguru Crop Care", "Mungaru FPO", "Hanate Microfinance", "Ambali Malts"]
+              names == ["Krishi Voice", "Chiguru Crop Care", "Mungaru FPO", "Hanate Microfinance", "Elige Malts"]
               and pressed == ["Krishi Voice"] and router.inner_text("#setup-link") == "Set up your own", str(names))
         router.click("#customer-list .customer >> text=Chiguru Crop Care")
         router.wait_for_function("document.getElementById('message').textContent.indexOf('Chiguru Crop Care') >= 0")
@@ -1221,7 +1221,7 @@ def main(out):
         router.wait_for_function("document.getElementById('card-service').textContent === 'Field visit request'",
                                  timeout=8000)
         check("the yes books it: a request number, and the card says these are the caller's words and, here, a demo",
-              re.match(r"Booked\. Your request number is HCC-\d{4}\.", router.inner_text("#card-answer")) is not None
+              re.match(r"Booked\. Your request number is CCC-\d{4}\.", router.inner_text("#card-answer")) is not None
               and "sent nowhere" in router.inner_text("#card-source"), router.inner_text("#card-answer"))
         shot("30_router_request.png", router)
         router.click("#customer-list .customer >> text=Hanate Microfinance")
@@ -1257,8 +1257,8 @@ def main(out):
               router.inner_text("#judge-lede").startswith("For testers and judges. This customer is a config, not code")
               and "Today's buying price" in facts and "Customer: Mungaru FPO" in facts, facts[:300])
         router.click("#judge-toggle")
-        router.click("#customer-list .customer >> text=Ambali Malts")
-        router.wait_for_function("document.getElementById('message').textContent.indexOf('Ambali') >= 0")
+        router.click("#customer-list .customer >> text=Elige Malts")
+        router.wait_for_function("document.getElementById('message').textContent.indexOf('Elige') >= 0")
         router.click("#heard")
         router.keyboard.type("I have carrots to sell today")
         router.keyboard.press("Enter")

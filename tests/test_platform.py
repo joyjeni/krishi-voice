@@ -66,7 +66,7 @@ class Caller:
 
 # ------------------------------------------------------------------------------------------ the demo customers
 def test_the_demo_customers_load_in_the_order_of_the_plan():
-    assert list(CUSTOMERS) == ["chiguru", "mungaru", "hanate", "ambali"]
+    assert list(CUSTOMERS) == ["chiguru", "mungaru", "hanate", "elige"]
     for customer in CUSTOMERS.values():
         assert customer.made_up and customer.origin == "customers/%s.json" % customer.id
         assert customer.services and customer.articles and customer.flows and len(customer.tries) >= 5
@@ -149,7 +149,7 @@ def test_a_request_is_taken_by_voice_said_back_and_numbered_only_after_a_yes():
     assert card["service"]["en"] == "Field visit request" and card["request"]["values"] == {"village": "Oorukere",
                                                                                            "crop": "ಹತ್ತಿ"}
     ref = card["request"]["ref"]
-    assert ref.startswith("HCC-") and len(ref) == 8 and ref in card["answer"]["en"] and ref in card["answer"]["ta"]
+    assert ref.startswith("CCC-") and len(ref) == 8 and ref in card["answer"]["en"] and ref in card["answer"]["ta"]
     assert done["explain"]["source"]["kind"] == "request" and done["keep"]["pending"] is None
     assert done["keep"]["requests"] == 1 and "sent nowhere" in card["source"]["en"]
     assert [e["fact"] for e in done["explain"]["evidence"]] == ["Village", "Crop"]
@@ -346,7 +346,7 @@ def base(dialogue):
 
 def test_the_page_lists_the_customers_and_the_setup_page_loads(base):
     ui = json.loads(get(base + "/api/ui")[2])
-    assert [c["id"] for c in ui["customers"]] == ["krishi", "chiguru", "mungaru", "hanate", "ambali"]
+    assert [c["id"] for c in ui["customers"]] == ["krishi", "chiguru", "mungaru", "hanate", "elige"]
     assert ui["customers"][0]["name"]["en"] == "Krishi Voice" and ui["customers"][1]["made_up"] is True
     assert ui["ui"]["pf_engine"]["en"] == "One voice engine, many customers"
     status, kind, page = get(base + "/setup")
