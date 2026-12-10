@@ -1179,8 +1179,8 @@ def main(out):
         names = router.eval_on_selector_all("#customer-list .customer", "els => els.map(e => e.textContent)")
         pressed = router.eval_on_selector_all("#customer-list .customer[aria-pressed='true']",
                                               "els => els.map(e => e.textContent)")
-        check("one voice engine, many customers: Krishi Voice first, then the four demo customers, and Set up your own",
-              names == ["Krishi Voice", "Chiguru Crop Care", "Mungaru FPO", "Hanate Microfinance", "Elige Malts"]
+        check("one voice engine, many customers: Krishi Voice first, then the five demo customers, and Set up your own",
+              names == ["Krishi Voice", "Chiguru Crop Care", "Mungaru FPO", "Hanate Microfinance", "Tejas Nutrition", "Shefa Nutrition"]
               and pressed == ["Krishi Voice"] and router.inner_text("#setup-link") == "Set up your own", str(names))
         router.click("#customer-list .customer >> text=Chiguru Crop Care")
         router.wait_for_function("document.getElementById('message').textContent.indexOf('Chiguru Crop Care') >= 0")
@@ -1257,8 +1257,8 @@ def main(out):
               router.inner_text("#judge-lede").startswith("For testers and judges. This customer is a config, not code")
               and "Today's buying price" in facts and "Customer: Mungaru FPO" in facts, facts[:300])
         router.click("#judge-toggle")
-        router.click("#customer-list .customer >> text=Elige Malts")
-        router.wait_for_function("document.getElementById('message').textContent.indexOf('Elige') >= 0")
+        router.click("#customer-list .customer >> text=Tejas Nutrition")
+        router.wait_for_function("document.getElementById('message').textContent.indexOf('Tejas') >= 0")
         router.click("#heard")
         router.keyboard.type("I have carrots to sell today")
         router.keyboard.press("Enter")

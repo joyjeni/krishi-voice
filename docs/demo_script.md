@@ -178,6 +178,6 @@ Questions and answers to paste:
     Q: Where is the collection centre?
     A: Next to the bus stand, open 6 to 9 in the morning and 5 to 7 in the evening.
 
-Say plainly, if asked: the four companies are made up for the demo, and the page says so under their names; a
+Say plainly, if asked: the five companies are made up for the demo, and the page says so under their names; a
 request gets a number but is sent nowhere yet; no company has been approached. The rules and the config are in
 [voice_router.md](voice_router.md).

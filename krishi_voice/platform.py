@@ -11,7 +11,7 @@ forecast, mandi prices, sellers nearby. Every other customer is set up with a co
               questions one at a time, says the whole request back, and sends it only after a yes
   try         a few questions to test it with, and where each should go
 
-A config is a JSON file in customers/ (the four demo customers), or the one filled in on the setup page at /setup,
+A config is a JSON file in customers/ (the five demo customers), or the one filled in on the setup page at /setup,
 which the page keeps in the browser and sends with each turn. The same rules read every sentence:
 
   nothing heard                     -> "I could not hear you"; after two misses, the services as buttons
