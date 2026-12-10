@@ -59,11 +59,12 @@ def main(out):
             page.wait_for_timeout(200)
 
         def hear(page, text):                             # Wispr Flow types the words into the box in one step
-            before = page.evaluate("window.__spoken.length")
             page.click("#mic")                            # the Wispr Flow button: the cursor goes to the box
             page.keyboard.press("Control+A")
-            page.keyboard.insert_text(text)
-            page.wait_for_function("n => window.__spoken.length > n", arg=before, timeout=10000)
+            # after dictation the page does not read the reply aloud (sound stops Flow's phone keyboard), so the
+            # turn is over when the server has answered, not when the page has spoken
+            with page.expect_response(lambda r: r.url.endswith(("/api/turn", "/api/route")), timeout=10000):
+                page.keyboard.insert_text(text)
             settle(page)
 
         def ask_aloud(page, text):                        # a spoken question, said back by the app, then a tap on Yes
@@ -72,7 +73,8 @@ def main(out):
             settle(page)
 
         def quiet(page):                                  # the reading has ended, so the card is at rest
-            page.evaluate("window.__utterance && window.__utterance.onend && window.__utterance.onend()")
+            page.evaluate("(() => { const u = window.__utterance; window.__utterance = null;"
+                          " u && u.onend && u.onend(); })()")   # each reading ends once
             page.wait_for_timeout(350)
 
         def shot(page, name, full=True):

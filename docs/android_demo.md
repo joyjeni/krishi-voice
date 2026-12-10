@@ -78,9 +78,9 @@ of 4 December 2026 for Kolar; with a data.gov.in key the newest report is used.
 | 6. One word | தக்காளி (tomato) | Does not answer. Asks for the whole question |
 | 7. What happened behind it | Tap **Backend analysis** at the foot of the page | A second page lists every turn: how the words came in, what they were read as, the rule that decided, and the source of the answer |
 
-The same in Kannada: ಕೋಲಾರದಲ್ಲಿ ಟೊಮೆಟೊ ಬೆಲೆ ಎಷ್ಟು? then ಹೌದು ಸರಿ. For English, tap **English** first:
-words in Latin letters alone do not change the page's language, because Hindi and Kannada are also typed in
-Latin letters.
+The same in Kannada: ಕೋಲಾರದಲ್ಲಿ ಟೊಮೆಟೊ ಬೆಲೆ ಎಷ್ಟು? then ಹೌದು ಸರಿ. A question in English is answered in
+English, and Hindi typed in Latin letters (Hinglish) in Hindi; a single word, such as a yes or a place name, does
+not change the page's language.
 
 If Flow is not on the phone, press the round button instead. Chrome listens in the page's language, and the
 same rules apply.

@@ -111,7 +111,7 @@
     $("box-label").textContent = t("box_label");
     paintHeardBy();
     $("send").textContent = t("send");
-    $("replay-label").textContent = t("play_again");
+    paintReplay();
     $("restart").textContent = t("start_over");
     $("log-link").textContent = t("test_log");
     $("analysis-link").textContent = t("analysis_link");
@@ -285,6 +285,16 @@
   }
 
   // ---------------------------------------------------------------- talking to the server
+  // Wispr Flow's phone keyboard stops recording when other sound plays (Wispr's help: "Calls and other audio
+  // interruptions stop recording"). So after a question that came through a voice keyboard the page does not read
+  // the reply aloud by itself: the Play button does, when the farmer wants it. ?read=always reads every reply.
+  var READ_ALWAYS = /[?&]read=always(?=&|$)/.test(window.location.search);
+  function paintReplay() {
+    var button = $("replay");
+    $("replay-label").textContent = t(app.unread ? "play_answer" : "play_again");
+    button.classList.toggle("unread", !!app.unread);
+  }
+
   function turn(body) {
     if (app.busy) { return; }
     app.busy = true;
@@ -339,7 +349,12 @@
         paintJudge();
         if (body.kind !== "start") {
           if (app.judge && $("judge-quiet").checked) { hush(); }
-          else { speak(reply.say, replyExpected(reply, body) ? function () { listenForReply(reply); } : null); }
+          else if (body.heard_by === "dictation" && !READ_ALWAYS) { hush(); app.unread = true; paintReplay(); }
+          else {
+            app.unread = false;
+            paintReplay();
+            speak(reply.say, replyExpected(reply, body) ? function () { listenForReply(reply); } : null);
+          }
           reveal($("talk"));
         }
         if (body.heard_by === "dictation") {             // a voice keyboard is in use: keep the cursor where it types
@@ -621,8 +636,9 @@
   // Lekha (Hindi) and Veena (English, India) on Apple devices; Heera and Kalpana on Windows; Sapna, Pallavi,
   // Swara, Neerja, Aashi, Ananya and Kavya, the natural voices in Edge; Google's Hindi voice in Chrome. Natural
   // and enhanced voices come first, then voices on the device itself, because Chrome's Google network voices
-  // stop reading after about 15 seconds. With no Indian English woman's voice on the device, a Hindi woman's
-  // voice reads the English, with an Indian accent. The pitch is a little higher than the voice's own.
+  // stop reading after about 15 seconds. English is read only by an English voice, an Indian English one
+  // first: a Hindi voice reading an English answer says its numbers in Hindi, so a price asked in English was
+  // heard in Hindi. The pitch is a little higher than the voice's own.
   var WOMEN = /Soumya|Vani|Lekha|Veena|Heera|Kalpana|Sapna|Pallavi|Swara|Neerja|Aashi|Ananya|Kavya|Google हिन्दी|female/i;
   var MEN = /Rishi|Ravi|Hemant|Valluvar|Prabhat|Madhur|Gagan|Aarav|Kunal|\bmale\b/i;
   var YOUNG_PITCH = 1.08;
@@ -639,9 +655,7 @@
     var fits = voices.filter(function (v) { return langOf(v).indexOf(lang) === 0; });
     if (lang === "en") {
       var indian = fits.filter(function (v) { return langOf(v) === "en-in"; });
-      return best(indian.filter(isWoman))
-        || best(voices.filter(function (v) { return langOf(v).indexOf("hi") === 0 && isWoman(v); }))
-        || best(indian) || best(fits);
+      return best(indian.filter(isWoman)) || best(indian) || best(fits.filter(isWoman)) || best(fits);
     }
     return best(fits.filter(isWoman)) || best(fits.filter(function (v) { return !MEN.test(v.name || ""); }))
       || best(fits);
@@ -870,7 +884,7 @@
   // Wispr Flow only, and no Flow key on the server: the Wispr Flow app is what listens. The round button puts
   // the cursor in the box, where Flow types; the old words are selected, so the next dictation replaces them.
   // The browser's own speech recognition is never started.
-  var FLOW_WAIT_MS = 12000;                    // pressed, and nothing from Wispr Flow for this long: say what to check
+  var FLOW_WAIT_MS = 7000;                     // pressed, and nothing from Wispr Flow for this long: say what to check
   function useFlowApp() {
     var box = $("heard");
     box.focus();
@@ -1056,14 +1070,29 @@
     boxLog.push({ at: new Date().toISOString().slice(11, 23), kind: kind, type: type || "", chars: chars,
                   length: $("heard").value.length });
     if (boxLog.length > 40) { boxLog.shift(); }
+    paintDebug();
   }
   window.krishiBox = function () { return boxLog.slice(); };
+  // ?debug=1 shows the same list under the box, with the voices the page would read with: on a phone there is
+  // no console, and a screenshot of this shows what the voice keyboard did. The words themselves are not shown.
+  var DEBUG = /[?&]debug=1(?=&|$)/.test(window.location.search);
+  function paintDebug() {
+    if (!DEBUG) { return; }
+    var box = $("debug-box");
+    box.hidden = false;
+    var voices = window.krishiVoices ? window.krishiVoices() : {};
+    box.textContent = "page " + app.lang + " | dictated " + !!app.dictated + " | flow first " + !!app.flowFirst +
+      " | voices " + JSON.stringify(voices) + "\n" + boxLog.slice(-12).map(function (e) {
+        return e.at + " " + e.kind + " " + e.type + " +" + e.chars + " =" + e.length;
+      }).join("\n");
+  }
   $("heard").addEventListener("input", function (event) {
     var kind = event.inputType || "", data = event.data || "", step = data.length;
     if (kind === "insertCompositionText") { step = data.length - (app.composed || 0); app.composed = data.length; }
     else if (typeof app.lenBefore === "number") { step = Math.max(step, this.value.length - app.lenBefore); }
     app.lenBefore = null;
     note("input", kind, step);
+    if (document.body.classList.contains("speaking")) { hush(); }   // new words in the box: stop reading aloud
     // A reply to the app's question is short ("Yes", "Kolar"). Once the question itself was dictated, any
     // reply that arrives as more than one character in a step is taken as dictated too.
     // The same holds while a buyer waits for the seller's yes or no: the page has just read the request out.
@@ -1373,7 +1402,11 @@
     var box = this, was = box.value;
     window.setTimeout(function () { if (box.value === was) { selectBox(); } }, 0);
   });
-  $("replay").addEventListener("click", function () { if (app.last) { speak(app.last.say); } });
+  $("replay").addEventListener("click", function () {
+    app.unread = false;
+    paintReplay();
+    if (app.last) { speak(app.last.say); }
+  });
   $("card-share").addEventListener("click", shareListing);
   $("restart").addEventListener("click", function () {
     stopListening();
@@ -1388,16 +1421,32 @@
   });
   // The language the words are written in, told from their letters. Wispr Flow writes each language in its
   // own script, so a farmer who switches from Kannada to Tamil in the middle of a conversation is answered in
-  // Tamil without touching a button. Latin letters alone change nothing: English and Hinglish both use them.
+  // Tamil without touching a button. Latin letters are English or Hindi written in Latin letters (Hinglish): the
+  // common words tell them apart. Two words of one and fewer of the other decide; a single word, such as a yes or
+  // a place name, decides nothing. Before this, a question in English on the Kannada or Hindi page was answered
+  // in that page's language.
   var LETTERS = { kn: /[\u0C80-\u0CFF]/g, hi: /[\u0900-\u097F]/g, ta: /[\u0B80-\u0BFF]/g };
+  var ENGLISH_WORDS = new RegExp("\\b(what|whats|is|are|was|the|of|in|on|at|for|to|from|how|when|where|which|who|will|" +
+    "can|could|should|do|does|did|my|our|your|i|we|today|tomorrow|yesterday|price|prices|rate|rates|cost|weather|" +
+    "rain|raining|market|sell|selling|buy|insurance|scheme|schemes|pest|pests|disease|crop|crops|tomato|tomatoes|" +
+    "onion|onions|potato|potatoes|carrot|carrots|beans|cabbage|leaves|much|many|please|tell|there|this|that|and|" +
+    "or|with|have|has|need|want|order|malt|powder|pickup|payment|paid|loan)\\b", "gi");
+  var HINGLISH_WORDS = new RegExp("\\b(kya|kyaa|hai|hain|ka|ki|ke|ko|mein|kitna|kitne|kitni|bhav|bhaav|daam|kaise|" +
+    "kab|kahan|kahaan|nahi|nahin|aaj|kal|mera|meri|mere|batao|bataiye|bataye|chahiye|tamatar|pyaz|pyaaz|aloo|" +
+    "gehun|baarish|barish|mausam|kisan|fasal|yojana|paisa|paise|haan|accha|achha|bechna|bechni|kharidna)\\b", "gi");
   function languageOf(text) {
-    var best = null, most = 1;
+    var best = null, most = 1, s = String(text || "");
     Object.keys(LETTERS).forEach(function (code) {
-      var count = (String(text || "").match(LETTERS[code]) || []).length;
+      var count = (s.match(LETTERS[code]) || []).length;
       if (count > most) { most = count; best = code; }
     });
-    return best;
+    if (best) { return best; }
+    var en = (s.match(ENGLISH_WORDS) || []).length, hi = (s.match(HINGLISH_WORDS) || []).length;
+    if (hi >= 2 && hi > en) { return "hi"; }
+    if (en >= 2 && en > hi) { return "en"; }
+    return null;
   }
+  window.krishiLanguageOf = languageOf;                  // for the page checks
   // told: the language Wispr Flow says it heard, when the words came through Flow's API. It decides only when
   // the letters cannot: a question in plain English on the Kannada page is then answered in English.
   function followLanguage(text, told) {

@@ -121,8 +121,9 @@ config format, the limits and the next steps are in [docs/voice_router.md](docs/
   script, so it can be found without reading English.
 - The page follows the language spoken. A question that arrives in Kannada, Devanagari or Tamil letters turns
   the page, the reading voice and the round button's listening to that language, with no button pressed. A
-  farmer can ask in Tamil and the next person in Hindi. Words in Latin letters alone change nothing, because
-  Hindi and Kannada are typed in Latin letters too.
+  farmer can ask in Tamil and the next person in Hindi. In Latin letters, common words tell English from Hindi
+  typed in Latin letters (Hinglish): "What is the tomato price in Kolar?" is answered in English and "Kolar mein
+  tamatar ka bhav kya hai" in Hindi. A single word, such as a yes or a place name, changes nothing.
 - The chosen language decides what the round button listens for, which wording is shown, and which voice
   reads the reply. Every reply is prepared in all four, so switching language repaints the same answer.
 - A sentence is understood whatever the page language is, and a sentence that changes language half way is
@@ -359,9 +360,16 @@ want the mandi price of tomato in Kolar district. Is that right?" After the app 
 the reply by itself, once, so the farmer does not have to find the button again. Typing works too, and typed
 words are answered at once. The reply is read aloud by the browser, at normal speed, in a young Indian woman's
 voice where the device has one: Soumya (Kannada), Vani (Tamil), Lekha (Hindi) and Veena (English, India) on a
-Mac; the natural voices Sapna, Pallavi, Swara and Neerja in Edge; Heera and Kalpana on Windows. With no Indian
-English woman's voice on the device, Lekha or Google's Hindi voice reads the English, with an Indian accent.
-`window.krishiVoices()` in the browser's console shows which voice each language gets.
+Mac; the natural voices Sapna, Pallavi, Swara and Neerja in Edge; Heera and Kalpana on Windows. English is read
+only by an English voice (an Indian English one first, such as Veena or Rishi): a Hindi voice reading an English
+answer says the numbers of a price in Hindi. `window.krishiVoices()` in the browser's console shows which voice
+each language gets.
+
+After a question that came through a voice keyboard such as Wispr Flow's, the reply is not read aloud by itself:
+the phone's own sound stops Flow recording, and Flow would also write down the app's voice with the farmer's. A
+**Play the answer** button reads it on a tap. `?read=always` in the address reads every reply. `?debug=1` shows,
+under the box, what the voice keyboard did there and which voices the page would use, for a phone with no
+console.
 
 [docs/wispr_flow.md](docs/wispr_flow.md) lists every Wispr Flow feature the app uses, where in the code, and how
 far each has been tested.
@@ -493,7 +501,7 @@ Each line carries one of three labels: **Actual result**, **Prototype assumption
 | The app also starts and answers on Python 3.11 and 3.12 (a start-and-answer check, not the full tests) | Actual result |
 | On Python 3.14, in a GitHub codespace on 30 November 2026, the app started and answered, and `tests/record_check.py` gave the same numbers | Actual result. The pytest tests were not run there: pytest is not installed in that codespace |
 | The app runs on Python 3.9 and 3.10 | Prototype assumption. The code keeps to the grammar of 3.9 (checked), but was not run on 3.9 or 3.10 |
-| 179 of 179 page checks pass in headless Chromium (`python tests/ui_check.py`), in all four languages, at a phone's size (390 by 844), with a stand-in microphone and loudspeaker | Actual result |
+| 185 of 185 page checks pass in headless Chromium (`python tests/ui_check.py`), in all four languages, at a phone's size (390 by 844), with a stand-in microphone and loudspeaker | Actual result |
 | A seller's offer in any of the four languages is read for its item, price and unit, said back, and listed only after a yes and only with the phone's place. A question is never taken for an offer, and none of the 1,423 spoken questions is. A buyer fifty metres away sees the listing with its distance; the buyer's place is not kept. The seller can stop it at once, and it ends after four hours. A buyer who asks, with how much, is given no code until the seller says yes, by voice or by a tap; a no gives nobody a code. Nothing about the buyer reaches the seller but the request, the code and a rough distance; whoever picks the item up may refuse it, and the seller is told (`tests/test_nearby.py`, 243 tests; 22 page checks). Each of the 78 fresh items is read from a seller's sentence in all four languages, and a name inside a longer name is one item, not two: capsicum is not also chilli | Actual result as text, with a made-up place for each phone. Not yet tried with real phones' locations, a seller's voice, or Wispr Flow |
 | The page follows the language of the words: Kannada dictated on the English page is said back in Kannada, a yes in Tamil is taken as a yes and the answer is given in Tamil; a question that changes language half way is read as one question (`tests/ui_check.py`, `tests/test_install.py`) | Actual result with text inserted in one step. Not yet tried with the Flow app |
 | A browser that opens the app keeps nothing from it: every reply carries `Cache-Control: no-store`, no cookie is set, and after a whole conversation in a tab there is no storage, no kept copy and no service worker. The one exception is a customer made on the setup page, kept in that browser until "Remove it from this browser". The manifest and icons a phone needs to put the page on its home screen are served (`tests/test_install.py`, `tests/ui_check.py`) | Actual result in headless Chromium. Putting the page on the home screen of a real Android phone has not been tried yet |

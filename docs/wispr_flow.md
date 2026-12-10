@@ -60,6 +60,13 @@ spend the owner's key.
    Import, and choose the snippets file for your district. Flow syncs both to the phone.
 3. Open Krishi Voice, put the cursor in the box, and speak with Flow (hold Fn on a Mac, Ctrl and the Windows
    key on Windows, Flow's floating button on Android, or the Flow keyboard on an iPhone). Do not press Ask.
+4. After a question through Flow, the page does not read the reply aloud by itself: Flow's phone keyboard stops
+   recording when other sound plays ("Calls and other audio interruptions stop recording, and it does not
+   resume automatically",
+   [Flow's help page](https://docs.wisprflow.ai/articles/7453988911-set-up-the-flow-keyboard-on-iphone)), and
+   the microphone would also hear the app's own voice. Tap **Play the answer** to hear it, and let it finish
+   before the next dictation. `?read=always` reads every reply; `?debug=1` shows on the page what Flow did in
+   the box, for a phone with no console.
 
 [android_demo.md](android_demo.md) has the phone steps and the sentences for a demo.
 

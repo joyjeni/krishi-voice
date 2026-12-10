@@ -646,7 +646,7 @@ def main(out):
             threading.Thread(target=extra.serve_forever, daemon=True).start()
         base2, base3 = ("http://127.0.0.1:%d" % x.server_address[1] for x in (server2, server3))
         said = lambda target: target.evaluate("window.__spoken.length")
-        tts_done = lambda target: target.evaluate("window.__utterance.onend && window.__utterance.onend()")
+        tts_done = lambda target: target.evaluate("window.__utterance && window.__utterance.onend && window.__utterance.onend()")
 
         page7 = ctx.new_page()
         page7.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
@@ -693,7 +693,16 @@ def main(out):
         page7.wait_for_function("document.getElementById('options').children.length === 2", timeout=5000)
         check("words that arrive in one step are sent on their own, with no button pressed, and said back first",
               page7.inner_text("#message").startswith("I understood this: you want the rain forecast")
-              and page7.locator("#card").is_hidden() and said(page7) == before + 1, page7.inner_text("#message"))
+              and page7.locator("#card").is_hidden(), page7.inner_text("#message"))
+        check("after a voice keyboard the page does not read aloud by itself (sound stops Flow recording); "
+              "Play the answer does", said(page7) == before and page7.inner_text("#replay-label") == "Play the answer"
+              and page7.evaluate("document.getElementById('replay').classList.contains('unread')"),
+              "%d %d %s" % (said(page7), before, page7.inner_text("#replay-label")))
+        page7.click("#replay")
+        check("a tap on Play reads it, and the button goes back to Play again", said(page7) == before + 1
+              and page7.inner_text("#replay-label") == "Play again", page7.inner_text("#replay-label"))
+        page7.focus("#heard")
+        page7.keyboard.press("Control+A")
         check("after dictation the cursor is in the box and the old words are selected, ready to be replaced",
               page7.evaluate("(() => { const b = document.getElementById('heard'); return document.activeElement === b"
                              " && b.selectionStart === 0 && b.selectionEnd === b.value.length; })()"))
@@ -761,8 +770,21 @@ def main(out):
               and "மண்டியா" in page10.inner_text("#card-answer"), page10.inner_text("#card-answer")[:120])
         typed("rain in Kolar", page10)
         page10.click("#send")
-        page10.wait_for_function("document.getElementById('card-answer').textContent.indexOf('கோலார்') >= 0")
-        check("words in Latin letters alone do not change the language", page10.get_attribute("#lang-ta", "aria-pressed") == "true")
+        page10.wait_for_function("document.getElementById('card-answer').textContent.indexOf('Kolar') === 0")
+        check("a question in English on the Tamil page is answered in English, and the page follows",
+              page10.get_attribute("#lang-en", "aria-pressed") == "true", page10.inner_text("#card-answer")[:80])
+        typed("Kolar", page10)
+        page10.click("#send")
+        page10.wait_for_function("document.getElementById('message').textContent.length > 0")
+        settle(page10)
+        check("a single word in Latin letters, such as a place, does not change the language",
+              page10.get_attribute("#lang-en", "aria-pressed") == "true")
+        typed("Kolar mein tamatar ka bhav kya hai", page10)
+        page10.click("#send")
+        page10.wait_for_function("document.documentElement.lang === 'hi'", timeout=5000)
+        settle(page10)
+        check("Hindi in Latin letters (Hinglish) is answered in Hindi", page10.get_attribute("#lang-hi", "aria-pressed")
+              == "true", page10.inner_text("#message")[:80])
         shot("23_follows_the_language.png", page10)
         kept = page10.evaluate("""async () => ({
             local: localStorage.length, tab: sessionStorage.length, cookie: document.cookie,
@@ -890,6 +912,7 @@ def main(out):
         page14.wait_for_function("document.querySelector('#near-list .ask .copy').textContent === 'Copied'")
         check("one press copies the note for the rider", page14.evaluate("navigator.clipboard.readText()") == note)
         shot("26_buyer_code.png", page14)
+        page13.click("#replay")                     # the yes was dictated: the seller taps Play to hear the code
         page13.wait_for_function("x => window.__spoken.some(s => s.text.indexOf(x) >= 0)", arg=" ".join(code),
                                  timeout=15000)
         page13.wait_for_function("x => document.querySelector('#stall-asks-list .code').textContent === x", arg=code,
@@ -1157,9 +1180,21 @@ def main(out):
                       "localService: false }, { lang: 'hi-IN', name: 'Lekha' }, { lang: 'kn-IN', name: 'Soumya' }, "
                       "{ lang: 'ta-IN', name: 'Vani' }]")
         chosen = flow.evaluate("window.krishiVoices()")
-        check("answers are read by Indian women's voices; with no Indian English woman's voice, Lekha reads English",
-              chosen == {"kn": "Soumya (kn-IN)", "hi": "Lekha (hi-IN)", "ta": "Vani (ta-IN)", "en": "Lekha (hi-IN)"},
+        check("answers are read by Indian women's voices; English only by an English voice (Rishi here), never Lekha",
+              chosen == {"kn": "Soumya (kn-IN)", "hi": "Lekha (hi-IN)", "ta": "Vani (ta-IN)", "en": "Rishi (en-IN)"},
               str(chosen))
+        flow.evaluate("window.__voices = [{ lang: 'hi-IN', name: 'Lekha' }, { lang: 'en-US', name: 'Samantha' }]")
+        check("with no Indian English voice at all, English is read by another English voice, not a Hindi one",
+              flow.evaluate("window.krishiVoices().en") == "Samantha (en-US)", flow.evaluate("window.krishiVoices().en"))
+        told = flow.evaluate("[window.krishiLanguageOf('What is the price of tomato in Kolar?'), "
+                             "window.krishiLanguageOf('Kolar tomato price'), "
+                             "window.krishiLanguageOf('Kolar mein tamatar ka bhav kya hai'), "
+                             "window.krishiLanguageOf('Yes'), window.krishiLanguageOf('Mulbagal'), "
+                             "window.krishiLanguageOf('ಕೋಲಾರ ಟೊಮೆಟೊ ಬೆಲೆ')]")
+        check("Latin letters: English and Hinglish are told apart; one word, a yes or a place, decides nothing",
+              told == ["en", "en", "hi", None, None, "kn"], str(told))
+        flow.evaluate("window.__voices = [{ lang: 'en-IN', name: 'Rishi' }, { lang: 'hi-IN', name: 'Lekha' }, "
+                      "{ lang: 'kn-IN', name: 'Soumya' }]")
         flow.evaluate("window.__voices.push({ lang: 'en-IN', name: 'Veena' })")
         check("with Veena on the device, English is read by Veena", flow.evaluate("window.krishiVoices().en") ==
               "Veena (en-IN)", flow.evaluate("window.krishiVoices().en"))

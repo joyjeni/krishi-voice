@@ -129,6 +129,11 @@ h1 { margin: 0; font-size: 1.65rem; line-height: 1.25; font-weight: 700; }
 .replay { display: inline-flex; align-items: center; gap: 0.4rem; margin-top: 0.4rem; }
 .replay svg { flex: none; }
 .replay .wave { opacity: 0.35; }
+/* An answer that came through a voice keyboard and has not been read aloud: the Play button stands out */
+.replay.unread { padding: 0.55rem 1rem; border: 2px solid var(--accent); border-radius: 999px; background: var(--accent-pale); }
+.replay.unread .wave { opacity: 1; }
+.debug-box { margin: 0.6rem 0 0; padding: 0.6rem; font-size: 0.72rem; line-height: 1.35; white-space: pre-wrap;
+  background: var(--frond); border-radius: 10px; overflow-x: auto; }
 .speaking .replay .wave { animation: wave 0.9s ease-in-out infinite; }
 .speaking .replay .wave-2 { animation-delay: 0.25s; }
 @keyframes wave { 0%, 100% { opacity: 0.2; } 50% { opacity: 1; } }
