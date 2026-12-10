@@ -7,11 +7,11 @@ answer of the company the caller reached. A new customer is a config, not a proj
     krishi_voice/platform.py     the router: reading a config, ranking a sentence, one turn of a conversation
     customers/*.json             the demo customers, one file each
     static/setup.html, setup.js  the setup page: a customer of one's own, kept in that browser
-    tests/test_platform.py       91 tests: every line of every demo customer, every test question in every
+    tests/test_platform.py       120 tests: every line of every demo customer, every test question in every
                                  language, the conversation rules, configs that cannot be used, the HTTP API
-    tests/ui_check.py            the page checks, among them 17 for the router and the setup page
+    tests/ui_check.py            the page checks, among them 18 for the router and the setup page
 
-## The three demo customers
+## The four demo customers
 
 They are made up for the demo. The page says so under the name, and no real company has been approached.
 
@@ -20,8 +20,11 @@ They are made up for the demo. The page says so under the name, and no real comp
 | Chiguru Crop Care | Agri-input company helpline | Agronomist (pests and diseases), product support, prices and dealers, field visit | Leaf curl in cotton, leaf curl in chilli, fall armyworm in maize | Field visit (village, crop), product complaint (product, problem) |
 | Mungaru FPO | Farmer producer organisation helpdesk | Payments to members, today's buying price, collection centres, government schemes, membership | A late payment, how the grade is decided | Payment query (slip number, day) |
 | Hanate Microfinance | Microfinance loan helpline | EMI and repayment, new loan, loan balance and closing, cannot pay this time | A missed EMI, paying by UPI, threats or rude collection | Loan officer visit (place, day) |
+| Ambali Malts | Malt maker: buys fresh produce, sells malt to shops | Sell us your fresh produce, today's buying rate, pickup from your village, payment, order our malt | What we take, and why produce is sent back | Pickup booking (crop and kilos, village), shop order (malt and packs, town) |
 
-Their answers, prices, places and request numbers are invented. The farming advice in Chiguru's articles is
+Their answers, prices, places and request numbers are invented. Ambali's buying rates were set on 10 December 2026
+close to that week's Kolar market prices (carrot at Bangarpet, 2,100 rupees a quintal on 9 December), with ragi
+above its support price for 2026-27 (5,205 rupees a quintal); Mungaru's ragi and maize prices are above theirs too. The farming advice in Chiguru's articles is
 general and safe: it never names a chemical or a dose, and it sends the farmer to an agronomist before any spray.
 Hanate's answers follow the RBI's Master Direction on microfinance loans (2022): no pre-payment penalty (paragraph
 6.6), and, from the RBI's FAQ on it, no calls about an overdue loan before 9 in the morning or after 6 in the

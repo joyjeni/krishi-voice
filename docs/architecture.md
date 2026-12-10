@@ -224,7 +224,7 @@ Each one has a test in `tests/test_dialogue.py`, and the judge-mode list shows e
 ## One voice engine, many customers
 
 Krishi Voice is the first customer of a voice service router (`krishi_voice/platform.py`). Every other customer is
-a config: a JSON file in `customers/` (three made-up demo customers), or the one made on the setup page (`/setup`),
+a config: a JSON file in `customers/` (four made-up demo customers), or the one made on the setup page (`/setup`),
 which the page keeps in that browser and sends with each turn.
 
     Caller speaks or types                 the same page, the same Wispr Flow button and box

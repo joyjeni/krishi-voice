@@ -1179,8 +1179,8 @@ def main(out):
         names = router.eval_on_selector_all("#customer-list .customer", "els => els.map(e => e.textContent)")
         pressed = router.eval_on_selector_all("#customer-list .customer[aria-pressed='true']",
                                               "els => els.map(e => e.textContent)")
-        check("one voice engine, many customers: Krishi Voice first, then the three demo customers, and Set up your own",
-              names == ["Krishi Voice", "Chiguru Crop Care", "Mungaru FPO", "Hanate Microfinance"]
+        check("one voice engine, many customers: Krishi Voice first, then the four demo customers, and Set up your own",
+              names == ["Krishi Voice", "Chiguru Crop Care", "Mungaru FPO", "Hanate Microfinance", "Ambali Malts"]
               and pressed == ["Krishi Voice"] and router.inner_text("#setup-link") == "Set up your own", str(names))
         router.click("#customer-list .customer >> text=Chiguru Crop Care")
         router.wait_for_function("document.getElementById('message').textContent.indexOf('Chiguru Crop Care') >= 0")
@@ -1250,13 +1250,24 @@ def main(out):
         router.wait_for_function("document.getElementById('card-service').textContent === \"Today's buying price\"",
                                  timeout=8000)
         check("a typed question is answered at once, as on Krishi Voice: the caller has already seen the words",
-              "4,900 rupees a quintal" in router.inner_text("#card-answer"), router.inner_text("#card-answer"))
+              "5,250 rupees a quintal" in router.inner_text("#card-answer"), router.inner_text("#card-answer"))
         router.click("#judge-toggle")
         facts = router.inner_text("#judge-facts")
         check("judge mode shows the router's own lede, its ranking, and the customer the sentence was read for",
               router.inner_text("#judge-lede").startswith("For testers and judges. This customer is a config, not code")
               and "Today's buying price" in facts and "Customer: Mungaru FPO" in facts, facts[:300])
         router.click("#judge-toggle")
+        router.click("#customer-list .customer >> text=Ambali Malts")
+        router.wait_for_function("document.getElementById('message').textContent.indexOf('Ambali') >= 0")
+        router.click("#heard")
+        router.keyboard.type("I have carrots to sell today")
+        router.keyboard.press("Enter")
+        router.wait_for_function("document.getElementById('card-service').textContent === 'Sell us your fresh produce'",
+                                 timeout=8000)
+        check("a farmer with fresh produce to sell is answered at once and offered a pickup by voice",
+              "within the last two days" in router.inner_text("#card-answer")
+              and router.inner_text("#message") == "Shall I book a pickup for your produce? Say yes or no.",
+              router.inner_text("#message"))
         # ---- the setup page: a customer of one's own, from a pasted list of questions and answers
         router.goto(base4 + "/setup")
         router.wait_for_selector("#start-from button >> nth=3")
