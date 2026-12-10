@@ -732,6 +732,16 @@ STRINGS: Dict[str, Line] = {
               "ஏபிஎம்சி சந்தையில் கேளுங்கள், அல்லது {number} என்ற விவசாயி உதவி எண்ணை அழைக்கவும். அவர்கள் "
               "மகிழ்ச்சியுடன் உதவுவார்கள்.",
     },
+    "price_none_here_live": {
+        "en": "data.gov.in has no {crop} price for {district} district in the last {days} days, so here is the "
+              "nearest one.",
+        "kn": "ಕಳೆದ {days} ದಿನಗಳಲ್ಲಿ data.gov.in ನಲ್ಲಿ {district} ಜಿಲ್ಲೆಗೆ {crop} ಬೆಲೆ ಬಂದಿಲ್ಲ, ಹಾಗಾಗಿ ಹತ್ತಿರದ "
+              "ಬೆಲೆಯನ್ನು ಹೇಳುತ್ತಿದ್ದೇನೆ.",
+        "hi": "पिछले {days} दिनों में data.gov.in पर {district} ज़िले के लिए {crop} का भाव नहीं आया है, इसलिए सबसे "
+              "पास वाला भाव बताया जा रहा है।",
+        "ta": "கடந்த {days} நாட்களில் data.gov.in-இல் {district} மாவட்டத்திற்கு {crop} விலை வரவில்லை, அதனால் "
+              "அருகிலுள்ள விலையைச் சொல்கிறேன்.",
+    },
     "price_service_down": {
         "en": "data.gov.in is not answering just now. Please ask again in a few minutes, or call the farmer "
               "helpline on {number}. They will be glad to help.",

@@ -49,7 +49,7 @@ re-use, and reading them by program would be scraping. The app does not use them
 
 ## What follows for the app
 
-1. With the owner's data.gov.in key set, prices come only from the live service, for today and the 29 days before it, newest day first. Without a key, they come from the dated file of 4 December 2026. Either way the answer says the date and how many days ago it was reported.
+1. With the owner's data.gov.in key set, prices come only from the live service, for today and the 29 days before it, newest day first: the last 7 days in every district before anything older. Without a key, they come from the dated file of 4 December 2026. Either way the answer says the date and how many days ago it was reported.
 2. Schemes: the app keeps the two fixed lines it has (PM-KISAN, crop insurance) and says it cannot
    answer on other schemes. There is no open list to read "today's schemes" from.
 3. Checking an answer against a second source is possible for weather only, and only after IMD

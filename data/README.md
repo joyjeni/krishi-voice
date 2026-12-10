@@ -25,10 +25,12 @@ report is. A price from this file is never called today's price.
 ## 2. The live service
 
 With `DATA_GOV_IN_API_KEY` set (see `.env.example`), prices come only from this live service: the files above
-and `prices.csv` are not used. The app asks the same dataset for today first, then for the 29 days before it,
-six days at a time, newest first, and stops at the first day that has the district and crop. Thirty days are
-asked because some crops, such as watermelon, are reported by only a few Karnataka markets, and not every
-day. Each day read is kept for 30 minutes; a day whose call failed is asked again after a minute.
+and `prices.csv` are not used. The app asks the same dataset for today first, then for the days before it, six
+days at a time, newest first. Reports of the last 7 days come first: the district asked about, then the
+nearest district that has one. Only if no district has one in those 7 days are older reports used, back to 29
+days before today, in the same order. Thirty days are asked because some crops, such as watermelon, are
+reported by only a few Karnataka markets, and not every day. Each day read is kept for 30 minutes; a day whose
+call failed is asked again after a minute.
 
 If today's call fails, the app gives no price and says that data.gov.in is not answering just now, with the
 farmer helpline. If no Karnataka district has the crop in the 30 days, it says so and gives the helpline. A

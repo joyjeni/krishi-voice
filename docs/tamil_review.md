@@ -10,7 +10,7 @@ Generated from `krishi_voice/strings.py`, `krishi_voice/catalogue.py` and `krish
 |---|---|
 | The Tamil was written on 29 November 2026, in one sitting | Actual result |
 | On 30 November 2026 the other 19 districts of Karnataka were added, with their names in Tamil letters, and the line for a district that was not heard was reworded | Actual result |
-| On 10 December 2026, 23 lines were reworded for a polite, positive tone, and 5 price lines were added to this sheet (marked below). A Tamil speaker has not read them yet | Actual result |
+| On 10 December 2026, 23 lines were reworded for a polite, positive tone, and 6 price lines were added to this sheet (marked below). A Tamil speaker has not read them yet | Actual result |
 | The word lists cover word endings, compound words and a few look-alike words, each with a test in `tests/test_router.py` | Actual result |
 | A Tamil speaker has read and corrected every line | Not done yet. This sheet is for that |
 | The browser hears these sentences correctly from a real voice | Not tested here. Use the listening check at `/check?lang=ta` |
@@ -146,6 +146,7 @@ Blanks such as `{district}` are filled in when the line is used. These lines are
 | 112 | `price_service_down` | data.gov.in is not answering just now. Please ask again in a few minutes, or call the farmer helpline on {number}. They will be glad to help. | data.gov.in இப்போது பதில் தரவில்லை. தயவுசெய்து சில நிமிடங்கள் கழித்து மீண்டும் கேளுங்கள், அல்லது {number} என்ற விவசாயி உதவி எண்ணை அழைக்கவும். அவர்கள் மகிழ்ச்சியுடன் உதவுவார்கள். | New on 10 December 2026 | |
 | 113 | `price_none_here` | There is no {crop} price for {district} district yet, so here is the nearest one. | {district} மாவட்டத்திற்கு {crop} விலை இன்னும் வரவில்லை, அதனால் அருகிலுள்ள விலையைச் சொல்கிறேன். | New on 10 December 2026 | |
 | 114 | `price_nearest` | It comes from {near} district, about {km} km away. | இது சுமார் {km} கி.மீ. தொலைவில் உள்ள {near} மாவட்டத்தின் விலை. | New on 10 December 2026 | |
+| 115 | `price_none_here_live` | data.gov.in has no {crop} price for {district} district in the last {days} days, so here is the nearest one. | கடந்த {days} நாட்களில் data.gov.in-இல் {district} மாவட்டத்திற்கு {crop} விலை வரவில்லை, அதனால் அருகிலுள்ள விலையைச் சொல்கிறேன். | New on 10 December 2026 | |
 
 ## Labels on the page
 

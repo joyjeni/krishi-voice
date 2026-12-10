@@ -40,6 +40,8 @@ FIELDS = ["State", "District", "Market", "Commodity", "Variety", "Grade", "Arriv
 STATE = "Karnataka"
 DAYS_BACK = 29           # the live API is asked for today and the 29 days before it, newest first: some crops,
                          # such as watermelon, are reported by few markets and not every day
+FRESH_DAYS = 7           # reports this recent (today included) are looked for first, in every district, before
+                         # older ones: a neighbour's report from yesterday says more than a three-week-old one
 KEEP_SECONDS = 30 * 60   # one day's rows are kept this long before the API is asked again
 RETRY_SECONDS = 60       # after a call that failed, the API is asked again this soon
 WORKERS = 6              # days asked for at the same time, once today's call has shown the API is answering
@@ -270,12 +272,13 @@ class MandiBook:
         self._live[day.isoformat()] = (time.monotonic(), reports)
         return reports
 
-    def _live_scan(self, today: dt.date) -> Iterator[Tuple[str, List[Report]]]:
-        """Today and the DAYS_BACK days before it, newest first, as (YYYY-MM-DD, reports), asked for only as far
-        as the caller reads. Today is asked first: if that call fails, live_down is set and nothing comes back, so
+    def _live_scan(self, today: dt.date, days: Optional[int] = None) -> Iterator[Tuple[str, List[Report]]]:
+        """Today and the DAYS_BACK days before it (or the given number of days, today included), newest first, as
+        (YYYY-MM-DD, reports), asked for only as far as the caller reads. Today is asked first: if that call fails, live_down is set and nothing comes back, so
         a farmer is not kept waiting for thirty calls that would all fail. Older days are asked for WORKERS at a
         time. A day whose call failed is left out, and asked for again after RETRY_SECONDS."""
-        days = [today - dt.timedelta(days=back) for back in range(DAYS_BACK + 1)]
+        count = DAYS_BACK + 1 if days is None else max(1, min(days, DAYS_BACK + 1))
+        days = [today - dt.timedelta(days=back) for back in range(count)]
         first = self._live_day(days[0])
         self.live_down = first is None
         if first is None:
@@ -335,15 +338,17 @@ class MandiBook:
                            "for the last %d days. No price is given." % (DAYS_BACK + 1))
         return out
 
-    def latest(self, district: str, crop: str, today: dt.date) -> Optional[Dict[str, Any]]:
-        """The newest day, not after today, that has a report for this district and crop.
+    def latest(self, district: str, crop: str, today: dt.date, days: Optional[int] = None) -> Optional[Dict[str, Any]]:
+        """The newest day, not after today, that has a report for this district and crop. With a key, only the
+        live service is asked, for today and the DAYS_BACK days before it, or for the given number of days, today
+        included. Without a key, the dated files are read, with no limit on age.
 
         {"date": "YYYY-MM-DD", "reports": [Report, ...], "live": True or False}, or None.
         """
         self.reload()
         best: Optional[Dict[str, Any]] = None
         if self.key:                                # data.gov.in's live service only: never a file
-            for iso, reports in self._live_scan(today):
+            for iso, reports in self._live_scan(today, days):
                 found = [r for r in reports if r.district == district and r.crop == crop]
                 if found:
                     best = {"date": iso, "reports": found, "live": True}

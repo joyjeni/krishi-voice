@@ -10,7 +10,7 @@ Generated from `krishi_voice/strings.py`, `krishi_voice/catalogue.py` and `krish
 |---|---|
 | The Hindi was written on 29 November 2026, in one sitting | Actual result |
 | On 30 November 2026 the other 19 districts of Karnataka were added, with their names in Hindi, and the line for a district that was not heard was reworded | Actual result |
-| On 10 December 2026, 23 lines were reworded for a polite, positive tone, and 5 price lines were added to this sheet (marked below). A Hindi speaker has not read them yet | Actual result |
+| On 10 December 2026, 23 lines were reworded for a polite, positive tone, and 6 price lines were added to this sheet (marked below). A Hindi speaker has not read them yet | Actual result |
 | No first-person line fixes the gender of the voice; a test in `tests/test_strings.py` keeps it so | Actual result |
 | The word lists cover plural and oblique forms and common spelling differences, each with a test in `tests/test_router.py` | Actual result |
 | A Hindi speaker has read and corrected every line | Not done yet. This sheet is for that |
@@ -147,6 +147,7 @@ Blanks such as `{district}` are filled in when the line is used. These lines are
 | 112 | `price_service_down` | data.gov.in is not answering just now. Please ask again in a few minutes, or call the farmer helpline on {number}. They will be glad to help. | data.gov.in से अभी जवाब नहीं मिल रहा है। कृपया कुछ मिनट बाद दोबारा पूछिए, या किसान हेल्पलाइन {number} पर कॉल कीजिए। वे खुशी से आपकी मदद करेंगे। | New on 10 December 2026 | |
 | 113 | `price_none_here` | There is no {crop} price for {district} district yet, so here is the nearest one. | {district} ज़िले के लिए {crop} का भाव अभी तक नहीं आया है, इसलिए सबसे पास वाला भाव बताया जा रहा है। | New on 10 December 2026 | |
 | 114 | `price_nearest` | It comes from {near} district, about {km} km away. | यह भाव लगभग {km} किलोमीटर दूर {near} ज़िले का है। | New on 10 December 2026 | |
+| 115 | `price_none_here_live` | data.gov.in has no {crop} price for {district} district in the last {days} days, so here is the nearest one. | पिछले {days} दिनों में data.gov.in पर {district} ज़िले के लिए {crop} का भाव नहीं आया है, इसलिए सबसे पास वाला भाव बताया जा रहा है। | New on 10 December 2026 | |
 
 ## Labels on the page
 

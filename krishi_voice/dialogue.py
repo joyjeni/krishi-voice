@@ -52,7 +52,7 @@ from .router import Reading, guess_district, spare_words, understand
 from . import nearby
 from .languages import CODES, Line
 from .farm import LANGUAGE_NAMES, AdvisorError, language_of
-from .mandi import DAYS_BACK, NAMED_FORMS
+from .mandi import DAYS_BACK, FRESH_DAYS, NAMED_FORMS
 from .strings import date_words, join, phrase
 from .weather import IST, Forecasts, WeatherUnavailable, millimetres
 
@@ -1233,17 +1233,19 @@ class Dialogue:
                                        "The answer names the district, so the farmer can correct it."))
         return key
 
-    def _nearest(self, s: Session, crop: str, district: str, now: dt.datetime
+    def _nearest(self, s: Session, crop: str, district: str, now: dt.datetime, days: Optional[int] = None
                  ) -> Optional[Tuple[str, Dict[str, Any], int]]:
-        """The nearest other district with a mandi report for this crop: (district, report, km), or None."""
+        """The nearest other district with a mandi report for this crop: (district, report, km), or None. With
+        days, only reports from the live service of that many days, today included, count."""
         here, today = cat.DISTRICTS[district], now.astimezone(IST).date()
         for other in sorted((d for d in cat.DISTRICTS if d != district), key=lambda d: _km(here, cat.DISTRICTS[d])):
-            found = self.mandi.latest(other, crop, today)
+            found = self.mandi.latest(other, crop, today, days=days)
             if found:
                 km = _km(here, cat.DISTRICTS[other])
-                self._note(s, "%s has no report for %s. The nearest district that has one is %s, about %d km away "
+                self._note(s, "%s has no report for %s%s. The nearest district that has one is %s, about %d km away "
                               "(between district centres): its report is given, and the answer says whose it is."
-                           % (cat.DISTRICTS[district]["en"], cat.CROPS[crop]["en"], cat.DISTRICTS[other]["en"], km))
+                           % (cat.DISTRICTS[district]["en"], cat.CROPS[crop]["en"],
+                              " in the last %d days" % days if days else "", cat.DISTRICTS[other]["en"], km))
                 self._fact(s, "District of the report", cat.DISTRICTS[other]["en"],
                            "the nearest district to %s with a report for %s" % (cat.DISTRICTS[district]["en"],
                                                                                  cat.CROPS[crop]["en"]))
@@ -1353,21 +1355,15 @@ class Dialogue:
         if check:
             return check
         district = reading.district or s.district
-        live_only = bool(self.mandi and self.mandi.key)      # with a key, data.gov.in's live service is the only source
+        if self.mandi and self.mandi.key:                   # with a key, data.gov.in's live service is the only source
+            return self._live_price(s, text, crop, district, now)
         if self.mandi:
             found = self.mandi.latest(district, crop, now.astimezone(IST).date())
-            if live_only and self.mandi.live_down:
-                self._note(s, "The live price service could not be read (%s). With a key, prices come only from "
-                              "data.gov.in, so no price is given until it answers." % self.mandi.last_error)
-                return self._card(s, "price", text, [phrase("price_service_down", number=cat.HELPLINE_NUMBER)],
-                                  phrase("no_source"), now, helpline=True, outcome="price service not answering",
-                                  kind="none")
             if found:
                 return self._mandi(s, text, crop, district, found, now)
-            self._note(s, "The mandi price reports have nothing for %s in %s on or before today%s."
-                       % (cat.CROPS[crop]["en"], cat.DISTRICTS[district]["en"],
-                          " (data.gov.in, today and the %d days before it)" % DAYS_BACK if live_only else ""))
-        row = None if live_only else self.prices.latest(district, crop)
+            self._note(s, "The mandi price reports have nothing for %s in %s on or before today."
+                       % (cat.CROPS[crop]["en"], cat.DISTRICTS[district]["en"]))
+        row = self.prices.latest(district, crop)
         if not row:
             near = self._nearest(s, crop, district, now) if self.mandi else None
             if near:
@@ -1378,11 +1374,10 @@ class Dialogue:
             self._note(s, "The price file has no row for %s in %s%s, so no price is given."
                        % (cat.CROPS[crop]["en"], cat.DISTRICTS[district]["en"],
                           ", and no other district has a report for it" if self.mandi else ""))
-            names = dict(crop=_name(cat.CROPS, crop), district=_name(cat.DISTRICTS, district),
-                         number=cat.HELPLINE_NUMBER)
-            line = (phrase("price_none_live", days=str(DAYS_BACK + 1), **names) if live_only
-                    else phrase("price_none_named", **names))
-            return self._card(s, "price", text, [line], phrase("no_source"), now, helpline=True,
+            return self._card(s, "price", text, [phrase("price_none_named", crop=_name(cat.CROPS, crop),
+                                                        district=_name(cat.DISTRICTS, district),
+                                                        number=cat.HELPLINE_NUMBER)],
+                              phrase("no_source"), now, helpline=True,
                               outcome="no price for %s in %s" % (crop, district), kind="none")
         date, price = row
         number = float(price)
@@ -1395,6 +1390,38 @@ class Dialogue:
                     date=date_words(date))
         return self._card(s, "price", text, [line], phrase("price_source", date=date_words(date)), now,
                           outcome="price for %s in %s, row of %s" % (crop, district, date), kind="file")
+
+    def _live_price(self, s: Session, text: str, crop: str, district: str, now: dt.datetime) -> Dict[str, Any]:
+        """A price with a data.gov.in key: from the live service only, never from a file. Reports of the last
+        FRESH_DAYS days come first, the farmer's district and then the nearest district that has one; only if no
+        district has one are older reports used, back to DAYS_BACK days before today, in the same order."""
+        today = now.astimezone(IST).date()
+        names = dict(crop=_name(cat.CROPS, crop), district=_name(cat.DISTRICTS, district))
+        for days in (FRESH_DAYS, DAYS_BACK + 1):
+            found = self.mandi.latest(district, crop, today, days=days)
+            if self.mandi.live_down:
+                self._note(s, "The live price service could not be read (%s). With a key, prices come only from "
+                              "data.gov.in, so no price is given until it answers." % self.mandi.last_error)
+                return self._card(s, "price", text, [phrase("price_service_down", number=cat.HELPLINE_NUMBER)],
+                                  phrase("no_source"), now, helpline=True, outcome="price service not answering",
+                                  kind="none")
+            if days > FRESH_DAYS:
+                self._note(s, "No district has a report for %s in the last %d days, so older reports are looked for, "
+                              "back to %d days." % (cat.CROPS[crop]["en"], FRESH_DAYS, days))
+            if found:
+                return self._mandi(s, text, crop, district, found, now)
+            near = self._nearest(s, crop, district, now, days=days)
+            if near:
+                other, found, km = near
+                intro = [phrase("price_none_here_live", days=str(days), **names),
+                         phrase("price_nearest", near=_name(cat.DISTRICTS, other), km=str(km))]
+                return self._mandi(s, text, crop, other, found, now, intro=intro, asked=district)
+        self._note(s, "data.gov.in has no report for %s in any district the app knows, today or in the %d days "
+                      "before, so no price is given." % (cat.CROPS[crop]["en"], DAYS_BACK))
+        return self._card(s, "price", text, [phrase("price_none_live", days=str(DAYS_BACK + 1),
+                                                    number=cat.HELPLINE_NUMBER, **names)],
+                          phrase("no_source"), now, helpline=True,
+                          outcome="no price for %s in %s" % (crop, district), kind="none")
 
     def _mandi(self, s: Session, text: str, crop: str, district: str, found: Dict[str, Any],
                now: dt.datetime, intro: Optional[List[Line]] = None, asked: Optional[str] = None) -> Dict[str, Any]:

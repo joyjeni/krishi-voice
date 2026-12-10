@@ -409,8 +409,8 @@ def test_with_a_key_the_nearest_district_on_data_gov_in_is_given_and_named():
     d, s = talk(book, now=DEC10)
     out = d.turn(s, "utterance", text="watermelon price in Kolar", source="typed")
     said = out["card"]["answer"]["en"]
-    assert said.startswith("There is no watermelon price for Kolar district yet, so here is the nearest one. It comes "
-                           "from Bengaluru Urban district, about ")
+    assert said.startswith("data.gov.in has no watermelon price for Kolar district in the last 30 days, so here is "
+                           "the nearest one. It comes from Bengaluru Urban district, about ")
     assert "1500 rupees" in said and said.endswith("This price was reported 12 days ago.")
     assert out["explain"]["source"]["kind"] == "live" and out["memory"]["district"] == "kolar"
 
@@ -455,3 +455,35 @@ def test_the_check_lists_district_spellings_the_table_does_not_know():
     rows = [dict(ROW, District="Gadag"), dict(ROW, District="Kolhar")]
     seen = MandiBook(FOLDER, key="K", fetch=lambda key, day: rows).check(dt.date(2026, 12, 9))
     assert seen["district_spellings_not_in_the_table"] == ["Kolhar"]
+
+
+def ragi(day, district, market, modal):
+    return dict(ROW, District=district, Market=market, Commodity="Ragi (Finger Millet)", Variety="Local",
+                Grade="FAQ", Arrival_Date=day.strftime("%d/%m/%Y"), Min_Price=modal - 200, Max_Price=modal + 200,
+                Modal_Price=modal)
+
+
+def test_with_a_key_a_neighbours_report_from_this_week_comes_before_an_old_one_of_ones_own():
+    yesterday, old = dt.date(2026, 12, 9), dt.date(2026, 11, 20)
+
+    def fetch(key, day):
+        if day == yesterday:
+            return [ragi(day, "Chikkaballapur", "Chickkaballapura APMC", 3300)]
+        return [ragi(day, "Kolar", "Kolar APMC", 2900)] if day == old else []
+
+    d, s = talk(MandiBook(FOLDER, key="K", fetch=fetch), now=DEC10)
+    said = d.turn(s, "utterance", text="ragi price in Kolar", source="typed")["card"]["answer"]["en"]
+    assert said.startswith("data.gov.in has no ragi price for Kolar district in the last 7 days, so here is the "
+                           "nearest one. It comes from Chikkaballapura district, about ")
+    assert "3300" in said and "2900" not in said and said.endswith("This is yesterday's price.")
+
+
+def test_with_a_key_an_old_report_of_ones_own_is_used_when_no_district_has_one_this_week():
+    old = dt.date(2026, 11, 20)
+    fetch = lambda key, day: [ragi(day, "Kolar", "Kolar APMC", 2900)] if day == old else []
+    d, s = talk(MandiBook(FOLDER, key="K", fetch=fetch), now=DEC10)
+    out = d.turn(s, "utterance", text="ragi price in Kolar", source="typed")
+    said = out["card"]["answer"]["en"]
+    assert said.startswith("ragi at Kolar APMC in Kolar district on 20 November 2026") and "2900" in said
+    assert said.endswith("This price was reported 20 days ago.")
+    assert any("older reports are looked for" in step for step in out["explain"]["steps"])
