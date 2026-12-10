@@ -195,7 +195,8 @@
     facts($("a-setup"), [
       ["Language model in the answer path", s.language_model],
       ["Wispr Flow API key", s.flow_api_key ? "set: the round button listens through Flow" : "not set: the browser listens"],
-      ["data.gov.in key", s.data_gov_in_key ? "set: prices are read live" : "not set: prices come from the dated file"],
+      ["data.gov.in key", s.data_gov_in_key ? "set: prices come only from data.gov.in, read live" :
+        "not set: prices come from the dated file"],
       ["Newest price report on file", s.mandi_newest || "none"],
       ["District and crop pairs with a report", s.mandi_pairs],
       ["The app knows", s.services + " services, " + s.districts + " districts, " + s.crops + " crops"],

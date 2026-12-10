@@ -105,7 +105,7 @@ read the five sentences aloud, and keep the record it writes.
 
 ## If the rain answer says the forecast cannot be reached
 
-The app says "I cannot reach the weather forecast right now, so I will not guess" whenever the live forecast
+The app says "The weather forecast is not available just now. Please ask again in a little while." whenever the live forecast
 fails. To see why:
 
 1. Open judge mode ("How it decided" at the foot of the page). The step for the forecast gives the reason.

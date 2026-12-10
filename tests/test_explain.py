@@ -121,8 +121,8 @@ def test_a_stand_in_for_the_microphone_is_marked_as_one(dialogue, session):
 
 def test_the_forecast_switch_gives_the_real_failure_answer_for_that_turn_only(dialogue, session, weather):
     down = dialogue.turn(session, "utterance", "rain in Hassan", source="typed", forecast_down=True)
-    assert down["card"]["answer"]["en"].startswith("I cannot reach the weather forecast right now")
-    assert "no source available" in down["card"]["source"]["en"] and weather.calls == []
+    assert down["card"]["answer"]["en"].startswith("The weather forecast is not available just now.")
+    assert "no checked source for this yet" in down["card"]["source"]["en"] and weather.calls == []
     assert "Judge mode asked to treat the forecast service as unreachable for this turn." in down["explain"]["steps"]
     up = dialogue.turn(session, "utterance", "rain in Hassan", source="typed")
     assert up["card"]["answer"]["en"].startswith("Hassan, next 7 days") and len(weather.calls) == 1

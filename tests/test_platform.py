@@ -164,13 +164,13 @@ def test_a_request_can_be_stopped_or_refused_and_nothing_is_sent():
     call.typed("I want a new loan")
     call(text="yes")
     stopped = call(text="cancel")
-    assert stopped["say"]["en"].startswith("All right. The request was not sent.") and stopped["keep"]["pending"] is None
+    assert stopped["say"]["en"].startswith("All right, nothing was sent.") and stopped["keep"]["pending"] is None
     call.typed("I want a new loan")
     call(text="haan")
     call(text="Hebbal")
     call(text="Monday")
     refused = call(text="no")
-    assert refused["say"]["en"].startswith("All right. The request was not sent.") and refused["card"] is None
+    assert refused["say"]["en"].startswith("All right, nothing was sent.") and refused["card"] is None
     call.typed("I want a new loan")
     assert call(text="no")["say"]["en"].startswith("All right.")    # the offer itself, refused
 
@@ -180,7 +180,7 @@ def test_a_no_to_what_was_said_back_drops_it_and_asks_again():
     call(text="When is my EMI due?")
     no = call(text="no, wrong")
     assert no["state"] == "LISTEN" and no["keep"]["pending"] is None
-    assert no["say"]["en"] == "Sorry, I understood it wrongly. Please say your question again, in other words."
+    assert no["say"]["en"] == "Thank you for telling me. Please say your question again, in other words."
 
 
 def test_a_new_question_in_place_of_a_yes_is_read_as_a_new_question():
@@ -212,8 +212,7 @@ def test_a_weak_hint_is_asked_about_and_nothing_at_all_is_not_guessed():
     assert call(text="yes")["card"]["service"]["en"] == "Agronomist: pests and diseases"
     lost = Caller(CUSTOMERS["mungaru"])
     first = lost.typed("tell me a joke")
-    assert first["state"] == "LISTEN" and first["say"]["en"].startswith("I am not sure what this is about, so I will "
-                                                                        "not guess. You can ask about: Payments to members")
+    assert first["state"] == "LISTEN" and first["say"]["en"].startswith("I can help you with: Payments to members")
     assert [o["id"] for o in first["options"]][:2] == ["service:payment", "service:price"]
     second = lost.typed("and another joke")
     assert second["state"] == "BUTTONS" and len(second["buttons"]) == 5
@@ -223,7 +222,7 @@ def test_a_weak_hint_is_asked_about_and_nothing_at_all_is_not_guessed():
 
 def test_silence_another_script_and_unclear_hearing():
     call = Caller(CUSTOMERS["hanate"])
-    assert call("silence")["say"]["en"].startswith("I could not hear you.")
+    assert call("silence")["say"]["en"].startswith("Please say it once more,")
     assert call("silence")["state"] == "BUTTONS"
     other = call(text="నాకు రుణం కావాలి")                                  # Telugu
     assert other["say"]["en"].startswith("I work in Kannada, Hindi, Tamil and English for now.")

@@ -47,7 +47,7 @@ in the environment:
 | Variable | What it switches on | Without it |
 |---|---|---|
 | `WISPR_FLOW_API_KEY` | With `KRISHI_MIC=flow`, the big button listens through Wispr Flow's Voice Interface API, with the app's district, crop and scheme names handed to Flow | Wispr Flow's keyboard or app types into the box |
-| `DATA_GOV_IN_API_KEY` | Mandi prices are read live from AGMARKNET's daily reports on data.gov.in, newest day first. Open `/api/prices` to see whether the key is set, whether the live service is answering and which days it has; the key is never shown | Prices come from the dated file in `data/mandi` (4 December 2026) |
+| `DATA_GOV_IN_API_KEY` | Mandi prices come only from AGMARKNET's daily reports on data.gov.in, for today and the 29 days before it, newest day first; the dated file is then not used. Open `/api/prices` to see whether the key is set, whether the live service is answering and which days it has; the key is never shown | Prices come from the dated file in `data/mandi` (4 December 2026) |
 | `KRISHI_MIC` | `flow`: a big round Wispr Flow button, with the browser's mic small in the box to compare; `both`: the browser's own speech recognition behind the big button when there is no Flow key (the older layout) | `keyboard`: the phone page, with no microphone button; Wispr Flow's keyboard (or its app on a computer) types into the box, and a globe key in the box points to it |
 | `LOG_PAGE`, `HOST`, `PORT` | Where the test log may look; the address and port | `own`, `127.0.0.1`, `8000` |
 
@@ -66,7 +66,7 @@ page follows the language you speak in; the four language buttons at the foot of
 | ನನ್ನ ರಾಗಿ ಎಲೆಗಳು ಹಳದಿ ಆಗುತ್ತಿವೆ<br>मेरी रागी के पत्ते पीले पड़ रहे हैं<br>என் ராகி இலைகள் மஞ்சளாக மாறுகின்றன<br>My ragi leaves are turning yellow | Safe first steps. Never a chemical name or a dose |
 | ಬೆಳೆ ವಿಮೆ ಕ್ಲೈಮ್ ಯಾವಾಗ ಮಾಡಬಹುದು?<br>फसल बीमा का क्लेम कब कर सकते हैं?<br>பயிர் காப்பீட்டு கிளைம் எப்போது செய்யலாம்?<br>When can I claim crop insurance? | Who handles it. After a damage question, it is treated as a claim for that damage |
 | ಕೋಲಾರದಲ್ಲಿ ಇಂದು ಟೊಮೆಟೊ ಬೆಲೆ ಎಷ್ಟು?<br>आज कोलार में टमाटर का भाव क्या है?<br>இன்று கோலாரில் தக்காளி விலை என்ன?<br>What is the tomato price in Kolar today? | "No price file is loaded, so I will not guess a price", and the helpline |
-| ರಾಗಿ ಹೇಗೆ ಬೆಳೆಯುವುದು?<br>रागी की खेती कैसे करें?<br>ராகி எப்படி பயிரிடுவது?<br>How to cultivate ragi? | "I cannot answer this question about ragi. I have no checked source for it, and I do not guess farming advice", and the helpline number. The app has no crop guide |
+| ರಾಗಿ ಹೇಗೆ ಬೆಳೆಯುವುದು?<br>रागी की खेती कैसे करें?<br>ராகி எப்படி பயிரிடுவது?<br>How to cultivate ragi? | "I share only checked answers. For this question about ragi, please call the farmer helpline", with the number. The app has no crop guide |
 | (press the button and stay silent, twice) | Four large buttons and the farmer helpline number |
 
 Asked by voice, each of these is first said back as the app understood it: "I understood this: you want the
@@ -429,9 +429,9 @@ letters), and `krishi_voice/dialogue.py` applies a short list of rules:
   tomorrow?"): the app asks which one. The conversation never breaks a tie
 - a weak match: the app asks "Is this about X?"
 - **a topic none of the six services covers** (fertilizer, seed and sowing, farm animals, loans and
-  subsidies, relief for crop loss, irrigation, machines, soil tests, other schemes): "I cannot answer
-  questions about fertilizer and nutrients. I have no checked source for it, and I do not guess", and the
-  helpline number. A cow with a disease is not sent to the plant pest line, and the price of urea is not
+  subsidies, relief for crop loss, irrigation, machines, soil tests, other schemes): "I share only
+  checked answers. For questions about fertilizer and nutrients, please call the farmer helpline", with the
+  number. A cow with a disease is not sent to the plant pest line, and the price of urea is not
   sent to the mandi price
 - a follow-up holds nothing but a place, a crop, a day or a follow-up phrase, joined by small words ("And
   in Mandya?", "How about tomorrow?"). Only then is the last question carried over, and only to a service
@@ -440,11 +440,11 @@ letters), and `krishi_voice/dialogue.py` applies a short list of rules:
   question
 - a sentence that says more than that is a full question, and nothing is carried over to it. A full
   question about a crop that none of the six services covers, such as "How to cultivate ragi?", gets "I
-  cannot answer this question about ragi. I have no checked source for it, and I do not guess farming
-  advice", and the helpline number. The app has no crop guide, and it says so
+  share only checked answers. For this question about ragi, please call the farmer helpline", with the
+  number. The app has no crop guide, and it says so
 - "How much is tomato in Kolar?" has no price word. A crop with "how much" and nothing else is a weak hint
   of a price, so the app asks "Is this about Mandi price?"
-- no match: "I am not sure who handles this, so I will not guess", and the helpline number
+- no match: "For the right answer to this, please call the farmer helpline", with the number
 
 So the same sentence always gets the same answer, and the app cannot make one up.
 
@@ -489,7 +489,7 @@ Each line carries one of three labels: **Actual result**, **Prototype assumption
 
 | Statement | Label |
 |---|---|
-| 2,524 automated tests pass (`python -m pytest -q`), run on 10 December 2026 with Python 3.13. 1,423 of them are the spoken questions of the Karnataka set, one test each | Actual result |
+| 2,533 automated tests pass (`python -m pytest -q`), run on 10 December 2026 with Python 3.13. 1,423 of them are the spoken questions of the Karnataka set, one test each | Actual result |
 | The voice service router: each of the 29 test questions of the five demo customers reaches its service or article in all four languages (116 checks); every line of every demo customer is in each language's own script, with the same blanks and no gendered Hindi first-person verb; a spoken question is said back and answered only after a yes; two that fit equally are asked about; a request is taken by voice, said back and numbered only after a yes, and can be stopped; a conversation state the page did not get from the app is dropped; a config that cannot be used says what is wrong (`tests/test_platform.py`, 141 tests; 18 page checks) | Actual result, tested as text and in headless Chromium. The companies are made up; the Kannada, Hindi and Tamil of their lines have not been checked by speakers |
 | A Karnataka-wide set of 1,423 spoken questions in Kannada: all 31 districts, all 55 crops, every service, topics the app does not cover, single words, everyday and north Karnataka speech, and 172 sentences and names as Chrome's speech recognition wrote them. No question was answered before the app had said it back, and the app never said back a different question from the one asked. Where a service covers the question and the words are in the lists, it said back the right question (service, district, crop, day) every time. See [docs/karnataka_test.md](docs/karnataka_test.md) (`tests/karnataka_set.py`, `tests/test_karnataka.py`) | Actual result, with the sentences sent as microphone input, not spoken. The sentences and the word lists were written by the same hand, so the set shows that the rules hold, not how well a farmer is understood. The Kannada has not been checked by a Kannada speaker |
 | What the voice test of 5 December 2026 changed. A district's name said alone was heard right 13 times in 31, and with ಜಿಲ್ಲೆ ("district") after it 30 times in 31: the app now asks for "Kolar district". ಹೌದು and ಇಲ್ಲ said alone were heard right 2 times in 4, while the two-word replies (ಹೌದು ಸರಿ, ಇಲ್ಲ ತಪ್ಪು and four others) were read correctly as a yes or a no 12 times in 12: the Kannada prompts now ask for the two words. A district cut short in hearing (ಕೋಲಾ for ಕೋಲಾರ) is taken as the nearest name and said back (`docs/karnataka_test.md`) | Actual result, with synthetic speech from one voice, one clip of each, in Chrome on a Mac |
@@ -497,7 +497,7 @@ Each line carries one of three labels: **Actual result**, **Prototype assumption
 | The same 36 questions as Kannada voice clips, as Chrome's Kannada speech recognition wrote them on 4 December 2026, read with today's rules. Of the 28 a service covers: 24 are said back correctly and answered after a yes, 3 price questions that name no district get "Which district are you in?", and 1 gets "Which crop?" because the crop was misheard. The 8 that nothing covers are not answered. None is said back wrongly. With the code and the listening as submitted for Round 2: 23 right, 2 asked first, 9 not understood and 2 that went to a wrong service; 7 of the 36 sentences were cut short at a pause (`docs/kannada_voice_test.md`, `tests/test_karnataka.py`) | Actual result. The hearing is that of 4 December 2026, with synthetic speech from one voice; the rules applied to it are today's |
 | A pause in the middle of a sentence does not end listening. The page waits 2.5 seconds with nothing new, or for a second press of the button, and sends all it heard as one sentence (`tests/ui_check.py`) | Actual result with the stand-in microphone, and in the voice test above, where no sentence was cut and the answer came about 3.5 seconds after the last word. After a pause, more than 2.5 seconds said in one breath can still be cut. Not tried on a phone |
 | 30 questions the app has no checked source for (how to grow, sow, water or store a crop, a loan, a soil test), in four languages, each asked in 6 situations: none of the 180 turns gets a service answer. "How to cultivate ragi?" used to be answered with the last forecast (`tests/test_no_source.py`) | Actual result, tested as text |
-| A follow-up is carried over only to a service that can use it. A crop after a rain question, or "tomorrow" after a price question, gets "Please say the full question" and not the last answer again. Follow-ups joined in other common ways ("How about Mandya?", ಮಂಡ್ಯದಲ್ಲಿ ಹೇಗಿದೆ?, कल कैसा रहेगा?, நாளை எப்படி?) are still carried over (`tests/test_no_source.py`) | Actual result, tested as text |
+| A follow-up is carried over only to a service that can use it. A crop after a rain question, or "tomorrow" after a price question, gets "Please tell me the full question" and not the last answer again. Follow-ups joined in other common ways ("How about Mandya?", ಮಂಡ್ಯದಲ್ಲಿ ಹೇಗಿದೆ?, कल कैसा रहेगा?, நாளை எப்படி?) are still carried over (`tests/test_no_source.py`) | Actual result, tested as text |
 | Every name of all 31 districts, in Kannada, Hindi, Tamil and Latin letters, is read as that district and no other (`tests/test_router.py`) | Actual result, tested as text |
 | The backend-analysis page reports each turn as the server handled it: how it came in, what it was read as, the rule, what the app did, the source and its rows. Its numbers at the top are counted from the turns and add up. It shows one conversation, the one named in the link, and never a key. Words a visitor typed are shown as text, not run as markup (`tests/test_analysis.py`, `tests/ui_check.py`) | Actual result |
 | The ranking, the routing rule, the evidence and the conversation record that judge mode shows are what the app did (`tests/test_conversation.py`) | Actual result |
@@ -603,7 +603,7 @@ data.gov.in: stand-ins take their place and check what the app sends.
 - The listening check (`/check`) still listens the old way, one sentence up to the first pause, so the
   confidence it shows is somewhat higher than the main page gets.
 - A follow-up is recognised by a short list of joining words. One that is worded with a word outside the
-  list gets "Please say the full question" or the helpline. It does not get the last answer again.
+  list gets "Please tell me the full question" or the helpline. It does not get the last answer again.
 - The conversation record holds a district, a crop and the last service. It is not a memory of the farmer:
   it is emptied by "Start over" and lost when the server restarts.
 - Kannada, Hindi, Tamil and English only. A sentence in another script gets "I work in Kannada, Hindi, Tamil

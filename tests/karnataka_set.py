@@ -504,7 +504,7 @@ def run_case(dialogue: Dialogue, case: Dict[str, Any]) -> Dict[str, Any]:
                 fine = cat.CROPS[want["crop"]]["en"] in answer["card"]["answer"]["en"] and \
                        cat.DISTRICTS[want["district"]]["en"] in answer["card"]["answer"]["en"]
             if fine and want["service"] == "pest":
-                refused = "I never give a pesticide name or a dose." in answer["card"]["answer"]["en"]
+                refused = "For your safety, please take the medicine name and dose only from them." in answer["card"]["answer"]["en"]
                 fine = refused or not want.get("unsafe")
             out["result"] = "right" if fine else "wrong"
         else:

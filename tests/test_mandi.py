@@ -155,22 +155,68 @@ def test_with_a_key_the_newest_day_wins_and_days_are_kept():
     assert calls == ["2026-12-05"]                           # the second question did not ask the service again
 
 
-def test_with_a_key_and_nothing_newer_the_dated_file_is_used():
+THIRTY_DAYS = ["%s" % (dt.date(2026, 12, 6) - dt.timedelta(days=back)).isoformat() for back in range(30)]
+
+
+def test_with_a_key_the_dated_file_is_never_used_and_thirty_days_are_asked_for():
     calls = []
     book = MandiBook(FOLDER, key="K", fetch=lambda key, day: calls.append(day.isoformat()) or [])
-    found = book.latest("kolar", "tomato", dt.date(2026, 12, 6))
-    assert found["live"] is False and found["date"] == "2026-12-04"
-    assert calls == ["2026-12-06", "2026-12-05", "2026-12-04"]   # it stops at the day the file already has
+    assert book.latest("kolar", "tomato", dt.date(2026, 12, 6)) is None     # the file has Kolar tomato: not used
+    assert calls[0] == "2026-12-06" and sorted(calls, reverse=True) == THIRTY_DAYS
+    assert not book.live_down
 
 
-def test_when_the_live_service_is_down_the_dated_file_is_used_and_the_reason_kept():
+def test_with_a_key_a_crop_reported_weeks_ago_is_still_found_and_newer_days_are_asked_first():
+    calls = []
+
+    def fetch(key, day):
+        calls.append(day)
+        if day == dt.date(2026, 11, 24):
+            return [dict(ROW, District="Bangalore", Market="Binny Mill (F&V), Bangalore", Commodity="Water Melon",
+                         Variety="Water Melon", Grade="FAQ", Arrival_Date="24/11/2026", Min_Price=1200,
+                         Max_Price=1800, Modal_Price=1500)]
+        return []
+
+    found = MandiBook(FOLDER, key="K", fetch=fetch).latest("bengaluru", "watermelon", dt.date(2026, 12, 6))
+    assert found["live"] is True and found["date"] == "2026-11-24" and found["reports"][0].modal == 1500
+    assert max(calls) == dt.date(2026, 12, 6) and min(calls) >= dt.date(2026, 11, 24) - dt.timedelta(days=5)
+    assert len(calls) < 30                                  # it stopped once the day with the report was read
+
+
+def test_when_the_live_service_is_down_nothing_comes_from_the_file_and_it_is_asked_once(monkeypatch):
+    calls = []
+
     def down(key, day):
+        calls.append(day)
         raise OSError("data.gov.in could not be reached: test")
 
+    clock = [1000.0]
+    monkeypatch.setattr(mandi.time, "monotonic", lambda: clock[0])
     book = MandiBook(FOLDER, key="K", fetch=down)
-    found = book.latest("kolar", "tomato", dt.date(2026, 12, 5))
-    assert found["live"] is False and found["date"] == "2026-12-04"
-    assert "could not be reached" in book.last_error
+    assert book.latest("kolar", "tomato", dt.date(2026, 12, 5)) is None
+    assert book.live_down and "could not be reached" in book.last_error
+    assert len(calls) == 1                                   # today failed: the 29 older days were not asked for
+    book.latest("kolar", "tomato", dt.date(2026, 12, 5))
+    assert len(calls) == 1                                   # within a minute it is not asked again
+    clock[0] += mandi.RETRY_SECONDS + 1
+    book.latest("kolar", "tomato", dt.date(2026, 12, 5))
+    assert len(calls) == 2                                   # after a minute it is
+
+
+def test_a_day_that_fails_is_left_out_and_the_others_still_answer():
+    def fetch(key, day):
+        if day == dt.date(2026, 12, 3):
+            raise OSError("data.gov.in answered with status 502")
+        return [dict(ROW, Arrival_Date="02/12/2026")] if day == dt.date(2026, 12, 2) else []
+
+    book = MandiBook(FOLDER, key="K", fetch=fetch)
+    found = book.latest("kolar", "tomato", dt.date(2026, 12, 6))
+    assert found["date"] == "2026-12-02" and not book.live_down
+
+
+def test_kalburgi_as_the_service_spells_it_is_kalaburagi():
+    reports, skipped = read_reports([dict(ROW, District="Kalburgi")])
+    assert reports[0].district == "kalaburagi" and not skipped
 
 
 def test_no_folder_and_no_key_means_no_rows(tmp_path):
@@ -185,7 +231,7 @@ def test_a_typed_price_question_gets_the_report_and_its_date():
     assert out["state"] == "ANSWER"
     said = out["card"]["answer"]["en"]
     assert said == ("tomato at Mulbagal APMC in Kolar district on 4 December 2026: the usual price was 800 rupees "
-                    "a quintal. Lowest 333, highest 1400. This is yesterday's price, not today's.")
+                    "a quintal. Lowest 333, highest 1400. This is yesterday's price.")
     assert "AGMARKNET through data.gov.in" in out["card"]["source"]["en"]
     assert out["card"]["rows"] == [{"market": "Mulbagal APMC", "commodity": "Tomato", "variety": "Tomato",
                                     "grade": "Local", "low": "333", "high": "1400", "modal": "800"}]
@@ -203,13 +249,13 @@ def test_a_spoken_price_question_is_said_back_before_any_number_is_given():
 
 
 @pytest.mark.parametrize("day, words", [
-    (4, None), (5, "This is yesterday's price, not today's."),
-    (13, "This price is 9 days old. It is not today's price."),
+    (4, None), (5, "This is yesterday's price."),
+    (13, "This price was reported 9 days ago."),
 ])
 def test_the_answer_says_how_old_the_price_is(day, words):
     d, s = talk(MandiBook(FOLDER), now=dt.datetime(2026, 12, day, 9, 0, tzinfo=IST))
     said = d.turn(s, "utterance", text="tomato price in Kolar", source="typed")["card"]["answer"]["en"]
-    assert ("not today" in said) == bool(words)
+    assert ("yesterday's price" in said or "days ago" in said) == bool(words)
     if words:
         assert said.endswith(words)
 
@@ -219,7 +265,8 @@ def test_no_report_anywhere_means_no_price_and_the_helpline():
     out = d.turn(s, "utterance", text="sugarcane price in Tumakuru", source="typed")
     assert out["explain"]["source"]["kind"] == "none" and "rows" not in out["card"]
     said = out["card"]["answer"]["en"]
-    assert said.startswith("I have no sugarcane price for Tumakuru district, so I will not guess.")
+    assert said.startswith("There is no sugarcane price report for Tumakuru district yet. For today's rate, please "
+                           "ask at your APMC market or call the farmer helpline")
     assert cat.HELPLINE_NUMBER in said
 
 
@@ -227,8 +274,8 @@ def test_no_report_for_the_district_gives_the_nearest_district_that_has_one_and_
     d, s = talk(MandiBook(FOLDER))
     out = d.turn(s, "utterance", text="ragi price in Tumakuru", source="typed")
     said = out["card"]["answer"]["en"]
-    assert said.startswith("I have no ragi price for Tumakuru district. The nearest district that has one is "
-                           "Chitradurga, about 125 km away.")
+    assert said.startswith("There is no ragi price for Tumakuru district yet, so here is the nearest one. It comes "
+                           "from Chitradurga district, about 125 km away.")
     assert "in Chitradurga district on 4 December 2026" in said and out["explain"]["source"]["kind"] == "report"
     assert out["memory"]["district"] == "tumakuru"           # the farmer's own district is still the one kept
     assert out["card"]["rows"] and "AGMARKNET" in out["card"]["source"]["en"]
@@ -295,7 +342,7 @@ def test_with_no_key_the_check_says_prices_come_from_the_dated_file():
                             "4 December 2026.")
 
 
-def test_with_a_key_the_check_lists_seven_days_and_names_the_newest_with_reports():
+def test_with_a_key_the_check_lists_thirty_days_and_names_the_newest_with_reports():
     asked = []
 
     def fetch(key, day):
@@ -304,14 +351,15 @@ def test_with_a_key_the_check_lists_seven_days_and_names_the_newest_with_reports
 
     book = MandiBook(FOLDER, key="SECRET-KEY-123", fetch=fetch)
     seen = book.check(dt.date(2026, 12, 9))
-    assert asked == ["2026-12-0%d" % d for d in (9, 8, 7, 6, 5, 4, 3)]
-    assert [d["date"] for d in seen["live"]] == asked and seen["live"][0]["reports"] == 0
+    days = [(dt.date(2026, 12, 9) - dt.timedelta(days=back)).isoformat() for back in range(30)]
+    assert asked[0] == "2026-12-09" and sorted(asked, reverse=True) == days and seen["days_asked"] == 30
+    assert [d["date"] for d in seen["live"]] == days and seen["live"][0]["reports"] == 0
     assert seen["live"][1]["reports"] > 0 and seen["live"][1]["district_and_crop_pairs"] > 0
     assert seen["key_set"] is True and seen["error"] == ""
-    assert seen["says"].startswith("Live prices are on. The newest day with reports the app can read is "
-                                   "8 December 2026.")
+    assert seen["says"] == ("Live prices are on. The newest day with reports the app can read is 8 December 2026. "
+                            "Answers come only from data.gov.in, for today and the 29 days before it.")
     book.check(dt.date(2026, 12, 9))
-    assert len(asked) == 7                                  # the kept copies are used: the service is not asked again
+    assert len(asked) == 30                                 # the kept copies are used: the service is not asked again
     assert "SECRET-KEY-123" not in json.dumps(seen)
 
 
@@ -321,13 +369,89 @@ def test_the_check_says_why_when_the_live_service_cannot_be_read_and_never_shows
 
     seen = MandiBook(FOLDER, key="SECRET-KEY-123", fetch=down).check(dt.date(2026, 12, 9))
     assert seen["live"] == [] and seen["error"] == "data.gov.in answered with status 403"
-    assert seen["says"].startswith("A key is set, but the live service could not be read (data.gov.in answered "
-                                   "with status 403). Prices come from the dated file of 4 December 2026.")
+    assert seen["says"] == ("A key is set, but the live service could not be read (data.gov.in answered with "
+                            "status 403). No price is given until it answers; it is asked again after a minute.")
     assert "SECRET-KEY-123" not in json.dumps(seen)
 
 
 def test_the_check_says_so_when_the_service_answers_with_nothing_the_app_can_read():
     seen = MandiBook(FOLDER, key="K", fetch=lambda key, day: []).check(dt.date(2026, 12, 9))
-    assert len(seen["live"]) == 7 and all(d["reports"] == 0 for d in seen["live"])
-    assert seen["says"].startswith("A key is set and the live service answered, but it gave no report")
+    assert len(seen["live"]) == 30 and all(d["reports"] == 0 for d in seen["live"])
+    assert seen["says"] == ("A key is set and the live service answered, but it gave no report the app can read for "
+                            "the last 30 days. No price is given.")
 
+
+
+# ------------------------------------------------------------------ with a key: data.gov.in's live service only
+def melon(day, district="Bangalore", market="Binny Mill (F&V), Bangalore", modal=1500):
+    return dict(ROW, District=district, Market=market, Commodity="Water Melon", Variety="Water Melon", Grade="FAQ",
+                Arrival_Date=day.strftime("%d/%m/%Y"), Min_Price=modal - 300, Max_Price=modal + 300,
+                Modal_Price=modal)
+
+
+DEC10 = dt.datetime(2026, 12, 10, 17, 0, tzinfo=IST)
+NOV28 = dt.date(2026, 11, 28)
+
+
+def test_with_a_key_a_watermelon_price_from_twelve_days_ago_is_given_with_its_age():
+    book = MandiBook(FOLDER, key="K", fetch=lambda key, day: [melon(day)] if day == NOV28 else [])
+    d, s = talk(book, now=DEC10)
+    out = d.turn(s, "utterance", text="What is the price of watermelon in Bangalore?", source="typed")
+    assert out["card"]["answer"]["en"] == (
+        "watermelon at Binny Mill (F&V), Bangalore in Bengaluru Urban district on 28 November 2026: the usual price "
+        "was 1500 rupees a quintal. Lowest 1200, highest 1800. This price was reported 12 days ago.")
+    assert out["explain"]["source"]["kind"] == "live" and "data.gov.in" in out["card"]["source"]["en"]
+    assert out["card"]["answer"]["kn"].endswith("ಈ ಬೆಲೆ 12 ದಿನಗಳ ಹಿಂದೆ ವರದಿಯಾಗಿದೆ.")
+
+
+def test_with_a_key_the_nearest_district_on_data_gov_in_is_given_and_named():
+    book = MandiBook(FOLDER, key="K", fetch=lambda key, day: [melon(day)] if day == NOV28 else [])
+    d, s = talk(book, now=DEC10)
+    out = d.turn(s, "utterance", text="watermelon price in Kolar", source="typed")
+    said = out["card"]["answer"]["en"]
+    assert said.startswith("There is no watermelon price for Kolar district yet, so here is the nearest one. It comes "
+                           "from Bengaluru Urban district, about ")
+    assert "1500 rupees" in said and said.endswith("This price was reported 12 days ago.")
+    assert out["explain"]["source"]["kind"] == "live" and out["memory"]["district"] == "kolar"
+
+
+def test_with_a_key_no_report_in_thirty_days_says_so_politely_and_gives_no_price():
+    d, s = talk(MandiBook(FOLDER, key="K", fetch=lambda key, day: []))
+    out = d.turn(s, "utterance", text="tomato price in Kolar", source="typed")     # the dated file has it: not used
+    said = out["card"]["answer"]["en"]
+    assert said == ("data.gov.in has no tomato price for Kolar district, or any other Karnataka district, in the last "
+                    "30 days. For today's rate, please ask at your APMC market or call the farmer helpline on "
+                    "1800-180-1551. They will be glad to help.")
+    assert "rows" not in out["card"] and "rupees" not in said and out["explain"]["source"]["kind"] == "none"
+    assert out["helpline"] == cat.HELPLINE_NUMBER
+    for lang in ("kn", "hi", "ta"):
+        assert "data.gov.in" in out["card"]["answer"][lang] and "30" in out["card"]["answer"][lang]
+
+
+def test_with_a_key_when_data_gov_in_is_down_the_app_says_so_and_takes_nothing_from_the_file():
+    def down(key, day):
+        raise OSError("data.gov.in could not be reached: test")
+
+    d, s = talk(MandiBook(FOLDER, key="K", fetch=down))
+    out = d.turn(s, "utterance", text="tomato price in Kolar", source="typed")
+    said = out["card"]["answer"]["en"]
+    assert said == ("data.gov.in is not answering just now. Please ask again in a few minutes, or call the farmer "
+                    "helpline on 1800-180-1551. They will be glad to help.")
+    assert "rows" not in out["card"] and out["explain"]["source"]["kind"] == "none"
+    assert any("could not be read" in step for step in out["explain"]["steps"])
+    for lang in ("kn", "hi", "ta"):
+        assert "data.gov.in" in out["card"]["answer"][lang] and cat.HELPLINE_NUMBER in out["card"]["answer"][lang]
+
+
+def test_with_a_key_the_owners_price_file_is_not_used_either(tmp_path):
+    path = tmp_path / "prices.csv"
+    path.write_text("market,crop,date,price_rs_per_quintal\nTumakuru,ragi,2026-12-05,3100\n", encoding="utf-8")
+    d, s = talk(MandiBook(FOLDER, key="K", fetch=lambda key, day: []), tmp=path)
+    out = d.turn(s, "utterance", text="ragi price in Tumakuru", source="typed")
+    assert "3100" not in out["card"]["answer"]["en"] and out["explain"]["source"]["kind"] == "none"
+
+
+def test_the_check_lists_district_spellings_the_table_does_not_know():
+    rows = [dict(ROW, District="Gadag"), dict(ROW, District="Kolhar")]
+    seen = MandiBook(FOLDER, key="K", fetch=lambda key, day: rows).check(dt.date(2026, 12, 9))
+    assert seen["district_spellings_not_in_the_table"] == ["Kolhar"]

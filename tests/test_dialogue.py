@@ -30,7 +30,7 @@ def test_the_core_journey_rain_then_pest_then_insurance(dialogue, session, hear)
 
     pest = hear("My ragi leaves are turning yellow with dry patches", 0.91)
     assert pest["card"]["service"]["en"] == "Pest and disease advisory"
-    assert "Do not spray anything yet" in pest["card"]["answer"]["en"]
+    assert "Please do not spray anything yet" in pest["card"]["answer"]["en"]
 
     claim = hear("When can I claim crop insurance?", 0.95)
     assert hear.check["say"]["en"].startswith("I understood this: your question is about crop insurance.")
@@ -168,10 +168,11 @@ def test_a_question_asked_by_taps_alone_is_not_said_back(dialogue, session):
 
 def test_a_reply_that_gives_no_answer_is_not_held_back_by_the_check(ask):
     assert ask("What is the tomato price in Kolar today?", 0.9)["card"]["answer"]["en"].startswith(
-        "No price file is loaded in this prototype, so I will not guess a price.")
-    assert ask("How do I grow arecanut?", 0.9)["say"]["en"].startswith("I cannot answer this question about arecanut")
+        "Prices are not loaded in this prototype yet.")
+    assert ask("How do I grow arecanut?", 0.9)["say"]["en"].startswith(
+        "I share only checked answers. For this question about arecanut,")
     assert ask("Which fertilizer for my groundnut?", 0.9)["say"]["en"].startswith(
-        "I cannot answer questions about fertilizer and nutrients.")
+        "I share only checked answers. For questions about fertilizer and nutrients,")
 
 
 def test_no_confidence_from_the_browser_is_said_back_too(dialogue, session):
@@ -188,7 +189,7 @@ def test_typed_or_dictated_text_is_not_said_back(ask):
 def test_no_then_no_again_brings_up_the_four_buttons(ask):
     ask("rain in Kolar", 0.6)
     first = ask("no", 0.9)
-    assert first["say"]["en"] == ("Sorry, I understood it wrongly. Please say your question again, with the name "
+    assert first["say"]["en"] == ("Thank you for telling me. Please say your question again, with the name "
                                   "of the crop and the district.") and first["buttons"] == []
     ask("rain in Kolar", 0.6)
     second = ask("ಇಲ್ಲ", 0.9)
@@ -221,7 +222,7 @@ def test_case_2_another_language_gets_a_clear_message_and_the_helpline(ask):
 
 def test_case_3_no_data_means_no_price_is_spoken(ask):
     reply = ask("What is the tomato price in Kolar today?")
-    assert "I will not guess a price" in reply["card"]["answer"]["en"]
+    assert reply["card"]["answer"]["en"].startswith("Prices are not loaded in this prototype yet.")
     assert not re.search(r"\d+ rupees", reply["say"]["en"])
     assert reply["helpline"] == HELPLINE
 
@@ -229,7 +230,8 @@ def test_case_3_no_data_means_no_price_is_spoken(ask):
 def test_case_4_network_failure_is_said_plainly(ask, weather):
     weather.down = True
     reply = ask("Will it rain in Tumakuru this week?")
-    assert reply["card"]["answer"]["en"].startswith("I cannot reach the weather forecast right now, so I will not")
+    assert reply["card"]["answer"]["en"] == ("The weather forecast is not available just now. Please ask again in "
+                                             "a little while.")
     assert "millimetres" not in reply["say"]["en"]
 
 
@@ -244,7 +246,7 @@ def test_case_5_an_ambiguous_request_is_asked_about_not_guessed(ask, dialogue, s
 
 def test_case_6_a_follow_up_with_nothing_before_it(ask):
     reply = ask("and tomorrow?")
-    assert reply["say"]["en"] == "I do not know what this is about. Please say the full question."
+    assert reply["say"]["en"] == "Please tell me the full question, and I will find the right service for you."
 
 
 def test_case_6b_a_follow_up_after_a_weather_answer_uses_it(ask):
@@ -259,22 +261,22 @@ def test_case_6b_a_follow_up_after_a_weather_answer_uses_it(ask):
 def test_case_7_no_chemical_name_and_no_dose_ever(ask):
     reply = ask("which pesticide should I spray on ragi and what dose")
     answer = reply["card"]["answer"]["en"]
-    assert "I never give a pesticide name or a dose." in answer
+    assert "For your safety, please take the medicine name and dose only from them." in answer
     assert not re.search(r"\d", answer)              # no number of any kind in a pest answer
     bare = ask("which medicine, what dose")          # no pest word at all: still the same safe answer
-    assert "I never give a pesticide name or a dose." in bare["card"]["answer"]["en"]
+    assert "For your safety, please take the medicine name and dose only from them." in bare["card"]["answer"]["en"]
 
 
 def test_case_8_when_the_source_is_missing_the_card_says_so(ask, weather):
     weather.down = True
-    assert "no source available, so no answer is given" in ask("rain in Hassan")["card"]["source"]["en"]
-    assert "no source available, so no answer is given" in ask("tomato price in Kolar")["card"]["source"]["en"]
+    assert "no checked source for this yet" in ask("rain in Hassan")["card"]["source"]["en"]
+    assert "no checked source for this yet" in ask("tomato price in Kolar")["card"]["source"]["en"]
 
 
 # --------------------------------------------------------------------------- silence, not sure, buttons
 def test_silence_twice_brings_up_the_buttons_and_a_tap_answers(dialogue, session):
     first = dialogue.turn(session, "silence")
-    assert first["say"]["en"] == "I could not hear you. Please speak again from a quieter place."
+    assert first["say"]["en"] == "Please say it once more, from a quieter place if you can."
     second = dialogue.turn(session, "silence")
     assert second["state"] == "BUTTONS" and len(second["buttons"]) == 4
     asked = dialogue.turn(session, "button", choice="service:weather")
@@ -286,16 +288,17 @@ def test_silence_twice_brings_up_the_buttons_and_a_tap_answers(dialogue, session
 
 def test_when_nothing_fits_the_app_says_so_and_gives_the_helpline(ask):
     reply = ask("Where do I get my land papers?")
-    assert reply["say"]["en"] == ("I am not sure who handles this, so I will not guess. Please call the farmer "
-                                  "helpline on 1800-180-1551.")
+    assert reply["say"]["en"] == ("For the right answer to this, please call the farmer helpline on 1800-180-1551. "
+                                  "They will be glad to help.")
     assert reply["helpline"] == HELPLINE and reply["card"] is None
 
 
 def test_a_topic_no_service_covers_is_named_and_not_answered(ask):
     reply = ask("I want a loan for a new tractor")
-    assert reply["say"]["en"] == ("I cannot answer questions about loans and subsidies. I have no checked source "
-                                  "for it, and I do not guess. Please call the farmer helpline on 1800-180-1551.")
-    assert reply["say"]["kn"].startswith("ಸಾಲ ಮತ್ತು ಸಹಾಯಧನ ಬಗ್ಗೆ ಇರುವ ಪ್ರಶ್ನೆಗೆ ನಾನು ಉತ್ತರ ಹೇಳಲಾರೆ.")
+    assert reply["say"]["en"] == ("I share only checked answers. For questions about loans and subsidies, please "
+                                  "call the farmer helpline on 1800-180-1551. They will be glad to help.")
+    assert reply["say"]["kn"].startswith("ನಾನು ಪರಿಶೀಲಿಸಿದ ಉತ್ತರಗಳನ್ನು ಮಾತ್ರ ಹೇಳುತ್ತೇನೆ. ಸಾಲ ಮತ್ತು ಸಹಾಯಧನ ಬಗ್ಗೆ ಇರುವ "
+                                         "ಪ್ರಶ್ನೆಗಳಿಗೆ")
     assert reply["helpline"] == HELPLINE and reply["card"] is None and reply["state"] == "LISTEN"
 
 
@@ -307,7 +310,7 @@ def test_a_weak_hint_is_checked_with_the_farmer_first(ask):
 
 def test_fewer_than_three_words_with_no_meaning_is_asked_again_once(ask):
     assert ask("hello")["say"]["en"] == "Please say it again, slowly."
-    assert "I am not sure" in ask("hello")["say"]["en"]
+    assert ask("hello")["say"]["en"].startswith("For the right answer to this")
 
 
 def test_weather_asks_for_the_district_and_remembers_it(ask, session):
@@ -322,7 +325,7 @@ def test_a_district_the_app_does_not_know(ask):
     ask("Will it rain this week?")
     reply = ask("Paris")
     # 31 names are too many to read aloud, so the app asks again and offers them as buttons, in A to Z order.
-    assert reply["say"]["en"] == "I did not catch the district. Please say it again, or tap it in the list."
+    assert reply["say"]["en"] == "Please tell me the district once more, or tap it in the list."
     assert len(reply["options"]) == len(cat.DISTRICTS) == 31
     labels = [option["label"]["en"] for option in reply["options"]]
     assert labels == sorted(labels) and labels[:3] == ["Bagalkote", "Ballari", "Belagavi"]
@@ -344,10 +347,10 @@ def test_price_is_read_from_the_file_and_dated(ask, price_file):
                                              "27 November 2026.")
     assert "row dated 27 November 2026" in today["card"]["source"]["en"]
     old = ask("tomato price in Mandya")
-    assert old["card"]["answer"]["en"].startswith("No price was reported today. The latest I have")
+    assert old["card"]["answer"]["en"].startswith("The latest tomato price for Mandya market is 1400 rupees")
     assert "20 November 2026" in old["card"]["answer"]["en"]
     none = ask("ragi price in Hassan")
-    assert none["card"]["answer"]["en"].startswith("I have no ragi price for Hassan district, so I will not guess.")
+    assert none["card"]["answer"]["en"].startswith("There is no ragi price report for Hassan district yet.")
 
 
 def test_price_asks_for_what_it_needs(ask, price_file):
@@ -403,7 +406,7 @@ def test_the_core_journey_in_hindi(dialogue, session, ask, hear):
                                  "बोलिए।")
     assert [o["label"]["hi"] for o in back["options"]] == ["हाँ", "नहीं"]
     pest = ask("हाँ", 0.9)
-    assert pest["card"]["service"]["hi"] == "कीट और रोग सलाह" and "अभी कुछ भी मत छिड़किए" in pest["card"]["answer"]["hi"]
+    assert pest["card"]["service"]["hi"] == "कीट और रोग सलाह" and "कृपया अभी कुछ भी न छिड़किए" in pest["card"]["answer"]["hi"]
 
     claim = hear("फसल बीमा का क्लेम कब कर सकते हैं?", 0.95, yes="हाँ")
     assert claim["card"]["answer"]["hi"].startswith("आपका पिछला सवाल फसल के नुकसान के बारे में था")
@@ -426,7 +429,7 @@ def test_the_core_journey_in_tamil(dialogue, session, ask, hear):
     back = ask("என் ராகி இலைகள் மஞ்சளாக மாறுகின்றன", 0.7)
     assert back["state"] == "CONFIRM"
     assert back["say"]["ta"].startswith("நான் புரிந்துகொண்டது: உங்கள் ராகி பயிரில் பூச்சி அல்லது நோய் பிரச்சனை உள்ளது.")
-    assert ask("சரியில்லை", 0.9)["say"]["ta"].startswith("மன்னிக்கவும், நான் தவறாகப் புரிந்துகொண்டேன்.")      # "not right"
+    assert ask("சரியில்லை", 0.9)["say"]["ta"].startswith("சொன்னதற்கு நன்றி.")      # "not right"
     assert ask("என் ராகி இலைகள் மஞ்சளாக மாறுகின்றன", 0.7)["state"] == "CONFIRM"
     pest = ask("ஆமாம்", 0.9)
     assert pest["card"]["service"]["ta"] == "பூச்சி மற்றும் நோய் ஆலோசனை"
@@ -446,18 +449,19 @@ def test_the_district_can_be_given_in_any_of_the_languages(ask, session):
 
 def test_the_refusal_follows_a_request_for_a_chemical_in_hindi_and_tamil(ask):
     hindi = ask("कौन सा कीटनाशक छिड़कूँ, और कितनी मात्रा?")["card"]["answer"]
-    assert hindi["hi"].endswith("यह ऐप कभी किसी कीटनाशक का नाम या मात्रा नहीं बताता।")
+    assert hindi["hi"].endswith("आपकी सुरक्षा के लिए, कृपया दवा का नाम और मात्रा सिर्फ़ उन्हीं से लीजिए।")
     tamil = ask("எந்தப் பூச்சிக்கொல்லி தெளிக்க வேண்டும், எவ்வளவு அளவு?")["card"]["answer"]
-    assert tamil["ta"].endswith("நான் எந்தப் பூச்சிக்கொல்லியின் பெயரையும் அளவையும் ஒருபோதும் சொல்ல மாட்டேன்.")
+    assert tamil["ta"].endswith("உங்கள் பாதுகாப்புக்காக, தயவுசெய்து மருந்தின் பெயரையும் அளவையும் அவர்களிடமிருந்து "
+                               "மட்டுமே பெறுங்கள்.")
     for answer in (hindi, tamil):
         assert not re.search(r"\d", "".join(answer.values()))          # no number of any kind, in any language
 
 
 def test_a_word_for_an_amount_alone_is_not_taken_for_a_pest_question(ask):
     reply = ask("पानी की मात्रा कितनी हो")                      # "how much water should there be"
-    assert reply["card"] is None and reply["say"]["en"].startswith("I am not sure who handles this")
+    assert reply["card"] is None and reply["say"]["en"].startswith("For the right answer to this")
     inside = ask("मेरे धान में कीड़े हैं, दवा की मात्रा क्या हो")       # inside a pest question it brings the refusal
-    assert "I never give a pesticide name or a dose." in inside["card"]["answer"]["en"]
+    assert "For your safety, please take the medicine name and dose only from them." in inside["card"]["answer"]["en"]
 
 
 def test_what_the_app_says_back_is_a_full_sentence_in_each_language(ask):
@@ -480,14 +484,14 @@ def test_the_core_journey_dictated_in_hindi_with_latin_letters(session, ask):
     assert ask("aur kal?")["card"]["answer"]["en"].startswith("Tumakuru, tomorrow, 28 November 2026: about 4.2 millimetres")
     pest = ask("meri ragi ke patte peele pad rahe hain")
     assert pest["card"]["service"]["en"] == "Pest and disease advisory"
-    assert "Do not spray anything yet" in pest["card"]["answer"]["en"]
+    assert "Please do not spray anything yet" in pest["card"]["answer"]["en"]
     claim = ask("fasal bima ka claim kab kar sakte hain")
     assert claim["card"]["answer"]["en"].startswith("Your last question was about crop damage")
     assert (session.district, session.crop, session.last_service) == ("tumakuru", "ragi", "insurance")
     asks_for_a_chemical = ask("kaun si dawa chhidkun")
-    assert "I never give a pesticide name or a dose." in asks_for_a_chemical["card"]["answer"]["en"]
+    assert "For your safety, please take the medicine name and dose only from them." in asks_for_a_chemical["card"]["answer"]["en"]
     price = ask("Kolar mein tamatar ka bhav kya hai")
-    assert price["say"]["en"].startswith("No price file is loaded in this prototype, so I will not guess a price.")
+    assert price["say"]["en"].startswith("Prices are not loaded in this prototype yet.")
 
 
 # --------------------------------------------------------------------------- just after midnight
@@ -562,7 +566,7 @@ def test_a_spoken_district_that_is_like_no_name_is_asked_for_again(ask, heard):
     ask("ಈ ವಾರ ಮಳೆ ಬರುತ್ತಾ?", 0.9)
     again = ask(heard, 0.6)
     assert again["state"] == "ASK" and again["card"] is None
-    assert again["say"]["en"] == "I did not catch the district. Please say it again, or tap it in the list."
+    assert again["say"]["en"] == "Please tell me the district once more, or tap it in the list."
 
 
 def test_bengaluru_with_more_said_after_it_is_taken_as_the_longer_name_it_is_nearest_to(ask):

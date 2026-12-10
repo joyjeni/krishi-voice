@@ -201,7 +201,7 @@ def test_read_on_its_own_a_follow_up_has_nothing_to_lean_on(dialogue, session):
     x = reply["explain"]
     assert reply["state"] == "LISTEN" and x["route"]["rule"] == "no_topic" and x["record"] == [] and x["alone"]
     assert "read on its own" in " | ".join(x["steps"])
-    assert reply["say"]["en"] == "I do not know what this is about. Please say the full question."
+    assert reply["say"]["en"] == "Please tell me the full question, and I will find the right service for you."
 
 
 def test_read_on_its_own_a_reply_to_the_apps_own_question_still_counts(dialogue, session):

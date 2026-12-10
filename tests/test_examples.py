@@ -26,12 +26,12 @@ def test_the_judge_list_shows_each_rule_once(dialogue, session):
     assert said["insurance"].startswith("Your last question was about crop damage")
     assert said["two_services"] == "Is this about Pest and disease advisory or Crop insurance?"
     assert said["weak_hint"] == "Is this about Mandi price? Say yes or no."
-    assert "I will not guess a price" in said["no_price"]
-    assert "I never give a pesticide name or a dose." in said["dose"]
+    assert said["no_price"].startswith("Prices are not loaded in this prototype yet.")
+    assert "For your safety, please take the medicine name and dose only from them." in said["dose"]
     assert said["other_language"].startswith("I work in Kannada, Hindi, Tamil and English for now.")
     assert said["one_word"] == "Is this about Weather and rain? Say yes or no."
-    assert said["not_covered"].startswith("I cannot answer questions about loans and subsidies.")
-    assert said["nothing_fits"].startswith("I am not sure who handles this, so I will not guess.")
+    assert said["not_covered"].startswith("I share only checked answers. For questions about loans and subsidies,")
+    assert said["nothing_fits"].startswith("For the right answer to this, please call the farmer helpline")
     assert said["two_districts"] == "Did you say Mandya or Mysuru?"
 
 

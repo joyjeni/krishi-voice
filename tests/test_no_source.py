@@ -9,8 +9,8 @@ from krishi_voice import catalogue as cat
 from krishi_voice.dialogue import ROUTES, Sessions
 from krishi_voice.router import spare_words, understand
 
-CANNOT = ("I cannot answer this question about ragi. I have no checked source for it, and I do not guess farming "
-          "advice. Please call the farmer helpline on 1800-180-1551.")
+CANNOT = ("I share only checked answers. For this question about ragi, please call the farmer helpline on "
+          "1800-180-1551. They will be glad to help.")
 
 GROW_RAGI = ["How to cultivate ragi?", "ರಾಗಿ ಹೇಗೆ ಬೆಳೆಯುವುದು", "रागी की खेती कैसे करें", "ராகி எப்படி பயிரிடுவது",
              "ragi kaise ugaye", "ragi hege beleyuvudu"]
@@ -67,11 +67,11 @@ def test_how_to_grow_ragi_gets_a_plain_i_cannot_answer_and_the_reason(dialogue, 
 
 def test_the_reply_is_in_the_language_of_the_page_and_names_the_crop(ask):
     reply = ask("ರಾಗಿ ಹೇಗೆ ಬೆಳೆಯುವುದು")
-    assert reply["say"]["kn"].startswith("ರಾಗಿ ಬಗ್ಗೆ ಇರುವ ಈ ಪ್ರಶ್ನೆಗೆ ನಾನು ಉತ್ತರ ಹೇಳಲಾರೆ.")
-    assert reply["say"]["hi"].startswith("रागी के बारे में इस सवाल का जवाब मेरे पास नहीं है।")
-    assert reply["say"]["ta"].startswith("ராகி பற்றிய இந்தக் கேள்விக்கு என்னால் பதில் சொல்ல முடியாது.")
+    assert reply["say"]["kn"].startswith("ನಾನು ಪರಿಶೀಲಿಸಿದ ಉತ್ತರಗಳನ್ನು ಮಾತ್ರ ಹೇಳುತ್ತೇನೆ. ರಾಗಿ ಬಗ್ಗೆ ಇರುವ ಈ ಪ್ರಶ್ನೆಗೆ")
+    assert reply["say"]["hi"].startswith("यह ऐप सिर्फ़ जाँचे हुए जवाब देता है। रागी के बारे में इस सवाल के लिए")
+    assert reply["say"]["ta"].startswith("நான் சரிபார்க்கப்பட்ட பதில்களை மட்டுமே சொல்வேன். ராகி பற்றிய இந்தக் கேள்விக்கு,")
     assert all("1800-180-1551" in reply["say"][lang] for lang in ("en", "kn", "hi", "ta"))
-    assert ask("How to store onion after harvest?")["say"]["en"].startswith("I cannot answer this question about onion.")
+    assert ask("How to store onion after harvest?")["say"]["en"].startswith("I share only checked answers. For this question about onion,")
 
 
 def test_no_question_without_a_source_gets_a_service_answer_in_any_situation(dialogue):
@@ -132,13 +132,13 @@ def test_a_place_with_other_words_and_no_service_word_is_not_answered_with_the_l
     reply = ask("Mandya farmers meeting when")
     assert reply["state"] == "LISTEN" and reply["card"] is None
     assert reply["explain"]["route"]["rule"] == "none"
-    assert reply["say"]["en"].startswith("I am not sure who handles this, so I will not guess.")
+    assert reply["say"]["en"].startswith("For the right answer to this, please call the farmer helpline")
 
 
 def test_a_bare_crop_as_the_first_thing_said_is_still_asked_for_the_full_question(ask):
     reply = ask("ragi")
     assert reply["explain"]["route"]["rule"] == "no_topic"
-    assert reply["say"]["en"] == "I do not know what this is about. Please say the full question."
+    assert reply["say"]["en"] == "Please tell me the full question, and I will find the right service for you."
 
 
 def test_seed_rate_is_not_a_price():
@@ -176,7 +176,7 @@ def test_a_crop_follow_up_is_carried_to_a_price_and_never_to_a_forecast(dialogue
     reply = dialogue.turn(after_weather, "utterance", sentence, source="typed")
     assert reply["state"] == "LISTEN" and reply["card"] is None, sentence
     assert reply["explain"]["route"]["rule"] == "no_topic"
-    assert reply["say"]["en"] == "I do not know what this is about. Please say the full question."
+    assert reply["say"]["en"] == "Please tell me the full question, and I will find the right service for you."
     assert "it names a crop, and a forecast has no crop" in " ".join(reply["explain"]["steps"])
 
 

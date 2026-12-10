@@ -1528,7 +1528,8 @@
       if (app.flowFirst) { $("heard").focus(); }     // Wispr Flow types where the cursor is: put it in the box
     });
   }).catch(function () {
-    $("message").textContent = "ಈಗ ಆ್ಯಪ್ ಸಿಗುತ್ತಿಲ್ಲ. / अभी ऐप से संपर्क नहीं हो पा रहा है। / இப்போது ஆப்பை அணுக " +
-      "முடியவில்லை. / I cannot reach the app right now.";
+    $("message").textContent = "ಆ್ಯಪ್ ಈಗ ಸಿಗುತ್ತಿಲ್ಲ. ದಯವಿಟ್ಟು ಸ್ವಲ್ಪ ಹೊತ್ತಿನ ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ. / ऐप से अभी " +
+      "संपर्क नहीं हो पा रहा है। कृपया थोड़ी देर में दोबारा कोशिश कीजिए। / ஆப் இப்போது கிடைக்கவில்லை. தயவுசெய்து " +
+      "சிறிது நேரத்தில் மீண்டும் முயற்சிக்கவும். / The app is not reachable just now. Please try again in a moment.";
   });
 })();

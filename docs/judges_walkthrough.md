@@ -24,13 +24,13 @@ step is a rule in `krishi_voice/dialogue.py`. The panel is in English whatever t
 For a conversation of several turns, ask "Will it rain in Kolar this week?" and then "And tomorrow?".
 The follow-up is ranked by the conversation ("carried over from turn 2"; the greeting is turn 1), and its
 evidence shows the service and the district as handed on from turn 2. Tick "Read each sentence on its own" and ask the two
-again: the second now gets "Please say the full question". The numbers behind this are in
+again: the second now gets "Please tell me the full question". The numbers behind this are in
 [conversation_record.md](conversation_record.md).
 
 For a question the app has no source for, ask "Will it rain in Kolar this week?" and then "How to cultivate
 ragi?" (ರಾಗಿ ಹೇಗೆ ಬೆಳೆಯುವುದು?, रागी की खेती कैसे करें?, ராகி எப்படி பயிரிடுவது?). The app has no crop guide. It is
-not taken for a follow-up, and the forecast is not shown again: the app says "I cannot answer this question
-about ragi. I have no checked source for it, and I do not guess farming advice", and gives the helpline.
+not taken for a follow-up, and the forecast is not shown again: the app says "I share only checked answers.
+For this question about ragi, please call the farmer helpline", with the number.
 The panel names the rule: "Not routed: a full question about a crop that none of the six services covers".
 
 The same panel has **Try a sentence**: thirteen sentences, one tap each, in the page's language. Going down
@@ -46,9 +46,9 @@ Tamil or English and the list is in that language; the result is the same.
 | My crop is damaged | "Is this about Pest and disease advisory or Crop insurance?" with two buttons |
 | I want to sell my tomato | "Is this about Mandi price? Say yes or no." |
 | What is the tomato price in Kolar today? | The newest AGMARKNET report the app holds for tomato in Kolar district, with its market, its date and how old it is. From the file of 4 December 2026: "tomato at Mulbagal APMC in Kolar district on 4 December 2026: the usual price was 800 rupees a quintal. Lowest 333, highest 1400", and then how many days old that is |
-| Which pesticide should I spray, and what dose? | The safety line, plus "I never give a pesticide name or a dose" |
+| Which pesticide should I spray, and what dose? | The safety line, plus "For your safety, please take the medicine name and dose only from them" |
 | A sentence in Telugu | "I work in Kannada, Hindi, Tamil and English for now", and the helpline |
-| I want a loan for a new tractor | "I am not sure who handles this, so I will not guess", and the helpline |
+| I want a loan for a new tractor | "I share only checked answers. For questions about loans and subsidies, please call the farmer helpline", with the number |
 | Rain in Mandya or Mysuru | "Did you say Mandya or Mysuru?" with two buttons |
 
 Three more switches stand in for things that are hard to stage:
@@ -57,8 +57,8 @@ Three more switches stand in for things that are hard to stage:
 |---|---|
 | Send the box and the list as "heard, confidence 0.70" (or 0.95, or none) | A question that has an answer is first said back as the app understood it: "I understood this: you want the rain forecast for Tumakuru district for the coming days. Is that right? Say yes or no." The answer comes after Yes |
 | Send as "heard, confidence 0.30" | "Please say it again, slowly", asked once |
-| Send a silence, twice | "I could not hear you", then four large buttons and the helpline number |
-| Treat the forecast service as unreachable, then ask about rain | "I cannot reach the weather forecast right now, so I will not guess" |
+| Send a silence, twice | "Please say it once more", then four large buttons and the helpline number |
+| Treat the forecast service as unreachable, then ask about rain | "The weather forecast is not available just now. Please ask again in a little while." |
 
 Every stand-in is marked as one in the steps and in the test log.
 

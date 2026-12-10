@@ -43,14 +43,13 @@ week"), a follow-up phrase ("what about", "and in") and small joining words ("an
 words are a short list in `krishi_voice/catalogue.py`. A sentence with any other word is a full question,
 and nothing is carried over to it. "How to cultivate ragi?" names a crop, but "to" and "cultivate" are more
 than a follow-up holds. Until the afternoon of 30 November that sentence was taken for a follow-up, so
-after a weather question it was answered with the forecast again. Now it gets "I cannot answer this
-question about ragi. I have no checked source for it, and I do not guess farming advice", and the helpline
-number.
+after a weather question it was answered with the forecast again. Now it gets "I share only checked
+answers. For this question about ragi, please call the farmer helpline", with the number.
 
 **Carried only where it fits.** A follow-up is carried over only to a service that can use what it adds. A
 forecast has a place and a day, and no crop. A price has a crop and a place, and no later day. So "What
-about onion?" after a rain question, and "And tomorrow?" after a price question, get "I do not know what
-this is about. Please say the full question", and the step list says why.
+about onion?" after a rain question, and "And tomorrow?" after a price question, get "Please tell me the
+full question, and I will find the right service for you", and the step list says why.
 
 Two services with equal points from words are never separated by the conversation. The app asks which
 one. A wrong guess between crop insurance and pest advice costs the farmer more than one question does.

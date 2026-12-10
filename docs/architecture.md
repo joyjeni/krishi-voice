@@ -57,7 +57,7 @@ Python standard library only. No framework, no database, no build step.
 
 1. The page sends `{kind, text, confidence, source, session_id}`. `kind` is `utterance`, `silence`,
    `button` or `start`. `source` is `mic` or `typed`.
-2. Nothing heard: "I could not hear you." Two misses in a row bring up four large buttons and the helpline.
+2. Nothing heard: "Please say it once more." Two misses in a row bring up four large buttons and the helpline.
 3. A sentence in a script the app does not serve (Telugu, Malayalam, Urdu and others): "I work in Kannada,
    Hindi, Tamil and English for now", and the helpline.
 4. From the microphone only: confidence below 0.5 gets "Please say it again, slowly" once.
@@ -67,7 +67,7 @@ Python standard library only. No framework, no database, no build step.
 5. The router scores each service by the words it finds, in any of the four languages. Strong words
    count 2, weak words count 1.
 6. The rules in `dialogue.py` then pick one of: answer, ask which of two, ask "Is this about X?",
-   ask for the district or crop, ask for the full question, say "I cannot answer questions about X" for a
+   ask for the district or crop, ask for the full question, say "I share only checked answers. For questions about X, please call the farmer helpline" for a
    topic no service covers, or say "I am not sure" with the helpline. One word is never answered straight
    away: the app asks "Is this about X?" first.
    **A question that came by microphone is never answered before the farmer has said yes to it.** When the
@@ -79,7 +79,7 @@ Python standard library only. No framework, no database, no build step.
    Typed text is not said back, because the farmer has already seen it in the box. Words that a voice
    keyboard such as Wispr Flow put in the box, and words Wispr Flow's API wrote down, are spoken words:
    they are said back like the microphone's (`docs/wispr_flow.md`). A reply
-   that gives no answer ("I have no price for that", "I cannot answer questions about fertilizer") is not
+   that gives no answer ("There is no price report for this crop and market yet", "For questions about fertilizer, please call the farmer helpline") is not
    held back by the check.
    Because the district is said back, a spoken district that was cut short in hearing (ಕೋಲಾ for ಕೋಲಾರ) is
    taken as the nearest name, when one name is clearly nearest (`router.guess_district`). A typed one is
@@ -111,8 +111,8 @@ the line that uses it (`_fact()`, `_known()`). `tests/test_conversation.py` chec
 A question with no checked source is never answered from the nearest service. "How to cultivate ragi?"
 names a crop and has no service word. It is not a follow-up, because it says more than a place, a crop, a
 day and joining words (`spare_words()` in `krishi_voice/router.py`), so the last question is not carried
-over to it. The app has no crop guide, so it says "I cannot answer this question about ragi. I have no
-checked source for it", and gives the helpline. `tests/test_no_source.py` asks 30 such questions in 6
+over to it. The app has no crop guide, so it says "I share only checked answers. For this question
+about ragi, please call the farmer helpline", with the number. `tests/test_no_source.py` asks 30 such questions in 6
 situations each. A real follow-up is carried over only to a service that can use it (`_misfit()` in
 `krishi_voice/dialogue.py`): a crop is never carried to a forecast, and "tomorrow" never to a price.
 
@@ -189,12 +189,12 @@ model cannot be reached, the app says so and gives the helpline; it does not gue
 |---|---|
 | Speech unclear | Asks once to say it again slowly. Any spoken question is said back as the app understood it, and answered only after a yes |
 | Wrong language | "I work in Kannada, Hindi, Tamil and English for now", and the helpline |
-| No data available | "I have no price for that crop and market, so I will not guess", and the helpline |
-| Network failure | "I cannot reach the weather forecast right now, so I will not guess". Judge mode adds the reason, and the terminal prints the full error |
+| No data available | "data.gov.in has no tomato price for Kolar district, or any other Karnataka district, in the last 30 days", then the APMC market and the helpline. With no key: "There is no price report for this crop and market yet" |
+| Network failure | "The weather forecast is not available just now. Please ask again in a little while." For prices: "data.gov.in is not answering just now", with the helpline, and no price from any file. Judge mode adds the reason, and the terminal prints the full error |
 | Ambiguous request | "Is this about Pest and disease advisory or Crop insurance?" with two buttons. The same when two services each have a clear word. One word alone: "Is this about Weather and rain?" |
-| Follow-up lacks context | "I do not know what this is about. Please say the full question." |
-| Hallucination risk | With no farm model, nothing is generated, and a request for a chemical or a dose gets "I never give a pesticide name or a dose". With one, its answers are marked as AI, carry "can be wrong" and the helpline, and never give a price or a forecast |
-| Source unavailable | The card says "Source: no source available, so no answer is given" |
+| Follow-up lacks context | "Please tell me the full question, and I will find the right service for you." |
+| Hallucination risk | With no farm model, nothing is generated, and a request for a chemical or a dose gets "For your safety, please take the medicine name and dose only from them". With one, its answers are marked as AI, carry "can be wrong" and the helpline, and never give a price or a forecast |
+| Source unavailable | The card says "Source: no checked source for this yet" |
 
 Each one has a test in `tests/test_dialogue.py`, and the judge-mode list shows each one in every language.
 

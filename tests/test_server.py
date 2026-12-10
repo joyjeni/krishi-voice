@@ -88,7 +88,7 @@ def test_the_judge_mode_switches_travel_over_http(base):
     assert "rain forecast for Hassan district" in reply["say"]["en"]                  # said back before the answer
     _, reply = post(base + "/api/turn", {"kind": "button", "choice": "yes", "session_id": reply["session_id"],
                                          "forecast_down": True})
-    assert reply["card"]["answer"]["en"].startswith("I cannot reach the weather forecast right now")
+    assert reply["card"]["answer"]["en"].startswith("The weather forecast is not available just now.")
     _, plain = post(base + "/api/turn", {"kind": "utterance", "source": "typed", "text": "rain in Hassan",
                                          "simulated": "yes", "forecast_down": 1})     # only a true switch counts
     assert plain["explain"]["input"] == "typed" and plain["card"]["answer"]["en"].startswith("Hassan, next 7 days")

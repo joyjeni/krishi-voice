@@ -37,13 +37,13 @@ lines.
 
 | What arrives | What the app does |
 |---|---|
-| Nothing heard | "I could not hear you". After two misses in a row, the services as large buttons |
+| Nothing heard | "Please say it once more". After two misses in a row, the services as large buttons |
 | A script the app does not read (Telugu, Malayalam, Urdu...) | "I work in Kannada, Hindi, Tamil and English for now" |
 | From the microphone, confidence below 0.5 | "Please say it again, slowly", once |
 | One target is clear | By voice (the browser's mic, Wispr Flow's API, or the Wispr Flow app typing into the box): said back, "I understood this: ... Is that right?", and answered only after a yes. Typed: answered at once |
 | Two targets fit equally well | "Is this about A or B?", with a button for each. The reply can name one, or a tap chooses |
 | Only a weak hint | "Is this about A? Say yes or no." |
-| Nothing fits | "I am not sure what this is about, so I will not guess", with the services as buttons |
+| Nothing fits | "I can help you with: (the services). Please tell me which one you need", with the services as buttons |
 | An answer that has a request after it | "Shall I book a field visit?" A yes asks each detail by voice, one at a time, says the whole request back, and gives it a number only after a yes. "Cancel" or "stop" (or ರದ್ದು, रद्द, ரத்து) drops it |
 
 A target is a service, or an article of the knowledge base. Each of a service's words counts 2 points and each

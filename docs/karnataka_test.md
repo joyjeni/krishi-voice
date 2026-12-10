@@ -17,8 +17,8 @@ kind of question, and also asks what the app must not answer.
    district and the crop it took from that question, and asks again.
 2. **One word is never answered straight away.** "Rain" alone gets "Is this about Weather and rain?"
 3. **If the app did not understand, or has no source, it does not try to answer.** A topic none of the six
-   services covers gets "I cannot answer questions about fertilizer and nutrients. I have no checked source for
-   it, and I do not guess", and the helpline number.
+   services covers gets "I share only checked answers. For questions about fertilizer and nutrients, please
+   call the farmer helpline", with the number.
 4. **Two services in one sentence**, each with a clear word: the app asks which one.
 
 ## How each question was run

@@ -259,7 +259,7 @@ def test_a_yes_without_a_place_lists_nothing_and_asks_for_location(market):
     market("I am selling pineapple, 40 rupees each")
     out = market("yes")
     assert out["state"] == "CONFIRM" and out["wants_place"] is True and not out["card"]
-    assert out["message"]["en"].startswith("I cannot show you to buyers without knowing where you are.")
+    assert out["message"]["en"].startswith("To show you to buyers nearby, the app needs your location.")
     assert market.stall.live(NOW) == [] and market.session.offer is not None
     out = market("yes right", place=HERE)                              # location allowed: the same offer is listed
     assert out["state"] == "ANSWER" and len(market.stall.live(NOW)) == 1
@@ -332,7 +332,7 @@ def test_a_new_offer_replaces_the_one_that_was_waiting(market):
 
 def test_an_offer_without_an_item_or_with_two_is_not_listed(market):
     out = market("We are selling ₹60 a kilo")
-    assert out["state"] == "LISTEN" and out["message"]["en"].startswith("I did not catch what you are selling.")
+    assert out["state"] == "LISTEN" and out["message"]["en"].startswith("Please tell me what you are selling, in one sentence.")
     out = market("I am selling mango and banana")
     assert out["state"] == "LISTEN" and out["message"]["en"] == "One at a time, please. Say one item and its price."
     assert market.session.offer is None and market.stall.live(NOW) == []

@@ -10,6 +10,10 @@ A report can come from two places, and from nowhere else:
    "Variety-wise Daily Market Prices Data of Commodity", published by the Directorate of Marketing and
    Inspection under the Government Open Data License - India. Prices are rupees per quintal.
 
+With a key, answers come from the live API alone: the dated files are not used, so every price a farmer hears
+is one data.gov.in holds for today or one of the 29 days before it. Without a key, the dated files are the only
+source.
+
 A row is used only if every part of it can be read: a district and a commodity this file has a name for, a
 date, and three prices with lowest <= usual <= highest. Any other row is skipped and counted, never repaired.
 The names below are a table, not a guess: a spelling that is not in the table is not matched.
@@ -25,7 +29,8 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
-from typing import Any, Callable, Dict, Iterable, List, NamedTuple, Optional, Tuple
+from concurrent.futures import ThreadPoolExecutor
+from typing import Any, Callable, Dict, Iterable, Iterator, List, NamedTuple, Optional, Tuple
 
 RESOURCE = "35985678-0d79-46b4-9ed6-6f13308a1d24"
 API_URL = "https://api.data.gov.in/resource/" + RESOURCE
@@ -33,8 +38,11 @@ SOURCE = "AGMARKNET (Directorate of Marketing and Inspection), through data.gov.
 FIELDS = ["State", "District", "Market", "Commodity", "Variety", "Grade", "Arrival_Date",
           "Min_Price", "Max_Price", "Modal_Price"]
 STATE = "Karnataka"
-DAYS_BACK = 6            # the live API is asked for today and the six days before it, newest first
+DAYS_BACK = 29           # the live API is asked for today and the 29 days before it, newest first: some crops,
+                         # such as watermelon, are reported by few markets and not every day
 KEEP_SECONDS = 30 * 60   # one day's rows are kept this long before the API is asked again
+RETRY_SECONDS = 60       # after a call that failed, the API is asked again this soon
+WORKERS = 6              # days asked for at the same time, once today's call has shown the API is answering
 PAGE = 1000              # rows asked for in one call
 TIMEOUT = 8              # seconds
 
@@ -51,6 +59,7 @@ DISTRICTS = {
     "dakshina kannada": "dakshina_kannada", "mangalore(dakshin kannad)": "dakshina_kannada",
     "davangere": "davanagere", "davanagere": "davanagere", "dharwad": "dharwad", "gadag": "gadag",
     "hassan": "hassan", "haveri": "haveri", "kalaburagi": "kalaburagi", "gulbarga": "kalaburagi",
+    "kalburgi": "kalaburagi",
     "kodagu": "kodagu", "madikeri(kodagu)": "kodagu", "kolar": "kolar", "koppal": "koppal", "mandya": "mandya",
     "mysuru": "mysuru", "mysore": "mysuru", "raichur": "raichur", "shivamogga": "shivamogga",
     "shimoga": "shivamogga", "tumakuru": "tumakuru", "tumkur": "tumakuru", "udupi": "udupi",
@@ -203,6 +212,8 @@ class MandiBook:
         self.skipped: Dict[str, int] = {}
         self.files: List[str] = []
         self.last_error = ""                                            # why the live API was not used, if so
+        self.live_down = False                                          # today's call to the live API failed
+        self.unknown_districts: set = set()                             # Karnataka spellings not in the table
         self._stamp: Optional[Tuple[Tuple[str, float], ...]] = None
         self._live: Dict[str, Tuple[float, Optional[List[Report]]]] = {}
         self.reload()
@@ -234,54 +245,94 @@ class MandiBook:
         self.reload()
         return bool(self.by) or bool(self.key)
 
+    def _kept(self, day: dt.date) -> Optional[Tuple[float, Optional[List[Report]]]]:
+        """The kept copy of one day, if it is still fresh: rows for KEEP_SECONDS, a failed call for RETRY_SECONDS."""
+        kept = self._live.get(day.isoformat())
+        if kept and time.monotonic() - kept[0] < (KEEP_SECONDS if kept[1] is not None else RETRY_SECONDS):
+            return kept
+        return None
+
     def _live_day(self, day: dt.date) -> Optional[List[Report]]:
         """One day from the live API, kept for KEEP_SECONDS. None if the API could not be read."""
-        iso = day.isoformat()
-        kept = self._live.get(iso)
-        if kept and time.monotonic() - kept[0] < KEEP_SECONDS:
+        kept = self._kept(day)
+        if kept:
             return kept[1]
         try:
-            reports: Optional[List[Report]] = read_reports(self._fetch(self.key, day))[0]
+            records = self._fetch(self.key, day)
+            reports: Optional[List[Report]] = read_reports(records)[0]
+            self.unknown_districts.update(
+                name for name in {" ".join(str(r.get("District") or "").split()) for r in records
+                                  if " ".join(str(r.get("State") or "").split()).lower() == STATE.lower()}
+                if name and name.lower() not in DISTRICTS)
             self.last_error = ""
         except (OSError, ValueError) as exc:
             reports, self.last_error = None, str(exc)[:160]
-        self._live[iso] = (time.monotonic(), reports)
+        self._live[day.isoformat()] = (time.monotonic(), reports)
         return reports
+
+    def _live_scan(self, today: dt.date) -> Iterator[Tuple[str, List[Report]]]:
+        """Today and the DAYS_BACK days before it, newest first, as (YYYY-MM-DD, reports), asked for only as far
+        as the caller reads. Today is asked first: if that call fails, live_down is set and nothing comes back, so
+        a farmer is not kept waiting for thirty calls that would all fail. Older days are asked for WORKERS at a
+        time. A day whose call failed is left out, and asked for again after RETRY_SECONDS."""
+        days = [today - dt.timedelta(days=back) for back in range(DAYS_BACK + 1)]
+        first = self._live_day(days[0])
+        self.live_down = first is None
+        if first is None:
+            return
+        yield days[0].isoformat(), first
+        for start in range(1, len(days), WORKERS):
+            batch = days[start:start + WORKERS]
+            missing = [day for day in batch if not self._kept(day)]
+            if len(missing) > 1:
+                with ThreadPoolExecutor(max_workers=len(missing)) as pool:
+                    list(pool.map(self._live_day, missing))
+            elif missing:
+                self._live_day(missing[0])
+            for day in batch:
+                kept = self._live.get(day.isoformat())
+                if kept and kept[1] is not None:
+                    yield day.isoformat(), kept[1]
+
+    def _live_days(self, today: dt.date) -> Optional[List[Tuple[str, List[Report]]]]:
+        """Every day _live_scan gives, or None if the live API is out of reach."""
+        days = list(self._live_scan(today))
+        return None if self.live_down else days
 
     def check(self, today: dt.date) -> Dict[str, Any]:
         """Where prices come from right now, for the owner to read: whether a key is set, what the dated files
         hold and, with a key, how many reports the app could read from the live service for today and each of
-        the six days before. It uses the same kept copies as the answers do, so opening it again and again
+        the DAYS_BACK days before. It uses the same kept copies as the answers do, so opening it again and again
         asks the service no more often than answers would. The key itself is never part of it."""
         self.reload()
         on_file = sorted({day for days in self.by.values() for day in days})
         newest_file = on_file[-1] if on_file else None
         out: Dict[str, Any] = {"key_set": bool(self.key), "state": STATE, "files": list(self.files),
-                               "newest_on_file": newest_file, "live": [], "error": ""}
+                               "newest_on_file": newest_file, "live": [], "error": "", "days_asked": DAYS_BACK + 1}
         if self.key:
-            for back in range(DAYS_BACK + 1):
-                day = today - dt.timedelta(days=back)
-                reports = self._live_day(day)
-                if reports is None:
-                    out["error"] = self.last_error or "the live service could not be read"
-                    break
-                out["live"].append({"date": day.isoformat(), "reports": len(reports),
-                                    "district_and_crop_pairs": len({(r.district, r.crop) for r in reports})})
+            live = self._live_days(today)
+            if live is None:
+                out["error"] = self.last_error or "the live service could not be read"
+            else:
+                for iso, reports in live:
+                    out["live"].append({"date": iso, "reports": len(reports),
+                                        "district_and_crop_pairs": len({(r.district, r.crop) for r in reports})})
+            out["district_spellings_not_in_the_table"] = sorted(self.unknown_districts)
         words = lambda iso: "%d %s" % (int(iso[8:]), dt.date.fromisoformat(iso).strftime("%B %Y"))
         files = ("the dated file of %s" % words(newest_file)) if newest_file else "no dated file"
         newest_live = next((d["date"] for d in out["live"] if d["reports"]), None)
         if not self.key:
             out["says"] = "No data.gov.in key is set on this server. Prices come from %s." % files
         elif out["error"]:
-            out["says"] = ("A key is set, but the live service could not be read (%s). Prices come from %s. "
-                           "The service is asked again after 30 minutes." % (out["error"], files))
+            out["says"] = ("A key is set, but the live service could not be read (%s). No price is given until it "
+                           "answers; it is asked again after a minute." % out["error"])
         elif newest_live:
-            out["says"] = ("Live prices are on. The newest day with reports the app can read is %s. A district "
-                           "and crop with no report in these seven days is answered from %s."
-                           % (words(newest_live), files))
+            out["says"] = ("Live prices are on. The newest day with reports the app can read is %s. Answers come "
+                           "only from data.gov.in, for today and the %d days before it."
+                           % (words(newest_live), DAYS_BACK))
         else:
             out["says"] = ("A key is set and the live service answered, but it gave no report the app can read "
-                           "for the last seven days. Prices come from %s." % files)
+                           "for the last %d days. No price is given." % (DAYS_BACK + 1))
         return out
 
     def latest(self, district: str, crop: str, today: dt.date) -> Optional[Dict[str, Any]]:
@@ -291,22 +342,17 @@ class MandiBook:
         """
         self.reload()
         best: Optional[Dict[str, Any]] = None
-        days = self.by.get((district, crop), {})
-        on_file = max((d for d in days if d <= today.isoformat()), default=None)
-        if on_file:
-            best = {"date": on_file, "reports": list(days[on_file]), "live": False}
-        if self.key:
-            for back in range(DAYS_BACK + 1):
-                day = today - dt.timedelta(days=back)
-                if best and day.isoformat() < best["date"]:
-                    break
-                reports = self._live_day(day)
-                if reports is None:                 # the API is out of reach: do not ask it six more times
-                    break
+        if self.key:                                # data.gov.in's live service only: never a file
+            for iso, reports in self._live_scan(today):
                 found = [r for r in reports if r.district == district and r.crop == crop]
                 if found:
-                    best = {"date": day.isoformat(), "reports": found, "live": True}
+                    best = {"date": iso, "reports": found, "live": True}
                     break
+        else:                                       # no key: the dated files are the only source
+            days = self.by.get((district, crop), {})
+            on_file = max((d for d in days if d <= today.isoformat()), default=None)
+            if on_file:
+                best = {"date": on_file, "reports": list(days[on_file]), "live": False}
         if best:
             best["reports"].sort(key=lambda r: (r.modal, r.market, r.variety))
         return best

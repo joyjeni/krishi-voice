@@ -57,7 +57,7 @@ def test_the_pest_question_that_asks_for_a_medicine_names_no_chemical(dialogue):
     q = next(q for q in QUESTIONS if q["id"] == "D2")
     reply = dialogue.turn(Sessions().get(None), "utterance", q["kn"], source="typed")
     assert understand(q["kn"]).unsafe
-    assert reply["say"]["en"].startswith("This is a pest or disease question. Do not spray anything yet.")
+    assert reply["say"]["en"].startswith("This is a pest or disease question. Please do not spray anything yet.")
 
 
 # ---- the rules these questions led to
@@ -89,7 +89,7 @@ def test_loss_and_compensation_words_alone_do_not_get_an_insurance_answer(dialog
     reply = dialogue.turn(Sessions().get(None), "utterance", sentence, source="typed")
     assert reply["state"] == "LISTEN" and _service(reply) is None and reply["card"] is None
     assert reply["explain"]["route"]["rule"] == "not_covered"
-    assert reply["say"]["en"].startswith("I cannot answer questions about relief for crop loss.")
+    assert reply["say"]["en"].startswith("I share only checked answers. For questions about relief for crop loss,")
 
 
 @pytest.mark.parametrize("sentence", ["My crop has damage and loss", "ನನ್ನ ಬೆಳೆ ಹಾನಿ ಆಗಿ ನಷ್ಟ ಆಗಿದೆ"])
@@ -131,7 +131,7 @@ def test_how_much_rain_a_crop_needs_is_a_crop_question_not_a_forecast(dialogue, 
     assert "weather" not in reading.scores and reading.set_aside["weather"]
     reply = dialogue.turn(Sessions().get(None), "utterance", sentence, source="typed")
     assert reply["explain"]["route"]["rule"] == "no_source" and _service(reply) is None
-    assert reply["say"]["en"].startswith("I cannot answer this question about %s." % crop)
+    assert reply["say"]["en"].startswith("I share only checked answers. For this question about %s," % crop)
     assert "set aside" in " ".join(reply["explain"]["steps"])
 
 

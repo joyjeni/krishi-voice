@@ -226,12 +226,12 @@ def main(out):
         shot("04_said_back.png")
         page.click("#options button >> nth=0")
         page.wait_for_function("document.getElementById('card-service').textContent === 'Pest and disease advisory'")
-        check("yes leads to the pest advice", "Do not spray anything yet" in text("#card-answer"))
+        check("yes leads to the pest advice", "Please do not spray anything yet" in text("#card-answer"))
 
         hear("Will it rain in Mandya this week?", 0.9)
         hear("no", 0.9)
         check("a no drops what was understood: nothing is answered and Mandya is not remembered",
-              text("#message").startswith("Sorry, I understood it wrongly.") and text("#remembered") == "I remember: Tumakuru, ragi"
+              text("#message").startswith("Thank you for telling me.") and text("#remembered") == "I remember: Tumakuru, ragi"
               and "Pest and disease advisory" == text("#card-service"), text("#message") + " | " + text("#remembered"))
         ask_aloud("When can I claim crop insurance?", 0.95)
         check("the insurance follow-up uses the damage just described",
@@ -239,7 +239,7 @@ def main(out):
         shot("05_insurance_follow_up.png")
 
         silence()
-        check("silence is answered", text("#message").startswith("I could not hear you"), text("#message"))
+        check("silence is answered", text("#message").startswith("Please say it once more"), text("#message"))
         silence()
         check("two silences bring up four buttons and the helpline", page.locator("#buttons button").count() == 4
               and page.locator("#helpline").is_visible() and page.get_attribute("#helpline", "href") == "tel:18001801551"
@@ -419,7 +419,7 @@ def main(out):
         settle()
         facts = text("#judge-facts")
         check("read on its own, the same follow-up has nothing to lean on, and the app asks for the full question",
-              text("#message") == "I do not know what this is about. Please say the full question."
+              text("#message") == "Please tell me the full question, and I will find the right service for you."
               and "read on its own" in facts and "Not routed: it reads like a follow-up" in facts
               and "Empty after this turn." in facts and page.locator("#judge-facts .evidence").count() == 0, facts)
         page.uncheck("#judge-alone")
@@ -432,7 +432,7 @@ def main(out):
         settle()
         facts = text("#judge-facts")
         check("a question with no checked source is not answered with the last forecast: the app says it cannot answer",
-              text("#message").startswith("I cannot answer this question about ragi. I have no checked source for it")
+              text("#message").startswith("I share only checked answers. For this question about ragi,")
               and not page.is_visible("#card") and page.is_visible("#helpline")
               and "Not routed: a full question about a crop that none of the six services covers" in facts
               and "says more than a follow-up does (to, cultivate)" in facts, text("#message") + " | " + facts[:300])
@@ -448,7 +448,8 @@ def main(out):
               and "both score 1" in text("#judge-facts"), text("#judge-facts"))
         page.click("#judge-try button >> nth=7")                     # tomato price: asked while a question is open
         settle()
-        check("a sentence from the list is read as a new question", "I will not guess a price" in text("#card-answer")
+        check("a sentence from the list is read as a new question",
+              text("#card-answer").startswith("Prices are not loaded in this prototype yet.")
               and "the question the app was waiting on is dropped" in text("#judge-facts"), text("#judge-facts"))
 
         page.check("input[name='send-as'][value='0.70']")
@@ -463,21 +464,22 @@ def main(out):
         page.check("#judge-down")
         page.click("#judge-try button >> nth=0")
         settle()
-        check("the forecast switch shows the network failure case", "I cannot reach the weather forecast" in text("#card-answer")
-              and "no source available" in text("#card-source") and "Nothing: no source could be used" in text("#judge-facts"),
+        check("the forecast switch shows the network failure case",
+              text("#card-answer").startswith("The weather forecast is not available just now.")
+              and "no checked source for this yet" in text("#card-source") and "Nothing: no source could be used" in text("#judge-facts"),
               text("#card-answer"))
         page.uncheck("#judge-down")
 
         page.click("#judge-silence")
         settle()
-        check("a silence can be sent from judge mode", text("#message").startswith("I could not hear you")
+        check("a silence can be sent from judge mode", text("#message").startswith("Please say it once more")
               and "A silence sent from judge mode" in text("#judge-facts"))
 
         page.check("#judge-quiet")
         spoken_before = page.evaluate("window.__spoken.length")
         page.click("#judge-try button >> nth=2")                     # ragi leaves
         settle()
-        quiet_ok = page.evaluate("window.__spoken.length") == spoken_before and "Do not spray" in text("#card-answer")
+        quiet_ok = page.evaluate("window.__spoken.length") == spoken_before and "Please do not spray" in text("#card-answer")
         page.click("#replay")
         check("replies can be kept quiet in judge mode, and Play again still reads them",
               quiet_ok and page.evaluate("window.__spoken.length") == spoken_before + 1)
@@ -659,7 +661,7 @@ def main(out):
         page7.wait_for_function("document.getElementById('card-answer').textContent.indexOf('800 rupees') > 0")
         check("a price answer is the dated report: its market, its three numbers and how old it is",
               page7.inner_text("#card-answer") == "tomato at Mulbagal APMC in Kolar district on 4 December 2026: the "
-              "usual price was 800 rupees a quintal. Lowest 333, highest 1400. This is yesterday's price, not today's."
+              "usual price was 800 rupees a quintal. Lowest 333, highest 1400. This is yesterday's price."
               and "AGMARKNET through data.gov.in" in page7.inner_text("#card-source"), page7.inner_text("#card-answer"))
         check("the report's row is on the screen as the source lists it",
               page7.locator("#card-rows tr").count() == 2 and all(
@@ -673,15 +675,16 @@ def main(out):
               page7.locator("#card-rows tr").count() == 30 and "45609" in page7.inner_text("#card-answer"))
         typed("sugarcane price in Tumakuru", page7)
         page7.click("#send")
-        page7.wait_for_function("document.getElementById('card-answer').textContent.indexOf('I will not guess') > 0")
+        page7.wait_for_function("document.getElementById('card-answer').textContent.indexOf('They will be glad to help') > 0")
         check("no report for the crop anywhere: no price, no table, the helpline",
               page7.locator("#card-rows").is_hidden() and page7.locator("#helpline").is_visible())
         typed("ragi price in Tumakuru", page7)
         page7.click("#send")
         page7.wait_for_function("document.getElementById('card-answer').textContent.indexOf('Chitradurga') > 0")
         check("no report for the district: it says so, then gives the nearest district's report and how far it is",
-              page7.inner_text("#card-answer").startswith("I have no ragi price for Tumakuru district. The nearest "
-                                                          "district that has one is Chitradurga, about 125 km away.")
+              page7.inner_text("#card-answer").startswith("There is no ragi price for Tumakuru district yet, so here "
+                                                          "is the nearest one. It comes from Chitradurga district, "
+                                                          "about 125 km away.")
               and page7.locator("#card-rows").is_visible(), page7.inner_text("#card-answer"))
 
         # ---- words from a voice keyboard such as Wispr Flow ---------------------------------------------
@@ -972,11 +975,11 @@ def main(out):
         page15.keyboard.insert_text("I am selling pineapple, 40 rupees each")
         page15.wait_for_function("document.getElementById('options').children.length === 2", timeout=5000)
         page15.click("#options button")                                       # Yes, on a phone that gives no place
-        page15.wait_for_function("document.getElementById('message').textContent.indexOf('without knowing') >= 0",
+        page15.wait_for_function("document.getElementById('message').textContent.indexOf('needs your location') >= 0",
                                  timeout=20000)
         check("a yes from a phone that will not say where it is lists nothing, and the app says why",
               near_now() == [] and page15.locator("#card").is_hidden()
-              and "Allow location on this phone" in page15.inner_text("#message"), page15.inner_text("#message"))
+              and "Please allow location on this phone" in page15.inner_text("#message"), page15.inner_text("#message"))
         blind_ctx.close()
 
         # ---- the backend-analysis page: a separate link, the farmer's page stays clean -------------------

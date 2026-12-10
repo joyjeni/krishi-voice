@@ -28,7 +28,8 @@ own copy of the open-source server. This matters for the start-up plan, not for 
 | [India Meteorological Department APIs](https://api.imd.gov.in/public/api_reference.html) | City forecast for 7 days, district nowcast, district rainfall, district warnings | A [request to IMD](https://city.imd.gov.in/citywx/api_request.php) to allow the server's address | The national forecaster. With it, a weather answer could be checked against IMD, and district warnings could be read out. |
 | [Bhashini](https://bhashini.gov.in/) | Speech recognition, text to speech and translation for Indian languages, Kannada included | Registration and an API key | Would replace the browser's speech recognition, which works only in Chrome and cannot be tuned. |
 
-The app reads these reports two ways: dated files in `data/mandi`, and the live API when a key is set. An answer is only ever a report read back: market, lowest, highest and usual price, the date, and how many days old it is.
+The app reads these reports two ways: the live API when a key is set, and then nothing else; or, with no key,
+the dated files in `data/mandi`. An answer is only ever a report read back: market, lowest, highest and usual price, the date, and how many days old it is.
 
 ## Official, but no way in for a program
 
@@ -48,7 +49,7 @@ re-use, and reading them by program would be scraping. The app does not use them
 
 ## What follows for the app
 
-1. Prices are answered from the dated file of 4 December 2026 until the owner's data.gov.in key is set; then from the newest day the live service has. Either way the answer says the date.
+1. With the owner's data.gov.in key set, prices come only from the live service, for today and the 29 days before it, newest day first. Without a key, they come from the dated file of 4 December 2026. Either way the answer says the date and how many days ago it was reported.
 2. Schemes: the app keeps the two fixed lines it has (PM-KISAN, crop insurance) and says it cannot
    answer on other schemes. There is no open list to read "today's schemes" from.
 3. Checking an answer against a second source is possible for weather only, and only after IMD

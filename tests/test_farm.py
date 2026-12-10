@@ -187,10 +187,10 @@ def test_when_the_model_cannot_answer_the_app_says_so_and_a_pest_question_gets_t
     model.down = True
     d, s = farm_talk(model)
     out = d.turn(s, "utterance", text="How to grow peanut", source="typed")
-    assert out["card"] is None and out["say"]["en"].startswith("The farm model could not answer just now")
+    assert out["card"] is None and out["say"]["en"].startswith("The farm model is not available just now.")
     assert out["helpline"] == cat.HELPLINE_NUMBER
     pest = d.turn(s, "utterance", text="insects are eating my tomato leaves", source="typed")
-    assert pest["card"]["answer"]["en"].startswith("This is a pest or disease question. Do not spray anything yet.")
+    assert pest["card"]["answer"]["en"].startswith("This is a pest or disease question. Please do not spray anything yet.")
 
 
 def test_a_place_that_is_not_a_district_is_placed_by_the_model_and_the_price_is_for_that_district():
