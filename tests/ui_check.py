@@ -1180,14 +1180,14 @@ def main(out):
         pressed = router.eval_on_selector_all("#customer-list .customer[aria-pressed='true']",
                                               "els => els.map(e => e.textContent)")
         check("one voice engine, many customers: Krishi Voice first, then the three demo customers, and Set up your own",
-              names == ["Krishi Voice", "Hasiru Crop Care", "Mungaru FPO", "Belaku Microfinance"]
+              names == ["Krishi Voice", "Chiguru Crop Care", "Mungaru FPO", "Hanate Microfinance"]
               and pressed == ["Krishi Voice"] and router.inner_text("#setup-link") == "Set up your own", str(names))
-        router.click("#customer-list .customer >> text=Hasiru Crop Care")
-        router.wait_for_function("document.getElementById('message').textContent.indexOf('Hasiru Crop Care') >= 0")
+        router.click("#customer-list .customer >> text=Chiguru Crop Care")
+        router.wait_for_function("document.getElementById('message').textContent.indexOf('Chiguru Crop Care') >= 0")
         check("a tap on a customer: its name, what it is, that it is made up, its greeting, and ?customer= in the address",
-              router.inner_text("#title") == "Hasiru Crop Care" and router.inner_text("#tagline") ==
+              router.inner_text("#title") == "Chiguru Crop Care" and router.inner_text("#tagline") ==
               "Agri-input company helpline" and router.inner_text("#made-up").startswith("Demo customer:")
-              and "customer=hasiru" in router.url and not router.locator("#near-link").is_visible(),
+              and "customer=chiguru" in router.url and not router.locator("#near-link").is_visible(),
               router.inner_text("#title") + " | " + router.url)
         router.click("#heard")
         router.keyboard.insert_text("My cotton leaves are curling")                # as the Wispr Flow app types it
@@ -1201,7 +1201,7 @@ def main(out):
         trace = router.inner_text("#card-trace")
         check("the yes brings the knowledge-base answer, with its route: the article, the words, the service, the source",
               all(x in trace for x in ("Leaf curl in cotton", "\u201ccurling\u201d", "\u201ccotton\u201d",
-                                       "Agronomist: pests and diseases", "Hasiru Crop Care knowledge base"))
+                                       "Agronomist: pests and diseases", "Chiguru Crop Care knowledge base"))
               and "whiteflies" in router.inner_text("#card-answer"), trace)
         check("the answer offers a request by voice, with Yes and No",
               router.inner_text("#message") == "Shall I book a field visit by our agronomist? Say yes or no."
@@ -1224,7 +1224,7 @@ def main(out):
               re.match(r"Booked\. Your request number is HCC-\d{4}\.", router.inner_text("#card-answer")) is not None
               and "sent nowhere" in router.inner_text("#card-source"), router.inner_text("#card-answer"))
         shot("30_router_request.png", router)
-        router.click("#customer-list .customer >> text=Belaku Microfinance")
+        router.click("#customer-list .customer >> text=Hanate Microfinance")
         router.wait_for_function("document.getElementById('message').textContent.indexOf('press 1 or 2') >= 0")
         router.click("#lang-hi")
         router.click("#heard")

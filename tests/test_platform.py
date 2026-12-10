@@ -66,7 +66,7 @@ class Caller:
 
 # ------------------------------------------------------------------------------------------ the demo customers
 def test_the_demo_customers_load_in_the_order_of_the_plan():
-    assert list(CUSTOMERS) == ["hasiru", "mungaru", "belaku"]
+    assert list(CUSTOMERS) == ["chiguru", "mungaru", "hanate"]
     for customer in CUSTOMERS.values():
         assert customer.made_up and customer.origin == "customers/%s.json" % customer.id
         assert customer.services and customer.articles and customer.flows and len(customer.tries) >= 5
@@ -105,9 +105,9 @@ def test_the_setup_page_check_passes_every_demo_customer_as_it_is():
 
 # ------------------------------------------------------------------------------------------ one conversation
 def test_a_spoken_question_is_said_back_and_answered_only_after_a_yes():
-    call = Caller(CUSTOMERS["hasiru"])
+    call = Caller(CUSTOMERS["chiguru"])
     greet = call("start")
-    assert greet["state"] == "GREET" and greet["say"]["en"].startswith("Namaskara. This is the Hasiru Crop Care")
+    assert greet["state"] == "GREET" and greet["say"]["en"].startswith("Namaskara. This is the Chiguru Crop Care")
     back = call(text="My cotton leaves are curling")
     assert back["state"] == "CONFIRM" and back["card"] is None
     assert back["say"]["en"] == "I understood this: the leaves of your cotton are curling. Is that right? Say yes or no."
@@ -118,7 +118,7 @@ def test_a_spoken_question_is_said_back_and_answered_only_after_a_yes():
     assert answer["state"] == "ANSWER" and answer["waits"] and card["service"]["en"] == "Agronomist: pests and diseases"
     assert card["trace"]["found"][0]["name"]["en"] == "Leaf curl in cotton"
     assert card["trace"]["words"] == ["curling", "cotton", "leaves"]
-    assert card["source"]["en"] == "Source: Hasiru Crop Care knowledge base: Leaf curl in cotton, 13 December 2026, 10:30 IST"
+    assert card["source"]["en"] == "Source: Chiguru Crop Care knowledge base: Leaf curl in cotton, 13 December 2026, 10:30 IST"
     assert answer["message"]["en"] == "Shall I book a field visit by our agronomist? Say yes or no."
     assert answer["heard"] == "My cotton leaves are curling"          # the card shows the question, not the yes
     assert answer["explain"]["route"]["rule"] == "yes" and answer["explain"]["source"]["kind"] == "kb"
@@ -134,7 +134,7 @@ def test_a_typed_question_is_answered_at_once():
 
 
 def test_a_request_is_taken_by_voice_said_back_and_numbered_only_after_a_yes():
-    call = Caller(CUSTOMERS["hasiru"])
+    call = Caller(CUSTOMERS["chiguru"])
     call(text="My cotton leaves are curling")
     call(text="yes")
     assert call(text="yes please")["say"]["en"] == "Which village is the field in?"
@@ -153,14 +153,14 @@ def test_a_request_is_taken_by_voice_said_back_and_numbered_only_after_a_yes():
     assert done["explain"]["source"]["kind"] == "request" and done["keep"]["pending"] is None
     assert done["keep"]["requests"] == 1 and "sent nowhere" in card["source"]["en"]
     assert [e["fact"] for e in done["explain"]["evidence"]] == ["Village", "Crop"]
-    again = Caller(CUSTOMERS["hasiru"])
+    again = Caller(CUSTOMERS["chiguru"])
     for text in ("My cotton leaves are curling", "yes", "yes", "Oorukere", "ಹತ್ತಿ", "yes"):
         last = again(text=text)
     assert last["card"]["request"]["ref"] == ref                 # the same conversation and turn: the same number
 
 
 def test_a_request_can_be_stopped_or_refused_and_nothing_is_sent():
-    call = Caller(CUSTOMERS["belaku"])
+    call = Caller(CUSTOMERS["hanate"])
     call.typed("I want a new loan")
     call(text="yes")
     stopped = call(text="cancel")
@@ -176,7 +176,7 @@ def test_a_request_can_be_stopped_or_refused_and_nothing_is_sent():
 
 
 def test_a_no_to_what_was_said_back_drops_it_and_asks_again():
-    call = Caller(CUSTOMERS["belaku"])
+    call = Caller(CUSTOMERS["hanate"])
     call(text="When is my EMI due?")
     no = call(text="no, wrong")
     assert no["state"] == "LISTEN" and no["keep"]["pending"] is None
@@ -184,28 +184,28 @@ def test_a_no_to_what_was_said_back_drops_it_and_asks_again():
 
 
 def test_a_new_question_in_place_of_a_yes_is_read_as_a_new_question():
-    call = Caller(CUSTOMERS["belaku"])
+    call = Caller(CUSTOMERS["hanate"])
     call(text="When is my EMI due?")
     reply = call(text="I want a new loan")
     assert reply["state"] == "CONFIRM" and reply["say"]["en"].startswith("I understood this: you want a new loan.")
 
 
 def test_two_articles_that_fit_equally_are_asked_about_and_the_reply_chooses():
-    call = Caller(CUSTOMERS["hasiru"])
+    call = Caller(CUSTOMERS["chiguru"])
     tie = call.typed("The leaves are curling")
     assert tie["state"] == "ASK" and tie["say"]["en"] == "Is this about Leaf curl in cotton or Leaf curl in chilli?"
     assert [o["id"] for o in tie["options"]] == ["pick:article:cotton-leaf-curl", "pick:article:chilli-leaf-curl"]
     picked = call(text="chilli")
     assert picked["card"]["trace"]["found"][0]["name"]["en"] == "Leaf curl in chilli"
     assert picked["explain"]["route"]["rule"] == "picked"
-    tapped = Caller(CUSTOMERS["hasiru"])
+    tapped = Caller(CUSTOMERS["chiguru"])
     tapped.typed("The leaves are curling")
     assert tapped("button", choice="pick:article:cotton-leaf-curl")["card"]["trace"]["found"][0]["name"]["en"] == \
         "Leaf curl in cotton"
 
 
 def test_a_weak_hint_is_asked_about_and_nothing_at_all_is_not_guessed():
-    call = Caller(CUSTOMERS["hasiru"])
+    call = Caller(CUSTOMERS["chiguru"])
     weak = call.typed("my plants look bad")
     assert weak["state"] == "CONFIRM" and weak["say"]["en"] == ("Is this about Agronomist: pests and diseases? "
                                                                 "Say yes or no.")
@@ -222,7 +222,7 @@ def test_a_weak_hint_is_asked_about_and_nothing_at_all_is_not_guessed():
 
 
 def test_silence_another_script_and_unclear_hearing():
-    call = Caller(CUSTOMERS["belaku"])
+    call = Caller(CUSTOMERS["hanate"])
     assert call("silence")["say"]["en"].startswith("I could not hear you.")
     assert call("silence")["state"] == "BUTTONS"
     other = call(text="నాకు రుణం కావాలి")                                  # Telugu
@@ -233,12 +233,12 @@ def test_silence_another_script_and_unclear_hearing():
 
 
 def test_a_conversation_state_the_page_did_not_get_from_the_app_is_dropped():
-    customer = CUSTOMERS["hasiru"]
-    for keep in ({"customer": "belaku", "pending": {"type": "understood", "target": "service:emi"}},
-                 {"customer": "hasiru", "pending": {"type": "understood", "target": "service:nothing"}},
-                 {"customer": "hasiru", "pending": {"type": "slot", "flow": "field_visit", "at": 7, "values": {}}},
-                 {"customer": "hasiru", "pending": {"type": "send", "flow": "field_visit", "values": {}}},
-                 {"customer": "hasiru", "pending": {"type": "magic"}, "misses": "lots"},
+    customer = CUSTOMERS["chiguru"]
+    for keep in ({"customer": "hanate", "pending": {"type": "understood", "target": "service:emi"}},
+                 {"customer": "chiguru", "pending": {"type": "understood", "target": "service:nothing"}},
+                 {"customer": "chiguru", "pending": {"type": "slot", "flow": "field_visit", "at": 7, "values": {}}},
+                 {"customer": "chiguru", "pending": {"type": "send", "flow": "field_visit", "values": {}}},
+                 {"customer": "chiguru", "pending": {"type": "magic"}, "misses": "lots"},
                  "not even an object"):
         reply = Router(lambda: WHEN).turn(customer, keep, "utterance", text="yes", source="mic")
         assert reply["card"] is None and reply["keep"]["pending"] is None, keep
@@ -346,32 +346,32 @@ def base(dialogue):
 
 def test_the_page_lists_the_customers_and_the_setup_page_loads(base):
     ui = json.loads(get(base + "/api/ui")[2])
-    assert [c["id"] for c in ui["customers"]] == ["krishi", "hasiru", "mungaru", "belaku"]
+    assert [c["id"] for c in ui["customers"]] == ["krishi", "chiguru", "mungaru", "hanate"]
     assert ui["customers"][0]["name"]["en"] == "Krishi Voice" and ui["customers"][1]["made_up"] is True
     assert ui["ui"]["pf_engine"]["en"] == "One voice engine, many customers"
     status, kind, page = get(base + "/setup")
     assert status == 200 and kind.startswith("text/html") and 'id="setup"' in page and "Talk to it by voice" in page
     assert get(base + "/static/setup.js")[0] == 200
-    status, _, body = get(base + "/api/customer?id=hasiru")
-    assert status == 200 and json.loads(body)["id"] == "hasiru"
+    status, _, body = get(base + "/api/customer?id=chiguru")
+    assert status == 200 and json.loads(body)["id"] == "chiguru"
     assert get(base + "/api/customer?id=../server")[0] == 404
 
 
 def test_a_conversation_with_a_customer_over_http_keeps_its_session_log_and_analysis(base):
-    status, first = post(base + "/api/route", {"customer": "hasiru", "kind": "start"})
+    status, first = post(base + "/api/route", {"customer": "chiguru", "kind": "start"})
     assert status == 200 and first["state"] == "GREET" and first["session_id"]
     sid, keep = first["session_id"], first["keep"]
-    status, back = post(base + "/api/route", {"customer": "hasiru", "kind": "utterance", "source": "mic",
+    status, back = post(base + "/api/route", {"customer": "chiguru", "kind": "utterance", "source": "mic",
                                               "heard_by": "dictation", "text": "My cotton leaves are curling",
                                               "session_id": sid, "keep": keep})
     assert status == 200 and back["state"] == "CONFIRM"
     assert back["explain"]["heard_by"].startswith("a voice keyboard typing into the box (Wispr Flow")
-    status, answer = post(base + "/api/route", {"customer": "hasiru", "kind": "utterance", "source": "mic",
+    status, answer = post(base + "/api/route", {"customer": "chiguru", "kind": "utterance", "source": "mic",
                                                 "heard_by": "dictation", "text": "yes", "session_id": sid,
                                                 "keep": back["keep"]})
     assert answer["card"]["service"]["en"] == "Agronomist: pests and diseases"
     log = get(base + "/log?session=" + sid)[2]
-    assert "Hasiru Crop Care: said back: article:cotton-leaf-curl" in log
+    assert "Chiguru Crop Care: said back: article:cotton-leaf-curl" in log
     seen = json.loads(get(base + "/api/analysis?session=" + sid)[2])
     assert seen["summary"]["answered"] == 1 and seen["summary"]["answered_by_kind"]["kb"] == 1
     assert seen["summary"]["came"]["dictation"] == 2
@@ -388,7 +388,7 @@ def test_the_setup_page_customer_travels_with_each_turn_and_is_checked(base):
     status, refused = post(base + "/api/route", {"customer": "custom", "kind": "start", "config": {"name": ""}})
     assert status == 400 and refused["error"] == "name is missing"
     assert post(base + "/api/route", {"customer": "nobody", "kind": "start"})[0] == 400
-    assert post(base + "/api/route", {"customer": "hasiru", "kind": "dance"})[0] == 400
+    assert post(base + "/api/route", {"customer": "chiguru", "kind": "dance"})[0] == 400
     big = copy.deepcopy(SMALL)
     big["knowledge"] = [{"title": "Q%d" % i, "words": ["w%d" % i], "answer": "a" * 400} for i in range(40)]
     assert post(base + "/api/route", {"customer": "custom", "config": big, "kind": "start"})[0] == 200

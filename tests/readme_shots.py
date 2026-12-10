@@ -123,23 +123,23 @@ def main(out):
         # 15: the voice service router, one engine for many customers: a made-up agri-input company's helpline on
         #     the same page, with the same rules. The question is dictated and said back; the yes brings the
         #     knowledge-base answer, the route it took, and the offer of a field visit, by voice
-        hasiru = open_page(390, 780, 1.5, "/?lang=en&customer=hasiru&judge=0")
-        ask_aloud(hasiru, "My cotton leaves are curling")
-        quiet(hasiru)
-        shot(hasiru, "15_router_answer.png")
+        chiguru = open_page(390, 780, 1.5, "/?lang=en&customer=chiguru&judge=0")
+        ask_aloud(chiguru, "My cotton leaves are curling")
+        quiet(chiguru)
+        shot(chiguru, "15_router_answer.png")
 
         # 16: the made-up microfinance helpline in Hindi, with no Press 1, Press 2: the answer, then a loan officer's
         #     visit asked for by voice (the place and the day), said back, and booked after a yes
-        belaku = open_page(390, 780, 1.5, "/?lang=hi&customer=belaku&judge=0")
-        ask_aloud(belaku, "इस महीने किस्त भरना मुश्किल है")
-        quiet(belaku)
+        hanate = open_page(390, 780, 1.5, "/?lang=hi&customer=hanate&judge=0")
+        ask_aloud(hanate, "इस महीने किस्त भरना मुश्किल है")
+        quiet(hanate)
         for said in ("हाँ", "हेब्बाल", "सोमवार"):
-            hear(belaku, said)
-            quiet(belaku)
-        belaku.click("#options button >> nth=0")
-        settle(belaku)
-        quiet(belaku)
-        shot(belaku, "16_router_request_hindi.png")
+            hear(hanate, said)
+            quiet(hanate)
+        hanate.click("#options button >> nth=0")
+        settle(hanate)
+        quiet(hanate)
+        shot(hanate, "16_router_request_hindi.png")
 
         # 17: the setup page on a laptop screen: a dairy cooperative set up from a pasted list of questions and
         #     answers, checked, before Talk to it by voice

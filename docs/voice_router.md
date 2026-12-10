@@ -17,13 +17,13 @@ They are made up for the demo. The page says so under the name, and no real comp
 
 | Customer | Kind | Services | Knowledge base | Requests by voice |
 |---|---|---|---|---|
-| Hasiru Crop Care | Agri-input company helpline | Agronomist (pests and diseases), product support, prices and dealers, field visit | Leaf curl in cotton, leaf curl in chilli, fall armyworm in maize | Field visit (village, crop), product complaint (product, problem) |
+| Chiguru Crop Care | Agri-input company helpline | Agronomist (pests and diseases), product support, prices and dealers, field visit | Leaf curl in cotton, leaf curl in chilli, fall armyworm in maize | Field visit (village, crop), product complaint (product, problem) |
 | Mungaru FPO | Farmer producer organisation helpdesk | Payments to members, today's buying price, collection centres, government schemes, membership | A late payment, how the grade is decided | Payment query (slip number, day) |
-| Belaku Microfinance | Microfinance loan helpline | EMI and repayment, new loan, loan balance and closing, cannot pay this time | A missed EMI, paying by UPI, threats or rude collection | Loan officer visit (place, day) |
+| Hanate Microfinance | Microfinance loan helpline | EMI and repayment, new loan, loan balance and closing, cannot pay this time | A missed EMI, paying by UPI, threats or rude collection | Loan officer visit (place, day) |
 
-Their answers, prices, places and request numbers are invented. The farming advice in Hasiru's articles is
+Their answers, prices, places and request numbers are invented. The farming advice in Chiguru's articles is
 general and safe: it never names a chemical or a dose, and it sends the farmer to an agronomist before any spray.
-Belaku's answers follow the RBI's Master Direction on microfinance loans (2022): no pre-payment penalty (paragraph
+Hanate's answers follow the RBI's Master Direction on microfinance loans (2022): no pre-payment penalty (paragraph
 6.6), and, from the RBI's FAQ on it, no calls about an overdue loan before 9 in the morning or after 6 in the
 evening. Complaints can go to the RBI ombudsman at cms.rbi.org.in. A real lender's own policy would replace these
 lines.
@@ -53,7 +53,7 @@ words, Kannada and Tamil as the start of a word (endings may follow: ಸಾಲ i
 words with the plural and oblique forms of a noun, after the nukta and the nasal marks are made the same on both
 sides.
 
-Nothing is generated. Every answer is the customer's own text, the card names where it came from ("Source: Hasiru
+Nothing is generated. Every answer is the customer's own text, the card names where it came from ("Source: Chiguru
 Crop Care knowledge base: Leaf curl in cotton, 13 December 2026, 10:30 IST"), and the route trace on the card
 shows what was found in the words, the service chosen and the source. Judge mode ("How it decided") shows the
 ranking of every service and article, the rule used and the evidence, as for Krishi Voice.
@@ -73,19 +73,19 @@ under the same conversation id, with the customer's name.
 
 ```json
 {
-  "id": "hasiru",
+  "id": "chiguru",
   "order": 1,
   "made_up": true,
-  "name": {"en": "Hasiru Crop Care", "kn": "ಹಸಿರು ಕ್ರಾಪ್ ಕೇರ್", "hi": "हसिरु क्रॉप केयर", "ta": "ஹசிரு க்ராப் கேர்"},
+  "name": {"en": "Chiguru Crop Care", "kn": "ಚಿಗುರು ಕ್ರಾಪ್ ಕೇರ್", "hi": "चिगुरु क्रॉप केयर", "ta": "சிகுரு க்ராப் கேர்"},
   "kind": "Agri-input company helpline",
-  "greeting": "Namaskara. This is the Hasiru Crop Care helpline.",
+  "greeting": "Namaskara. This is the Chiguru Crop Care helpline.",
   "services": [
     {"id": "agronomist", "name": "Agronomist: pests and diseases",
      "about": "your crop has a pest or disease problem",
      "words": {"en": ["pest", "curling"], "kn": ["ಕೀಟ", "ಮುದುಡ"], "hi": ["कीट", "मुड़"], "ta": ["பூச்சி", "சுருண்"]},
      "hints": ["leaf", "leaves", "ಎಲೆ", "पत्ती", "இலை"],
      "answer": "Our agronomists look at pest and disease problems every day...",
-     "source": "Hasiru agronomist desk",
+     "source": "Chiguru agronomist desk",
      "then": "field_visit"}
   ],
   "knowledge": [

@@ -84,17 +84,17 @@ questions. Nothing else changes: the Wispr Flow button, the four languages, the 
 card and judge mode work the same for every customer.
 
 <p>
-  <img src="assets/15_router_answer.png" width="190" alt="Hasiru Crop Care, a made-up agri-input company, on the same page: the row of customers at the top, a dictated question about curling cotton leaves, the knowledge-base answer with its route trace, and the question Shall I book a field visit by our agronomist?">
-  <img src="assets/16_router_request_hindi.png" width="190" alt="Belaku Microfinance, a made-up lender, in Hindi: a loan officer's visit asked for by voice, with the place and the day, booked with a request number">
+  <img src="assets/15_router_answer.png" width="190" alt="Chiguru Crop Care, a made-up agri-input company, on the same page: the row of customers at the top, a dictated question about curling cotton leaves, the knowledge-base answer with its route trace, and the question Shall I book a field visit by our agronomist?">
+  <img src="assets/16_router_request_hindi.png" width="190" alt="Hanate Microfinance, a made-up lender, in Hindi: a loan officer's visit asked for by voice, with the place and the day, booked with a request number">
   <img src="assets/17_setup_page.png" width="380" alt="The setup page on a laptop screen: a dairy cooperative's name, a service with its words and answer, two articles made from pasted questions and answers, a request taken by voice, and the check of where each test question goes">
 </p>
 
 | Customer (made up for the demo) | Say | What happens |
 |---|---|---|
-| Hasiru Crop Care, an agri-input company's helpline | My cotton leaves are curling | Said back. After a yes, the knowledge-base answer on leaf curl in cotton, and "Shall I book a field visit?" A yes asks the village and the crop by voice, says the request back and books it with a number (HCC-1234) |
+| Chiguru Crop Care, an agri-input company's helpline | My cotton leaves are curling | Said back. After a yes, the knowledge-base answer on leaf curl in cotton, and "Shall I book a field visit?" A yes asks the village and the crop by voice, says the request back and books it with a number (HCC-1234) |
 | Mungaru FPO, a farmer producer organisation's helpdesk | ನನ್ನ ಹಣ ಇನ್ನೂ ಬಂದಿಲ್ಲ (My payment has not come yet) | The answer on late payments, in Kannada, then a payment query by voice: the slip number and the day |
-| Belaku Microfinance, a loan helpline with no "Press 1, Press 2" | इस महीने किस्त भरना मुश्किल है (I cannot pay my EMI this month) | In Hindi: tell us before the date, do not borrow from a moneylender, no calls about an overdue EMI before 9 or after 6; then a loan officer's visit by voice |
-| Hasiru Crop Care again | The leaves are curling | Two answers fit equally: "Is this about leaf curl in cotton or leaf curl in chilli?" |
+| Hanate Microfinance, a loan helpline with no "Press 1, Press 2" | इस महीने किस्त भरना मुश्किल है (I cannot pay my EMI this month) | In Hindi: tell us before the date, do not borrow from a moneylender, no calls about an overdue EMI before 9 or after 6; then a loan officer's visit by voice |
+| Chiguru Crop Care again | The leaves are curling | Two answers fit equally: "Is this about leaf curl in cotton or leaf curl in chilli?" |
 
 **Set up your own** (`/setup`) makes a new customer without code: a name, services and the words callers say
 about each, a pasted list of questions and answers (it becomes the knowledge base), one request taken by voice, and

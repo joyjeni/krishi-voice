@@ -164,9 +164,9 @@ Before going on stage:
 | Time | Do | Say |
 |---|---|---|
 | 0:00 | Krishi Voice. Dictate a rain question with Flow ("Will it rain in Tumakuru this week?"), then "Yes" | "Krishi Voice: a farmer speaks, it routes the question to the right service, and names its source." |
-| 0:20 | Tap Hasiru Crop Care in the row at the top. Dictate "My cotton leaves are curling", then "Yes" | "Same engine, another customer: an agri-input company's helpline. It found the answer in their knowledge base, and the card shows the route: what it detected, which service, which source." |
+| 0:20 | Tap Chiguru Crop Care in the row at the top. Dictate "My cotton leaves are curling", then "Yes" | "Same engine, another customer: an agri-input company's helpline. It found the answer in their knowledge base, and the card shows the route: what it detected, which service, which source." |
 | 0:45 | Dictate "Yes" to the field visit, then the village, then the crop, then "Yes" | "And it takes the request by voice: each detail, said back, booked with a number. No form, no Press 1." |
-| 1:10 | Tap Belaku Microfinance, then हिंदी. Dictate "इस महीने किस्त भरना मुश्किल है" | "A microfinance lender, in Hindi. The caller speaks in her own words instead of pressing 1, 2, 3." |
+| 1:10 | Tap Hanate Microfinance, then हिंदी. Dictate "इस महीने किस्त भरना मुश्किल है" | "A microfinance lender, in Hindi. The caller speaks in her own words instead of pressing 1, 2, 3." |
 | 1:25 | Second tab. A blank customer: type a name ("Sahakari Dairy"), paste the questions and answers below, press "Add these to the knowledge base", then "Talk to it by voice". Dictate "When is the milk payment made?", then "Yes" | "A new customer in a minute: their questions and answers, pasted. It answers by voice at once. No code: one deployment serves every customer." |
 | 1:55 | Back to the row at the top | "Voice-first service routing for Bharat, powered by Wispr Flow. Krishi Voice is the first vertical." |
 

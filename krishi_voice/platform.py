@@ -156,7 +156,7 @@ class Customer:
     kind: Line
     greeting: Line
     made_up: bool
-    origin: str                    # where the config came from: "customers/hasiru.json", or the setup page
+    origin: str                    # where the config came from: "customers/chiguru.json", or the setup page
     services: Dict[str, Target]
     articles: Dict[str, Target]
     flows: Dict[str, Flow]

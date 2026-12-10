@@ -12,8 +12,8 @@ The pictures the README shows. `python tests/readme_shots.py` makes them again.
 | `6_laptop.png` | The farmer's page on a laptop screen, in Kannada |
 | `8_backend_analysis.png` | The backend-analysis page on a laptop screen: one conversation, turn by turn |
 | `7_price_through_flow.png` | A Kannada price question that came in through the Wispr Flow path, answered from the AGMARKNET report of 4 December 2026 |
-| `15_router_answer.png` | The voice service router: Hasiru Crop Care, a made-up agri-input company, on the same page. A dictated question said back, then the knowledge-base answer with its route, and the offer of a field visit by voice |
-| `16_router_request_hindi.png` | Belaku Microfinance, a made-up lender, in Hindi: a loan officer's visit asked for by voice, said back, and booked with a number |
+| `15_router_answer.png` | The voice service router: Chiguru Crop Care, a made-up agri-input company, on the same page. A dictated question said back, then the knowledge-base answer with its route, and the offer of a field visit by voice |
+| `16_router_request_hindi.png` | Hanate Microfinance, a made-up lender, in Hindi: a loan officer's visit asked for by voice, said back, and booked with a number |
 | `17_setup_page.png` | The setup page on a laptop screen: a dairy cooperative set up from a pasted list of questions and answers, and the check of where each test question goes |
 
 What is real in them: the page, the server, the rules, and the forecast, which is the reply
