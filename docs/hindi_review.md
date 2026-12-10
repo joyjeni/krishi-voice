@@ -32,7 +32,7 @@ Blanks such as `{district}` are filled in when the line is used. These lines are
 
 | # | Key | English | Hindi | Note | Reviewer: OK, or the correction |
 |---|---|---|---|---|---|
-| 1 | `ask_problem` | Tell me your problem. Press the button and speak. | अपनी समस्या बताइए। बटन दबाकर बोलिए। |  | |
+| 1 | `ask_problem` | Tell me your problem. Say it, or type it in the box. | अपनी समस्या बताइए। बोलिए, या बॉक्स में टाइप कीजिए। |  | |
 | 2 | `another_question` | Do you have another question? | क्या आपका कोई और सवाल है? |  | |
 | 3 | `greeting` | Namaskara. | नमस्ते। |  | |
 | 4 | `is_it_service` | Is this about {a}? Say yes or no. | क्या यह {a} के बारे में है? हाँ या नहीं बोलिए। | Look closely. A service name is dropped in as it is, for example “क्या यह मंडी भाव के बारे में है?”. Read it with each of the six names. | |

@@ -699,8 +699,15 @@ def main(out):
               and page7.evaluate("document.getElementById('replay').classList.contains('unread')"),
               "%d %d %s" % (said(page7), before, page7.inner_text("#replay-label")))
         page7.click("#replay")
-        check("a tap on Play reads it, and the button goes back to Play again", said(page7) == before + 1
-              and page7.inner_text("#replay-label") == "Play again", page7.inner_text("#replay-label"))
+        check("a tap on Play reads it, and while it reads the button is Stop", said(page7) == before + 1
+              and page7.inner_text("#replay-label") == "Stop"
+              and page7.evaluate("document.getElementById('replay').classList.contains('stop')"),
+              page7.inner_text("#replay-label"))
+        tts_done(page7)
+        check("when the reading ends the button goes back to Play again",
+              page7.inner_text("#replay-label") == "Play again"
+              and not page7.evaluate("document.getElementById('replay').classList.contains('stop')"),
+              page7.inner_text("#replay-label"))
         page7.focus("#heard")
         page7.keyboard.press("Control+A")
         check("after dictation the cursor is in the box and the old words are selected, ready to be replaced",
@@ -1091,10 +1098,10 @@ def main(out):
               and "Mysuru" in page12.inner_text("#message"), page12.inner_text("#message"))
         browser2.close()
 
-        # ------------------------------------------------------------ the demo page: Wispr Flow first
-        # The server's default (no KRISHI_MIC): the big round button is Wispr Flow's; the browser's own listening
-        # is a small mic in the box, to compare the two.
-        server4 = make_server("127.0.0.1", 0, App(talk2))
+        # ------------------------------------------------------------ Wispr Flow first, with the round button
+        # KRISHI_MIC=flow: the big round button is Wispr Flow's; the browser's own listening is a small mic in the
+        # box, to compare the two. (The default is the phone page, checked further down.)
+        server4 = make_server("127.0.0.1", 0, App(talk2, mic="flow"))
         threading.Thread(target=server4.serve_forever, daemon=True).start()
         base4 = "http://127.0.0.1:%d" % server4.server_address[1]
         ctx4 = browser.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2)
@@ -1383,6 +1390,80 @@ def main(out):
         router.close()
         ctx4.close()
         server4.shutdown()
+
+        # ------------------------------------------------------------ the phone page (the default)
+        # No KRISHI_MIC: the page made to be shown from a phone. Wispr Flow's keyboard is the way to speak, so there is
+        # no microphone button; a globe key in the box points to the Flow keyboard. The speaker plays and stops.
+        server5 = make_server("127.0.0.1", 0, App(talk2))
+        threading.Thread(target=server5.serve_forever, daemon=True).start()
+        base5 = "http://127.0.0.1:%d" % server5.server_address[1]
+        iphone = ("Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) "
+                  "Version/18.0 Mobile/15E148 Safari/604.1")
+        ctx5 = browser.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, is_mobile=True,
+                                   has_touch=True, user_agent=iphone)
+        ctx5.add_init_script(STAND_INS)
+        phone = ctx5.new_page()
+        phone.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
+        phone.on("pageerror", lambda e: errors.append(str(e)))
+        phone.goto(base5 + "/?lang=en")
+        phone.wait_for_function("document.getElementById('message').textContent.length > 0 "
+                                "&& document.body.classList.contains('keyboard')")
+        read_count = lambda: phone.evaluate("window.__spoken.length")    # how many times the page has read aloud
+        seen = lambda sel: phone.evaluate("s => { const n = document.querySelector(s); return !!n && !n.hidden "
+                                          "&& n.getClientRects().length > 0; }", sel)
+        check("the phone page has no microphone button: no round button, no browser mic, and a globe key in the box",
+              not seen("#mic") and not seen("#browser-mic") and seen("#globe")
+              and "Wispr Flow" in phone.inner_text("#globe"), str([seen("#mic"), seen("#browser-mic"), seen("#globe")]))
+        check("the greeting does not ask for a button press", phone.inner_text("#message").endswith(
+              "Tell me your problem. Say it, or type it in the box."), phone.inner_text("#message"))
+        check("the top says which language the page is in; the four languages to set by hand are at the foot",
+              phone.inner_text("#lang-now") == "English" and phone.locator("footer .lang #lang-kn").count() == 1
+              and phone.inner_text("#lang-label") == "The page changes to the language you speak in.",
+              phone.inner_text("#lang-now"))
+        check("nothing on the phone page is wider than the phone",
+              phone.evaluate("document.documentElement.scrollWidth") <= 390,
+              str(phone.evaluate("document.documentElement.scrollWidth")))
+        phone.evaluate("document.getElementById('heard').blur()")
+        check("out of the box, the line under it says how to reach Wispr Flow on a phone",
+              phone.inner_text("#flow-hint").startswith("Wispr Flow: tap the box, hold 🌐 on the keyboard"),
+              phone.inner_text("#flow-hint"))
+        phone.click("#globe")
+        check("the globe key puts the cursor in the box and says: switch to the Wispr Flow keyboard and tap its mic",
+              phone.evaluate("document.activeElement.id") == "heard"
+              and phone.inner_text("#flow-hint") == "Now switch to the Wispr Flow keyboard (🌐) and tap its mic"
+              and phone.evaluate("document.getElementById('flow-chip').classList.contains('nudge')")
+              and phone.evaluate("window.__listened.length") == 0, phone.inner_text("#flow-hint"))
+        before5 = read_count()
+        phone.keyboard.insert_text("Will it rain in Kolar this week?")         # the Flow keyboard types it in one step
+        phone.wait_for_function("document.getElementById('options').children.length === 2", timeout=5000)
+        check("a question from the Flow keyboard is sent on its own and said back, without being read aloud",
+              phone.inner_text("#message").startswith("I understood this: you want the rain forecast")
+              and read_count() == before5 and phone.inner_text("#replay-label") == "Play the answer",
+              phone.inner_text("#replay-label"))
+        phone.click("#replay")
+        check("Play reads it, and the speaker turns into Stop while it reads",
+              read_count() == before5 + 1 and phone.inner_text("#replay-label") == "Stop",
+              phone.inner_text("#replay-label"))
+        phone.click("#replay")
+        check("Stop ends the reading, and the speaker goes back to Play again",
+              phone.inner_text("#replay-label") == "Play again" and read_count() == before5 + 1
+              and not phone.evaluate("document.body.classList.contains('speaking')"), phone.inner_text("#replay-label"))
+        phone.click("#options button >> nth=0")
+        phone.wait_for_function("document.getElementById('card-answer').textContent.indexOf('Kolar') === 0",
+                                timeout=5000)
+        check("a tap on Yes reads the answer at once, with Stop there to end it",
+              read_count() == before5 + 2 and phone.inner_text("#replay-label") == "Stop",
+              phone.inner_text("#replay-label"))
+        phone.click("#replay")
+        phone.click("#globe")
+        phone.keyboard.insert_text("ಕೋಲಾರದಲ್ಲಿ ನಾಳೆ ಮಳೆ ಬರುತ್ತದೆಯೇ?")
+        phone.wait_for_function("document.getElementById('lang-now').textContent === 'ಕನ್ನಡ'", timeout=5000)
+        check("the page follows the language Wispr Flow writes: Kannada words turn the page to Kannada",
+              phone.evaluate("document.documentElement.lang") == "kn" and phone.inner_text("#lang-now") == "ಕನ್ನಡ",
+              phone.inner_text("#lang-now"))
+        phone.close()
+        ctx5.close()
+        server5.shutdown()
 
         check("no errors in the browser console", not errors, "; ".join(errors))
         browser.close()

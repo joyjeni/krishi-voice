@@ -24,12 +24,9 @@
         </svg>
         <h1 id="title">ಕೃಷಿ ವಾಯ್ಸ್</h1>
       </div>
-      <div class="lang" role="group" aria-label="Language / ಭಾಷೆ / भाषा / மொழி">
-        <button type="button" id="lang-kn" data-lang="kn" aria-pressed="true" lang="kn">ಕನ್ನಡ</button>
-        <button type="button" id="lang-hi" data-lang="hi" aria-pressed="false" lang="hi">हिंदी</button>
-        <button type="button" id="lang-ta" data-lang="ta" aria-pressed="false" lang="ta">தமிழ்</button>
-        <button type="button" id="lang-en" data-lang="en" aria-pressed="false" lang="en">English</button>
-      </div>
+      <!-- The language the page is in now. It follows the language of the words that arrive, so Wispr Flow
+           decides it; the four buttons at the foot of the page are there only to set it by hand. -->
+      <span id="lang-now" class="lang-now" lang="kn" aria-live="polite">ಕನ್ನಡ</span>
     </header>
     <!-- The voice service router: who is answering. Krishi Voice first, then the customers set up from a config
          (customers/ on the server, or the setup page). Filled in from /api/ui. -->
@@ -60,7 +57,6 @@
             </svg>
           </button>
           <p id="mic-label" class="mic-label">ಒತ್ತಿ ಮಾತನಾಡಿ</p>
-          <p id="notice" class="notice" role="status" hidden></p>
           <p id="ears" class="ears" data-on="0"></p>
         </section>
 
@@ -68,6 +64,16 @@
           <p class="flow-chip flow-mark" id="flow-chip"><span id="flow-hint"></span></p>
           <label for="heard" id="box-label">ನನಗೆ ಕೇಳಿಸಿದ್ದು. ಇಲ್ಲಿ ಟೈಪ್ ಮಾಡಬಹುದು ಅಥವಾ ಧ್ವನಿಯಿಂದ ಬರೆಯಬಹುದು.</label>
           <div class="row">
+            <!-- The phone page: Wispr Flow's keyboard is the way to speak. The key puts the cursor in the box (on a
+                 phone that opens the keyboard) and says how to reach Wispr Flow: hold the globe key. -->
+            <button type="button" id="globe" class="globe" hidden>
+              <svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true" focusable="false">
+                <circle cx="12" cy="12" r="9.2" fill="none" stroke="currentColor" stroke-width="1.6"/>
+                <path d="M2.8 12h18.4M12 2.8c2.6 2.5 3.9 5.6 3.9 9.2s-1.3 6.7-3.9 9.2c-2.6-2.5-3.9-5.6-3.9-9.2S9.4 5.3 12 2.8z"
+                  fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+              </svg>
+              <span class="globe-word" lang="en">Wispr Flow</span>
+            </button>
             <div class="field">
               <textarea id="heard" rows="2" maxlength="500"></textarea>
               <!-- the browser's own speech recognition, small, to compare with the big Wispr Flow button -->
@@ -81,6 +87,7 @@
             <button type="submit" id="send">ಕೇಳಿ</button>
           </div>
         </form>
+        <p id="notice" class="notice" role="status" hidden></p>
         <pre id="debug-box" class="debug-box" lang="en" hidden></pre>
         <p id="heard-by" class="heard-by" hidden></p>
         <p id="remembered" class="remembered" hidden></p>
@@ -107,8 +114,11 @@
           </section>
           <div id="buttons" class="buttons"></div>
           <a id="helpline" class="helpline" hidden></a>
-          <button type="button" id="replay" class="quiet replay" hidden>
-            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
+          <button type="button" id="replay" class="replay" hidden>
+            <svg class="icon-stop" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
+              <rect x="6" y="6" width="12" height="12" rx="2.5" fill="currentColor"/>
+            </svg>
+            <svg class="icon-play" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
               <path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"/>
               <path class="wave wave-1" d="M15 9.2a4 4 0 0 1 0 5.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
               <path class="wave wave-2" d="M17.6 6.6a7.6 7.6 0 0 1 0 10.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
@@ -178,6 +188,15 @@
         <a id="analysis-link" href="/analysis" target="_blank" rel="noopener">ಹಿನ್ನೆಲೆ ವಿಶ್ಲೇಷಣೆ</a>
         <a id="log-link" href="/log">ಪರೀಕ್ಷಾ ದಾಖಲೆ</a>
       </span>
+      <div class="lang-row">
+        <span id="lang-label" class="lang-label"></span>
+        <div class="lang" role="group" aria-labelledby="lang-label">
+          <button type="button" id="lang-kn" data-lang="kn" aria-pressed="true" lang="kn">ಕನ್ನಡ</button>
+          <button type="button" id="lang-hi" data-lang="hi" aria-pressed="false" lang="hi">हिंदी</button>
+          <button type="button" id="lang-ta" data-lang="ta" aria-pressed="false" lang="ta">தமிழ்</button>
+          <button type="button" id="lang-en" data-lang="en" aria-pressed="false" lang="en">English</button>
+        </div>
+      </div>
       <p id="prototype-note">ಇದು ಮಾದರಿ. ಕನ್ನಡ ಪಠ್ಯವನ್ನು ಕನ್ನಡ ಬಲ್ಲವರು ಇನ್ನೂ ಪರಿಶೀಲಿಸಿಲ್ಲ.</p>
     </footer>
   </main>

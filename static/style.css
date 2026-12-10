@@ -436,8 +436,7 @@ body.flow-first .mic[data-ready="1"] { box-shadow: 0 0 0 10px var(--card), 0 0 0
 /* One row of customers under the name. The chosen one is filled in ink, not in a brand colour: it says who is
    answering, not whether anything is right. */
 .customers { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 0.6rem; margin: 0.9rem 0 0; }
-.customers-label { flex-basis: 100%; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.05em;
-  text-transform: uppercase; color: var(--slate); }
+.customers-label { flex-basis: 100%; font-size: 0.8rem; font-weight: 600; color: var(--slate); }
 .customer-list { display: flex; flex-wrap: wrap; gap: 0.35rem; }
 .customer { min-height: 38px; padding: 0.25rem 0.85rem; border: 1.5px solid var(--line); border-radius: 999px;
   background: var(--card); color: var(--ink); font-size: 0.85rem; line-height: 1.3; }
@@ -473,3 +472,103 @@ body.setup main { max-width: 46rem; }
 .setup .result .mark-off { font-weight: 700; }
 .setup details { margin-top: 1.8rem; }
 .setup details textarea { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.8rem; }
+
+/* ================================================================ the phone page (KRISHI_MIC=keyboard, the default)
+   Made to be shown from a phone: Wispr Flow's keyboard is the way to speak, so there is no microphone button.
+   The question box is the one loud thing on the page, with a globe key in it like the one on the phone's
+   keyboard; the reply sits right under it, so it stays in view above the open keyboard. */
+body.keyboard .speak { display: none; }
+body.keyboard #browser-mic { display: none; }
+/* the line under the box already says that Wispr Flow (or another voice keyboard) wrote the words */
+body.keyboard #heard-by { display: none !important; }
+
+/* the language the page is in now, top right: it follows the language of the words that arrive */
+.lang-now { flex: none; padding: 0.3rem 0.85rem; border: 1px solid var(--line); border-radius: 999px;
+  background: var(--card); color: var(--action); font-size: 0.9rem; font-weight: 700; line-height: 1.35;
+  white-space: nowrap; }
+
+/* the four languages, at the foot, to set by hand */
+footer .lang-row { flex-basis: 100%; margin: 0.5rem 0 0; }
+footer .lang-label { display: block; margin: 0 0 0.35rem; color: var(--slate); font-size: 0.8rem; }
+footer .lang { display: flex; flex-wrap: wrap; gap: 0.4rem; padding: 0; background: none; border: 0; border-radius: 0;
+  box-shadow: none; }
+footer .lang button { flex: none; min-height: 40px; padding: 0.2rem 0.85rem; border: 1px solid var(--line);
+  border-radius: 999px; background: var(--card); font-size: 0.88rem; box-shadow: none; }
+footer .lang button[aria-pressed="true"] { background: var(--action); border-color: var(--action); color: var(--card);
+  box-shadow: none; }
+
+/* the box: one card holding the globe key, the words and the Ask button; the Wispr Flow line under it */
+.box { display: flex; flex-direction: column; margin-top: 1.2rem; }
+.box label { order: 1; }
+.box .row { order: 2; gap: 0.45rem; padding: 0.45rem; background: var(--card); border: 1.5px solid var(--line);
+  border-radius: 20px; box-shadow: 0 1px 2px rgba(24, 32, 25, 0.05), 0 8px 22px rgba(24, 32, 25, 0.07);
+  transition: border-color 140ms ease, box-shadow 140ms ease; }
+.box .row:focus-within { border-color: var(--action);
+  box-shadow: 0 0 0 4px var(--frond), 0 8px 22px rgba(24, 32, 25, 0.07); }
+.box .flow-chip { order: 3; margin: 0.65rem 0 0; }
+.box textarea { min-height: 4.6rem; padding: 0.55rem 0.5rem 2.7rem; border: 0; border-radius: 12px;
+  background: transparent; font-size: 1.12rem; line-height: 1.45; resize: none; }   /* room for the small browser mic */
+.box textarea:focus { border-color: transparent; box-shadow: none; }
+.box textarea::placeholder { color: var(--slate); opacity: 0.85; }
+#send { border-radius: 14px; min-width: 4.4rem; font-size: 1rem; }
+
+/* On the phone page the words get the whole width of the card, with the globe key and Ask under them, so a
+   Kannada, Hindi or Tamil sentence is not squeezed into a narrow column. The box's label is still read out by
+   screen readers; on screen the line in the box says it. */
+body.keyboard .box .row { display: grid; grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "field field" "globe send"; row-gap: 0.4rem; }
+body.keyboard .box .field { grid-area: field; }
+body.keyboard .box .globe { grid-area: globe; }
+body.keyboard .box #send { grid-area: send; min-height: 48px; padding: 0 1.3rem; }
+body.keyboard .box label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0);
+  white-space: nowrap; }
+body.keyboard .box .field textarea { min-height: 3.6rem; padding: 0.45rem 0.55rem; }
+
+/* the globe key: Wispr Flow's lavender, shaped like a key, pressed down when tapped */
+.globe { flex: none; align-self: stretch; width: 4.3rem; min-height: 4.6rem; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 0.25rem; padding: 0.35rem 0.2rem; border: 0; border-radius: 14px;
+  background: var(--flow); color: var(--flow-ink); box-shadow: inset 0 -3px 0 rgba(26, 26, 26, 0.16);
+  transition: transform 90ms ease, box-shadow 90ms ease; }
+.globe:active { transform: translateY(2px); box-shadow: inset 0 -1px 0 rgba(26, 26, 26, 0.16); }
+.globe svg { width: 1.75rem; height: 1.75rem; }
+.globe-word { font-size: 0.62rem; font-weight: 700; line-height: 1.15; text-align: center; }
+body.keyboard .box .globe { justify-self: start; width: auto; min-height: 48px; flex-direction: row; gap: 0.5rem;
+  padding: 0 1.05rem 0 0.8rem; }
+body.keyboard .globe svg { width: 1.6rem; height: 1.6rem; }
+body.keyboard .globe-word { font-size: 0.95rem; }
+/* after a press on the globe key, the line under the box pulses once: that is where to look */
+.flow-chip.nudge { animation: nudge 1.1s ease-out 1; }
+@keyframes nudge {
+  0% { box-shadow: 0 0 0 0 rgba(150, 90, 200, 0.45); }
+  100% { box-shadow: 0 0 0 12px rgba(150, 90, 200, 0); }
+}
+
+/* what the app says back, and the answers to it, large enough to read across a room on a projected phone */
+.message { font-size: 1.38rem; line-height: 1.45; }
+.options { display: grid; grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr)); gap: 0.6rem; }
+.options button { min-height: 56px; border-radius: 16px; font-size: 1.1rem; font-weight: 700; }
+
+/* the speaker: Play, and Stop while it reads */
+.replay { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 48px; margin-top: 0.9rem;
+  padding: 0.45rem 1.15rem 0.45rem 0.95rem; border: 1.5px solid var(--action); border-radius: 999px;
+  background: var(--card); color: var(--action); font-weight: 700; text-decoration: none; }
+.replay .icon-stop { display: none; }
+.replay.unread { padding: 0.45rem 1.15rem 0.45rem 0.95rem; border: 2px solid var(--action); background: var(--frond); }
+.replay.stop { background: var(--action); border-color: var(--action); color: var(--card); }
+.replay.stop .icon-stop { display: block; }
+.replay.stop .icon-play { display: none; }
+
+/* on a phone the helplines are one row that scrolls sideways, so the box stays near the top */
+@media (max-width: 40rem) {
+  .customers { display: block; }
+  .customer-list { flex-wrap: nowrap; overflow-x: auto; margin: 0.35rem -1.1rem 0; padding: 0 1.1rem 0.2rem;
+    scrollbar-width: none; scroll-snap-type: x proximity; }
+  .customer-list::-webkit-scrollbar { display: none; }
+  .customer { flex: none; white-space: nowrap; scroll-snap-align: start; }
+  .setup-link { display: inline-block; margin-top: 0.3rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flow-chip.nudge { animation: none; }
+  .globe { transition: none; }
+}

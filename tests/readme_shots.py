@@ -8,7 +8,7 @@ What is real here: the page, the server and the conversation rules, and the fore
 is the reply api.open-meteo.com gave for Tumakuru on 27 November 2026
 (tests/recorded_open_meteo_reply.json), with the clock set to that day.
 What is replaced: Wispr Flow (a stand-in puts the words into the box in one step, as the Flow app
-types them) and the loudspeaker. The page is the demo page, Wispr Flow only. So these pictures
+types them) and the loudspeaker. The page is the phone page, Wispr Flow only. So these pictures
 show the layout and the wording. They say nothing about how well Flow hears any of the four
 languages.
 """
@@ -59,7 +59,7 @@ def main(out):
             page.wait_for_timeout(200)
 
         def hear(page, text):                             # Wispr Flow types the words into the box in one step
-            page.click("#mic")                            # the Wispr Flow button: the cursor goes to the box
+            page.click("#globe")                          # the globe key: the cursor goes to the box
             page.keyboard.press("Control+A")
             # after dictation the page does not read the reply aloud (sound stops Flow's phone keyboard), so the
             # turn is over when the server has answered, not when the page has spoken

@@ -13,7 +13,7 @@ of code. The page has five made-up demo customers (an agri-input company, a farm
 microfinance lender, a maker of ABCD powder that buys fresh produce, and a multigrain malt maker) and a setup page for a new one: see [One voice engine, many customers](#one-voice-engine-many-customers).
 
 <p>
-  <img src="assets/1_start.png" width="190" alt="The page as it opens, in Kannada: the four language buttons, one large lavender Wispr Flow button, the line that says the big button is Wispr Flow and the small mic in the box is the browser's, the steps for Flow above the box, and the list of services the farmer can ask about">
+  <img src="assets/1_start.png" width="190" alt="The phone page as it opens, in Kannada: the language it is in at the top, the helplines in one row, the question box with a lavender globe key for Wispr Flow and an Ask button, the line that says how to reach the Wispr Flow keyboard, the greeting and the list of services the farmer can ask about">
   <img src="assets/2_answer_hindi.png" width="190" alt="A rain question for Tumakuru dictated with Wispr Flow and answered in Hindi, with the source and the time under the answer">
   <img src="assets/3_said_back_tamil.png" width="190" alt="In Tamil, a question dictated with Wispr Flow is said back as the app understood it, with yes or no, before it is answered">
   <img src="assets/4_buttons.png" width="190" alt="After two misses, in Kannada: four large buttons and the farmer helpline number">
@@ -46,9 +46,9 @@ in the environment:
 
 | Variable | What it switches on | Without it |
 |---|---|---|
-| `WISPR_FLOW_API_KEY` | The big button listens through Wispr Flow's Voice Interface API, with the app's district, crop and scheme names handed to Flow | The big button puts the cursor in the box, where the Wispr Flow app types |
+| `WISPR_FLOW_API_KEY` | With `KRISHI_MIC=flow`, the big button listens through Wispr Flow's Voice Interface API, with the app's district, crop and scheme names handed to Flow | Wispr Flow's keyboard or app types into the box |
 | `DATA_GOV_IN_API_KEY` | Mandi prices are read live from AGMARKNET's daily reports on data.gov.in, newest day first. Open `/api/prices` to see whether the key is set, whether the live service is answering and which days it has; the key is never shown | Prices come from the dated file in `data/mandi` (4 December 2026) |
-| `KRISHI_MIC` | `both`: the browser's own speech recognition behind the big button when there is no Flow key (the older layout) | `flow`: the big button is Wispr Flow; the browser's mic is small, in the box, to compare |
+| `KRISHI_MIC` | `flow`: a big round Wispr Flow button, with the browser's mic small in the box to compare; `both`: the browser's own speech recognition behind the big button when there is no Flow key (the older layout) | `keyboard`: the phone page, with no microphone button; Wispr Flow's keyboard (or its app on a computer) types into the box, and a globe key in the box points to it |
 | `LOG_PAGE`, `HOST`, `PORT` | Where the test log may look; the address and port | `own`, `127.0.0.1`, `8000` |
 
 All settings are listed in `.env.example`. [docs/run_it.md](docs/run_it.md) has the steps for
@@ -56,7 +56,8 @@ each system, a way to run it with nothing installed (GitHub Codespaces), and wha
 
 ## Try it
 
-Choose a language at the top. Press the round button and say one of these, or type it in the box and press Ask.
+Tap the box (or the 🌐 Wispr Flow key in it) and say one of these with Wispr Flow, or type it and press Ask. The
+page follows the language you speak in; the four language buttons at the foot of the page set it by hand.
 
 | Say | What should happen |
 |---|---|
@@ -305,12 +306,22 @@ read on its own. Run on 30 November 2026:
 The conversations were written for this check and are typed text, so this measures the rules, not
 farmers. What it does and does not show is in [docs/conversation_record.md](docs/conversation_record.md).
 
-## Wispr Flow first, with the browser's mic beside it to compare
+## Wispr Flow first
 
 What voice can do for India is the point of this page: a farmer who would never fill in a form or find the right
 government site says the problem out loud, in Kannada, Hindi, Tamil or English, and is answered from the
-right service. The page puts Wispr Flow first (`KRISHI_MIC=flow`, the default) and keeps the browser's own
-speech recognition beside it, small, so the difference Wispr Flow makes shows on the same question.
+right service.
+
+**The phone page (the default, `KRISHI_MIC=keyboard`).** Made to be shown from a phone: there is no microphone
+button. The farmer taps the question box, holds 🌐 on the phone's keyboard, chooses Wispr Flow and taps its mic;
+Flow types the words into the box and they are sent on their own. A globe key in the box, in Wispr Flow's
+lavender, puts the cursor there and says how to reach the Flow keyboard (on a Mac, hold Fn with the Flow app
+open). The language the page is in shows at the top and follows the language of the words Flow writes; the four
+language buttons are at the foot, to set it by hand. The speaker under the reply plays it and, while it reads,
+turns into Stop.
+
+**With `KRISHI_MIC=flow`**, the page has a big round Wispr Flow button and keeps the browser's own speech
+recognition beside it, small, so the difference Wispr Flow makes shows on the same question:
 
 1. **The big button: Wispr Flow, typing into the box.** The big round button is drawn in Wispr Flow's own
    colours (its lavender, `#f0d7ff`, with its near-black ink) and carries a sound-wave mark instead of a
@@ -367,7 +378,7 @@ each language gets.
 
 After a question that came through a voice keyboard such as Wispr Flow's, the reply is not read aloud by itself:
 the phone's own sound stops Flow recording, and Flow would also write down the app's voice with the farmer's. A
-**Play the answer** button reads it on a tap. `?read=always` in the address reads every reply. `?debug=1` shows,
+**Play the answer** button reads it on a tap; while it reads, the same button is **Stop**. `?read=always` in the address reads every reply. `?debug=1` shows,
 under the box, what the voice keyboard did there and which voices the page would use, for a phone with no
 console.
 
@@ -501,7 +512,7 @@ Each line carries one of three labels: **Actual result**, **Prototype assumption
 | The app also starts and answers on Python 3.11 and 3.12 (a start-and-answer check, not the full tests) | Actual result |
 | On Python 3.14, in a GitHub codespace on 30 November 2026, the app started and answered, and `tests/record_check.py` gave the same numbers | Actual result. The pytest tests were not run there: pytest is not installed in that codespace |
 | The app runs on Python 3.9 and 3.10 | Prototype assumption. The code keeps to the grammar of 3.9 (checked), but was not run on 3.9 or 3.10 |
-| 185 of 185 page checks pass in headless Chromium (`python tests/ui_check.py`), in all four languages, at a phone's size (390 by 844), with a stand-in microphone and loudspeaker | Actual result |
+| 197 of 197 page checks pass in headless Chromium (`python tests/ui_check.py`), in all four languages, at a phone's size (390 by 844), with a stand-in microphone and loudspeaker | Actual result |
 | A seller's offer in any of the four languages is read for its item, price and unit, said back, and listed only after a yes and only with the phone's place. A question is never taken for an offer, and none of the 1,423 spoken questions is. A buyer fifty metres away sees the listing with its distance; the buyer's place is not kept. The seller can stop it at once, and it ends after four hours. A buyer who asks, with how much, is given no code until the seller says yes, by voice or by a tap; a no gives nobody a code. Nothing about the buyer reaches the seller but the request, the code and a rough distance; whoever picks the item up may refuse it, and the seller is told (`tests/test_nearby.py`, 243 tests; 22 page checks). Each of the 78 fresh items is read from a seller's sentence in all four languages, and a name inside a longer name is one item, not two: capsicum is not also chilli | Actual result as text, with a made-up place for each phone. Not yet tried with real phones' locations, a seller's voice, or Wispr Flow |
 | The page follows the language of the words: Kannada dictated on the English page is said back in Kannada, a yes in Tamil is taken as a yes and the answer is given in Tamil; a question that changes language half way is read as one question (`tests/ui_check.py`, `tests/test_install.py`) | Actual result with text inserted in one step. Not yet tried with the Flow app |
 | A browser that opens the app keeps nothing from it: every reply carries `Cache-Control: no-store`, no cookie is set, and after a whole conversation in a tab there is no storage, no kept copy and no service worker. The one exception is a customer made on the setup page, kept in that browser until "Remove it from this browser". The manifest and icons a phone needs to put the page on its home screen are served (`tests/test_install.py`, `tests/ui_check.py`) | Actual result in headless Chromium. Putting the page on the home screen of a real Android phone has not been tried yet |

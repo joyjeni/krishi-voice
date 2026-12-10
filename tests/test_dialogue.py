@@ -386,7 +386,7 @@ def test_every_reply_is_in_every_language(dialogue, session, ask):
 
 # --------------------------------------------------------------------------- the same journey in Hindi and Tamil
 def test_the_core_journey_in_hindi(dialogue, session, ask, hear):
-    assert dialogue.turn(session, "start")["say"]["hi"] == "नमस्ते। अपनी समस्या बताइए। बटन दबाकर बोलिए।"
+    assert dialogue.turn(session, "start")["say"]["hi"] == "नमस्ते। अपनी समस्या बताइए। बोलिए, या बॉक्स में टाइप कीजिए।"
     rain = hear("क्या इस हफ़्ते तुमकुरु में बारिश होगी?", 0.93, yes="हाँ")
     assert hear.check["say"]["hi"] == ("मैंने यह समझा: आपको तुमकुरु ज़िले के आने वाले दिनों का बारिश का पूर्वानुमान चाहिए। "
                                        "क्या यह सही है? हाँ या नहीं बोलिए।")

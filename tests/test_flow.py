@@ -203,17 +203,21 @@ def test_the_page_is_told_whether_flow_is_listening(served, dialogue):
 
 
 def test_the_page_is_wispr_flow_only_unless_the_browser_is_asked_for(dialogue, monkeypatch):
-    # The demo page offers Wispr Flow alone: the round button is Flow's, and the browser's own speech
-    # recognition is never used. KRISHI_MIC=both (or App(mic="both")) brings the browser's listening back.
+    # The demo page offers Wispr Flow alone: by default the phone page, where Flow's keyboard types into the box
+    # and there is no microphone button; KRISHI_MIC=flow brings back the round Wispr Flow button. The browser's
+    # own speech recognition is used only with KRISHI_MIC=both (or App(mic="both")).
     monkeypatch.delenv("KRISHI_MIC", raising=False)
-    assert App(dialogue, ears=Ears(None)).ui()["mic"] == "flow"
+    assert App(dialogue, ears=Ears(None)).ui()["mic"] == "keyboard"
     assert App(dialogue, ears=Ears(None), mic="both").ui()["mic"] == "both"
+    assert App(dialogue, ears=Ears(None), mic="flow").ui()["mic"] == "flow"
     monkeypatch.setenv("KRISHI_MIC", "both")
     assert App(dialogue, ears=Ears(None)).ui()["mic"] == "both"
     monkeypatch.setenv("KRISHI_MIC", "browser")
     assert App(dialogue, ears=Ears(None)).ui()["mic"] == "both"
-    monkeypatch.setenv("KRISHI_MIC", "anything else")
+    monkeypatch.setenv("KRISHI_MIC", "flow")
     assert App(dialogue, ears=Ears(None)).ui()["mic"] == "flow"
+    monkeypatch.setenv("KRISHI_MIC", "anything else")
+    assert App(dialogue, ears=Ears(None)).ui()["mic"] == "keyboard"
     assert App(dialogue, ears=Ears(None), mic="flow").analysis(None)["setup"]["voice_input"] == "flow"
 
 

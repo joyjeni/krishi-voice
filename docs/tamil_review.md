@@ -31,7 +31,7 @@ Blanks such as `{district}` are filled in when the line is used. These lines are
 
 | # | Key | English | Tamil | Note | Reviewer: OK, or the correction |
 |---|---|---|---|---|---|
-| 1 | `ask_problem` | Tell me your problem. Press the button and speak. | உங்கள் பிரச்சினையைச் சொல்லுங்கள். பட்டனை அழுத்திப் பேசுங்கள். |  | |
+| 1 | `ask_problem` | Tell me your problem. Say it, or type it in the box. | உங்கள் பிரச்சினையைச் சொல்லுங்கள். பேசுங்கள், அல்லது பெட்டியில் தட்டச்சு செய்யுங்கள். |  | |
 | 2 | `another_question` | Do you have another question? | வேறு ஏதாவது கேள்வி இருக்கிறதா? |  | |
 | 3 | `greeting` | Namaskara. | வணக்கம். |  | |
 | 4 | `is_it_service` | Is this about {a}? Say yes or no. | இது {a} பற்றியதா? ஆம் அல்லது இல்லை என்று சொல்லுங்கள். | Look closely. A service name is dropped in as it is, for example “இது சந்தை விலை பற்றியதா?”. Read it with each of the six names. | |

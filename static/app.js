@@ -74,14 +74,17 @@
   // The farmer's page opens clean. The judge panel shows only when asked for (the button at the foot, or
   // ?judge=1) and is not kept on for the next visit: the page at /analysis is the place to read what happened.
   app.judge = !!asked && asked[1] === "1";
-  // Wispr Flow first, the default (the server's KRISHI_MIC, see App in server.py): the big round button is
-  // Wispr Flow's, and the browser's own speech recognition is a small mic inside the box, to compare the two
-  // on the same question. ?mic=both in the address puts the browser's listening behind the round button
-  // instead (the older layout); ?mic=flow asks for Wispr Flow first.
-  var micAsked = /[?&]mic=(flow|both|browser)(?=&|$)/.exec(window.location.search);
-  app.flowFirst = micAsked ? micAsked[1] === "flow" : true;         // until the server says
+  // The phone page, the default (the server's KRISHI_MIC, see App in server.py): no microphone buttons. The
+  // farmer speaks through Wispr Flow's keyboard (or its app on a computer), which types into the box; a globe key
+  // in the box points to it. ?mic=flow brings back the big round Wispr Flow button with the browser's own speech
+  // recognition as a small mic inside the box, to compare the two; ?mic=both puts the browser's listening
+  // behind the round button (the older layout); ?mic=keyboard asks for the phone page.
+  var micAsked = /[?&]mic=(flow|both|browser|keyboard)(?=&|$)/.exec(window.location.search);
+  app.flowFirst = micAsked ? micAsked[1] === "flow" || micAsked[1] === "keyboard" : true;   // until the server says
+  app.keyboard = micAsked ? micAsked[1] === "keyboard" : true;
   app.trials = [];                                                  // spoken questions, for the side-by-side panel
   document.body.classList.toggle("flow-first", app.flowFirst);
+  document.body.classList.toggle("keyboard", app.keyboard);
 
   function t(key) { return app.ui && app.ui[key] ? app.ui[key][app.lang] : ""; }
   // On screen, keep a phone number on one line (a hyphen that does not break).
@@ -109,6 +112,12 @@
     $("judge-lede").textContent = app.customer ? ROUTER_LEDE : KRISHI_LEDE;
     paintCustomers();
     $("box-label").textContent = t("box_label");
+    $("heard").placeholder = t("box_placeholder");
+    $("lang-now").textContent = $("lang-" + app.lang) ? $("lang-" + app.lang).textContent : "";
+    $("lang-now").lang = app.lang;
+    $("lang-now").title = t("lang_follows");
+    $("lang-label").textContent = t("lang_follows");
+    $("globe").setAttribute("aria-label", t("mic_flow"));
     paintHeardBy();
     $("send").textContent = t("send");
     paintReplay();
@@ -141,7 +150,8 @@
     // Wispr Flow first: the browser's own listening is the small mic in the box. While it listens, the big
     // Wispr Flow button stays as it is and the small one shows that it is listening.
     var byBrowser = app.flowFirst && !!app.byBrowser;
-    small.hidden = !(app.flowFirst && Recognition);
+    small.hidden = !(app.flowFirst && Recognition) || app.keyboard;
+    $("globe").hidden = !app.keyboard;
     small.dataset.state = byBrowser ? app.micState : "idle";
     $("browser-mic-label").textContent = t(byBrowser && app.micState === "listening" ? "browser_mic_on" : "browser_mic");
     small.setAttribute("aria-label", $("browser-mic-label").textContent);
@@ -192,7 +202,9 @@
     // cannot tell Wispr Flow from another voice keyboard, and says so.
     var dictated = app.lastWho === "dictation" && !app.flowEars;
     $("flow-chip").dataset.used = dictated ? "1" : "0";
-    $("flow-hint").textContent = t(app.flowEars ? "flow_ears" : dictated ? "wispr_in_use" : "flow_hint");
+    var phone = flowGo() === "flow_go_phone";
+    $("flow-hint").textContent = t(app.flowEars ? "flow_ears" : dictated ? "wispr_in_use"
+      : app.keyboard && phone ? "flow_hint_phone" : "flow_hint");
   }
 
   function notice(key) {
@@ -289,10 +301,12 @@
   // interruptions stop recording"). So after a question that came through a voice keyboard the page does not read
   // the reply aloud by itself: the Play button does, when the farmer wants it. ?read=always reads every reply.
   var READ_ALWAYS = /[?&]read=always(?=&|$)/.test(window.location.search);
+  // The speaker: Play (Play the answer when it has not been read yet), and Stop while it reads.
   function paintReplay() {
-    var button = $("replay");
-    $("replay-label").textContent = t(app.unread ? "play_answer" : "play_again");
-    button.classList.toggle("unread", !!app.unread);
+    var button = $("replay"), on = document.body.classList.contains("speaking");
+    $("replay-label").textContent = t(on ? "stop_reading" : app.unread ? "play_answer" : "play_again");
+    button.classList.toggle("unread", !on && !!app.unread);
+    button.classList.toggle("stop", on);
   }
 
   function turn(body) {
@@ -667,7 +681,7 @@
     return out;
   };
 
-  function speaking(on) { document.body.classList.toggle("speaking", !!on); }
+  function speaking(on) { document.body.classList.toggle("speaking", !!on); paintReplay(); }
 
   function hush() {
     if (synth) { synth.cancel(); }
@@ -896,8 +910,11 @@
       if ((app.typedAt || 0) < pressed && !app.busy && !app.recog) { notice("flow_wait"); }
     }, FLOW_WAIT_MS);
   }
-  $("heard").addEventListener("focus", function () { paintMic(); });
-  $("heard").addEventListener("blur", function () { paintMic(); });
+  $("heard").addEventListener("focus", function () {
+    if (app.keyboard && !app.flowEars) { $("flow-hint").textContent = t(flowGo()); }
+    paintMic();
+  });
+  $("heard").addEventListener("blur", function () { if (app.keyboard) { paintHeardBy(); } paintMic(); });
 
   function listenForReply(reply) {
     if (app.last !== reply || app.busy || app.recog || app.rec || app.micState !== "idle") { return; }
@@ -1403,9 +1420,21 @@
     window.setTimeout(function () { if (box.value === was) { selectBox(); } }, 0);
   });
   $("replay").addEventListener("click", function () {
+    if (document.body.classList.contains("speaking")) { hush(); return; }   // Stop
     app.unread = false;
     paintReplay();
     if (app.last) { speak(app.last.say); }
+  });
+  // The globe key: the cursor goes into the box, which on a phone opens the keyboard, and the line under the box
+  // says how to reach Wispr Flow there (hold the globe key on the keyboard, choose Wispr Flow, tap its mic).
+  $("globe").addEventListener("click", function () {
+    var box = $("heard"), chip = $("flow-chip");
+    box.focus();
+    if (box.value) { selectBox(); }
+    $("flow-hint").textContent = t(flowGo());
+    chip.classList.remove("nudge");
+    void chip.offsetWidth;                               // start the pulse again on a second press
+    chip.classList.add("nudge");
   });
   $("card-share").addEventListener("click", shareListing);
   $("restart").addEventListener("click", function () {
@@ -1484,8 +1513,9 @@
     app.krishi = { services: app.services, tries: app.tries };
     app.customers = data.customers || [];
     app.flowEars = !!(data.flow && data.flow.ears);
-    if (!micAsked) { app.flowFirst = data.mic !== "both"; }
+    if (!micAsked) { app.flowFirst = data.mic !== "both"; app.keyboard = data.mic === "keyboard"; }
     document.body.classList.toggle("flow-first", app.flowFirst);
+    document.body.classList.toggle("keyboard", app.keyboard);
     if (data.flow_logo) {                                // Wispr Flow's own logo, added by the owner to static/
       document.documentElement.style.setProperty("--flow-logo", "url('" + data.flow_logo + "')");
       document.querySelector("#mic .flow-logo-img").src = data.flow_logo;

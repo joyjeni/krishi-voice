@@ -64,5 +64,5 @@ def test_filling_a_line():
     assert date_words("2026-11-29") == {"en": "29 November 2026", "kn": "29 ನವೆಂಬರ್ 2026",
                                         "hi": "29 नवंबर 2026", "ta": "29 நவம்பர் 2026"}
     both = join(phrase("greeting"), phrase("ask_problem"))
-    assert both["hi"] == "नमस्ते। अपनी समस्या बताइए। बटन दबाकर बोलिए।"
+    assert both["hi"] == "नमस्ते। अपनी समस्या बताइए। बोलिए, या बॉक्स में टाइप कीजिए।"
     assert both["ta"].startswith("வணக்கம். உங்கள் பிரச்சினையைச் சொல்லுங்கள்.")

@@ -114,14 +114,16 @@ class App:
             stall=nearby.Stall(), advisor=Advisor.from_env())
         chosen = (log_page if log_page is not None else os.environ.get("LOG_PAGE", "own")).strip().lower()
         self.log_all = chosen == "all"
-        # The voice input the page offers. "flow" (the default, for the Scaler x Wispr Flow demo): Wispr Flow
-        # first. The big round button puts the cursor in the box for the Wispr Flow app, or records for Flow's
-        # API when WISPR_FLOW_API_KEY is set; the browser's own speech recognition is a small mic in the box, to
-        # compare the two. "both": the older layout, the browser's speech recognition behind the round button
-        # when there is no Flow key.
-        # KRISHI_MIC sets it for the server; ?mic=flow or ?mic=both in the address sets it for one page.
-        wanted = (mic if mic is not None else os.environ.get("KRISHI_MIC", "flow")).strip().lower()
-        self.mic = "both" if wanted in ("both", "browser") else "flow"
+        # The voice input the page offers. "keyboard" (the default, the phone page for the Scaler x Wispr Flow
+        # demo): no microphone buttons. The farmer speaks through Wispr Flow's keyboard on a phone, or its app on a
+        # computer, which types into the box; a globe key in the box points to it. "flow": the big round Wispr Flow
+        # button, which puts the cursor in the box for the Wispr Flow app, or records for Flow's API when
+        # WISPR_FLOW_API_KEY is set, with the browser's own speech recognition as a small mic in the box, to compare
+        # the two. "both": the older layout, the browser's speech recognition behind the round button when there is
+        # no Flow key.
+        # KRISHI_MIC sets it for the server; ?mic=keyboard, ?mic=flow or ?mic=both in the address sets it for one page.
+        wanted = (mic if mic is not None else os.environ.get("KRISHI_MIC", "keyboard")).strip().lower()
+        self.mic = "both" if wanted in ("both", "browser") else "flow" if wanted == "flow" else "keyboard"
         # The voice service router: the demo customers in customers/, each one JSON file, read once at start.
         # A file that cannot be read stops the server with its name and what is wrong with it.
         self.customers = customers if customers is not None else load_customers(os.path.join(ROOT, "customers"))

@@ -259,7 +259,7 @@ def test_a_small_config_in_one_language_works_with_the_same_rules():
     assert customer.id == CUSTOM and list(customer.services) == ["pay", "general"]
     assert customer.services["general"].name["kn"] == "Sahakari Dairy ಸಹಾಯ ಕೇಂದ್ರ"
     call = Caller(customer)
-    assert call("start")["say"]["en"] == "Namaskara. This is Sahakari Dairy. Tell me your problem. Press the button and speak."
+    assert call("start")["say"]["en"] == "Namaskara. This is Sahakari Dairy. Tell me your problem. Say it, or type it in the box."
     kb = call.typed("where is the collection centre")
     assert kb["card"]["service"]["en"] == "Sahakari Dairy help desk" and kb["card"]["answer"]["en"] == "Next to the bus stand."
     pay = call.typed("my payment has not come")

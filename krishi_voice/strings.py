@@ -30,10 +30,10 @@ MONTHS = {
 STRINGS: Dict[str, Line] = {
     # ---- prompts ------------------------------------------------------------------
     "ask_problem": {
-        "en": "Tell me your problem. Press the button and speak.",
-        "kn": "ನಿಮ್ಮ ಸಮಸ್ಯೆ ಹೇಳಿ. ಬಟನ್ ಒತ್ತಿ ಮಾತನಾಡಿ.",
-        "hi": "अपनी समस्या बताइए। बटन दबाकर बोलिए।",
-        "ta": "உங்கள் பிரச்சினையைச் சொல்லுங்கள். பட்டனை அழுத்திப் பேசுங்கள்.",
+        "en": "Tell me your problem. Say it, or type it in the box.",
+        "kn": "ನಿಮ್ಮ ಸಮಸ್ಯೆ ಹೇಳಿ. ಮಾತನಾಡಿ, ಅಥವಾ ಪೆಟ್ಟಿಗೆಯಲ್ಲಿ ಟೈಪ್ ಮಾಡಿ.",
+        "hi": "अपनी समस्या बताइए। बोलिए, या बॉक्स में टाइप कीजिए।",
+        "ta": "உங்கள் பிரச்சினையைச் சொல்லுங்கள். பேசுங்கள், அல்லது பெட்டியில் தட்டச்சு செய்யுங்கள்.",
     },
     "another_question": {
         "en": "Do you have another question?",
@@ -978,6 +978,29 @@ UI: Dict[str, Line] = {
     "you_said": {"en": "You said", "kn": "ನೀವು ಹೇಳಿದ್ದು", "hi": "आपने कहा", "ta": "நீங்கள் சொன்னது"},
     "play_again": {"en": "Play again", "kn": "ಮತ್ತೆ ಕೇಳಿಸಿ", "hi": "फिर से सुनाइए", "ta": "மீண்டும் ஒலிக்க"},
     "play_answer": {"en": "Play the answer", "kn": "ಉತ್ತರ ಕೇಳಿಸಿ", "hi": "जवाब सुनाइए", "ta": "பதிலை ஒலிக்க"},
+    "stop_reading": {"en": "Stop", "kn": "ನಿಲ್ಲಿಸಿ", "hi": "रोकिए", "ta": "நிறுத்துங்கள்"},
+    "box_placeholder": {
+        "en": "Tap here and speak with Wispr Flow",
+        "kn": "ಇಲ್ಲಿ ಒತ್ತಿ, Wispr Flow ಮೂಲಕ ಮಾತನಾಡಿ",
+        "hi": "यहाँ टैप कीजिए और Wispr Flow से बोलिए",
+        "ta": "இங்கே தொட்டு, Wispr Flow மூலம் பேசுங்கள்",
+    },
+    "flow_hint_phone": {
+        "en": "Wispr Flow: tap the box, hold 🌐 on the keyboard and choose Wispr Flow, then tap its mic. Your words "
+              "are sent on their own.",
+        "kn": "Wispr Flow: ಪೆಟ್ಟಿಗೆಯನ್ನು ಒತ್ತಿ, ಕೀಬೋರ್ಡ್‌ನಲ್ಲಿ 🌐 ಒತ್ತಿ ಹಿಡಿದು Wispr Flow ಆರಿಸಿ, ನಂತರ ಅದರ ಮೈಕ್ ಒತ್ತಿ. "
+              "ನಿಮ್ಮ ಮಾತು ತಾನಾಗಿಯೇ ಹೋಗುತ್ತದೆ.",
+        "hi": "Wispr Flow: बॉक्स पर टैप कीजिए, कीबोर्ड पर 🌐 दबाए रखकर Wispr Flow चुनिए, फिर उसका माइक दबाइए। "
+              "आपकी बात अपने आप भेज दी जाएगी।",
+        "ta": "Wispr Flow: பெட்டியைத் தொடுங்கள், கீபோர்டில் 🌐 ஐ அழுத்திப் பிடித்து Wispr Flow ஐத் தேர்ந்தெடுங்கள், "
+              "பிறகு அதன் மைக்கைத் தொடுங்கள். உங்கள் சொற்கள் தானாக அனுப்பப்படும்.",
+    },
+    "lang_follows": {
+        "en": "The page changes to the language you speak in.",
+        "kn": "ನೀವು ಮಾತನಾಡುವ ಭಾಷೆಗೆ ಪುಟ ಬದಲಾಗುತ್ತದೆ.",
+        "hi": "आप जिस भाषा में बोलते हैं, पेज उसी में बदल जाता है।",
+        "ta": "நீங்கள் பேசும் மொழிக்குப் பக்கம் மாறும்.",
+    },
     "start_over": {"en": "Start over", "kn": "ಮೊದಲಿನಿಂದ ಶುರು ಮಾಡಿ", "hi": "नए सिरे से शुरू कीजिए",
                    "ta": "முதலிலிருந்து தொடங்குங்கள்"},
     "call_helpline": {"en": "Call the farmer helpline", "kn": "ರೈತ ಸಹಾಯವಾಣಿಗೆ ಕರೆ ಮಾಡಿ",

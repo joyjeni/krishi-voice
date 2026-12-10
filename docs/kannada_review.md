@@ -32,7 +32,7 @@ Blanks such as `{district}` are filled in when the line is used. These lines are
 
 | # | Key | English | Kannada | Note | Reviewer: OK, or the correction |
 |---|---|---|---|---|---|
-| 1 | `ask_problem` | Tell me your problem. Press the button and speak. | ನಿಮ್ಮ ಸಮಸ್ಯೆ ಹೇಳಿ. ಬಟನ್ ಒತ್ತಿ ಮಾತನಾಡಿ. |  | |
+| 1 | `ask_problem` | Tell me your problem. Say it, or type it in the box. | ನಿಮ್ಮ ಸಮಸ್ಯೆ ಹೇಳಿ. ಮಾತನಾಡಿ, ಅಥವಾ ಪೆಟ್ಟಿಗೆಯಲ್ಲಿ ಟೈಪ್ ಮಾಡಿ. |  | |
 | 2 | `another_question` | Do you have another question? | ಇನ್ನೊಂದು ಪ್ರಶ್ನೆ ಇದೆಯೇ? |  | |
 | 3 | `greeting` | Namaskara. | ನಮಸ್ಕಾರ. |  | |
 | 4 | `is_it_service` | Is this about {a}? Say yes or no. | ಇದು {a} ಬಗ್ಗೆಯೇ? ಸರಿ ಇದ್ದರೆ ಹೌದು ಸರಿ ಎನ್ನಿ. ತಪ್ಪಿದ್ದರೆ ಇಲ್ಲ ತಪ್ಪು ಎನ್ನಿ. | Look closely. A service name is dropped in as it is. Read it with each of the six names, for example “ಇದು ಮಾರುಕಟ್ಟೆ ಬೆಲೆ ಬಗ್ಗೆಯೇ?”. | |
