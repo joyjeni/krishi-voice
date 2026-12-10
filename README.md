@@ -92,7 +92,7 @@ card and judge mode work the same for every customer.
 | Customer (made up for the demo) | Say | What happens |
 |---|---|---|
 | Hasiru Crop Care, an agri-input company's helpline | My cotton leaves are curling | Said back. After a yes, the knowledge-base answer on leaf curl in cotton, and "Shall I book a field visit?" A yes asks the village and the crop by voice, says the request back and books it with a number (HCC-1234) |
-| Namma Hola FPO, a farmer producer organisation's helpdesk | ನನ್ನ ಹಣ ಇನ್ನೂ ಬಂದಿಲ್ಲ (My payment has not come yet) | The answer on late payments, in Kannada, then a payment query by voice: the slip number and the day |
+| Mungaru FPO, a farmer producer organisation's helpdesk | ನನ್ನ ಹಣ ಇನ್ನೂ ಬಂದಿಲ್ಲ (My payment has not come yet) | The answer on late payments, in Kannada, then a payment query by voice: the slip number and the day |
 | Belaku Microfinance, a loan helpline with no "Press 1, Press 2" | इस महीने किस्त भरना मुश्किल है (I cannot pay my EMI this month) | In Hindi: tell us before the date, do not borrow from a moneylender, no calls about an overdue EMI before 9 or after 6; then a loan officer's visit by voice |
 | Hasiru Crop Care again | The leaves are curling | Two answers fit equally: "Is this about leaf curl in cotton or leaf curl in chilli?" |
 

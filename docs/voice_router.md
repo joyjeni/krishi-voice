@@ -18,7 +18,7 @@ They are made up for the demo. The page says so under the name, and no real comp
 | Customer | Kind | Services | Knowledge base | Requests by voice |
 |---|---|---|---|---|
 | Hasiru Crop Care | Agri-input company helpline | Agronomist (pests and diseases), product support, prices and dealers, field visit | Leaf curl in cotton, leaf curl in chilli, fall armyworm in maize | Field visit (village, crop), product complaint (product, problem) |
-| Namma Hola FPO | Farmer producer organisation helpdesk | Payments to members, today's buying price, collection centres, government schemes, membership | A late payment, how the grade is decided | Payment query (slip number, day) |
+| Mungaru FPO | Farmer producer organisation helpdesk | Payments to members, today's buying price, collection centres, government schemes, membership | A late payment, how the grade is decided | Payment query (slip number, day) |
 | Belaku Microfinance | Microfinance loan helpline | EMI and repayment, new loan, loan balance and closing, cannot pay this time | A missed EMI, paying by UPI, threats or rude collection | Loan officer visit (place, day) |
 
 Their answers, prices, places and request numbers are invented. The farming advice in Hasiru's articles is

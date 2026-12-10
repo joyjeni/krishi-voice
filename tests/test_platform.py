@@ -66,7 +66,7 @@ class Caller:
 
 # ------------------------------------------------------------------------------------------ the demo customers
 def test_the_demo_customers_load_in_the_order_of_the_plan():
-    assert list(CUSTOMERS) == ["hasiru", "nammahola", "belaku"]
+    assert list(CUSTOMERS) == ["hasiru", "mungaru", "belaku"]
     for customer in CUSTOMERS.values():
         assert customer.made_up and customer.origin == "customers/%s.json" % customer.id
         assert customer.services and customer.articles and customer.flows and len(customer.tries) >= 5
@@ -125,7 +125,7 @@ def test_a_spoken_question_is_said_back_and_answered_only_after_a_yes():
 
 
 def test_a_typed_question_is_answered_at_once():
-    call = Caller(CUSTOMERS["nammahola"])
+    call = Caller(CUSTOMERS["mungaru"])
     call("start")
     reply = call.typed("What is today's ragi price?")
     assert reply["state"] == "ANSWER" and reply["card"]["service"]["en"] == "Today's buying price"
@@ -210,7 +210,7 @@ def test_a_weak_hint_is_asked_about_and_nothing_at_all_is_not_guessed():
     assert weak["state"] == "CONFIRM" and weak["say"]["en"] == ("Is this about Agronomist: pests and diseases? "
                                                                 "Say yes or no.")
     assert call(text="yes")["card"]["service"]["en"] == "Agronomist: pests and diseases"
-    lost = Caller(CUSTOMERS["nammahola"])
+    lost = Caller(CUSTOMERS["mungaru"])
     first = lost.typed("tell me a joke")
     assert first["state"] == "LISTEN" and first["say"]["en"].startswith("I am not sure what this is about, so I will "
                                                                         "not guess. You can ask about: Payments to members")
@@ -346,7 +346,7 @@ def base(dialogue):
 
 def test_the_page_lists_the_customers_and_the_setup_page_loads(base):
     ui = json.loads(get(base + "/api/ui")[2])
-    assert [c["id"] for c in ui["customers"]] == ["krishi", "hasiru", "nammahola", "belaku"]
+    assert [c["id"] for c in ui["customers"]] == ["krishi", "hasiru", "mungaru", "belaku"]
     assert ui["customers"][0]["name"]["en"] == "Krishi Voice" and ui["customers"][1]["made_up"] is True
     assert ui["ui"]["pf_engine"]["en"] == "One voice engine, many customers"
     status, kind, page = get(base + "/setup")

@@ -1180,7 +1180,7 @@ def main(out):
         pressed = router.eval_on_selector_all("#customer-list .customer[aria-pressed='true']",
                                               "els => els.map(e => e.textContent)")
         check("one voice engine, many customers: Krishi Voice first, then the three demo customers, and Set up your own",
-              names == ["Krishi Voice", "Hasiru Crop Care", "Namma Hola FPO", "Belaku Microfinance"]
+              names == ["Krishi Voice", "Hasiru Crop Care", "Mungaru FPO", "Belaku Microfinance"]
               and pressed == ["Krishi Voice"] and router.inner_text("#setup-link") == "Set up your own", str(names))
         router.click("#customer-list .customer >> text=Hasiru Crop Care")
         router.wait_for_function("document.getElementById('message').textContent.indexOf('Hasiru Crop Care') >= 0")
@@ -1242,8 +1242,8 @@ def main(out):
               and router.inner_text("#message").startswith("क्या लोन अधिकारी को आपसे मिलने भेजें?"),
               router.inner_text("#message"))
         router.click("#lang-en")
-        router.click("#customer-list .customer >> text=Namma Hola FPO")
-        router.wait_for_function("document.getElementById('message').textContent.indexOf('Namma Hola') >= 0")
+        router.click("#customer-list .customer >> text=Mungaru FPO")
+        router.wait_for_function("document.getElementById('message').textContent.indexOf('Mungaru') >= 0")
         router.click("#heard")
         router.keyboard.type("What is today's ragi price?")
         router.keyboard.press("Enter")
@@ -1255,7 +1255,7 @@ def main(out):
         facts = router.inner_text("#judge-facts")
         check("judge mode shows the router's own lede, its ranking, and the customer the sentence was read for",
               router.inner_text("#judge-lede").startswith("For testers and judges. This customer is a config, not code")
-              and "Today's buying price" in facts and "Customer: Namma Hola FPO" in facts, facts[:300])
+              and "Today's buying price" in facts and "Customer: Mungaru FPO" in facts, facts[:300])
         router.click("#judge-toggle")
         # ---- the setup page: a customer of one's own, from a pasted list of questions and answers
         router.goto(base4 + "/setup")
