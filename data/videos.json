@@ -17,5 +17,34 @@
     },
     "by": "@account_name"
   },
-  "videos": []
+  "videos": [
+    {
+      "link": "https://www.instagram.com/p/DasoTzdhuGl/",
+      "source": "farmer",
+      "comments": "mostly positive",
+      "checked": "2026-12-11",
+      "crops": [
+        "banana"
+      ],
+      "words": [
+        "red banana",
+        "ಕೆಂಪು ಬಾಳೆ",
+        "लाल केला",
+        "செவ்வாழை"
+      ],
+      "title": {
+        "en": "Red banana by natural farming",
+        "kn": "ನೈಸರ್ಗಿಕ ಕೃಷಿಯಲ್ಲಿ ಕೆಂಪು ಬಾಳೆ",
+        "hi": "प्राकृतिक खेती से लाल केला",
+        "ta": "இயற்கை விவசாயத்தில் செவ்வாழை"
+      },
+      "by": "@save.soil_tamil.official",
+      "language": "ta",
+      "summary": {
+        "kn": "ನೈಸರ್ಗಿಕ ಕೃಷಿಯಲ್ಲಿ ಬೆಳೆದ 26 ಕಿಲೋ ತೂಕದ ಕೆಂಪು ಬಾಳೆಗೊನೆಯನ್ನು ರೈತರು ತೋರಿಸುತ್ತಾರೆ.",
+        "hi": "किसान प्राकृतिक खेती से उगाए गए लाल केले का 26 किलो का गुच्छा दिखाते हैं।",
+        "en": "A farmer shows a 26 kg bunch of red banana grown by natural farming."
+      }
+    }
+  ]
 }

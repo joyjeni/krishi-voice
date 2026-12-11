@@ -207,3 +207,15 @@ def test_a_wrong_language_or_summary_is_left_out_and_named():
     assert any("language 'fr'" in line for line in shelf.skipped)
     tamil = shelf.videos[0]
     assert tamil.summary == {"kn": "ಟೊಮೆಟೊ ಸಸಿ ನಾಟಿ ಮಾಡುವ ಬಗೆ.", "en": "How to plant tomato seedlings."}
+
+
+def test_the_shipped_red_banana_video_answers_a_kannada_question_with_a_kannada_summary(weather, price_file, session):
+    import os
+    path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "videos.json")
+    clock = lambda: NOW
+    d = Dialogue(Forecasts(fetch=weather, clock=clock), PriceBook(str(price_file)), clock=clock,
+                 videos=Shelf.from_file(path))
+    r = d.turn(session, "utterance", "ಬಾಳೆ ಹೇಗೆ ಬೆಳೆಯುವುದು?", confidence=0.9, source="mic")
+    assert links(r) == ["https://www.instagram.com/p/DasoTzdhuGl/"]
+    assert "ತಮಿಳು" in r["say"]["kn"] and "ಕೆಂಪು ಬಾಳೆಗೊನೆ" in r["say"]["kn"]
+    assert r["videos"][0]["spoken"] == "ta"
