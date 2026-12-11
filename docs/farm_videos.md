@@ -92,3 +92,12 @@ the script has run, or if it cannot load, the farmer sees a plain link to the po
 
 The new lines in Kannada, Hindi and Tamil (`videos_*` in `krishi_voice/strings.py`) have not been checked by a
 speaker yet.
+
+## Voiceover
+
+A video in another language can carry a `voiceover`: timed lines per language, each starting with the time in
+the video, such as `"0:09 Triangle planting."`. Under the video the farmer sees a button such as "Hear it in
+English". They start the video, then tap the button, and the page reads each line in their language at its time
+and shows it as a subtitle. Instagram's player does not tell the page when the video plays or pauses, and its
+sound cannot be taken, so the lines are the owner's translation, read by the phone's own voice. Write them from
+the words shown on screen and from what is said; nothing translates the audio by itself.
