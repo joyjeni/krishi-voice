@@ -55,7 +55,7 @@ from .farm import LANGUAGE_NAMES, AdvisorError, language_of
 from .mandi import DAYS_BACK, FRESH_DAYS, NAMED_FORMS
 from .strings import date_words, join, phrase
 from .videos import MAX_SHOWN, asked_in, asks_for_videos, asks_how_to_grow
-from .youtube import CANDIDATES, TOPIC_SEARCH
+from .youtube import CANDIDATES, INDIA_ONLY_TOPICS, TOPIC_SEARCH
 from .plants import PLANTS, find_plants
 from .rerank import explain as explain_rank, rerank
 from .weather import IST, Forecasts, WeatherUnavailable, millimetres
@@ -141,6 +141,8 @@ SOURCE_KINDS = {
 
 # How many earlier video questions the reranker weighs.
 ASKED_KEPT = 4
+# Services whose answers belong to India alone: a found video for them must name no other country (youtube.abroad).
+INDIA_ONLY = ("price", "insurance", "pmkisan")
 
 
 @dataclass
@@ -645,7 +647,14 @@ class Dialogue:
     def _found(self, s: Session, text: str, crop: str, lang: str, have: List[Any]) -> List[Any]:
         """Videos found on YouTube to fill the list up to MAX_SHOWN, best fit to the question first (rerank.py)."""
         topic = find_video_topic(text)
-        more = self.finder.find(crop, lang, skip=[v.link for v in have], want=CANDIDATES, topic=topic)
+        reading = s.current.get("reading")
+        ranked = reading.ranked() if reading else []
+        india = topic in INDIA_ONLY_TOPICS or bool(ranked and ranked[0][1] >= 2 and ranked[0][0] in INDIA_ONLY)
+        more = self.finder.find(crop, lang, skip=[v.link for v in have], want=CANDIDATES, topic=topic,
+                                india_only=india)
+        if india:
+            self._note(s, "The question is about %s, which differ from country to country, so found videos that "
+                          "name another country are left out." % ("costs, prices or schemes"))
         query = self.finder.query(crop, lang, topic if topic in TOPIC_SEARCH else None)
         self._note(s, "YouTube searched for %r: %d found%s." % (
             query, len(more), " (it could not be reached: %s)" % self.finder.last_error if self.finder.last_error else ""))

@@ -713,3 +713,57 @@ def test_a_crop_outside_the_55_gets_youtube_videos(weather, price_file, session)
     assert r["explain"]["route"]["rule"] == "videos" and len(r["videos"]) == 3
     assert get.calls[0][1]["q"] == "gerbera farming" and "gerbera" in r["say"]["en"]
     assert r["videos"][0]["crops"] == ["gerbera"]
+
+
+# ---- the app is for India: scheme, loan, insurance, cost and price videos from other countries are left out
+class WorldYouTube(FakeYouTube):
+    """Two tomato videos found: one from Kenya, one from Karnataka."""
+
+    def __call__(self, path, params):
+        self.calls.append((path, dict(params)))
+        if path == "search":
+            return {"items": [{"id": {"videoId": vid}} for vid in ("Kenya000001", "Kolar000001")]}
+        if path == "videos":
+            def video(vid, title, description):
+                return {"id": vid, "snippet": {"title": title, "channelTitle": "Farm " + vid,
+                                               "description": description, "tags": [], "liveBroadcastContent": "none"},
+                        "statistics": {"viewCount": "9000", "likeCount": "400", "commentCount": "30"},
+                        "status": {"embeddable": True}, "contentDetails": {"duration": "PT8M"}}
+            return {"items": [video("Kenya000001", "Tomato farming in Kenya", "Cost and profit per acre in shillings"),
+                              video("Kolar000001", "Tomato farming in Kolar", "Cost and profit per acre in rupees")]}
+        if path == "commentThreads":
+            return {"items": [{"snippet": {"topLevelComment": {"snippet": {"textDisplay": "useful, thanks"}}}}]}
+        raise AssertionError(path)
+
+
+@pytest.mark.parametrize("topic", ["cost", "money", "relief"])
+def test_videos_on_costs_schemes_and_insurance_from_other_countries_are_left_out(topic):
+    from krishi_voice.youtube import Finder
+    finder = Finder("test-key", get=WorldYouTube(), clock=lambda: 1_800_000_000)
+    assert [v.link[-11:] for v in finder.find("tomato", "en", want=6, topic=topic)] == ["Kolar000001"]
+
+
+@pytest.mark.parametrize("topic", ["pests", "weeds", "yield", "fertilizer", None])
+def test_videos_on_growing_and_protecting_a_crop_may_come_from_any_country(topic):
+    from krishi_voice.youtube import Finder
+    finder = Finder("test-key", get=WorldYouTube(), clock=lambda: 1_800_000_000)
+    assert [v.link[-11:] for v in finder.find("tomato", "en", want=6, topic=topic)] == ["Kenya000001", "Kolar000001"]
+
+
+def test_a_price_question_with_no_report_shows_no_video_from_another_country(weather, price_file, session):
+    from krishi_voice.youtube import Finder
+    clock = lambda: NOW
+    d = Dialogue(Forecasts(fetch=weather, clock=clock), PriceBook(str(price_file)), clock=clock,
+                 finder=Finder("test-key", get=WorldYouTube(), clock=lambda: 1_800_000_000))
+    r = d.turn(session, "utterance", "What is the tomato price in Kolar today?", source="typed")
+    assert [v["link"][-11:] for v in r["videos"]] == ["Kolar000001"]
+
+
+@pytest.mark.parametrize("text, foreign", [
+    ("Crop insurance in the USA explained", True), ("USDA farm loan", True), ("Profit $2000 per acre", True),
+    ("पाकिस्तान में गेहूं की खेती", True), ("PM Fasal Bima Yojana claim", False), ("ಬೆಳೆ ವಿಮೆ ಕರ್ನಾಟಕ", False),
+    ("Tomato in Kolar, rupees per acre", False),
+])
+def test_another_country_is_told_from_india(text, foreign):
+    from krishi_voice.youtube import abroad
+    assert abroad(text) is foreign
