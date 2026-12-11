@@ -930,7 +930,7 @@
     var room = (next ? next.at : l.at + 12) - now - 0.4;
     if (room < 1.5) { return; }                           // too late for this line: the next one is nearly due
     var lang = app.lang;
-    var rate = Math.min(1.6, Math.max(1, (l.text.length / readSpeed(lang)) / room));
+    var rate = 1;                                         // the owner's choice (11 Dec): always normal 1x speed
     line.hidden = false;
     line.textContent = l.text;
     quietVideo(button, true);
@@ -1048,12 +1048,11 @@
     button.since = Date.now() - from * 1000;
     button.classList.add("on");
     button.textContent = t("videos_listen_stop");
-    var perSecond = READ_PER_SECOND[app.lang] || 12;
     lines.forEach(function (l, i) {
       var next = lines[i + 1];
       if (next && next.at <= from) { return; }            // already over when the video went on
       var room = (next ? next.at : l.at + 10) - l.at - 0.4;
-      var rate = Math.min(1.6, Math.max(1, (l.text.length / perSecond) / Math.max(room, 1)));
+      var rate = 1;                                       // always normal 1x speed, as the owner asked
       app.voiceTimers.push(setTimeout(function () {
         holder.hidden = false;
         holder.textContent = l.text;
@@ -1177,8 +1176,12 @@
   // stop reading after about 15 seconds. English is read only by an English voice, an Indian English one
   // first: a Hindi voice reading an English answer says its numbers in Hindi, so a price asked in English was
   // heard in Hindi. The pitch is a little higher than the voice's own.
-  var WOMEN = /Soumya|Vani|Lekha|Veena|Heera|Kalpana|Sapna|Pallavi|Swara|Neerja|Aashi|Ananya|Kavya|Google हिन्दी|female/i;
-  var MEN = /Rishi|Ravi|Hemant|Valluvar|Prabhat|Madhur|Gagan|Aarav|Kunal|\bmale\b/i;
+  // The owner asked for a woman's voice in every language (11 Dec): Geeta (Telugu) on Apple devices, and Shruti
+  // (Telugu), Sobhini (Malayalam) and Aarohi (Marathi), the natural voices in Edge, are women's too. For English,
+  // where no Indian woman's voice is on the device, another English woman's voice comes before an Indian man's.
+  var WOMEN = new RegExp("Soumya|Vani|Lekha|Veena|Geeta|Heera|Kalpana|Sapna|Pallavi|Swara|Neerja|Aashi|Ananya|" +
+    "Kavya|Shruti|Sobhini|Aarohi|Samantha|Karen|Moira|Tessa|Fiona|Victoria|Zira|Susan|Hazel|Google हिन्दी|female", "i");
+  var MEN = /Rishi|Ravi|Hemant|Valluvar|Prabhat|Madhur|Gagan|Aarav|Kunal|Mohan|Midhun|Manohar|Daniel|Alex|Fred|David|Mark|George|\bmale\b/i;
   var YOUNG_PITCH = 1.08;
   function langOf(v) { return String(v.lang || "").replace("_", "-").toLowerCase(); }
   function isWoman(v) { return WOMEN.test(v.name || "") && !MEN.test(v.name || ""); }
@@ -1189,14 +1192,15 @@
     };
     return list.slice().sort(function (a, b) { return rank(a) - rank(b); })[0] || null;
   }
+  // Each language is read by a voice of that language, so Kannada is read by a Kannada voice, Hindi by a Hindi
+  // voice and Tamil by a Tamil voice: an Indian woman's voice of that language first (xx-IN), then a woman's voice
+  // of that language from elsewhere (Tamil in Sri Lanka or Singapore), then any voice of it that is not a man's.
   function voiceFor(lang, voices) {
     var fits = voices.filter(function (v) { return langOf(v).indexOf(lang) === 0; });
-    if (lang === "en") {
-      var indian = fits.filter(function (v) { return langOf(v) === "en-in"; });
-      return best(indian.filter(isWoman)) || best(indian) || best(fits.filter(isWoman)) || best(fits);
-    }
-    return best(fits.filter(isWoman)) || best(fits.filter(function (v) { return !MEN.test(v.name || ""); }))
-      || best(fits);
+    var indian = fits.filter(function (v) { return langOf(v) === lang + "-in"; });
+    var notMan = function (v) { return !MEN.test(v.name || ""); };
+    return best(indian.filter(isWoman)) || best(fits.filter(isWoman)) || best(indian.filter(notMan))
+      || best(fits.filter(notMan)) || best(indian) || best(fits);
   }
   // For a tester: which voice the page would read each language with on this device.
   window.krishiVoices = function () {
