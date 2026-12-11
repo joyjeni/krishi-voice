@@ -585,6 +585,65 @@
     });
   }
 
+  // ---------------------------------------------------------------- farm videos on Instagram
+  // The posts come from the server (data/videos.json, hand-picked by the owner). Each is drawn with Instagram's
+  // own embed markup and its script, so the video plays in Instagram's player with the creator's name and link.
+  // Until the script has run (or if it cannot load) the farmer sees a plain link to the post.
+  var INSTAGRAM_EMBED = "https://www.instagram.com/embed.js";
+  function instagramEmbeds() {
+    if (window.instgrm && window.instgrm.Embeds) { window.instgrm.Embeds.process(); return; }
+    if (app.embedLoading) { return; }
+    app.embedLoading = true;
+    var script = document.createElement("script");
+    script.async = true;
+    script.src = INSTAGRAM_EMBED;
+    script.onload = function () { if (window.instgrm && window.instgrm.Embeds) { window.instgrm.Embeds.process(); } };
+    script.onerror = function () { app.embedLoading = false; };   // the plain links stay; the next reply tries again
+    document.body.appendChild(script);
+  }
+  function paintVideos(videos) {
+    videos = videos || [];
+    $("videos").hidden = !videos.length;
+    $("videos-title").textContent = videos.length ? t("videos_title") : "";
+    var key = videos.map(function (v) { return v.link; }).join(" ");
+    if (key === app.videoKey) { paintVideoNotes(); return; }  // a language switch: keep the players, redo the notes
+    app.videoKey = key;
+    var list = $("video-list");
+    list.textContent = "";
+    videos.forEach(function (v) {
+      var item = el("div", null, "video");
+      var tag = el("p", t(v.source === "farmer" ? "videos_farmer" : "videos_official"), "video-source");
+      tag.dataset.source = v.source;
+      item.appendChild(tag);
+      var quote = el("blockquote", null, "instagram-media");
+      quote.setAttribute("data-instgrm-permalink", v.link + "?utm_source=ig_embed&utm_campaign=loading");
+      quote.setAttribute("data-instgrm-version", "14");
+      var words = (v.title ? pick(v.title) + ". " : "") + t("videos_open") + (v.by ? " (" + v.by + ")" : "");
+      var a = el("a", words, "video-open");
+      a.href = v.link;
+      a.target = "_blank";
+      a.rel = "noopener";
+      quote.appendChild(a);
+      item.appendChild(quote);
+      // A video in another language than the page's: the owner's summary of it, in the page's language.
+      var note = el("p", null, "video-said");
+      note.dataset.spoken = v.spoken || "";
+      note.summary = v.summary || null;
+      item.appendChild(note);
+      list.appendChild(item);
+    });
+    paintVideoNotes();
+    if (videos.length) { instagramEmbeds(); }
+  }
+  function paintVideoNotes() {
+    Array.prototype.forEach.call(document.querySelectorAll("#video-list .video-said"), function (note) {
+      var spoken = note.dataset.spoken;
+      var said = spoken && spoken !== app.lang && note.summary ? note.summary[app.lang] : "";
+      note.hidden = !said;
+      note.textContent = said ? t("videos_in").replace("{language}", t("videos_lang_" + spoken)) + " " + said : "";
+    });
+  }
+
   function show(reply) {
     var card = reply.card;
     $("card").hidden = !card;
@@ -607,6 +666,7 @@
     }
     $("message").textContent = pick(reply.message);
     chips($("options"), reply.options);
+    paintVideos(reply.videos);
     chips($("buttons"), reply.buttons.map(function (b) { return { id: b.id, label: b.label }; }));
     var help = $("helpline");
     help.hidden = !reply.helpline;
