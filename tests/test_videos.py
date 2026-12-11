@@ -1,7 +1,8 @@
-"""Farm videos on Instagram, hand-picked by the owner, found by voice (krishi_voice/videos.py).
+"""Farm videos on YouTube and Instagram, hand-picked by the owner, found by voice (krishi_voice/videos.py), and more
+found on YouTube (krishi_voice/youtube.py).
 
-The links below are made-up shortcodes in Instagram's link layout, used only to test the matching. No real post is
-named here."""
+The links below are made-up ids in YouTube's and Instagram's link layouts, used only to test the matching. No real
+post is named here, except in the tests of the shipped file."""
 import json
 
 import pytest
@@ -55,7 +56,7 @@ def test_the_owners_rules_decide_what_is_shown():
         dict(CHECK, link="https://www.instagram.com/reel/Negative1/", crops=["tomato"], comments="mostly negative"),
         dict(CHECK, link="https://www.instagram.com/reel/NoSource1/", crops=["tomato"], source="influencer"),
         dict(CHECK, link="https://www.instagram.com/reel/NotRead01/", crops=["tomato"], checked=""),
-        dict(CHECK, link="https://www.youtube.com/watch?v=x", crops=["tomato"]),
+        dict(CHECK, link="https://www.youtube.com/watch?v=x", crops=["tomato"]),     # too short to be a video id
         dict(CHECK, link="https://www.instagram.com/reel/NoTopic01/"),
         dict(CHECK, link="https://www.instagram.com/reel/Good00001/", crops=["tomato", "dragonfruit"]),
         dict(CHECK, link="https://www.instagram.com/reel/Good00001/", crops=["tomato"]),
@@ -64,7 +65,7 @@ def test_the_owners_rules_decide_what_is_shown():
     assert [v.link for v in shelf.videos] == ["https://www.instagram.com/reel/Good00001/"]
     assert shelf.videos[0].crops == ["tomato"]
     said = " | ".join(shelf.skipped)
-    for words in ("mostly negative", '"official" or "farmer"', "read its comments first", "not a link to a public",
+    for words in ("mostly negative", '"official" or "farmer"', "read its comments first", "not a link to a YouTube video",
                   "no crop and no words", "dragonfruit", "listed twice"):
         assert words in said, words
 
@@ -81,7 +82,7 @@ def test_the_crop_named_picks_the_videos(ask):
     r = ask("ಟೊಮೆಟೊ ವಿಡಿಯೋ ತೋರಿಸಿ")
     assert r["state"] == "LISTEN" and r["card"] is None
     assert links(r) == ["https://www.instagram.com/reel/TestTomato1/", "https://www.instagram.com/reel/TestTomato2/"]
-    assert r["say"]["en"] == "Here are farm videos about tomato, from Instagram. Tap one to play it."
+    assert r["say"]["en"] == "Here are farm videos about tomato. Tap one to play it."
     assert r["say"]["kn"].startswith("ಟೊಮೆಟೊ ಬಗ್ಗೆ")
     first = r["videos"][0]
     assert first["source"] == "official" and first["by"] == "@test_kvk" and first["title"]["ta"] == "Staking tomato"
@@ -191,7 +192,7 @@ def test_a_tamil_video_for_a_kannada_question_is_summed_up_in_kannada(weather, p
     assert links(r) == ["https://www.instagram.com/reel/TestTamil01/"]
     assert r["say"]["kn"].endswith("ಮೊದಲ ವಿಡಿಯೋದ ಭಾಷೆ ತಮಿಳು. ಅದರಲ್ಲಿ ಹೇಳಿರುವುದು: ಟೊಮೆಟೊ ಸಸಿ ನಾಟಿ ಮಾಡುವ ಬಗೆ.")
     assert r["say"]["en"].endswith("The first video is in Tamil. It says: How to plant tomato seedlings.")
-    assert r["say"]["ta"] == "தக்காளி பற்றிய இன்ஸ்டாகிராம் விவசாய வீடியோக்கள் இதோ. பார்க்க ஒன்றைத் தொடுங்கள்."
+    assert r["say"]["ta"] == "தக்காளி பற்றிய விவசாய வீடியோக்கள் இதோ. பார்க்க ஒன்றைத் தொடுங்கள்."
     assert "summary" not in r["say"]["hi"] and "तमिल" not in r["say"]["hi"]
 
 
@@ -216,9 +217,14 @@ def test_the_shipped_red_banana_video_answers_a_kannada_question_with_a_kannada_
     d = Dialogue(Forecasts(fetch=weather, clock=clock), PriceBook(str(price_file)), clock=clock,
                  videos=Shelf.from_file(path))
     r = d.turn(session, "utterance", "ಬಾಳೆ ಹೇಗೆ ಬೆಳೆಯುವುದು?", confidence=0.9, source="mic")
-    assert links(r) == ["https://www.instagram.com/p/DasoTzdhuGl/"]
-    assert "ತಮಿಳು" in r["say"]["kn"] and "ಕೆಂಪು ಬಾಳೆಗೊನೆ" in r["say"]["kn"]
-    assert r["videos"][0]["spoken"] == "ta"
+    assert links(r) == ["https://www.youtube.com/watch?v=tkjXX1pNIQA"]
+    assert "ತಮಿಳು" in r["say"]["kn"] and "ಕೆಂಪು ಬಾಳೆ" in r["say"]["kn"]
+    v = r["videos"][0]
+    assert v["spoken"] == "ta" and v["kind"] == "youtube" and v["youtube_id"] == "tkjXX1pNIQA"
+    assert sorted(v["voiceover"]) == ["en", "hi", "kn"]
+    # The lines in each language are at the same times, so the voice is with the video whichever is chosen.
+    times = {lang: [l["at"] for l in lines] for lang, lines in v["voiceover"].items()}
+    assert times["en"] == times["kn"] == times["hi"]
 
 
 def test_a_voiceover_is_read_line_by_line_at_its_times():
@@ -233,3 +239,81 @@ def test_a_voiceover_is_read_line_by_line_at_its_times():
     assert sum("voiceover is left out" in line for line in shelf.skipped) == 2
     assert voiceover_lines(["1:05 later"]) == [{"at": 65, "text": "later"}]
     assert voiceover_lines([]) is None
+
+
+def test_youtube_links_are_taken_written_one_way():
+    from krishi_voice.videos import youtube_id
+    for link in ("https://www.youtube.com/watch?v=AbCdEfGh_1-", "https://youtu.be/AbCdEfGh_1-?si=x",
+                 "https://m.youtube.com/watch?feature=share&v=AbCdEfGh_1-", "https://www.youtube.com/shorts/AbCdEfGh_1-"):
+        assert clean_link(link) == "https://www.youtube.com/watch?v=AbCdEfGh_1-", link
+    for bad in ("https://www.youtube.com/watch?v=short", "https://youtube.com.evil.example/watch?v=AbCdEfGh_1-",
+                "https://www.youtube.com/@channel", "https://evil.example/?u=https://youtu.be/AbCdEfGh_1-"):
+        assert clean_link(bad) is None, bad
+    assert youtube_id("https://www.instagram.com/p/AbCde/") is None
+    shelf = Shelf.from_data({"videos": [dict(CHECK, link="https://youtu.be/AbCdEfGh_1-", crops=["tomato"])]})
+    view = shelf.videos[0].view()
+    assert view["kind"] == "youtube" and view["youtube_id"] == "AbCdEfGh_1-"
+    assert Shelf.from_data(SHELF).videos[0].view()["kind"] == "instagram"
+
+
+class FakeYouTube:
+    """The YouTube Data API's answers, made up: three videos found, one judged on each of the owner's rules."""
+
+    def __init__(self, fail=False):
+        self.calls = []
+        self.fail = fail
+
+    def __call__(self, path, params):
+        self.calls.append((path, dict(params)))
+        if self.fail:
+            raise OSError("no network")
+        if path == "search":
+            return {"items": [{"id": {"videoId": vid}} for vid in
+                              ("GoodVideo01", "AiVideo0001", "Negative001", "FewViews001", "GoodVideo02")]}
+        if path == "videos":
+            def video(vid, title, views=5000, likes=200, tags=()):
+                return {"id": vid, "snippet": {"title": title, "channelTitle": "Raitha " + vid, "description": "",
+                                               "tags": list(tags), "liveBroadcastContent": "none"},
+                        "statistics": {"viewCount": str(views), "likeCount": str(likes), "commentCount": "30"},
+                        "status": {"embeddable": True}}
+            return {"items": [video("GoodVideo01", "ಟೊಮೆಟೊ ಕೃಷಿ"), video("AiVideo0001", "Tomato farming", tags=["AI generated"]),
+                              video("Negative001", "ಟೊಮೆಟೊ ಲಾಭ"), video("FewViews001", "ಟೊಮೆಟೊ", views=300),
+                              video("GoodVideo02", "ಟೊಮೆಟೊ ಬೆಳೆ")]}
+        if path == "commentThreads":
+            texts = (["ಸುಳ್ಳು ಮಾಹಿತಿ", "wrong info", "fake", "ಚೆನ್ನಾಗಿದೆ"] if params["videoId"] == "Negative001"
+                     else ["ತುಂಬಾ ಉಪಯುಕ್ತ", "super", "wrong spacing I think", "ಧನ್ಯವಾದ"])
+            return {"items": [{"snippet": {"topLevelComment": {"snippet": {"textDisplay": t}}}} for t in texts]}
+        raise AssertionError(path)
+
+
+def test_youtube_is_searched_in_the_farmers_language_and_the_owners_rules_are_applied():
+    from krishi_voice.youtube import Finder
+    get = FakeYouTube()
+    finder = Finder("test-key", get=get, clock=lambda: 1_800_000_000)
+    found = finder.find("tomato", "kn")
+    assert [v.link for v in found] == ["https://www.youtube.com/watch?v=GoodVideo01",
+                                       "https://www.youtube.com/watch?v=GoodVideo02"]
+    search = get.calls[0][1]
+    assert search["q"] == "ಟೊಮೆಟೊ ಕೃಷಿ" and search["relevanceLanguage"] == "kn" and search["videoEmbeddable"] == "true"
+    assert found[0].source == "found" and found[0].view()["kind"] == "youtube"
+    calls = len(get.calls)
+    assert [v.link for v in finder.find("tomato", "kn", skip=["https://www.youtube.com/watch?v=GoodVideo01"])] == \
+        ["https://www.youtube.com/watch?v=GoodVideo02"]
+    assert len(get.calls) == calls                    # kept, not searched again
+    assert Finder("", get=get).find("tomato", "kn") == []
+    broken = Finder("test-key", get=FakeYouTube(fail=True))
+    assert broken.find("tomato", "kn") == [] and "no network" in broken.last_error
+
+
+def test_videos_found_on_youtube_fill_up_the_owners_list(weather, price_file, session):
+    from krishi_voice.youtube import Finder
+    clock = lambda: NOW
+    d = Dialogue(Forecasts(fetch=weather, clock=clock), PriceBook(str(price_file)), clock=clock,
+                 videos=Shelf.from_data(SHELF), finder=Finder("test-key", get=FakeYouTube()))
+    r = d.turn(session, "utterance", "ಟೊಮೆಟೊ ವಿಡಿಯೋ ತೋರಿಸಿ", confidence=0.9, source="typed")
+    assert links(r) == ["https://www.instagram.com/reel/TestTomato1/", "https://www.instagram.com/reel/TestTomato2/",
+                        "https://www.youtube.com/watch?v=GoodVideo01"]
+    assert r["videos"][2]["source"] == "found"
+    # No video of the owner's for cotton: a question on growing it now shows YouTube's.
+    r = d.turn(session, "utterance", "How do I grow cotton?", confidence=0.9, source="typed")
+    assert r["explain"]["route"]["rule"] == "videos" and len(r["videos"]) == 2

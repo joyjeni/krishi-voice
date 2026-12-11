@@ -1,7 +1,7 @@
 {
-  "about": "Farm videos on Instagram that the owner of Krishi Voice chose. A farmer who asks for a video by voice (\"show me tomato videos\", \"ಟೊಮೆಟೊ ವಿಡಿಯೋ ತೋರಿಸಿ\") sees the posts that fit, in Instagram's own player. Choose posts from official sources (university, department, KVK, research body) and from farmers who post good content. Read each post's comments first: a post whose comments are mostly negative is not shown. One entry per public post or reel: link, source (official or farmer), comments (mostly positive, mixed or mostly negative), checked (the day you read them, as 2026-12-11), crops (names from krishi_voice/catalogue.py, such as tomato, ragi, paddy) and/or words (other words in any language, such as drip irrigation or ಹನಿ ನೀರಾವರಿ); title and by are optional. Check the file with: python -m krishi_voice.videos",
+  "about": "Farm videos on YouTube (or Instagram) that the owner of Krishi Voice chose. A farmer who asks for a video by voice (\"show me tomato videos\", \"ಟೊಮೆಟೊ ವಿಡಿಯೋ ತೋರಿಸಿ\") sees the posts that fit, in YouTube's own player. Choose posts from official sources (university, department, KVK, research body) and from farmers who post good content. Read each post's comments first: a post whose comments are mostly negative is not shown. One entry per video: link (a YouTube video, or a public Instagram post or reel), source (official or farmer), comments (mostly positive, mixed or mostly negative), checked (the day you read them, as 2026-12-11), crops (names from krishi_voice/catalogue.py, such as tomato, ragi, paddy) and/or words (other words in any language, such as drip irrigation or ಹನಿ ನೀರಾವರಿ); title and by are optional. Check the file with: python -m krishi_voice.videos",
   "example": {
-    "link": "https://www.instagram.com/reel/SHORTCODE/",
+    "link": "https://www.youtube.com/watch?v=VIDEO_ID",
     "source": "official",
     "comments": "mostly positive",
     "checked": "2026-12-11",
@@ -15,13 +15,13 @@
     "title": {
       "en": "Drip irrigation for tomato"
     },
-    "by": "@account_name"
+    "by": "channel name"
   },
   "videos": [
     {
-      "link": "https://www.instagram.com/p/DasoTzdhuGl/",
+      "link": "https://www.youtube.com/watch?v=tkjXX1pNIQA",
       "source": "farmer",
-      "comments": "mostly positive",
+      "comments": "mixed",
       "checked": "2026-12-11",
       "crops": [
         "banana"
@@ -33,33 +33,81 @@
         "செவ்வாழை"
       ],
       "title": {
-        "en": "Red banana by natural farming",
-        "kn": "ನೈಸರ್ಗಿಕ ಕೃಷಿಯಲ್ಲಿ ಕೆಂಪು ಬಾಳೆ",
-        "hi": "प्राकृतिक खेती से लाल केला",
-        "ta": "இயற்கை விவசாயத்தில் செவ்வாழை"
+        "en": "Red banana farming, from planting to day 150",
+        "kn": "ಕೆಂಪು ಬಾಳೆ ಕೃಷಿ: ನಾಟಿಯಿಂದ 150ನೇ ದಿನದವರೆಗೆ",
+        "hi": "लाल केले की खेती: रोपाई से 150वें दिन तक",
+        "ta": "செவ்வாழை சாகுபடி: நடவு முதல் 150வது நாள் வரை"
       },
-      "by": "@save.soil_tamil.official",
+      "by": "Agri Info Tamil",
       "language": "ta",
       "summary": {
-        "kn": "ನೈಸರ್ಗಿಕ ಕೃಷಿಯಲ್ಲಿ ಬೆಳೆದ 26 ಕಿಲೋ ತೂಕದ ಕೆಂಪು ಬಾಳೆಗೊನೆಯನ್ನು ರೈತರು ತೋರಿಸುತ್ತಾರೆ.",
-        "hi": "किसान प्राकृतिक खेती से उगाए गए लाल केले का 26 किलो का गुच्छा दिखाते हैं।",
-        "en": "A farmer shows a 26 kg bunch of red banana grown by natural farming."
+        "en": "A farmer's red banana field in Tamil Nadu: 900 plants on one acre, seven feet apart, drip watering every three days, and which fertiliser goes in on which day.",
+        "kn": "ತಮಿಳುನಾಡಿನ ರೈತರ ಕೆಂಪು ಬಾಳೆ ತೋಟ: ಒಂದು ಎಕರೆಯಲ್ಲಿ 900 ಗಿಡಗಳು, ಏಳು ಅಡಿ ಅಂತರ, ಮೂರು ದಿನಕ್ಕೊಮ್ಮೆ ಹನಿ ನೀರು, ಮತ್ತು ಯಾವ ದಿನ ಯಾವ ಗೊಬ್ಬರ.",
+        "hi": "तमिलनाडु के एक किसान का लाल केले का खेत: एक एकड़ में 900 पौधे, सात फुट की दूरी, हर तीन दिन ड्रिप से पानी, और किस दिन कौन सी खाद।"
       },
       "voiceover": {
         "en": [
-          "0:00 One acre, 1200 banana plants.",
-          "0:09 Triangle planting. Five and a half feet between plants, four and a half feet between rows.",
-          "0:51 One bunch weighs up to 26 kilos."
+          "0:02 Today we look at red banana farming. These plants are five months old.",
+          "0:15 The colour of the stem shows the plant is growing well.",
+          "0:40 At this growth, each bunch should carry at least seven hands.",
+          "0:52 We'll see which fertilisers this farmer gave. It costs a little more, but with good water it pays well.",
+          "1:55 Before planting, the farmer ploughed the land two or three times and levelled it.",
+          "2:19 He took the suckers from his own earlier 1000 plants.",
+          "2:34 The plants are seven feet apart.",
+          "2:58 Planted on 9 September. One acre holds 900 plants.",
+          "3:15 After good rain, new leaves came by day 15.",
+          "3:25 Water goes through drip, once every three days.",
+          "3:41 On day 35, give All 25, a fertiliser with nitrogen, phosphorus, potash and micronutrients.",
+          "4:12 Between day 45 and 50, spread goat manure: about three loads for one acre.",
+          "4:30 Fifteen days later, give 10 kilos of All 25 through the drip.",
+          "4:58 On day 90, mix six fertilisers, 50 kilos each, and put them by hand around every plant. They include potash, ammonium sulphate, groundnut cake, neem cake and Factamfos.",
+          "5:30 Keep watering every three days.",
+          "5:37 Fifteen days later, give 5 kilos of All 19, and again ten days after that.",
+          "5:53 On day 150, give 50 kilos of groundnut cake, 25 kilos of neem cake and two bags of Factamfos.",
+          "6:24 Bunches come in the eighth month. You can cut from the tenth month and finish by the twelfth.",
+          "8:47 So far this farmer has spent about 70,000 rupees on 900 plants, not counting 35,000 rupees for the drip."
         ],
         "kn": [
-          "0:00 ಒಂದು ಎಕರೆಯಲ್ಲಿ 1200 ಬಾಳೆ ಗಿಡಗಳು.",
-          "0:09 ತ್ರಿಕೋನ ನಾಟಿ. ಗಿಡದಿಂದ ಗಿಡಕ್ಕೆ ಐದೂವರೆ ಅಡಿ, ಸಾಲಿನಿಂದ ಸಾಲಿಗೆ ನಾಲ್ಕೂವರೆ ಅಡಿ ಅಂತರ.",
-          "0:51 ಒಂದು ಗೊನೆ 26 ಕಿಲೋವರೆಗೆ ತೂಗುತ್ತದೆ."
+          "0:02 ಇಂದು ಕೆಂಪು ಬಾಳೆ ಕೃಷಿ ನೋಡೋಣ. ಈ ಗಿಡಗಳಿಗೆ ಐದು ತಿಂಗಳು.",
+          "0:15 ಕಾಂಡದ ಬಣ್ಣ ನೋಡಿದರೆ ಗಿಡ ಚೆನ್ನಾಗಿ ಬೆಳೆಯುತ್ತಿದೆ ಎಂದು ತಿಳಿಯುತ್ತದೆ.",
+          "0:40 ಈ ಬೆಳವಣಿಗೆಯಲ್ಲಿ ಪ್ರತಿ ಗೊನೆಗೆ ಕನಿಷ್ಠ ಏಳು ಚಿಪ್ಪು ಬರಬೇಕು.",
+          "0:52 ಈ ರೈತರು ಯಾವ ಗೊಬ್ಬರ ಕೊಟ್ಟರು ಎಂದು ನೋಡೋಣ. ಖರ್ಚು ಸ್ವಲ್ಪ ಹೆಚ್ಚು, ಆದರೆ ನೀರು ಚೆನ್ನಾಗಿದ್ದರೆ ಲಾಭ ಒಳ್ಳೆಯದು.",
+          "1:55 ನಾಟಿಗೆ ಮುಂಚೆ ಹೊಲವನ್ನು ಎರಡು ಮೂರು ಸಲ ಉಳುಮೆ ಮಾಡಿ ಸಮತಟ್ಟು ಮಾಡಿದರು.",
+          "2:19 ತಮ್ಮದೇ ಹಳೆಯ 1000 ಗಿಡಗಳಿಂದ ಕಂದುಗಳನ್ನು ತೆಗೆದುಕೊಂಡರು.",
+          "2:34 ಗಿಡದಿಂದ ಗಿಡಕ್ಕೆ ಏಳು ಅಡಿ ಅಂತರ.",
+          "2:58 ಸೆಪ್ಟೆಂಬರ್ 9 ರಂದು ನಾಟಿ. ಒಂದು ಎಕರೆಯಲ್ಲಿ 900 ಗಿಡಗಳು.",
+          "3:15 ಒಳ್ಳೆಯ ಮಳೆಯಿಂದ 15ನೇ ದಿನಕ್ಕೆ ಹೊಸ ಎಲೆ ಬಂತು.",
+          "3:25 ಹನಿ ನೀರಾವರಿಯಲ್ಲಿ ಮೂರು ದಿನಕ್ಕೊಮ್ಮೆ ನೀರು.",
+          "3:41 35ನೇ ದಿನ ಆಲ್ 25 ಗೊಬ್ಬರ ಕೊಡಿ. ಇದರಲ್ಲಿ ಸಾರಜನಕ, ರಂಜಕ, ಪೊಟ್ಯಾಷ್ ಮತ್ತು ಲಘು ಪೋಷಕಾಂಶಗಳಿವೆ.",
+          "4:12 45 ರಿಂದ 50ನೇ ದಿನದಲ್ಲಿ ಮೇಕೆ ಗೊಬ್ಬರ ಹಾಕಿ. ಒಂದು ಎಕರೆಗೆ ಸುಮಾರು ಮೂರು ಲೋಡ್.",
+          "4:30 15 ದಿನಗಳ ನಂತರ ಹನಿ ನೀರಿನಲ್ಲಿ 10 ಕಿಲೋ ಆಲ್ 25 ಕೊಡಿ.",
+          "4:58 90ನೇ ದಿನ ಆರು ಗೊಬ್ಬರಗಳನ್ನು ತಲಾ 50 ಕಿಲೋ ಬೆರೆಸಿ, ಪ್ರತಿ ಗಿಡದ ಸುತ್ತ ಕೈಯಿಂದ ಹಾಕಿ. ಅವುಗಳಲ್ಲಿ ಪೊಟ್ಯಾಷ್, ಅಮೋನಿಯಂ ಸಲ್ಫೇಟ್, ಕಡಲೆಕಾಯಿ ಹಿಂಡಿ, ಬೇವಿನ ಹಿಂಡಿ ಮತ್ತು ಫ್ಯಾಕ್ಟಂಫಾಸ್ ಸೇರಿವೆ.",
+          "5:30 ಮೂರು ದಿನಕ್ಕೊಮ್ಮೆ ನೀರು ಕೊಡುತ್ತಲೇ ಇರಿ.",
+          "5:37 15 ದಿನಗಳ ನಂತರ 5 ಕಿಲೋ ಆಲ್ 19 ಕೊಡಿ, ಹತ್ತು ದಿನ ಬಿಟ್ಟು ಮತ್ತೊಮ್ಮೆ.",
+          "5:53 150ನೇ ದಿನ 50 ಕಿಲೋ ಕಡಲೆಕಾಯಿ ಹಿಂಡಿ, 25 ಕಿಲೋ ಬೇವಿನ ಹಿಂಡಿ ಮತ್ತು ಎರಡು ಚೀಲ ಫ್ಯಾಕ್ಟಂಫಾಸ್ ಕೊಡಿ.",
+          "6:24 ಎಂಟನೇ ತಿಂಗಳಲ್ಲಿ ಗೊನೆ ಬರುತ್ತದೆ. ಹತ್ತನೇ ತಿಂಗಳಿಂದ ಕಟಾವು ಶುರು, ಹನ್ನೆರಡನೇ ತಿಂಗಳಿಗೆ ಮುಗಿಯುತ್ತದೆ.",
+          "8:47 ಇಲ್ಲಿಯವರೆಗೆ 900 ಗಿಡಗಳಿಗೆ ಸುಮಾರು 70,000 ರೂಪಾಯಿ ಖರ್ಚಾಗಿದೆ. ಹನಿ ನೀರಾವರಿಯ 35,000 ರೂಪಾಯಿ ಇದರಲ್ಲಿ ಸೇರಿಲ್ಲ."
         ],
         "hi": [
-          "0:00 एक एकड़ में 1200 केले के पौधे।",
-          "0:09 त्रिकोण रोपाई। पौधे से पौधे साढ़े पाँच फुट, कतार से कतार साढ़े चार फुट की दूरी।",
-          "0:51 एक गुच्छा 26 किलो तक का होता है।"
+          "0:02 आज लाल केले की खेती देखते हैं। ये पौधे पाँच महीने के हैं।",
+          "0:15 तने का रंग देखकर पता चलता है कि पौधा अच्छी तरह बढ़ रहा है।",
+          "0:40 इस बढ़त पर हर गुच्छे में कम से कम सात हत्थे आने चाहिए।",
+          "0:52 देखते हैं इस किसान ने कौन सी खाद दी। खर्च थोड़ा ज़्यादा है, पर पानी अच्छा हो तो मुनाफ़ा अच्छा है।",
+          "1:55 रोपाई से पहले खेत की दो तीन बार जुताई करके उसे समतल किया।",
+          "2:19 उन्होंने अपने पुराने 1000 पौधों से ही पौध ली।",
+          "2:34 पौधे से पौधे की दूरी सात फुट।",
+          "2:58 9 सितंबर को रोपाई। एक एकड़ में 900 पौधे।",
+          "3:15 अच्छी बारिश से 15वें दिन नई पत्तियाँ आ गईं।",
+          "3:25 ड्रिप से हर तीन दिन में पानी।",
+          "3:41 35वें दिन ऑल 25 खाद दें। इसमें नाइट्रोजन, फ़ॉस्फ़ोरस, पोटाश और सूक्ष्म पोषक तत्व हैं।",
+          "4:12 45 से 50वें दिन बकरी की खाद डालें। एक एकड़ में लगभग तीन लोड।",
+          "4:30 15 दिन बाद ड्रिप से 10 किलो ऑल 25 दें।",
+          "4:58 90वें दिन छह खादें, हर एक 50 किलो, मिलाकर हर पौधे के चारों ओर हाथ से डालें। इनमें पोटाश, अमोनियम सल्फ़ेट, मूँगफली की खली, नीम की खली और फ़ैक्टमफ़ॉस हैं।",
+          "5:30 हर तीन दिन में पानी देते रहें।",
+          "5:37 15 दिन बाद 5 किलो ऑल 19 दें, और दस दिन बाद फिर से।",
+          "5:53 150वें दिन 50 किलो मूँगफली की खली, 25 किलो नीम की खली और फ़ैक्टमफ़ॉस के दो बोरे दें।",
+          "6:24 आठवें महीने में गुच्छे आते हैं। दसवें महीने से कटाई शुरू, बारहवें तक पूरी।",
+          "8:47 अब तक 900 पौधों पर लगभग 70,000 रुपये खर्च हुए। ड्रिप के 35,000 रुपये इसमें शामिल नहीं।"
         ]
       }
     }

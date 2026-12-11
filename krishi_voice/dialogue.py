@@ -48,13 +48,13 @@ from typing import Any, Callable, Dict, List, Optional, Tuple
 
 from . import catalogue as cat
 from .prices import PriceBook
-from .router import Reading, guess_district, spare_words, understand
+from .router import Reading, _sentence, find_crops, guess_district, spare_words, understand
 from . import nearby
 from .languages import CODES, Line
 from .farm import LANGUAGE_NAMES, AdvisorError, language_of
 from .mandi import DAYS_BACK, FRESH_DAYS, NAMED_FORMS
 from .strings import date_words, join, phrase
-from .videos import asks_for_videos, asks_how_to_grow
+from .videos import MAX_SHOWN, asked_in, asks_for_videos, asks_how_to_grow
 from .weather import IST, Forecasts, WeatherUnavailable, millimetres
 
 LOW_CONFIDENCE = 0.5      # below this: ask to say it again slowly (once)
@@ -277,13 +277,14 @@ class Dialogue:
     def __init__(self, forecasts: Forecasts, prices: PriceBook,
                  clock: Optional[Callable[[], dt.datetime]] = None, mandi: Optional[Any] = None,
                  stall: Optional[Any] = None, advisor: Optional[Any] = None,
-                 videos: Optional[Any] = None) -> None:
+                 videos: Optional[Any] = None, finder: Optional[Any] = None) -> None:
         self.forecasts = forecasts
         self.prices = prices
         self.mandi = mandi          # a mandi.MandiBook: the official price reports. None: only the owner's file.
         self.stall = stall          # a nearby.Stall: sellers' listings. None: offers are not taken.
         self.advisor = advisor      # a farm.Advisor: the owner's farm model. None: no model is asked.
-        self.videos = videos        # a videos.Shelf: the owner's Instagram farm videos. None or empty: none shown.
+        self.videos = videos        # a videos.Shelf: the owner's farm videos. None or empty: none of hers shown.
+        self.finder = finder        # a youtube.Finder: more videos from YouTube. None or without a key: none.
         self._clock = clock or (lambda: dt.datetime.now(IST))
 
     # ------------------------------------------------------------------ one turn
@@ -519,7 +520,7 @@ class Dialogue:
             kept = self._keeping(s, text, reading)
             if kept is not None:
                 return kept
-        if self.videos and (asks_for_videos(text) or (asks_how_to_grow(text) and self.videos.covers(text))):
+        if (self.videos or self.finder) and (asks_for_videos(text) or (asks_how_to_grow(text) and self._has_videos(text))):
             return self._videos(s, text, reading)
         if s.pending:
             self._note(s, "The app had asked a question and was waiting for %s." % WAITING[s.pending["type"]])
@@ -527,8 +528,14 @@ class Dialogue:
         return self._question(s, text, reading, confidence, source)
 
     # ------------------------------------------------------------------ farm videos (krishi_voice/videos.py)
+    def _has_videos(self, text: str) -> bool:
+        """A question about how to grow a crop shows videos when the owner has one for it, or YouTube can be asked."""
+        if self.videos and self.videos.covers(text):
+            return True
+        return bool(self.finder) and bool(find_crops(_sentence(text)))
+
     def _videos(self, s: Session, text: str, reading: Reading) -> Dict[str, Any]:
-        """The sentence asks to see a video: show the owner's Instagram posts that fit it."""
+        """The sentence asks to see a video: show the owner's videos that fit it, then any found on YouTube."""
         self._routed(s, "videos")
         if s.pending:
             s.pending = None
@@ -536,12 +543,25 @@ class Dialogue:
                           "that question is dropped.")
         self._note(s, ("The sentence asks to see a video. " if asks_for_videos(text) else
                        "The sentence asks how to grow a crop the owner chose a video for. ") +
-                   "The app shows Instagram posts its owner chose (data/videos.json), in Instagram's own player. "
+                   "The app shows videos its owner chose (data/videos.json), in YouTube's or Instagram's own player, "
+                   "then videos found on YouTube in the farmer's language when there are too few. "
                    "It states no fact of its own, so the request is not said back first.")
-        found, crop, how = self.videos.find(text, s.crop)
-        self._note(s, "Videos picked by %s: %d shown." % (how, len(found)))
+        found, crop, how = self.videos.find(text, s.crop) if self.videos else ([], None, "")
+        if not self.videos:
+            named = find_crops(_sentence(text))
+            crop = named[0] if named else s.crop
+        self._note(s, "Videos picked by %s: %d of the owner's." % (how or "nothing (the owner has none)", len(found)))
+        if self.finder and crop and len(found) < MAX_SHOWN:
+            lang = asked_in(text) or "en"
+            more = self.finder.find(crop, lang, skip=[v.link for v in found], want=MAX_SHOWN - len(found))
+            self._note(s, "YouTube searched for %r: %d more found%s." % (
+                self.finder.query(crop, lang), len(more),
+                " (it could not be reached: %s)" % self.finder.last_error if self.finder.last_error else ""))
+            found = list(found) + more
         s.misses, s.noes, s.slow_asked = 0, 0, False
         if not found:
+            if not crop:
+                return self._out(s, "LISTEN", [phrase("videos_which")], heard=text, outcome="videos: which crop")
             return self._out(s, "LISTEN", [phrase("videos_none", topic=_name(cat.CROPS, crop))], heard=text,
                              outcome="videos: none for %s" % cat.CROPS[crop]["en"])
         line = phrase("videos_found", topic=_name(cat.CROPS, crop)) if crop else phrase("videos_found_any")
