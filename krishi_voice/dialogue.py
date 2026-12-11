@@ -48,13 +48,16 @@ from typing import Any, Callable, Dict, List, Optional, Tuple
 
 from . import catalogue as cat
 from .prices import PriceBook
-from .router import Reading, _sentence, find_crops, guess_district, spare_words, understand
+from .router import Reading, _sentence, find_crops, find_topic, find_video_topic, guess_district, spare_words, understand
 from . import nearby
 from .languages import CODES, Line
 from .farm import LANGUAGE_NAMES, AdvisorError, language_of
 from .mandi import DAYS_BACK, FRESH_DAYS, NAMED_FORMS
 from .strings import date_words, join, phrase
 from .videos import MAX_SHOWN, asked_in, asks_for_videos, asks_how_to_grow
+from .youtube import CANDIDATES, TOPIC_SEARCH
+from .plants import PLANTS, find_plants
+from .rerank import explain as explain_rank, rerank
 from .weather import IST, Forecasts, WeatherUnavailable, millimetres
 
 LOW_CONFIDENCE = 0.5      # below this: ask to say it again slowly (once)
@@ -136,6 +139,10 @@ SOURCE_KINDS = {
 }
 
 
+# How many earlier video questions the reranker weighs.
+ASKED_KEPT = 4
+
+
 @dataclass
 class Session:
     id: str
@@ -153,6 +160,7 @@ class Session:
     slow_asked: bool = False                      # "say it again, slowly" is asked only once per question
     buttons: bool = False                         # the four large buttons are showing
     after_video: Optional[Dict[str, Any]] = None  # a price or weather question asked with videos, answered after them
+    asked: List[str] = field(default_factory=list)  # the last few video questions, for rerank.py's session term
     log: List[Dict[str, Any]] = field(default_factory=list)
     trace: List[Dict[str, Any]] = field(default_factory=list)    # each turn in full, for the page at /analysis
     turns: int = 0                                # turns taken so far; the first turn is number 1
@@ -166,6 +174,7 @@ class Session:
         """Start over: forget the district, the crop and the last question. The test log is kept."""
         self.district = self.crop = self.last_service = self.last_question = self.pending = self.offer = None
         self.after_video = None
+        self.asked = []
         self.origins = {}
         self.misses = self.noes = 0
         self.slow_asked = self.buttons = self.spoken = self.checked = False
@@ -532,7 +541,8 @@ class Dialogue:
             kept = self._keeping(s, text, reading)
             if kept is not None:
                 return kept
-        if (self.videos or self.finder) and (asks_for_videos(text) or (asks_how_to_grow(text) and self._has_videos(text))):
+        if (self.videos or self.finder) and (asks_for_videos(text) or (asks_how_to_grow(text) and self._has_videos(text))
+                                             or self._other_plant(s, text, reading)):
             shown = self._videos(s, text, reading)
             if shown is not None:
                 return shown
@@ -542,11 +552,18 @@ class Dialogue:
         return self._question(s, text, reading, confidence, source)
 
     # ------------------------------------------------------------------ farm videos (krishi_voice/videos.py)
+    def _other_plant(self, s: Session, text: str, reading: Reading) -> bool:
+        """The sentence names a crop, fruit, vegetable or flower outside the 55 of the services (plants.py) and asks
+        nothing a service answers: no service can, so YouTube's videos about it are the answer."""
+        if not self.finder or s.pending or reading.crop or reading.scores or reading.yes_no:
+            return False
+        return any(p not in cat.CROPS for p in find_plants(_sentence(text)))
+
     def _has_videos(self, text: str) -> bool:
         """A question about how to grow a crop shows videos when the owner has one for it, or YouTube can be asked."""
         if self.videos and self.videos.covers(text):
             return True
-        return bool(self.finder) and bool(find_crops(_sentence(text)))
+        return bool(self.finder) and bool(find_plants(_sentence(text)))
 
     def _videos(self, s: Session, text: str, reading: Reading) -> Optional[Dict[str, Any]]:
         """The sentence asks to see a video: show the owner's videos that fit it, then any found on YouTube.
@@ -558,7 +575,7 @@ class Dialogue:
             self._note(s, "The app was waiting on an earlier question. A request for videos is a new matter, so "
                           "that question is dropped.")
         self._note(s, ("The sentence asks to see a video. " if asks_for_videos(text) else
-                       "The sentence asks how to grow a crop the owner chose a video for. ") +
+                       "The sentence asks how to grow a crop, so videos about it are shown. ") +
                    "The app shows videos its owner chose (data/videos.json), in YouTube's or Instagram's own player, "
                    "then videos found on YouTube in the farmer's language when there are too few. "
                    "It states no fact of its own, so the request is not said back first.")
@@ -574,11 +591,11 @@ class Dialogue:
                 return self._out(s, "LISTEN", [phrase("videos_which")], heard=text, outcome="videos: which crop")
             if not asks_for_videos(text):
                 self._note(s, "No video was found for %s, so the sentence is answered as a question instead: the "
-                              "farmer still hears an answer." % cat.CROPS[crop]["en"])
+                              "farmer still hears an answer." % PLANTS[crop]["en"])
                 return None
-            return self._out(s, "LISTEN", [phrase("videos_none", topic=_name(cat.CROPS, crop))], heard=text,
-                             helpline=True, outcome="videos: none for %s" % cat.CROPS[crop]["en"])
-        line = phrase("videos_found", topic=_name(cat.CROPS, crop)) if crop else phrase("videos_found_any")
+            return self._out(s, "LISTEN", [phrase("videos_none", topic=_name(PLANTS, crop))], heard=text,
+                             helpline=True, outcome="videos: none for %s" % PLANTS[crop]["en"])
+        line = phrase("videos_found", topic=_name(PLANTS, crop)) if crop else phrase("videos_found_any")
         top = found[0]
         if top.language and top.summary:
             # The first video is in another language than some farmers': in those languages the app also says
@@ -600,38 +617,56 @@ class Dialogue:
         """The owner's videos that fit the sentence, then videos found on YouTube when there are too few."""
         found, crop, how = self.videos.find(text, crop_hint) if self.videos else ([], None, "")
         if not self.videos:
-            named = find_crops(_sentence(text))
+            named = find_plants(_sentence(text))
             crop = named[0] if named else crop_hint
         self._note(s, "Videos picked by %s: %d of the owner's." % (how or "nothing (the owner has none)", len(found)))
         if self.finder and crop and len(found) < MAX_SHOWN:
-            lang = asked_in(text) or "en"
-            more = self.finder.find(crop, lang, skip=[v.link for v in found], want=MAX_SHOWN - len(found))
-            self._note(s, "YouTube searched for %r: %d more found%s." % (
-                self.finder.query(crop, lang), len(more),
-                " (it could not be reached: %s)" % self.finder.last_error if self.finder.last_error else ""))
-            found = list(found) + more
+            found = list(found) + self._found(s, text, crop, asked_in(text) or "en", found)
+        self._remember_question(s, text)
         return found, crop
+
+    def _found(self, s: Session, text: str, crop: str, lang: str, have: List[Any]) -> List[Any]:
+        """Videos found on YouTube to fill the list up to MAX_SHOWN, best fit to the question first (rerank.py)."""
+        topic = find_video_topic(text)
+        more = self.finder.find(crop, lang, skip=[v.link for v in have], want=CANDIDATES, topic=topic)
+        query = self.finder.query(crop, lang, topic if topic in TOPIC_SEARCH else None)
+        self._note(s, "YouTube searched for %r: %d found%s." % (
+            query, len(more), " (it could not be reached: %s)" % self.finder.last_error if self.finder.last_error else ""))
+        if len(more) > 1:
+            # The search words are added to the question, so "ಸಾಸಿವೆ ಕೃಷಿ" (mustard farming) ranks a video on growing
+            # mustard above one on using mustard cake as manure.
+            ranked = rerank(more, text + " " + query, topic=topic, crop=crop, earlier=s.asked)
+            self._note(s, "Found videos reranked by how well each fits the question (SessionRerank+ scoring: "
+                          "words, topic, crop, language%s): %s." % (
+                              ", and the session's earlier questions" if s.asked else "", explain_rank(ranked, lang)))
+            more = [v for v, _ in ranked]
+        return more[:MAX_SHOWN - len(have)]
+
+    @staticmethod
+    def _remember_question(s: Session, text: str) -> None:
+        """Keep the last few video questions of the conversation, for the reranker's session term."""
+        s.asked = (s.asked + [text])[-ASKED_KEPT:]
 
     def _fallback_videos(self, s: Session, text: str, crop: Optional[str]) -> Tuple[List[Any], Optional[Line]]:
         """No checked answer for a question about a crop: show farm videos about that crop instead, if there are
         any, with one line that says so. The helpline line stays. ([], None): no videos to show."""
+        if not crop and self.finder:
+            named = find_plants(_sentence(text))
+            crop = named[0] if named else None
         if not crop or not (self.videos or self.finder):
             return [], None
         self._note(s, "There is no checked answer, so farm videos about %s are looked for instead."
-                   % cat.CROPS[crop]["en"])
+                   % PLANTS[crop]["en"])
         lang = asked_in(text) or "en"
         owned = [v for v in (self.videos.videos if self.videos else []) if crop in v.crops]
         found = sorted(owned, key=lambda v: 0 if v.language == lang else 1)[:MAX_SHOWN]
-        self._note(s, "%d of the owner's videos are about %s." % (len(found), cat.CROPS[crop]["en"]))
+        self._note(s, "%d of the owner's videos are about %s." % (len(found), PLANTS[crop]["en"]))
         if self.finder and len(found) < MAX_SHOWN:
-            more = self.finder.find(crop, lang, skip=[v.link for v in found], want=MAX_SHOWN - len(found))
-            self._note(s, "YouTube searched for %r: %d more found%s." % (
-                self.finder.query(crop, lang), len(more),
-                " (it could not be reached: %s)" % self.finder.last_error if self.finder.last_error else ""))
-            found = list(found) + more
+            found = list(found) + self._found(s, text, crop, lang, found)
+        self._remember_question(s, text)
         if not found:
             return [], None
-        return found, phrase("videos_fallback", topic=_name(cat.CROPS, crop))
+        return found, phrase("videos_fallback", topic=_name(PLANTS, crop))
 
     @staticmethod
     def _show(reply: Dict[str, Any], found: List[Any], question: str = "") -> Dict[str, Any]:
@@ -650,7 +685,7 @@ class Dialogue:
         if not asked or asked[0][1] < 2:
             return None
         service = asked[0][0]
-        if service == "price" and not crop:
+        if service == "price" and (not crop or crop not in cat.CROPS):    # the mandi prices cover the 55 crops only
             return None
         s.after_video = {"service": service, "text": text, "turn": s.turns,
                          "spoken": s.current.get("input", "").startswith("mic")}

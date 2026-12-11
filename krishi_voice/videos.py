@@ -193,6 +193,12 @@ def asks_how_to_grow(text: Any) -> bool:
     return any(said(w, text) for w in HOW_WORDS) and any(said(w, text) for w in GROW_WORDS)
 
 
+def _plant_name(key: str) -> str:
+    """The English name of a crop of catalogue.CROPS or of plants.PLANTS (found videos can be about either)."""
+    from .plants import PLANTS     # here, not at the top: plants.py reads nearby.py
+    return (cat.CROPS.get(key) or PLANTS.get(key) or {"en": key})["en"]
+
+
 def asked_in(text: Any) -> Optional[str]:
     """The language of the sentence's letters (kn, hi, mr, ta, te or ml), or None for Latin letters or a mix.
     Devanagari is Hindi or Marathi, told apart by the small words around the names."""
@@ -229,6 +235,7 @@ class Video:
     summary: Dict[str, str] = field(default_factory=dict)
     voiceover: Dict[str, List[Dict[str, Any]]] = field(default_factory=dict)
     parts: List[Dict[str, Any]] = field(default_factory=list)
+    about: str = ""        # a found video's title, description and tags, kept only to rank it against the question
 
     def answer(self, question: Any = "") -> Optional[List[Dict[str, int]]]:
         """The parts to play for this question: the parts whose words it says, or all the parts when it says none
@@ -246,7 +253,7 @@ class Video:
         return {"link": self.link, "kind": "youtube" if found_id else "instagram", "youtube_id": found_id,
                 "by": self.by, "title": title, "source": self.source,
                 "comments": self.comments, "checked": self.checked,
-                "crops": [cat.CROPS[c]["en"] for c in self.crops],
+                "crops": [_plant_name(c) for c in self.crops],
                 "spoken": self.language or None, "summary": dict(self.summary) or None,
                 "voiceover": {k: list(v) for k, v in self.voiceover.items()} or None,
                 "play": self.answer(question) if found_id else None}
@@ -362,10 +369,11 @@ class Shelf:
         s = _sentence(text)
         lang = asked_in(text)
         first = lambda found: sorted(found, key=lambda v: 0 if lang and v.language == lang else 1)[:MAX_SHOWN]
-        named = find_crops(s)
+        from .plants import PLANTS, find_plants     # here, not at the top: plants.py reads nearby.py, which is larger
+        named = find_plants(s)
         if named:
             fits = [v for v in self.videos if any(c in v.crops for c in named)]
-            return first(fits), named[0], "the crop named: " + ", ".join(cat.CROPS[c]["en"] for c in named)
+            return first(fits), named[0], "the crop named: " + ", ".join(PLANTS[c]["en"] for c in named)
         by_words = [v for v in self.videos if any(said(w, s) for w in v.words)]
         if by_words:
             return first(by_words), None, "words listed with the videos"
