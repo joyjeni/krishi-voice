@@ -680,11 +680,13 @@
      from pausing the video when the page speaks.
 
      The voice and the video stay in step without stops. Before the first play with the voice on, the video is held
-     at its start, muted, until the first BUFFER_AHEAD seconds have loaded (or BUFFER_WAIT_MS has passed), with a
+     at its start, muted, until the first BUFFER_AHEAD seconds have loaded, or YouTube stops loading a held video
+     with at least BUFFER_LEAST seconds in hand, or BUFFER_WAIT_MS has passed, with a
      note saying the video is getting ready; then it starts from the beginning. If the video still has to load
      part way through, the voice waits with it and goes on when the video does. Each line is read at a speed that
      fits before the next line is due; the page measures how fast this phone's voice really reads and uses that. */
   var BUFFER_AHEAD = 20;                                 // seconds of video loaded before the voice and video start
+  var BUFFER_LEAST = 8;                                  // seconds: enough to start when YouTube will load no more
   var BUFFER_WAIT_MS = 10000;                            // on a slow connection, start anyway after this long
   var YOUTUBE_API = "https://www.youtube.com/iframe_api";
   function youtubeReady(go) {
@@ -792,6 +794,7 @@
     line.hidden = false;
     line.textContent = t("videos_getting_ready");
     var began = Date.now();
+    var last = -1, still = 0;                            // YouTube stops loading a paused video after a while
     var from = 0;
     try { from = player.getCurrentTime() < 1.5 ? 0 : player.getCurrentTime(); } catch (e) { from = 0; }
     (function look() {
@@ -799,7 +802,12 @@
       var loaded = 0, length = 0;
       try { length = player.getDuration() || 0; loaded = (player.getVideoLoadedFraction() || 0) * length; } catch (e) { /* gone */ }
       var want = length ? Math.min(length, from + BUFFER_AHEAD) : from + BUFFER_AHEAD;
-      if (loaded + 0.5 < want && Date.now() - began < BUFFER_WAIT_MS) { setTimeout(look, 250); return; }
+      // Loaded enough, or as much as YouTube will load while the video is held (no more for a second and a half,
+      // with at least BUFFER_LEAST seconds in hand), or waited long enough: start.
+      still = loaded > last + 0.05 ? 0 : still + 250;
+      last = Math.max(last, loaded);
+      var held = still >= 1500 && loaded >= from + BUFFER_LEAST;
+      if (loaded + 0.5 < want && !held && Date.now() - began < BUFFER_WAIT_MS) { setTimeout(look, 250); return; }
       button.priming = false;
       button.primed = true;
       button.said = -2;

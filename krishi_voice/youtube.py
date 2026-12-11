@@ -21,6 +21,7 @@ from __future__ import annotations
 import json
 import time
 import unicodedata
+import urllib.error
 import urllib.parse
 import urllib.request
 from typing import Any, Callable, Dict, List, Optional, Tuple
@@ -47,10 +48,39 @@ COMPLAINT_WORDS = ["fake", "wrong", "waste", "useless", "false", "misleading", "
                    "തെറ്റ്", "നുണ", "തട്ടിപ്പ്"]
 
 
+class RefusedError(Exception):
+    """YouTube answered with an error. The message is YouTube's own reason, never the address or the key."""
+
+
+def _reason(body: bytes) -> str:
+    """YouTube's own reason from an error answer, such as 'keyInvalid: API key not valid', cut short."""
+    try:
+        err = json.loads(body.decode("utf-8")).get("error") or {}
+    except (ValueError, UnicodeDecodeError, AttributeError):
+        return ""
+    if not isinstance(err, dict):
+        return ""
+    why = ""
+    for part in (err.get("errors") or []) + (err.get("details") or []):
+        if isinstance(part, dict) and part.get("reason"):
+            why = str(part["reason"])
+            break
+    text = str(err.get("message") or "")
+    out = (str(why) + ": " if why else "") + text
+    return out[:160]
+
+
 def _get(path: str, params: Dict[str, Any]) -> Dict[str, Any]:
     url = API + path + "?" + urllib.parse.urlencode(params)
-    with urllib.request.urlopen(url, timeout=TIMEOUT) as r:
-        return json.loads(r.read().decode("utf-8"))
+    try:
+        with urllib.request.urlopen(url, timeout=TIMEOUT) as r:
+            return json.loads(r.read().decode("utf-8"))
+    except urllib.error.HTTPError as exc:   # say why, from YouTube's answer; the address holds the key, so not that
+        why = _reason(exc.read() or b"")
+        key = params.get("key")
+        if key and why:
+            why = why.replace(str(key), "[key]")
+        raise RefusedError("HTTP %d%s" % (exc.code, " " + why if why else "")) from None
 
 
 def _has(words: List[str], text: str) -> bool:

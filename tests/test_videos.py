@@ -453,3 +453,25 @@ def test_the_getting_ready_note_is_in_every_language():
     from krishi_voice.strings import UI
     from krishi_voice.languages import CODES
     assert all(UI["videos_getting_ready"].get(code) for code in CODES)
+
+
+def test_youtube_says_why_it_refused_without_the_key(monkeypatch):
+    import io
+    import urllib.error
+    from krishi_voice import youtube
+    body = b'{"error": {"code": 400, "message": "API key not valid. Please pass a valid API key.", ' \
+           b'"errors": [{"reason": "badRequest"}], "details": [{"reason": "API_KEY_INVALID"}]}}'
+
+    def refuse(url, timeout=None):
+        raise urllib.error.HTTPError(url, 400, "Bad Request", {}, io.BytesIO(body))
+    monkeypatch.setattr(youtube.urllib.request, "urlopen", refuse)
+    finder = youtube.Finder("SECRET-test-key")
+    assert finder.find("tomato", "en") == []
+    assert "API key not valid" in finder.last_error and "400" in finder.last_error
+    assert "SECRET-test-key" not in finder.last_error
+
+
+def test_the_video_starts_when_youtube_will_load_no_more_while_held():
+    page = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "static", "app.js"),
+                encoding="utf-8").read()
+    assert "BUFFER_LEAST" in page and "still >= 1500" in page
