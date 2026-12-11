@@ -533,7 +533,9 @@ class Dialogue:
             if kept is not None:
                 return kept
         if (self.videos or self.finder) and (asks_for_videos(text) or (asks_how_to_grow(text) and self._has_videos(text))):
-            return self._videos(s, text, reading)
+            shown = self._videos(s, text, reading)
+            if shown is not None:
+                return shown
         if s.pending:
             self._note(s, "The app had asked a question and was waiting for %s." % WAITING[s.pending["type"]])
             return self._waiting(s, text, reading)
@@ -546,8 +548,10 @@ class Dialogue:
             return True
         return bool(self.finder) and bool(find_crops(_sentence(text)))
 
-    def _videos(self, s: Session, text: str, reading: Reading) -> Dict[str, Any]:
-        """The sentence asks to see a video: show the owner's videos that fit it, then any found on YouTube."""
+    def _videos(self, s: Session, text: str, reading: Reading) -> Optional[Dict[str, Any]]:
+        """The sentence asks to see a video: show the owner's videos that fit it, then any found on YouTube.
+        None: it asked how to grow a crop and no video was found, so it is answered as a question instead and the
+        farmer still hears an answer."""
         self._routed(s, "videos")
         if s.pending:
             s.pending = None
@@ -568,8 +572,12 @@ class Dialogue:
         if not found:
             if not crop:
                 return self._out(s, "LISTEN", [phrase("videos_which")], heard=text, outcome="videos: which crop")
+            if not asks_for_videos(text):
+                self._note(s, "No video was found for %s, so the sentence is answered as a question instead: the "
+                              "farmer still hears an answer." % cat.CROPS[crop]["en"])
+                return None
             return self._out(s, "LISTEN", [phrase("videos_none", topic=_name(cat.CROPS, crop))], heard=text,
-                             outcome="videos: none for %s" % cat.CROPS[crop]["en"])
+                             helpline=True, outcome="videos: none for %s" % cat.CROPS[crop]["en"])
         line = phrase("videos_found", topic=_name(cat.CROPS, crop)) if crop else phrase("videos_found_any")
         top = found[0]
         if top.language and top.summary:
