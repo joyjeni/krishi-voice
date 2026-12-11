@@ -8,7 +8,8 @@ agri_extension/sessionrerank_plus.py), rebuilt with the Python standard library:
     total = (1 - lam) * (s_sem + s_profile) + lam * s_session
 
   - s_sem, how close the question is to the video: the cosine of the two texts' letter trigrams (in place of the
-    Gemma embedding, so Tamil, Kannada and the other scripts match across word endings), plus TOPIC_WEIGHT when the
+    Gemma embedding, so Tamil, Kannada and the other scripts match across word endings), the title weighing
+    TITLE_SHARE and the title, description and tags together the rest, plus TOPIC_WEIGHT when the
     video names the topic the question asks about (fertilizer, water, seeds), plus CROP_WEIGHT when it names the crop.
   - s_profile, the farmer's profile mask: a bonus when the title is in the language the question was asked in.
   - s_session, the session term: how close the video is to the questions asked earlier in the same conversation,
@@ -34,6 +35,7 @@ TOPIC_WEIGHT = 0.5
 CROP_WEIGHT = 0.2
 LANGUAGE_WEIGHT = 0.1
 SESSION_WEIGHT = 0.3
+TITLE_SHARE = 0.7
 GAMMA = 0.7
 
 _NOT_LETTERS = re.compile(r"[\W_]+", re.UNICODE)
@@ -71,12 +73,14 @@ def score(video: Any, question: str, topic: Optional[str] = None, crop: Optional
     """The parts of the score and their total, each rounded for the judge's view."""
     text = _text(video)
     grams = _grams(text)
-    words = _cosine(_grams(question), grams)
+    asked = _grams(question)
+    title = " ".join(v for v in (getattr(video, "title", None) or {}).values() if v)
+    # The title says what the video is about; a description also carries links, hashtags and other videos' names.
+    words = TITLE_SHARE * _cosine(asked, _grams(title)) + (1 - TITLE_SHARE) * _cosine(asked, grams)
     on_topic = 1.0 if topic and names_topic(text, topic) else 0.0
     on_crop = 1.0 if _names_crop(crop, text) else 0.0
     sem = words + TOPIC_WEIGHT * on_topic + CROP_WEIGHT * on_crop
     lang = asked_in(question)
-    title = " ".join(v for v in (getattr(video, "title", None) or {}).values() if v)
     profile = LANGUAGE_WEIGHT if lang and asked_in(title) == lang else 0.0
     session = 0.0
     if earlier:
