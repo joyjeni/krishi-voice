@@ -640,3 +640,44 @@ def test_the_paddy_fertilizer_question_shows_the_fertilizer_video_first(weather,
     assert r.get("videos"), r["explain"]["steps"]
     assert r["videos"][0]["link"].endswith("Uram0000001")
     assert any("reranked" in step for step in r["explain"]["steps"])
+
+
+def test_every_plant_has_a_name_in_each_language_and_names_do_not_clash():
+    from krishi_voice import catalogue as cat
+    from krishi_voice.plants import MORE, PLANTS, find_plants
+    assert len(PLANTS) >= 150 and set(cat.CROPS) <= set(PLANTS)
+    for key, plant in PLANTS.items():
+        for lang in ("en", "kn", "hi", "ta", "te", "ml", "mr"):
+            assert plant.get(lang), (key, lang)
+    for key, plant in MORE.items():                 # each new plant is found by its own names, as the only plant
+        for said in [plant["en"], plant["kn"], plant["hi"], plant["ta"], plant["te"], plant["ml"]]:
+            assert find_plants(said) == [key], (key, said, find_plants(said))
+    assert find_plants("ಕಳೆದ ವರ್ಷ ಕಿವಿ ನೋವು ಇತ್ತು") == []     # "kiwi" in Kannada is said with ಹಣ್ಣು (fruit)
+    assert find_plants("what is the date today") == []
+
+
+def test_a_farmers_doubt_picks_the_youtube_search_topic():
+    from krishi_voice.router import find_video_topic
+    from krishi_voice.youtube import Finder, TOPIC_SEARCH
+    cases = {"how to increase onion yield": "yield", "मक्का की उपज कैसे बढ़ाएं": "yield",
+             "ಟೊಮೆಟೊ ಬೆಳೆಗೆ ಕೀಟ ಬಂದಿದೆ": "pests", "how to control weeds in groundnut": "weeds",
+             "நெல் வயலுக்கு உரமிடுவது எப்படி?": "fertilizer", "வாழை அறுவடை எப்போது": "harvest",
+             "how much profit in tomato farming": "cost", "paddy crop loan": "money",
+             "ಕಳೆದ ವರ್ಷ ರಾಗಿ ಬೆಳೆದೆ": None, "How do I grow cotton?": None}
+    for said, topic in cases.items():
+        assert find_video_topic(said) == topic, said
+    for topic, forms in TOPIC_SEARCH.items():
+        assert set(forms) == {"en", "kn", "hi", "ta", "te", "ml", "mr"}, topic
+    assert Finder("k").query("onion", "hi", "yield") == "प्याज़ उत्पादन कैसे बढ़ाएं"
+
+
+def test_a_crop_outside_the_55_gets_youtube_videos(weather, price_file, session):
+    from krishi_voice.youtube import Finder
+    clock = lambda: NOW
+    get = PaddyYouTube()
+    d = Dialogue(Forecasts(fetch=weather, clock=clock), PriceBook(str(price_file)), clock=clock,
+                 finder=Finder("test-key", get=get, clock=lambda: 1_800_000_000))
+    r = d.turn(session, "utterance", "gerbera cultivation", confidence=0.9, source="typed")
+    assert r["explain"]["route"]["rule"] == "videos" and len(r["videos"]) == 3
+    assert get.calls[0][1]["q"] == "gerbera farming" and "gerbera" in r["say"]["en"]
+    assert r["videos"][0]["crops"] == ["gerbera"]

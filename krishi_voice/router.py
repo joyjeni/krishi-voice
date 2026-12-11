@@ -20,7 +20,7 @@ import functools
 import re
 import unicodedata
 from dataclasses import dataclass, field
-from typing import Dict, List, Optional, Tuple, Union
+from typing import Any, Dict, List, Optional, Tuple, Union
 
 from . import catalogue as cat
 
@@ -468,15 +468,15 @@ def _crop_hits(crop: Dict[str, object], s: _Sentence) -> List[str]:
     return hits
 
 
-def find_crops(text: Text) -> List[str]:
-    """Every crop the sentence names, in the catalogue order.
+def find_crops(text: Text, table: Optional[Dict[str, Dict[str, object]]] = None) -> List[str]:
+    """Every crop the sentence names, in the catalogue order (or of another table of the same shape: plants.py).
 
     A name that sits inside a longer name which was also found is not a second crop: ಕಡಲೆಕಾಯಿ is groundnut,
     not Bengal gram (ಕಡಲೆ) and groundnut; ಮೆಕ್ಕೆ ಜೋಳ is maize, not maize and jowar (ಜೋಳ).
     """
     s = _sentence(text)
     found: Dict[str, List[str]] = {}
-    for key, crop in cat.CROPS.items():
+    for key, crop in (cat.CROPS if table is None else table).items():
         hits = _crop_hits(crop, s)
         if hits:
             found[key] = hits
@@ -496,12 +496,23 @@ def find_topic(text: Text) -> Optional[str]:
 
 
 def names_topic(text: Text, key: str) -> bool:
-    """Whether the text names that topic of catalogue.NOT_COVERED, whatever other topics it names too."""
-    return key in cat.NOT_COVERED and _names_topic(_sentence(text), key)
+    """Whether the text names that topic, of catalogue.NOT_COVERED or catalogue.VIDEO_TOPIC_WORDS, whatever other
+    topics it names too."""
+    return _names_topic(_sentence(text), key)
+
+
+def find_video_topic(text: Text) -> Optional[str]:
+    """The topic a video search is for (catalogue.VIDEO_TOPIC_ORDER), or None for a plain question on the crop."""
+    s = _sentence(text)
+    for key in cat.VIDEO_TOPIC_ORDER:
+        if _names_topic(s, key):
+            return key
+    return None
 
 
 def _names_topic(s: Any, key: str) -> bool:
-    for word in cat.NOT_COVERED[key]["words"]:
+    words = cat.NOT_COVERED[key]["words"] if key in cat.NOT_COVERED else cat.VIDEO_TOPIC_WORDS.get(key, [])
+    for word in words:
         scripts = _scripts(word)
         if "kannada" in scripts:
             hit = _kannada_hit(word, s.text, word_start=True)

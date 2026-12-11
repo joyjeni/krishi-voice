@@ -26,7 +26,8 @@ from collections import Counter
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 from . import catalogue as cat
-from .router import find_crops, names_topic
+from .plants import find_plants
+from .router import names_topic
 from .videos import asked_in
 
 TOPIC_WEIGHT = 0.5
@@ -62,7 +63,7 @@ def _text(video: Any) -> str:
 
 
 def _names_crop(crop: Optional[str], text: str) -> bool:
-    return bool(crop) and crop in find_crops(text)
+    return bool(crop) and crop in find_plants(text)
 
 
 def score(video: Any, question: str, topic: Optional[str] = None, crop: Optional[str] = None,

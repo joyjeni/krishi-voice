@@ -1388,3 +1388,53 @@ NEED_WORDS = ["need", "needs", "needed", "require", "requires", "required", "cha
               "ಬೇಕು", "ಬೇಕಾಗುತ್ತ", "ಅಗತ್ಯ", "ಅವಶ್ಯಕ", "चाहिए", "ज़रूरत", "जरूरत", "आवश्यक", "தேவை", "வேண்டும்", "కావాలి", "అవసరం", "అవసర", "വേണം", "ആവശ്യ", "पाहिजे", "हवे", "हवं", "गरज", "लागते", "लागतो"]
 NEED_JOINING = ["do", "does", "for", "to", "grow", "crop", "a", "the", "of", "ko", "ke", "liye", "ki", "ku", "ge",
                 "ಬೆಳೆ", "ಬೆಳೆಗೆ", "ಬೆಳೆಯಲು", "को", "के", "लिए", "की", "फसल", "பயிர", "வளர", "పంట", "పంటకు", "పెంచ", "വിള", "വിളയ്ക്ക്", "കൃഷി", "ला", "साठी", "पिकाला", "पीक"]
+
+# Farmers' everyday doubts that the six services do not answer, used only to pick what to search YouTube for
+# (youtube.TOPIC_SEARCH). A question that names one of these topics and a crop finds videos on that topic. These
+# words never route a question: the topics of NOT_COVERED do that. Kannada and Tamil words are matched at the
+# start of a word, so each is written long enough not to start an everyday word (ಕಳೆ alone also starts ಕಳೆದ,
+# "last", so only ಕಳೆ with what follows it is listed).
+VIDEO_TOPIC_WORDS = {
+    "pests": ["pest", "pests", "insect", "insects", "disease", "diseases", "fungus", "fungal", "borer", "aphid",
+              "aphids", "whitefly", "thrips", "mites", "wilt", "blight", "rot", "worm", "worms", "caterpillar",
+              "keet", "keeda", "rog",
+              "ಕೀಟ", "ರೋಗ", "ಹುಳು", "ಹುಳ", "ಕೀಡೆ",
+              "कीट", "कीड़े", "कीड़ा", "रोग", "बीमारी", "इल्ली", "फफूंद", "कीड", "अळी",
+              "பூச்சி", "நோய்", "புழு", "பூஞ்சை",
+              "పురుగు", "పురుగుల", "తెగులు", "తెగుళ్ల", "చీడ",
+              "കീടം", "കീട", "രോഗം", "രോഗ", "പുഴു", "കുമിൾ"],
+    "weeds": ["weed", "weeds", "weedicide", "herbicide", "weeding",
+              "ಕಳೆನಾಶಕ", "ಕಳೆ ನಿರ್ವಹಣೆ", "ಕಳೆ ನಿಯಂತ್ರಣ", "ಕಳೆಗಳ", "ಕಳೆ ತೆಗೆ", "ಕಳೆ ಕೀಳ",
+              "खरपतवार", "निराई", "तण", "तणनाशक",
+              "களைக்கொல்லி", "களை எடு", "களைகள", "களை கட்டுப்பா", "களை மேலாண்", "களையெடு",
+              "కలుపు మొక్క", "కలుపు నివారణ", "కలుపు మందు", "కలుపు నిర్మూలన",
+              "കളനാശിനി", "കളനിയന്ത്രണ", "കളകൾ", "കള നിയന്ത്രണ"],
+    "harvest": ["harvest", "harvesting", "storage", "post harvest", "post-harvest",
+                "ಕೊಯ್ಲು", "ಕಟಾವು", "ಸಂಗ್ರಹಣೆ",
+                "कटाई", "भंडारण", "काढणी", "साठवण",
+                "அறுவடை", "சேமிப்பு",
+                "కోత", "నిల్వ",
+                "വിളവെടുപ്പ്", "വിളവെടുപ്പ", "സംഭരണ"],
+    "yield": ["yield", "yields", "production", "productivity", "upaj", "paidavar",
+              "ಇಳುವರಿ", "ಉತ್ಪಾದನೆ",
+              "उपज", "पैदावार", "उत्पादन", "उतारा",
+              "மகசூல்", "விளைச்சல்",
+              "దిగుబడి", "ఉత్పత్తి",
+              "വിളവ്", "ഉത്പാദന", "ഉൽപാദന"],
+    "organic": ["organic", "natural farming", "jeevamrutha", "jeevamrut", "jivamrut",
+                "ಸಾವಯವ", "ಜೀವಾಮೃತ", "ನೈಸರ್ಗಿಕ ಕೃಷಿ",
+                "जैविक", "प्राकृतिक खेती", "जीवामृत", "सेंद्रिय",
+                "இயற்கை விவசா", "இயற்கை முறை", "ஜீவாமிர்த",
+                "సేంద్రియ", "ప్రకృతి వ్యవసాయ", "జీవామృత",
+                "ജൈവ", "ജീവാമൃത"],
+    "cost": ["cost", "costs", "expense", "expenses", "profit", "profits", "income", "investment", "kharcha", "munafa",
+             "ಖರ್ಚು", "ಲಾಭ", "ಆದಾಯ", "ವೆಚ್ಚ",
+             "लागत", "खर्च", "खर्चा", "मुनाफा", "मुनाफ़ा", "कमाई", "आमदनी", "नफा",
+             "செலவு", "லாபம்", "லாப", "வருமான",
+             "ఖర్చు", "లాభం", "లాభ", "ఆదాయం", "ఆదాయ",
+             "ചെലവ്", "ചെലവ", "ലാഭം", "ലാഭ", "വരുമാന"],
+}
+
+# Which topic a video search is for when a question names more than one: the most specific first.
+VIDEO_TOPIC_ORDER = ["pests", "weeds", "fertilizer", "irrigation", "seeds", "soil", "harvest", "yield", "organic",
+                     "cost", "money", "relief", "machinery"]

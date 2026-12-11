@@ -28,6 +28,7 @@ import urllib.request
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
 from . import catalogue as cat
+from .plants import PLANTS
 from .videos import Video
 
 API = "https://www.googleapis.com/youtube/v3/"
@@ -37,17 +38,48 @@ TIMEOUT = 4
 
 # The crop's name and a farming word, in each language.
 FARMING = {"en": "{crop} farming", "kn": "{crop} ಕೃಷಿ", "hi": "{crop} की खेती", "ta": "{crop} சாகுபடி",
-           "te": "{crop} సాగు", "ml": "{crop} കൃഷി"}
+           "te": "{crop} సాగు", "ml": "{crop} കൃഷി", "mr": "{crop} शेती"}
 
-# When the question names a topic as well (catalogue.NOT_COVERED), the search asks for that: "நெல் உர மேலாண்மை"
-# finds paddy fertiliser videos, where "நெல் சாகுபடி" finds any paddy video.
+# When the question names a topic as well (catalogue.VIDEO_TOPIC_ORDER), the search asks for that: "நெல் உர
+# மேலாண்மை" finds paddy fertiliser videos, where "நெல் சாகுபடி" finds any paddy video.
 TOPIC_SEARCH = {
     "fertilizer": {"en": "{crop} fertilizer management", "kn": "{crop} ಗೊಬ್ಬರ ನಿರ್ವಹಣೆ", "hi": "{crop} में खाद प्रबंधन",
-                   "ta": "{crop} உர மேலாண்மை", "te": "{crop} ఎరువుల యాజమాన్యం", "ml": "{crop} വളപ്രയോഗം"},
+                   "ta": "{crop} உர மேலாண்மை", "te": "{crop} ఎరువుల యాజమాన్యం", "ml": "{crop} വളപ്രയോഗം",
+                   "mr": "{crop} खत व्यवस्थापन"},
     "irrigation": {"en": "{crop} irrigation", "kn": "{crop} ನೀರಾವರಿ", "hi": "{crop} में सिंचाई",
-                   "ta": "{crop} நீர் மேலாண்மை", "te": "{crop} నీటి యాజమాన్యం", "ml": "{crop} ജലസേചനം"},
+                   "ta": "{crop} நீர் மேலாண்மை", "te": "{crop} నీటి యాజమాన్యం", "ml": "{crop} ജലസേചനം",
+                   "mr": "{crop} पाणी व्यवस्थापन"},
     "seeds": {"en": "{crop} seed variety", "kn": "{crop} ಬೀಜ ತಳಿ", "hi": "{crop} बीज किस्म",
-              "ta": "{crop} விதை ரகம்", "te": "{crop} విత్తన రకం", "ml": "{crop} വിത്ത് ഇനം"},
+              "ta": "{crop} விதை ரகம்", "te": "{crop} విత్తన రకం", "ml": "{crop} വിത്ത് ഇനം", "mr": "{crop} बियाणे वाण"},
+    "pests": {"en": "{crop} pest and disease control", "kn": "{crop} ಕೀಟ ರೋಗ ನಿರ್ವಹಣೆ", "hi": "{crop} कीट रोग नियंत्रण",
+              "ta": "{crop} பூச்சி நோய் மேலாண்மை", "te": "{crop} చీడపీడల నివారణ", "ml": "{crop} കീടരോഗ നിയന്ത്രണം",
+              "mr": "{crop} कीड रोग नियंत्रण"},
+    "weeds": {"en": "{crop} weed control", "kn": "{crop} ಕಳೆ ನಿರ್ವಹಣೆ", "hi": "{crop} खरपतवार नियंत्रण",
+              "ta": "{crop} களை மேலாண்மை", "te": "{crop} కలుపు నివారణ", "ml": "{crop} കള നിയന്ത്രണം",
+              "mr": "{crop} तण नियंत्रण"},
+    "soil": {"en": "{crop} soil test and land preparation", "kn": "{crop} ಮಣ್ಣು ಪರೀಕ್ಷೆ", "hi": "{crop} मिट्टी जांच",
+             "ta": "{crop} மண் பரிசோதனை", "te": "{crop} భూసార పరీక్ష", "ml": "{crop} മണ്ണ് പരിശോധന",
+             "mr": "{crop} माती परीक्षण"},
+    "harvest": {"en": "{crop} harvesting and storage", "kn": "{crop} ಕೊಯ್ಲು ಮತ್ತು ಸಂಗ್ರಹಣೆ", "hi": "{crop} कटाई और भंडारण",
+                "ta": "{crop} அறுவடை சேமிப்பு", "te": "{crop} కోత నిల్వ", "ml": "{crop} വിളവെടുപ്പ് സംഭരണം",
+                "mr": "{crop} काढणी साठवण"},
+    "yield": {"en": "{crop} how to increase yield", "kn": "{crop} ಇಳುವರಿ ಹೆಚ್ಚಿಸುವುದು", "hi": "{crop} उत्पादन कैसे बढ़ाएं",
+              "ta": "{crop} மகசூல் அதிகரிக்க", "te": "{crop} దిగుబడి పెంచడం", "ml": "{crop} വിളവ് വർദ്ധിപ്പിക്കാൻ",
+              "mr": "{crop} उत्पादन वाढवणे"},
+    "organic": {"en": "{crop} organic farming", "kn": "{crop} ಸಾವಯವ ಕೃಷಿ", "hi": "{crop} जैविक खेती",
+                "ta": "{crop} இயற்கை விவசாயம்", "te": "{crop} సేంద్రియ సాగు", "ml": "{crop} ജൈവ കൃഷി",
+                "mr": "{crop} सेंद्रिय शेती"},
+    "cost": {"en": "{crop} farming cost and profit", "kn": "{crop} ಕೃಷಿ ಖರ್ಚು ಲಾಭ", "hi": "{crop} खेती लागत और मुनाफा",
+             "ta": "{crop} சாகுபடி செலவு லாபம்", "te": "{crop} సాగు ఖర్చు లాభం", "ml": "{crop} കൃഷി ചെലവ് ലാഭം",
+             "mr": "{crop} शेती खर्च नफा"},
+    "money": {"en": "{crop} crop loan and subsidy", "kn": "{crop} ಬೆಳೆ ಸಾಲ ಸಬ್ಸಿಡಿ", "hi": "{crop} फसल ऋण सब्सिडी",
+              "ta": "{crop} பயிர் கடன் மானியம்", "te": "{crop} పంట రుణం సబ్సిడీ", "ml": "{crop} വിള വായ്പ സബ്സിഡി",
+              "mr": "{crop} पीक कर्ज अनुदान"},
+    "relief": {"en": "{crop} crop insurance claim", "kn": "{crop} ಬೆಳೆ ವಿಮೆ", "hi": "{crop} फसल बीमा",
+               "ta": "{crop} பயிர் காப்பீடு", "te": "{crop} పంట బీమా", "ml": "{crop} വിള ഇൻഷുറൻസ്", "mr": "{crop} पीक विमा"},
+    "machinery": {"en": "{crop} farm machine", "kn": "{crop} ಕೃಷಿ ಯಂತ್ರ", "hi": "{crop} कृषि यंत्र",
+                  "ta": "{crop} விவசாய இயந்திரம்", "te": "{crop} వ్యవసాయ యంత్రం", "ml": "{crop} കാർഷിക യന്ത്രം",
+                  "mr": "{crop} कृषी यंत्र"},
 }
 
 # A short clip (YouTube Shorts and the like) rarely answers a question, so videos shorter than this are left out.
@@ -136,7 +168,7 @@ class Finder:
         return bool(self.key)
 
     def query(self, crop: str, lang: str, topic: Optional[str] = None) -> str:
-        names = cat.CROPS.get(crop, {})
+        names = PLANTS.get(crop, {})
         name = names.get(lang) or names.get("en") or crop
         forms = TOPIC_SEARCH.get(topic or "", FARMING)
         return forms.get(lang, forms["en"]).format(crop=name)
@@ -145,7 +177,7 @@ class Finder:
              topic: Optional[str] = None) -> List[Video]:
         """Up to `want` videos about the crop in that language, not counting the links in `skip`. Any failure
         (no key, no network, the day's quota used up) finds nothing: the farmer still sees the owner's list."""
-        if not self.key or crop not in cat.CROPS or want <= 0:
+        if not self.key or crop not in PLANTS or want <= 0:
             return []
         lang = lang if lang in FARMING else "en"
         now = self.clock()
