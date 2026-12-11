@@ -401,3 +401,55 @@ def test_kisan_call_centre_questions_said_with_a_video_request_are_kept_for_afte
     r = priced.turn(session, "utterance", "ಟೊಮೆಟೊ ವಿಡಿಯೋ ತೋರಿಸಿ. " + q["kn"], confidence=0.9, source="mic")
     assert r["videos"] and r["after_video"] == q["expect"]
     assert priced.turn(session, "after_video")["explain"]["route"]["rule"] == "after_video"
+
+
+# ---- no checked answer for a crop question: the crop's videos are shown in its place
+@pytest.mark.parametrize("text", [
+    "Which fertiliser should I give my tomato?",              # a topic no service covers
+    "ಟೊಮೆಟೊಗೆ ಯಾವ ಗೊಬ್ಬರ ಹಾಕಬೇಕು?",
+    "What is the tomato price in Kolar today?",              # no price report for tomato anywhere
+])
+def test_a_crop_question_with_no_checked_answer_shows_the_crops_videos(ask, text):
+    r = ask(text, typed=True)
+    assert r["helpline"]
+    assert links(r) == ["https://www.instagram.com/reel/TestTomato1/", "https://www.instagram.com/reel/TestTomato2/"]
+    assert r["say"]["en"].count("These farm videos about tomato may help.") == 1
+    assert "shown instead" in r["explain"]["outcome"]
+
+
+def test_no_checked_answer_and_no_video_for_the_crop_leaves_the_helpline_alone(ask):
+    r = ask("Which fertiliser should I give my cotton?", typed=True)
+    assert r["helpline"] and "videos" not in r
+    assert "may help" not in r["say"]["en"]
+
+
+def test_an_answered_price_shows_no_videos(priced, session):
+    r = priced.turn(session, "utterance", "What is the tomato price in Kolar today?", source="typed")
+    assert r["state"] == "ANSWER" and "1850" in r["say"]["en"] and "videos" not in r
+
+
+def test_a_topic_question_uses_the_crop_the_conversation_remembers(ask):
+    ask("show me tomato videos")
+    r = ask("Which fertiliser should I use?", typed=True)
+    assert links(r)[:1] == ["https://www.instagram.com/reel/TestTomato1/"]
+
+
+def test_the_video_stays_muted_while_the_translated_voice_is_on():
+    page = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "static", "app.js"),
+                encoding="utf-8").read()
+    assert "setVolume" not in page                        # no "whisper": the video's own sound is off, not low
+    assert "player.mute()" in page and "player.unMute()" in page
+
+
+def test_the_video_loads_before_the_voice_starts_and_the_voice_waits_while_it_loads():
+    page = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "static", "app.js"),
+                encoding="utf-8").read()
+    assert "getVideoLoadedFraction" in page and 't("videos_getting_ready")' in page   # held at the start until loaded
+    assert "YTS.BUFFERING" in page and "synth.pause()" in page and "synth.resume()" in page
+    assert "function measured(" in page                   # the phone's real reading speed sets each line's pace
+
+
+def test_the_getting_ready_note_is_in_every_language():
+    from krishi_voice.strings import UI
+    from krishi_voice.languages import CODES
+    assert all(UI["videos_getting_ready"].get(code) for code in CODES)

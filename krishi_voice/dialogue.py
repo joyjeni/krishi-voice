@@ -199,6 +199,11 @@ class Sessions:
             return sorted(self._all.values(), key=lambda s: -s.started)
 
 
+
+def _with(found: List[Any]) -> str:
+    """The end of a turn's outcome when farm videos were shown in place of an answer."""
+    return ", %d video%s shown instead" % (len(found), "" if len(found) == 1 else "s") if found else ""
+
 def _name(table: Dict[str, Dict[str, Any]], key: str) -> Line:
     return {lang: table[key][lang] for lang in CODES}
 
@@ -553,18 +558,7 @@ class Dialogue:
                    "The app shows videos its owner chose (data/videos.json), in YouTube's or Instagram's own player, "
                    "then videos found on YouTube in the farmer's language when there are too few. "
                    "It states no fact of its own, so the request is not said back first.")
-        found, crop, how = self.videos.find(text, s.crop) if self.videos else ([], None, "")
-        if not self.videos:
-            named = find_crops(_sentence(text))
-            crop = named[0] if named else s.crop
-        self._note(s, "Videos picked by %s: %d of the owner's." % (how or "nothing (the owner has none)", len(found)))
-        if self.finder and crop and len(found) < MAX_SHOWN:
-            lang = asked_in(text) or "en"
-            more = self.finder.find(crop, lang, skip=[v.link for v in found], want=MAX_SHOWN - len(found))
-            self._note(s, "YouTube searched for %r: %d more found%s." % (
-                self.finder.query(crop, lang), len(more),
-                " (it could not be reached: %s)" % self.finder.last_error if self.finder.last_error else ""))
-            found = list(found) + more
+        found, crop = self._video_list(s, text, s.crop)
         s.misses, s.noes, s.slow_asked = 0, 0, False
         if crop and crop == reading.crop:
             self._remember(s, "crop", crop, SAID)
@@ -592,6 +586,49 @@ class Dialogue:
         reply["videos"] = [v.view() for v in found]
         if then:
             reply["after_video"] = s.after_video["service"]
+        return reply
+
+    def _video_list(self, s: Session, text: str, crop_hint: Optional[str]) -> Tuple[List[Any], Optional[str]]:
+        """The owner's videos that fit the sentence, then videos found on YouTube when there are too few."""
+        found, crop, how = self.videos.find(text, crop_hint) if self.videos else ([], None, "")
+        if not self.videos:
+            named = find_crops(_sentence(text))
+            crop = named[0] if named else crop_hint
+        self._note(s, "Videos picked by %s: %d of the owner's." % (how or "nothing (the owner has none)", len(found)))
+        if self.finder and crop and len(found) < MAX_SHOWN:
+            lang = asked_in(text) or "en"
+            more = self.finder.find(crop, lang, skip=[v.link for v in found], want=MAX_SHOWN - len(found))
+            self._note(s, "YouTube searched for %r: %d more found%s." % (
+                self.finder.query(crop, lang), len(more),
+                " (it could not be reached: %s)" % self.finder.last_error if self.finder.last_error else ""))
+            found = list(found) + more
+        return found, crop
+
+    def _fallback_videos(self, s: Session, text: str, crop: Optional[str]) -> Tuple[List[Any], Optional[Line]]:
+        """No checked answer for a question about a crop: show farm videos about that crop instead, if there are
+        any, with one line that says so. The helpline line stays. ([], None): no videos to show."""
+        if not crop or not (self.videos or self.finder):
+            return [], None
+        self._note(s, "There is no checked answer, so farm videos about %s are looked for instead."
+                   % cat.CROPS[crop]["en"])
+        lang = asked_in(text) or "en"
+        owned = [v for v in (self.videos.videos if self.videos else []) if crop in v.crops]
+        found = sorted(owned, key=lambda v: 0 if v.language == lang else 1)[:MAX_SHOWN]
+        self._note(s, "%d of the owner's videos are about %s." % (len(found), cat.CROPS[crop]["en"]))
+        if self.finder and len(found) < MAX_SHOWN:
+            more = self.finder.find(crop, lang, skip=[v.link for v in found], want=MAX_SHOWN - len(found))
+            self._note(s, "YouTube searched for %r: %d more found%s." % (
+                self.finder.query(crop, lang), len(more),
+                " (it could not be reached: %s)" % self.finder.last_error if self.finder.last_error else ""))
+            found = list(found) + more
+        if not found:
+            return [], None
+        return found, phrase("videos_fallback", topic=_name(cat.CROPS, crop))
+
+    @staticmethod
+    def _show(reply: Dict[str, Any], found: List[Any]) -> Dict[str, Any]:
+        if found:
+            reply["videos"] = [v.view() for v in found]
         return reply
 
     # Questions that the app answers from a public source and that can wait until a video has played.
@@ -924,8 +961,10 @@ class Dialogue:
                           "checked source for it: it says so and gives the helpline. It does not guess."
                        % about["en"])
             self._routed(s, "not_covered")
-            return self._out(s, "LISTEN", [phrase("cannot_answer_topic", topic=about, number=cat.HELPLINE_NUMBER)],
-                             heard=text, helpline=True, outcome="no checked source for %s" % about["en"])
+            found, also = self._fallback_videos(s, text, reading.crop or s.crop)
+            lines = [phrase("cannot_answer_topic", topic=about, number=cat.HELPLINE_NUMBER)] + ([also] if also else [])
+            return self._show(self._out(s, "LISTEN", lines, heard=text, helpline=True,
+                                        outcome="no checked source for %s%s" % (about["en"], _with(found))), found)
 
         if top["total"] == 0:                      # nothing points to a service
             if self._leans(reading):
@@ -959,9 +998,11 @@ class Dialogue:
                               "checked source for it: it says so and gives the helpline. It does not guess."
                            % cat.CROPS[reading.crop]["en"])
                 self._routed(s, "no_source")
-                return self._out(s, "LISTEN", [phrase("cannot_answer_crop", crop=_name(cat.CROPS, reading.crop),
-                                                      number=cat.HELPLINE_NUMBER)],
-                                 heard=text, helpline=True, outcome="no checked source for this crop question")
+                found, also = self._fallback_videos(s, text, reading.crop)
+                lines = [phrase("cannot_answer_crop", crop=_name(cat.CROPS, reading.crop),
+                                number=cat.HELPLINE_NUMBER)] + ([also] if also else [])
+                return self._show(self._out(s, "LISTEN", lines, heard=text, helpline=True,
+                                            outcome="no checked source for this crop question" + _with(found)), found)
             if reading.words < 3 and not s.slow_asked:
                 s.slow_asked = True
                 self._note(s, "No service word matched and the sentence has fewer than three words: ask once to "
@@ -1454,8 +1495,10 @@ class Dialogue:
         if not self.prices.has_rows() and not (self.mandi and self.mandi.has_rows()):
             self._note(s, "The price file (data/prices.csv) has no rows. The app has no other place to take a price "
                           "from, so it gives none.")
-            return self._card(s, "price", text, [phrase("price_no_file", number=cat.HELPLINE_NUMBER)],
-                              phrase("no_source"), now, helpline=True, outcome="no price file", kind="none")
+            found, also = self._fallback_videos(s, text, reading.crop or s.crop)
+            return self._show(self._card(s, "price", text, [phrase("price_no_file", number=cat.HELPLINE_NUMBER)]
+                                         + ([also] if also else []), phrase("no_source"), now, helpline=True,
+                                         outcome="no price file" + _with(found), kind="none"), found)
         crop = reading.crop or s.crop
         if not crop:
             self._wait(s, "crop", service="price", text=text)
@@ -1492,11 +1535,14 @@ class Dialogue:
             self._note(s, "The price file has no row for %s in %s%s, so no price is given."
                        % (cat.CROPS[crop]["en"], cat.DISTRICTS[district]["en"],
                           ", and no other district has a report for it" if self.mandi else ""))
-            return self._card(s, "price", text, [phrase("price_none_named", crop=_name(cat.CROPS, crop),
-                                                        district=_name(cat.DISTRICTS, district),
-                                                        number=cat.HELPLINE_NUMBER)],
-                              phrase("no_source"), now, helpline=True,
-                              outcome="no price for %s in %s" % (crop, district), kind="none")
+            found, also = self._fallback_videos(s, text, crop)
+            return self._show(self._card(s, "price", text, [phrase("price_none_named", crop=_name(cat.CROPS, crop),
+                                                                   district=_name(cat.DISTRICTS, district),
+                                                                   number=cat.HELPLINE_NUMBER)]
+                                         + ([also] if also else []),
+                                         phrase("no_source"), now, helpline=True,
+                                         outcome="no price for %s in %s%s" % (crop, district, _with(found)),
+                                         kind="none"), found)
         date, price = row
         number = float(price)
         price = str(int(number)) if number == int(number) else price
@@ -1536,10 +1582,13 @@ class Dialogue:
                 return self._mandi(s, text, crop, other, found, now, intro=intro, asked=district)
         self._note(s, "data.gov.in has no report for %s in any district the app knows, today or in the %d days "
                       "before, so no price is given." % (cat.CROPS[crop]["en"], DAYS_BACK))
-        return self._card(s, "price", text, [phrase("price_none_live", days=str(DAYS_BACK + 1),
-                                                    number=cat.HELPLINE_NUMBER, **names)],
-                          phrase("no_source"), now, helpline=True,
-                          outcome="no price for %s in %s" % (crop, district), kind="none")
+        found, also = self._fallback_videos(s, text, crop)
+        return self._show(self._card(s, "price", text, [phrase("price_none_live", days=str(DAYS_BACK + 1),
+                                                               number=cat.HELPLINE_NUMBER, **names)]
+                                     + ([also] if also else []),
+                                     phrase("no_source"), now, helpline=True,
+                                     outcome="no price for %s in %s%s" % (crop, district, _with(found)),
+                                     kind="none"), found)
 
     def _mandi(self, s: Session, text: str, crop: str, district: str, found: Dict[str, Any],
                now: dt.datetime, intro: Optional[List[Line]] = None, asked: Optional[str] = None) -> Dict[str, Any]:
