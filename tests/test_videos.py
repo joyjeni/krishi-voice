@@ -559,3 +559,84 @@ def test_the_page_plays_only_the_parts_and_stops_after_the_last():
                 encoding="utf-8").read()
     assert "play.parts = v.play" in page and "function keepToParts(" in page and "function partsDone(" in page
     assert "button.parts[0].from" in page and "function newAnswer(" in page   # starts at the answer, also for a new question
+
+
+def test_a_question_that_names_a_topic_searches_youtube_for_that_topic():
+    from krishi_voice.router import find_topic
+    from krishi_voice.youtube import Finder
+    assert find_topic("நெல் வயலுக்கு உரமிடுவது எப்படி?") == "fertilizer"
+    get = FakeYouTube()
+    finder = Finder("test-key", get=get, clock=lambda: 1_800_000_000)
+    finder.find("tomato", "kn", topic="fertilizer")
+    assert get.calls[0][1]["q"] == "ಟೊಮೆಟೊ ಗೊಬ್ಬರ ನಿರ್ವಹಣೆ"
+    calls = len(get.calls)
+    finder.find("tomato", "kn")                       # a plain question is a different search, kept apart
+    assert len(get.calls) > calls and get.calls[calls][1]["q"] == "ಟೊಮೆಟೊ ಕೃಷಿ"
+    assert finder.query("paddy", "ta", "fertilizer") == "நெல் உர மேலாண்மை"
+    assert finder.query("paddy", "ta", "schemes") == "நெல் சாகுபடி"   # no search words for it: the plain search
+
+
+def test_short_clips_found_on_youtube_are_left_out():
+    from krishi_voice.youtube import Finder, _seconds
+    assert _seconds("PT9M31S") == 571 and _seconds("PT45S") == 45 and _seconds("") is None
+    get = FakeYouTube()
+
+    def with_lengths(path, params):
+        out = get(path, params)
+        if path == "videos":
+            for item in out["items"]:
+                item["contentDetails"] = {"duration": "PT50S" if item["id"] == "GoodVideo01" else "PT8M"}
+        return out
+    found = Finder("test-key", get=with_lengths, clock=lambda: 1_800_000_000).find("tomato", "kn")
+    assert [v.link for v in found] == ["https://www.youtube.com/watch?v=GoodVideo02"]
+
+
+class PaddyYouTube(FakeYouTube):
+    """Three paddy videos in the order YouTube gave them for the Tamil fertilizer question on 11 December: a rice
+    variety first, the fertilizer video second, direct sowing third."""
+
+    def __call__(self, path, params):
+        self.calls.append((path, dict(params)))
+        if path == "search":
+            return {"items": [{"id": {"videoId": vid}} for vid in ("Kavuni00001", "Uram0000001", "Vithaippu01")]}
+        if path == "videos":
+            def video(vid, title, description=""):
+                return {"id": vid, "snippet": {"title": title, "channelTitle": "Uzhavan " + vid,
+                                               "description": description, "tags": [], "liveBroadcastContent": "none"},
+                        "statistics": {"viewCount": "9000", "likeCount": "400", "commentCount": "30"},
+                        "status": {"embeddable": True}, "contentDetails": {"duration": "PT8M"}}
+            return {"items": [video("Kavuni00001", "கருப்பு கவுனி அரிசி சாகுபடி", "நெல் ரகம்"),
+                              video("Uram0000001", "நெல் நடவு முதல் அறுவடை வரை உரம் மேலாண்மை ADT-37"),
+                              video("Vithaippu01", "மானாவாரி நேரடி நெல் விதைப்பு")]}
+        if path == "commentThreads":
+            return {"items": [{"snippet": {"topLevelComment": {"snippet": {"textDisplay": t}}}}
+                              for t in ("நன்றி", "பயனுள்ள தகவல்")]}
+        raise AssertionError(path)
+
+
+def test_found_videos_are_reranked_so_the_one_that_answers_the_question_comes_first():
+    from krishi_voice.rerank import rerank
+    from krishi_voice.youtube import Finder
+    question = "நெல் வயலுக்கு உரமிடுவது எப்படி?"
+    found = Finder("test-key", get=PaddyYouTube(), clock=lambda: 1_800_000_000).find("paddy", "ta", topic="fertilizer")
+    assert [v.link[-11:] for v in found] == ["Kavuni00001", "Uram0000001", "Vithaippu01"]   # YouTube's order
+    ranked = rerank(found, question, topic="fertilizer", crop="paddy")
+    assert ranked[0][0].link.endswith("Uram0000001")
+    assert ranked[0][1]["topic"] == 1 and ranked[1][1]["topic"] == 0
+    # The session term: after a question about sowing, a sowing video gains on an unrelated one.
+    plain = rerank(found, "நெல் சாகுபடி", crop="paddy")
+    after = rerank(found, "நெல் சாகுபடி", crop="paddy", earlier=["மானாவாரி நேரடி விதைப்பு எப்படி?"])
+    gain = {v.link[-11:]: s["total"] for v, s in after}
+    before = {v.link[-11:]: s["total"] for v, s in plain}
+    assert gain["Vithaippu01"] - before["Vithaippu01"] > gain["Kavuni00001"] - before["Kavuni00001"]
+
+
+def test_the_paddy_fertilizer_question_shows_the_fertilizer_video_first(weather, price_file, session):
+    from krishi_voice.youtube import Finder
+    clock = lambda: NOW
+    d = Dialogue(Forecasts(fetch=weather, clock=clock), PriceBook(str(price_file)), clock=clock,
+                 finder=Finder("test-key", get=PaddyYouTube(), clock=lambda: 1_800_000_000))
+    r = d.turn(session, "utterance", "நெல் வயலுக்கு உரமிடுவது எப்படி?", confidence=0.9, source="typed")
+    assert r.get("videos"), r["explain"]["steps"]
+    assert r["videos"][0]["link"].endswith("Uram0000001")
+    assert any("reranked" in step for step in r["explain"]["steps"])

@@ -229,6 +229,7 @@ class Video:
     summary: Dict[str, str] = field(default_factory=dict)
     voiceover: Dict[str, List[Dict[str, Any]]] = field(default_factory=dict)
     parts: List[Dict[str, Any]] = field(default_factory=list)
+    about: str = ""        # a found video's title, description and tags, kept only to rank it against the question
 
     def answer(self, question: Any = "") -> Optional[List[Dict[str, int]]]:
         """The parts to play for this question: the parts whose words it says, or all the parts when it says none

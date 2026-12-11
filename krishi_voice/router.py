@@ -490,23 +490,34 @@ def find_topic(text: Text) -> Optional[str]:
     ನಿಯಂತ್ರಣ (control)."""
     s = _sentence(text)
     for key in cat.TOPIC_ORDER:
-        for word in cat.NOT_COVERED[key]["words"]:
-            scripts = _scripts(word)
-            if "kannada" in scripts:
-                hit = _kannada_hit(word, s.text, word_start=True)
-            elif "hindi" in scripts:
-                hit = _hindi_hit(word, s.hindi)
-            elif "tamil" in scripts:
-                hit = _tamil_hit(word, s.tamil, word_start=True)
-            elif "telugu" in scripts:
-                hit = _south_hit(word, s.telugu, "telugu", word_start=True)
-            elif "malayalam" in scripts:
-                hit = _south_hit(word, s.malayalam, "malayalam", word_start=True)
-            else:
-                hit = (" " + _norm(word) + " ") in s.latin
-            if hit:
-                return key
+        if _names_topic(s, key):
+            return key
     return None
+
+
+def names_topic(text: Text, key: str) -> bool:
+    """Whether the text names that topic of catalogue.NOT_COVERED, whatever other topics it names too."""
+    return key in cat.NOT_COVERED and _names_topic(_sentence(text), key)
+
+
+def _names_topic(s: Any, key: str) -> bool:
+    for word in cat.NOT_COVERED[key]["words"]:
+        scripts = _scripts(word)
+        if "kannada" in scripts:
+            hit = _kannada_hit(word, s.text, word_start=True)
+        elif "hindi" in scripts:
+            hit = _hindi_hit(word, s.hindi)
+        elif "tamil" in scripts:
+            hit = _tamil_hit(word, s.tamil, word_start=True)
+        elif "telugu" in scripts:
+            hit = _south_hit(word, s.telugu, "telugu", word_start=True)
+        elif "malayalam" in scripts:
+            hit = _south_hit(word, s.malayalam, "malayalam", word_start=True)
+        else:
+            hit = (" " + _norm(word) + " ") in s.latin
+        if hit:
+            return True
+    return False
 
 
 def find_crop(text: Text) -> Optional[str]:

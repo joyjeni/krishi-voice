@@ -48,13 +48,15 @@ from typing import Any, Callable, Dict, List, Optional, Tuple
 
 from . import catalogue as cat
 from .prices import PriceBook
-from .router import Reading, _sentence, find_crops, guess_district, spare_words, understand
+from .router import Reading, _sentence, find_crops, find_topic, guess_district, spare_words, understand
 from . import nearby
 from .languages import CODES, Line
 from .farm import LANGUAGE_NAMES, AdvisorError, language_of
 from .mandi import DAYS_BACK, FRESH_DAYS, NAMED_FORMS
 from .strings import date_words, join, phrase
 from .videos import MAX_SHOWN, asked_in, asks_for_videos, asks_how_to_grow
+from .youtube import CANDIDATES, TOPIC_SEARCH
+from .rerank import explain as explain_rank, rerank
 from .weather import IST, Forecasts, WeatherUnavailable, millimetres
 
 LOW_CONFIDENCE = 0.5      # below this: ask to say it again slowly (once)
@@ -136,6 +138,10 @@ SOURCE_KINDS = {
 }
 
 
+# How many earlier video questions the reranker weighs.
+ASKED_KEPT = 4
+
+
 @dataclass
 class Session:
     id: str
@@ -153,6 +159,7 @@ class Session:
     slow_asked: bool = False                      # "say it again, slowly" is asked only once per question
     buttons: bool = False                         # the four large buttons are showing
     after_video: Optional[Dict[str, Any]] = None  # a price or weather question asked with videos, answered after them
+    asked: List[str] = field(default_factory=list)  # the last few video questions, for rerank.py's session term
     log: List[Dict[str, Any]] = field(default_factory=list)
     trace: List[Dict[str, Any]] = field(default_factory=list)    # each turn in full, for the page at /analysis
     turns: int = 0                                # turns taken so far; the first turn is number 1
@@ -166,6 +173,7 @@ class Session:
         """Start over: forget the district, the crop and the last question. The test log is kept."""
         self.district = self.crop = self.last_service = self.last_question = self.pending = self.offer = None
         self.after_video = None
+        self.asked = []
         self.origins = {}
         self.misses = self.noes = 0
         self.slow_asked = self.buttons = self.spoken = self.checked = False
@@ -604,13 +612,29 @@ class Dialogue:
             crop = named[0] if named else crop_hint
         self._note(s, "Videos picked by %s: %d of the owner's." % (how or "nothing (the owner has none)", len(found)))
         if self.finder and crop and len(found) < MAX_SHOWN:
-            lang = asked_in(text) or "en"
-            more = self.finder.find(crop, lang, skip=[v.link for v in found], want=MAX_SHOWN - len(found))
-            self._note(s, "YouTube searched for %r: %d more found%s." % (
-                self.finder.query(crop, lang), len(more),
-                " (it could not be reached: %s)" % self.finder.last_error if self.finder.last_error else ""))
-            found = list(found) + more
+            found = list(found) + self._found(s, text, crop, asked_in(text) or "en", found)
+        self._remember_question(s, text)
         return found, crop
+
+    def _found(self, s: Session, text: str, crop: str, lang: str, have: List[Any]) -> List[Any]:
+        """Videos found on YouTube to fill the list up to MAX_SHOWN, best fit to the question first (rerank.py)."""
+        topic = find_topic(text)
+        more = self.finder.find(crop, lang, skip=[v.link for v in have], want=CANDIDATES, topic=topic)
+        self._note(s, "YouTube searched for %r: %d found%s." % (
+            self.finder.query(crop, lang, topic if topic in TOPIC_SEARCH else None), len(more),
+            " (it could not be reached: %s)" % self.finder.last_error if self.finder.last_error else ""))
+        if len(more) > 1:
+            ranked = rerank(more, text, topic=topic, crop=crop, earlier=s.asked)
+            self._note(s, "Found videos reranked by how well each fits the question (SessionRerank+ scoring: "
+                          "words, topic, crop, language%s): %s." % (
+                              ", and the session's earlier questions" if s.asked else "", explain_rank(ranked, lang)))
+            more = [v for v, _ in ranked]
+        return more[:MAX_SHOWN - len(have)]
+
+    @staticmethod
+    def _remember_question(s: Session, text: str) -> None:
+        """Keep the last few video questions of the conversation, for the reranker's session term."""
+        s.asked = (s.asked + [text])[-ASKED_KEPT:]
 
     def _fallback_videos(self, s: Session, text: str, crop: Optional[str]) -> Tuple[List[Any], Optional[Line]]:
         """No checked answer for a question about a crop: show farm videos about that crop instead, if there are
@@ -624,11 +648,8 @@ class Dialogue:
         found = sorted(owned, key=lambda v: 0 if v.language == lang else 1)[:MAX_SHOWN]
         self._note(s, "%d of the owner's videos are about %s." % (len(found), cat.CROPS[crop]["en"]))
         if self.finder and len(found) < MAX_SHOWN:
-            more = self.finder.find(crop, lang, skip=[v.link for v in found], want=MAX_SHOWN - len(found))
-            self._note(s, "YouTube searched for %r: %d more found%s." % (
-                self.finder.query(crop, lang), len(more),
-                " (it could not be reached: %s)" % self.finder.last_error if self.finder.last_error else ""))
-            found = list(found) + more
+            found = list(found) + self._found(s, text, crop, lang, found)
+        self._remember_question(s, text)
         if not found:
             return [], None
         return found, phrase("videos_fallback", topic=_name(cat.CROPS, crop))
