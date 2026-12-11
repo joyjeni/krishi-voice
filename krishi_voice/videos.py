@@ -16,7 +16,14 @@ only holds the links. Each entry:
                                                               "mostly positive", "mixed" or "mostly negative"
      "checked": "2026-12-11",                                 the day the owner read them (required)
      "title": {"en": "...", "kn": "..."},                     optional: a few words shown if the embed cannot load
-     "by": "@creator"}                                        optional: the creator, as Instagram shows it
+     "by": "@creator",                                        optional: the creator, as Instagram shows it
+     "language": "ta",                                        optional: the language spoken in the video
+     "summary": {"kn": "...", "hi": "...", "en": "..."}}      optional: what the video says, in other languages
+
+A farmer may also ask how to grow a crop ("ಟೊಮೆಟೊ ಹೇಗೆ ಬೆಳೆಯುವುದು?", "how do I grow tomato?") without saying
+"video". When the shelf has a video for that crop, the app shows it. When the video is in another language than
+the farmer's (a Tamil farmer's video for a question asked in Kannada), the app reads out and shows the owner's
+summary of the video in the farmer's language. The summary is the owner's: the app does not translate the video.
 
 The owner's rule for choosing: posts from official sources (a university, a department, a KVK, a research body) and
 from farmers who post good content, judged by what viewers say. A post whose comments are mostly negative is not
@@ -54,6 +61,19 @@ VIDEO_WORDS = [
     "வீடியோ", "விடியோ", "காணொளி", "காணொலி", "ரீல்", "இன்ஸ்டா",
 ]
 
+# Words that ask how to grow a crop. A question needs one of each: a "how" word and a growing word. Kannada and
+# Tamil are stems matched at the start of a word; the bare ಬೆಳೆ is left out, because it also means "crop".
+HOW_WORDS = ["how", "ಹೇಗೆ", "ಹೇಗ", "कैसे", "कैसी", "எப்படி", "kaise", "hege", "eppadi"]
+GROW_WORDS = [
+    "grow", "growing", "cultivate", "cultivation", "cultivating", "farming", "planting", "sow", "sowing",
+    "ಬೆಳೆಯು", "ಬೆಳೆಯೋ", "ಬೆಳೆಯಲು", "ಬೆಳೆಯಬೇ", "ಬೆಳೆಸು", "ಬೆಳೆಸೋ", "ಬೆಳೆಸಬೇ", "ಕೃಷಿ", "ಬೇಸಾಯ", "ನಾಟಿ",
+    "उगाएं", "उगाएँ", "उगाये", "उगाना", "उगाते", "उगाऊं", "खेती", "बुवाई", "बोएं", "ugana", "ugaye", "kheti",
+    "வளர்ப்ப", "வளர்க்க", "சாகுபடி", "பயிரிட", "நடவு", "விவசாயம்",
+]
+
+# The language a sentence is written in, by its letters: the videos in the farmer's own language come first.
+_SCRIPT_LANG = {"kannada": "kn", "hindi": "hi", "tamil": "ta"}
+
 _LINK = re.compile(r"^https?://(?:www\.)?instagram\.com/(p|reel|reels|tv)/([A-Za-z0-9_-]{5,40})/?(?:[?#].*)?$")
 
 
@@ -72,6 +92,17 @@ def said(word: str, text: Any) -> bool:
 
 def asks_for_videos(text: Any) -> bool:
     return any(said(w, text) for w in VIDEO_WORDS)
+
+
+def asks_how_to_grow(text: Any) -> bool:
+    """A question about how to grow something: "ಟೊಮೆಟೊ ಹೇಗೆ ಬೆಳೆಯುವುದು?", "टमाटर की खेती कैसे करें?"."""
+    return any(said(w, text) for w in HOW_WORDS) and any(said(w, text) for w in GROW_WORDS)
+
+
+def asked_in(text: Any) -> Optional[str]:
+    """The language of the sentence's letters (kn, hi or ta), or None for Latin letters or a mix."""
+    found = {_SCRIPT_LANG[k] for k in _scripts(str(text or "")) if k in _SCRIPT_LANG}
+    return found.pop() if len(found) == 1 else None
 
 
 def clean_link(link: Any) -> Optional[str]:
@@ -94,13 +125,16 @@ class Video:
     checked: str = ""
     title: Dict[str, str] = field(default_factory=dict)
     by: str = ""
+    language: str = ""
+    summary: Dict[str, str] = field(default_factory=dict)
 
     def view(self) -> Dict[str, Any]:
-        """What the page needs to show it."""
+        """What the page needs to show it. summary has only the languages the owner wrote it in."""
         title = {lang: self.title.get(lang) or self.title.get("en") or "" for lang in CODES} if self.title else None
         return {"link": self.link, "by": self.by, "title": title, "source": self.source,
                 "comments": self.comments, "checked": self.checked,
-                "crops": [cat.CROPS[c]["en"] for c in self.crops]}
+                "crops": [cat.CROPS[c]["en"] for c in self.crops],
+                "spoken": self.language or None, "summary": dict(self.summary) or None}
 
 
 class Shelf:
@@ -168,35 +202,52 @@ class Shelf:
             title = {"en": title} if isinstance(title, str) else title if isinstance(title, dict) else {}
             title = {k: str(v) for k, v in title.items() if k in CODES and str(v).strip()}
             by = entry.get("by") if isinstance(entry.get("by"), str) else ""
+            language = str(entry.get("language") or "").strip().lower()
+            if language and language not in CODES:
+                skipped.append('video %d: language %r is not one of %s, so it is left out'
+                               % (n, language, ", ".join(CODES)))
+                language = ""
+            summary = entry.get("summary") if isinstance(entry.get("summary"), dict) else {}
+            summary = {k: unicodedata.normalize("NFC", str(v)).strip() for k, v in summary.items()
+                       if k in CODES and k != language and str(v).strip()}
             seen.add(link)
             videos.append(Video(link=link, crops=crops, words=words, source=source, comments=comments,
-                                checked=checked, title=title, by=by.strip()[:60]))
+                                checked=checked, title=title, by=by.strip()[:60], language=language,
+                                summary=summary))
         return cls(videos, skipped)
 
     def __bool__(self) -> bool:
         return bool(self.videos)
+
+    def covers(self, text: str) -> bool:
+        """Does the sentence name a crop the shelf has a video for?"""
+        named = find_crops(_sentence(text))
+        return any(c in v.crops for v in self.videos for c in named)
 
     def find(self, text: str, remembered_crop: Optional[str] = None) -> Tuple[List[Video], Optional[str], str]:
         """The videos for a sentence that asks for videos, best first, at most MAX_SHOWN.
 
         Returns (videos, crop, how): crop is the crop they are about, when the sentence (or, failing that, the
         conversation) names one; how says how they were picked, for the judge panel. An empty list with a crop
-        means the farmer named a crop the shelf has no video for.
+        means the farmer named a crop the shelf has no video for. Videos in the language the sentence is written
+        in come first; the others keep the owner's order.
         """
         s = _sentence(text)
+        lang = asked_in(text)
+        first = lambda found: sorted(found, key=lambda v: 0 if lang and v.language == lang else 1)[:MAX_SHOWN]
         named = find_crops(s)
         if named:
             fits = [v for v in self.videos if any(c in v.crops for c in named)]
-            return fits[:MAX_SHOWN], named[0], "the crop named: " + ", ".join(cat.CROPS[c]["en"] for c in named)
+            return first(fits), named[0], "the crop named: " + ", ".join(cat.CROPS[c]["en"] for c in named)
         by_words = [v for v in self.videos if any(said(w, s) for w in v.words)]
         if by_words:
-            return by_words[:MAX_SHOWN], None, "words listed with the videos"
+            return first(by_words), None, "words listed with the videos"
         if remembered_crop:
             fits = [v for v in self.videos if remembered_crop in v.crops]
             if fits:
-                return fits[:MAX_SHOWN], remembered_crop, ("the crop the conversation remembers: "
-                                                           + cat.CROPS[remembered_crop]["en"])
-        return self.videos[:MAX_SHOWN], None, "no crop or topic named: the first videos on the list"
+                return first(fits), remembered_crop, ("the crop the conversation remembers: "
+                                                      + cat.CROPS[remembered_crop]["en"])
+        return first(self.videos), None, "no crop or topic named: the first videos on the list"
 
 
 def main(argv: List[str]) -> int:

@@ -583,4 +583,5 @@ body.keyboard .globe-word { font-size: 0.95rem; }
 .video .instagram-media { width: 100% !important; min-width: 0 !important; max-width: 540px; margin: 0 auto !important;
   border: 0; background: var(--paper); padding: 0.8rem; border-radius: 12px; }
 .video iframe.instagram-media { padding: 0; background: var(--card); }
+.video-said { margin: 0.6rem 0.2rem 0.2rem; line-height: 1.45; }
 .video-open { font-weight: 700; color: var(--action); overflow-wrap: anywhere; }

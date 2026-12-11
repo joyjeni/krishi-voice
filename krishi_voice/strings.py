@@ -938,6 +938,17 @@ STRINGS: Dict[str, Line] = {
         "hi": "इंस्टाग्राम से खेती के वीडियो यहाँ हैं। देखने के लिए किसी एक पर टैप कीजिए।",
         "ta": "இன்ஸ்டாகிராம் விவசாய வீடியோக்கள் இதோ. பார்க்க ஒன்றைத் தொடுங்கள்.",
     },
+    "videos_spoken": {
+        "en": "The first video is in {language}. It says:",
+        "kn": "ಮೊದಲ ವಿಡಿಯೋದ ಭಾಷೆ {language}. ಅದರಲ್ಲಿ ಹೇಳಿರುವುದು:",
+        "hi": "पहला वीडियो {language} में है। उसमें बताया गया है:",
+        "ta": "முதல் வீடியோவின் மொழி {language}. அதில் சொல்லப்படுவது:",
+    },
+    # The four languages, named in each language.
+    "lang_kn": {"en": "Kannada", "kn": "ಕನ್ನಡ", "hi": "कन्नड़", "ta": "கன்னடம்"},
+    "lang_hi": {"en": "Hindi", "kn": "ಹಿಂದಿ", "hi": "हिंदी", "ta": "இந்தி"},
+    "lang_ta": {"en": "Tamil", "kn": "ತಮಿಳು", "hi": "तमिल", "ta": "தமிழ்"},
+    "lang_en": {"en": "English", "kn": "ಇಂಗ್ಲಿಷ್", "hi": "अंग्रेज़ी", "ta": "ஆங்கிலம்"},
     "videos_none": {
         "en": "I have no videos about {topic} yet. Ask about another crop, or ask your question.",
         "kn": "{topic} ಬಗ್ಗೆ ನನ್ನ ಬಳಿ ಇನ್ನೂ ವಿಡಿಯೋ ಇಲ್ಲ. ಬೇರೆ ಬೆಳೆಯ ಬಗ್ಗೆ ಕೇಳಿ, ಅಥವಾ ನಿಮ್ಮ ಪ್ರಶ್ನೆ ಕೇಳಿ.",
@@ -1294,6 +1305,14 @@ UI: Dict[str, Line] = {
                      "hi": "इंस्टाग्राम पर खेती के वीडियो", "ta": "இன்ஸ்டாகிராமில் விவசாய வீடியோக்கள்"},
     "videos_official": {"en": "Official source", "kn": "ಅಧಿಕೃತ ಮೂಲ", "hi": "आधिकारिक स्रोत", "ta": "அதிகாரப்பூர்வ மூலம்"},
     "videos_farmer": {"en": "From a farmer", "kn": "ರೈತರಿಂದ", "hi": "किसान की ओर से", "ta": "ஒரு விவசாயியிடமிருந்து"},
+    "videos_in": {"en": "This video is in {language}. What it says:",
+                  "kn": "ಈ ವಿಡಿಯೋದ ಭಾಷೆ {language}. ಇದರಲ್ಲಿ ಹೇಳಿರುವುದು:",
+                  "hi": "यह वीडियो {language} में है। इसमें बताया गया है:",
+                  "ta": "இந்த வீடியோவின் மொழி {language}. இதில் சொல்லப்படுவது:"},
+    "videos_lang_kn": {"en": "Kannada", "kn": "ಕನ್ನಡ", "hi": "कन्नड़", "ta": "கன்னடம்"},
+    "videos_lang_hi": {"en": "Hindi", "kn": "ಹಿಂದಿ", "hi": "हिंदी", "ta": "இந்தி"},
+    "videos_lang_ta": {"en": "Tamil", "kn": "ತಮಿಳು", "hi": "तमिल", "ta": "தமிழ்"},
+    "videos_lang_en": {"en": "English", "kn": "ಇಂಗ್ಲಿಷ್", "hi": "अंग्रेज़ी", "ta": "ஆங்கிலம்"},
     "videos_open": {"en": "Watch on Instagram", "kn": "ಇನ್‌ಸ್ಟಾಗ್ರಾಮ್‌ನಲ್ಲಿ ನೋಡಿ", "hi": "इंस्टाग्राम पर देखिए",
                     "ta": "இன்ஸ்டாகிராமில் பாருங்கள்"},
 }

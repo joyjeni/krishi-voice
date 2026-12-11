@@ -10,7 +10,7 @@ from conftest import NOW
 from krishi_voice.dialogue import ROUTES, Dialogue
 from krishi_voice.prices import PriceBook
 from krishi_voice.server import App
-from krishi_voice.videos import Shelf, asks_for_videos, clean_link
+from krishi_voice.videos import Shelf, asks_for_videos, asks_how_to_grow, clean_link
 from krishi_voice.weather import Forecasts
 
 CHECK = {"source": "official", "comments": "mostly positive", "checked": "2026-12-11"}
@@ -143,3 +143,67 @@ def test_the_shipped_file_can_be_read():
     path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "videos.json")
     shelf = Shelf.from_file(path)
     assert shelf.skipped == []
+
+
+GROWN = {"videos": [
+    dict(CHECK, link="https://www.instagram.com/reel/TestTamil01/", crops=["tomato"], source="farmer",
+         language="ta", summary={"kn": "ಟೊಮೆಟೊ ಸಸಿ ನಾಟಿ ಮಾಡುವ ಬಗೆ.", "en": "How to plant tomato seedlings."}),
+    dict(CHECK, link="https://www.instagram.com/reel/TestKanna1/", crops=["tomato"], language="kn"),
+    dict(CHECK, link="https://www.instagram.com/reel/TestBadLan/", crops=["ragi"], language="fr",
+         summary={"xx": "nothing", "en": " "}),
+]}
+
+
+@pytest.fixture
+def grown(weather, price_file, session):
+    clock = lambda: NOW
+    d = Dialogue(Forecasts(fetch=weather, clock=clock), PriceBook(str(price_file)), clock=clock,
+                 videos=Shelf.from_data(GROWN))
+
+    def _ask(text):
+        return d.turn(session, "utterance", text, confidence=0.9, source="typed")
+    return _ask
+
+
+def test_a_question_on_how_to_grow_is_heard_in_four_languages():
+    for text in ("How do I grow tomato?", "how to cultivate ragi", "ಟೊಮೆಟೊ ಹೇಗೆ ಬೆಳೆಯುವುದು?",
+                 "ರಾಗಿ ಬೆಳೆಯಲು ಹೇಗೆ?", "टमाटर की खेती कैसे करें?", "தக்காளி எப்படி சாகுபடி செய்வது?"):
+        assert asks_how_to_grow(text), text
+    for text in ("How is the tomato price in Kolar?", "ಟೊಮೆಟೊ ಬೆಳೆ ಹೇಗಿದೆ?", "टमाटर में खाद कैसे डालें?",
+                 "grow tomato"):
+        assert not asks_how_to_grow(text), text
+
+
+def test_how_to_grow_a_crop_with_a_video_shows_it_with_the_summary_read_out(grown):
+    r = grown("ಟೊಮೆಟೊ ಹೇಗೆ ಬೆಳೆಯುವುದು?")
+    assert r["explain"]["route"]["rule"] == "videos"
+    # Asked in Kannada: the Kannada video first, so nothing needs to be summed up in Kannada.
+    assert links(r) == ["https://www.instagram.com/reel/TestKanna1/", "https://www.instagram.com/reel/TestTamil01/"]
+    assert r["videos"][1]["spoken"] == "ta" and r["videos"][1]["summary"]["kn"].startswith("ಟೊಮೆಟೊ ಸಸಿ")
+
+
+def test_a_tamil_video_for_a_kannada_question_is_summed_up_in_kannada(weather, price_file, session):
+    clock = lambda: NOW
+    only_tamil = {"videos": GROWN["videos"][:1]}
+    d = Dialogue(Forecasts(fetch=weather, clock=clock), PriceBook(str(price_file)), clock=clock,
+                 videos=Shelf.from_data(only_tamil))
+    r = d.turn(session, "utterance", "ಟೊಮೆಟೊ ಹೇಗೆ ಬೆಳೆಯುವುದು?", confidence=0.9, source="typed")
+    assert links(r) == ["https://www.instagram.com/reel/TestTamil01/"]
+    assert r["say"]["kn"].endswith("ಮೊದಲ ವಿಡಿಯೋದ ಭಾಷೆ ತಮಿಳು. ಅದರಲ್ಲಿ ಹೇಳಿರುವುದು: ಟೊಮೆಟೊ ಸಸಿ ನಾಟಿ ಮಾಡುವ ಬಗೆ.")
+    assert r["say"]["en"].endswith("The first video is in Tamil. It says: How to plant tomato seedlings.")
+    assert r["say"]["ta"] == "தக்காளி பற்றிய இன்ஸ்டாகிராம் விவசாய வீடியோக்கள் இதோ. பார்க்க ஒன்றைத் தொடுங்கள்."
+    assert "summary" not in r["say"]["hi"] and "तमिल" not in r["say"]["hi"]
+
+
+def test_how_to_grow_a_crop_with_no_video_is_answered_as_before(grown):
+    r = grown("How do I grow cotton?")
+    assert "videos" not in r and r["explain"]["route"]["rule"] != "videos"
+
+
+def test_a_wrong_language_or_summary_is_left_out_and_named():
+    shelf = Shelf.from_data(GROWN)
+    ragi = [v for v in shelf.videos if "ragi" in v.crops][0]
+    assert ragi.language == "" and ragi.summary == {}
+    assert any("language 'fr'" in line for line in shelf.skipped)
+    tamil = shelf.videos[0]
+    assert tamil.summary == {"kn": "ಟೊಮೆಟೊ ಸಸಿ ನಾಟಿ ಮಾಡುವ ಬಗೆ.", "en": "How to plant tomato seedlings."}

@@ -54,7 +54,7 @@ from .languages import CODES, Line
 from .farm import LANGUAGE_NAMES, AdvisorError, language_of
 from .mandi import DAYS_BACK, FRESH_DAYS, NAMED_FORMS
 from .strings import date_words, join, phrase
-from .videos import asks_for_videos
+from .videos import asks_for_videos, asks_how_to_grow
 from .weather import IST, Forecasts, WeatherUnavailable, millimetres
 
 LOW_CONFIDENCE = 0.5      # below this: ask to say it again slowly (once)
@@ -519,7 +519,7 @@ class Dialogue:
             kept = self._keeping(s, text, reading)
             if kept is not None:
                 return kept
-        if self.videos and asks_for_videos(text):
+        if self.videos and (asks_for_videos(text) or (asks_how_to_grow(text) and self.videos.covers(text))):
             return self._videos(s, text, reading)
         if s.pending:
             self._note(s, "The app had asked a question and was waiting for %s." % WAITING[s.pending["type"]])
@@ -534,9 +534,10 @@ class Dialogue:
             s.pending = None
             self._note(s, "The app was waiting on an earlier question. A request for videos is a new matter, so "
                           "that question is dropped.")
-        self._note(s, "The sentence asks to see a video. The app shows Instagram posts its owner chose "
-                      "(data/videos.json), in Instagram's own player. It states no fact of its own, so the "
-                      "request is not said back first.")
+        self._note(s, ("The sentence asks to see a video. " if asks_for_videos(text) else
+                       "The sentence asks how to grow a crop the owner chose a video for. ") +
+                   "The app shows Instagram posts its owner chose (data/videos.json), in Instagram's own player. "
+                   "It states no fact of its own, so the request is not said back first.")
         found, crop, how = self.videos.find(text, s.crop)
         self._note(s, "Videos picked by %s: %d shown." % (how, len(found)))
         s.misses, s.noes, s.slow_asked = 0, 0, False
@@ -544,6 +545,15 @@ class Dialogue:
             return self._out(s, "LISTEN", [phrase("videos_none", topic=_name(cat.CROPS, crop))], heard=text,
                              outcome="videos: none for %s" % cat.CROPS[crop]["en"])
         line = phrase("videos_found", topic=_name(cat.CROPS, crop)) if crop else phrase("videos_found_any")
+        top = found[0]
+        if top.language and top.summary:
+            # The first video is in another language than some farmers': in those languages the app also says
+            # what it is about, in the owner's words. Where the owner wrote no summary, nothing is added.
+            spoken = phrase("videos_spoken", language=phrase("lang_" + top.language))
+            line = {lang: line[lang] + " " + spoken[lang] + " " + top.summary[lang]
+                    if lang in top.summary else line[lang] for lang in line}
+            self._note(s, "The first video is in %s; the owner's summary of it is read out in %s."
+                       % (top.language, ", ".join(sorted(top.summary))))
         reply = self._out(s, "LISTEN", [line], heard=text, outcome="videos: %d shown" % len(found))
         reply["videos"] = [v.view() for v in found]
         return reply

@@ -606,7 +606,7 @@
     $("videos").hidden = !videos.length;
     $("videos-title").textContent = videos.length ? t("videos_title") : "";
     var key = videos.map(function (v) { return v.link; }).join(" ");
-    if (key === app.videoKey) { return; }        // the same videos (a language switch): keep the players as they are
+    if (key === app.videoKey) { paintVideoNotes(); return; }  // a language switch: keep the players, redo the notes
     app.videoKey = key;
     var list = $("video-list");
     list.textContent = "";
@@ -625,9 +625,23 @@
       a.rel = "noopener";
       quote.appendChild(a);
       item.appendChild(quote);
+      // A video in another language than the page's: the owner's summary of it, in the page's language.
+      var note = el("p", null, "video-said");
+      note.dataset.spoken = v.spoken || "";
+      note.summary = v.summary || null;
+      item.appendChild(note);
       list.appendChild(item);
     });
+    paintVideoNotes();
     if (videos.length) { instagramEmbeds(); }
+  }
+  function paintVideoNotes() {
+    Array.prototype.forEach.call(document.querySelectorAll("#video-list .video-said"), function (note) {
+      var spoken = note.dataset.spoken;
+      var said = spoken && spoken !== app.lang && note.summary ? note.summary[app.lang] : "";
+      note.hidden = !said;
+      note.textContent = said ? t("videos_in").replace("{language}", t("videos_lang_" + spoken)) + " " + said : "";
+    });
   }
 
   function show(reply) {

@@ -16,6 +16,24 @@ hand-picked, in Instagram's own player, with the creator's name and link. Writte
   said back first. A question the app was waiting on is dropped. Judge mode shows the rule ("videos") and
   how the videos were picked.
 - With no videos listed, nothing changes: a request for videos is answered as before, with the helpline.
+- A question on how to grow a crop also shows its videos, without the word "video": "How do I grow tomato?",
+  "ಟೊಮೆಟೊ ಹೇಗೆ ಬೆಳೆಯುವುದು?", "टमाटर की खेती कैसे करें?", "தக்காளி எப்படி சாகுபடி செய்வது?". It needs a "how"
+  word and a growing word (`HOW_WORDS`, `GROW_WORDS`), and a crop the list has a video for. For any other crop
+  the question is answered as before.
+- Videos in the language the sentence is written in come first.
+
+## A video in another language
+
+A Tamil farmer's video can answer a question asked in Kannada. The entry says which language the video is in and
+what it says, in the owner's words, in the other languages:
+
+    "language": "ta",
+    "summary": {"kn": "...", "hi": "...", "en": "..."}
+
+When the first video shown is in another language than the farmer's, the app reads out "The first video is in
+Tamil. It says: ..." with the summary in the farmer's language, and the page shows the summary under the video.
+Where the owner wrote no summary for a language, nothing is added. The app does not translate the video itself:
+the summary is written from the video (its captions and what is said) and checked by the owner.
 
 ## Choosing the videos
 
@@ -59,6 +77,7 @@ chemical or a dose itself (`pest_*` lines in `krishi_voice/strings.py`), so a vi
 ## What is automatic and what is not
 
 - Automatic: matching the farmer's words to the videos, in four languages, and showing them.
+- By hand: the summary of a video in other languages.
 - By hand: choosing the posts and reading their comments. Instagram's embed shows no comments, and
   Instagram's API reads the comments of the account's own posts only, so the app cannot judge another
   account's comments. Like and comment counts of other business accounts would need an approved Meta app and
