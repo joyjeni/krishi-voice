@@ -171,7 +171,8 @@ def test_the_decision_is_read_off_the_ranking_for_every_example_sentence(dialogu
     # Whatever is sent, a routed turn goes to the top row, and a top row is alone and has CLEAR_SCORE points.
     from krishi_voice.dialogue import Sessions
     from krishi_voice.examples import TRY
-    for lang in ("en", "kn", "hi", "ta"):
+    from krishi_voice.languages import CODES
+    for lang in CODES:
         session = Sessions().get(None)
         for item in TRY:
             x = dialogue.turn(session, "utterance", item[lang], source="typed", new_question=True)["explain"]

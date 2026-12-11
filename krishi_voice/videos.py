@@ -53,7 +53,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 from . import catalogue as cat
 from .languages import CODES
-from .router import _hindi_hit, _kannada_hit, _norm, _scripts, _sentence, _tamil_hit, find_crops
+from .router import _hindi_hit, _kannada_hit, _norm, _scripts, _sentence, _south_hit, _tamil_hit, find_crops
 
 MAX_SHOWN = 3
 SOURCES = ("official", "farmer")
@@ -67,20 +67,23 @@ VIDEO_WORDS = [
     "ವಿಡಿಯ", "ವೀಡಿಯ", "ವಿಡಿಯೊ", "ರೀಲ್", "ಇನ್ಸ್ಟಾ", "ಇನ್‌ಸ್ಟಾ",
     "वीडियो", "विडियो", "वीडियोज", "विडियोज", "रील", "रील्स", "इंस्टा", "इंस्टाग्राम",
     "வீடியோ", "விடியோ", "காணொளி", "காணொலி", "ரீல்", "இன்ஸ்டா",
+    "వీడియో", "విడియో", "రీల్", "ఇన్‌స్టా", "വീഡിയോ", "വിഡിയോ", "റീൽ", "ഇൻസ്റ്റ"
 ]
 
 # Words that ask how to grow a crop. A question needs one of each: a "how" word and a growing word. Kannada and
 # Tamil are stems matched at the start of a word; the bare ಬೆಳೆ is left out, because it also means "crop".
-HOW_WORDS = ["how", "ಹೇಗೆ", "ಹೇಗ", "कैसे", "कैसी", "எப்படி", "kaise", "hege", "eppadi"]
+HOW_WORDS = ["how", "ಹೇಗೆ", "ಹೇಗ", "कैसे", "कैसी", "எப்படி", "kaise", "hege", "eppadi", "ఎలా", "ఎట్లా", "ఏవిధంగా", "എങ്ങനെ", "എങ്ങിനെ"]
 GROW_WORDS = [
     "grow", "growing", "cultivate", "cultivation", "cultivating", "farming", "planting", "sow", "sowing",
     "ಬೆಳೆಯು", "ಬೆಳೆಯೋ", "ಬೆಳೆಯಲು", "ಬೆಳೆಯಬೇ", "ಬೆಳೆಸು", "ಬೆಳೆಸೋ", "ಬೆಳೆಸಬೇ", "ಕೃಷಿ", "ಬೇಸಾಯ", "ನಾಟಿ",
     "उगाएं", "उगाएँ", "उगाये", "उगाना", "उगाते", "उगाऊं", "खेती", "बुवाई", "बोएं", "ugana", "ugaye", "kheti",
     "வளர்ப்ப", "வளர்க்க", "சாகுபடி", "பயிரிட", "நடவு", "விவசாயம்",
+    "పండించ", "సాగు", "పెంచాల", "పెంచడ", "పెంపక", "వ్యవసాయం", "నాటడ", "విత్తడ", "കൃഷി", "വളർത്ത",
+    "നടുന്ന", "നടേണ്ട", "നടാൻ"
 ]
 
 # The language a sentence is written in, by its letters: the videos in the farmer's own language come first.
-_SCRIPT_LANG = {"kannada": "kn", "hindi": "hi", "tamil": "ta"}
+_SCRIPT_LANG = {"kannada": "kn", "hindi": "hi", "tamil": "ta", "telugu": "te", "malayalam": "ml"}
 
 _AT = re.compile(r"^\s*(\d{1,2}):([0-5]\d)\s+(\S.*)$")
 
@@ -127,6 +130,10 @@ def said(word: str, text: Any) -> bool:
         return _hindi_hit(word, s.hindi)
     if "tamil" in scripts:
         return _tamil_hit(word, s.tamil, word_start=True)
+    if "telugu" in scripts:
+        return _south_hit(word, s.telugu, "telugu", word_start=True)
+    if "malayalam" in scripts:
+        return _south_hit(word, s.malayalam, "malayalam", word_start=True)
     return (" " + _norm(word) + " ") in s.latin
 
 
@@ -140,7 +147,7 @@ def asks_how_to_grow(text: Any) -> bool:
 
 
 def asked_in(text: Any) -> Optional[str]:
-    """The language of the sentence's letters (kn, hi or ta), or None for Latin letters or a mix."""
+    """The language of the sentence's letters (kn, hi, ta, te or ml), or None for Latin letters or a mix."""
     found = {_SCRIPT_LANG[k] for k in _scripts(str(text or "")) if k in _SCRIPT_LANG}
     return found.pop() if len(found) == 1 else None
 

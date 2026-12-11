@@ -37,8 +37,8 @@ from . import catalogue as cat
 
 TIMEOUT = 40              # seconds; the hosted copy on Vercel stops a request after 60
 MAX_ANSWER = 1200         # characters of an answer that are kept
-LANGUAGE_NAMES = {"en": "English", "kn": "Kannada", "hi": "Hindi", "ta": "Tamil"}
-SCRIPTS = {"kn": ("ಀ", "೿"), "ta": ("஀", "௿"), "hi": ("ऀ", "ॿ")}
+LANGUAGE_NAMES = {"en": "English", "kn": "Kannada", "hi": "Hindi", "ta": "Tamil", "te": "Telugu", "ml": "Malayalam"}
+SCRIPTS = {"kn": ("ಀ", "೿"), "ta": ("஀", "௿"), "hi": ("ऀ", "ॿ"), "te": ("ఀ", "౿"), "ml": ("ഀ", "ൿ")}
 
 ADVICE = (
     "You are the farm adviser inside Krishi Voice, a voice app for small farmers in Karnataka, India. "
@@ -71,7 +71,7 @@ class AdvisorError(Exception):
 
 
 def language_of(text: str) -> str:
-    """The language a sentence is written in, told from its letters: kn, ta, hi, or en for anything else."""
+    """The language a sentence is written in, told from its letters: kn, ta, hi, te, ml, or en for anything else."""
     counts = {lang: sum(1 for ch in text if lo <= ch <= hi) for lang, (lo, hi) in SCRIPTS.items()}
     lang, most = max(counts.items(), key=lambda item: item[1])
     return lang if most else "en"

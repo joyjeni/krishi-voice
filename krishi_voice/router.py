@@ -28,23 +28,24 @@ _LATIN_WORD = re.compile(r"[a-z0-9]+")
 # Devanagari without its two full-stop marks (the danda, U+0964 and U+0965).
 _DEVANAGARI_WORD = re.compile("[ऀ-ॣ०-ॿ]+")
 _TAMIL_WORD = re.compile("[஀-௿]+")
-_ANY_WORD = re.compile("[A-Za-z0-9ऀ-ॣ०-ॿ஀-௿ಀ-೿]+")
+_TELUGU_WORD = re.compile("[ఀ-౿]+")
+_MALAYALAM_WORD = re.compile("[ഀ-ൿ]+")
+_ANY_WORD = re.compile("[A-Za-z0-9ऀ-ॣ०-ॿ஀-௿ఀ-౿ಀ-೿ഀ-ൿ]+")
 _VIRAMA = "್"          # Kannada: joins two consonants; a keyword followed by it is part of another word
 _JOINERS = ("‌", "‍")
 
 # Scripts the app does not serve yet, to notice a sentence it cannot read.
 _OTHER_SCRIPTS = {
     "Bengali": (0x0980, 0x09FF), "Gurmukhi": (0x0A00, 0x0A7F), "Gujarati": (0x0A80, 0x0AFF),
-    "Odia": (0x0B00, 0x0B7F), "Telugu": (0x0C00, 0x0C7F), "Malayalam": (0x0D00, 0x0D7F),
-    "Arabic": (0x0600, 0x06FF),
+    "Odia": (0x0B00, 0x0B7F), "Arabic": (0x0600, 0x06FF),
 }
-# The scripts it does serve (besides Latin letters): Devanagari, Tamil, Kannada.
-_OUR_SCRIPTS = ((0x0900, 0x097F), (0x0B80, 0x0BFF), (0x0C80, 0x0CFF))
+# The scripts it does serve (besides Latin letters): Devanagari, Tamil, Telugu, Kannada, Malayalam.
+_OUR_SCRIPTS = ((0x0900, 0x097F), (0x0B80, 0x0BFF), (0x0C00, 0x0C7F), (0x0C80, 0x0CFF), (0x0D00, 0x0D7F))
 
 FUZZY_CUTOFF = 0.84         # how close a misheard district name must be to a known one
 FUZZY_TIE = 0.06            # two districts closer than this to each other: ask which
 FUZZY_MIN_LETTERS = 5       # shorter words are never taken for a misheard district
-TAMIL_INSIDE = 4            # a Tamil keyword longer than this may also sit inside a compound word
+TAMIL_INSIDE = 4            # a Tamil, Telugu or Malayalam keyword longer than this may also sit inside a compound word
 
 
 @dataclass
@@ -75,8 +76,14 @@ class Reading:
         return sorted(self.scores.items(), key=lambda kv: (-kv[1], order.index(kv[0])))
 
 
+# Malayalam writes a consonant that closes a syllable either as one letter (a chillu, ൽ) or as the consonant,
+# the virama and a zero-width joiner (ല്‍). Both are read as the consonant and the virama (ല്).
+_CHILLU = str.maketrans({"ൺ": "ണ്", "ൻ": "ന്", "ർ": "ര്", "ൽ": "ല്", "ൾ": "ള്", "ൿ": "ക്", "ൔ": "മ്", "ൕ": "യ്",
+                         "ൖ": "ഴ്"})
+
+
 def _norm(text: str) -> str:
-    return unicodedata.normalize("NFC", text or "").lower().replace("-", " ")
+    return unicodedata.normalize("NFC", text or "").lower().replace("-", " ").translate(_CHILLU)
 
 
 # ------------------------------------------------------------------------------------------ Hindi
@@ -176,6 +183,47 @@ def _tamil_hit(word: str, padded: str, word_start: bool = False) -> bool:
         start = i + 1
 
 
+# ------------------------------------------------------------------------------------------ Telugu, Malayalam
+_SOUTH = {"telugu": (_TELUGU_WORD, "్"), "malayalam": (_MALAYALAM_WORD, "്")}
+
+
+def _south_key(word: str, script: str) -> str:
+    """A Telugu or Malayalam keyword as it is looked for: its words in that script, without joiners."""
+    pattern, _ = _SOUTH[script]
+    plain = _norm(word)
+    for joiner in _JOINERS:
+        plain = plain.replace(joiner, "")
+    return " ".join(pattern.findall(plain))
+
+
+def _south_hit(word: str, padded: str, script: str, word_start: bool = False) -> bool:
+    """True if a Telugu or Malayalam keyword occurs as a word or as the start of a longer word form.
+
+    Both languages add endings to a word, as Tamil does (వర్షం, వర్షాలు; മഴ, മഴയ്ക്ക്), so a keyword is matched
+    the way Tamil is: at the start of a word, and a longer keyword (or one in catalogue.TAMIL_COMPOUNDS) also
+    inside a compound, unless word_start is set. A match that the text goes on to join to the next consonant
+    with a virama is a different word: ఇల is not in ఇల్లు, nor ఇല ("leaf") in ഇല്ല ("no"). A virama that ends a
+    word (മരുന്ന്) is only how Malayalam writes the end of the word, so that still counts.
+    """
+    pattern, virama = _SOUTH[script]
+    word = _south_key(word, script)
+    if not word:
+        return False
+    for other in cat.LOOKALIKES.get(word, ()):
+        padded = padded.replace(_south_key(other, script), " ")
+    start = 0
+    while True:
+        i = padded.find(word, start)
+        if i < 0:
+            return False
+        end = i + len(word)
+        joined = padded[end:end + 1] == virama and pattern.match(padded[end + 1:end + 2] or " ")
+        inside = not word_start and (len(word) > TAMIL_INSIDE or word in cat.TAMIL_COMPOUNDS)
+        if not joined and (padded[i - 1] == " " or inside):
+            return True
+        start = i + 1
+
+
 # ------------------------------------------------------------------------------------------ one sentence, prepared
 class _Sentence:
     """One sentence, laid out once for each way of matching."""
@@ -190,6 +238,8 @@ class _Sentence:
         for joiner in _JOINERS:
             plain = plain.replace(joiner, "")
         self.tamil = " " + " ".join(_TAMIL_WORD.findall(plain)) + " "
+        self.telugu = " " + " ".join(_TELUGU_WORD.findall(plain)) + " "
+        self.malayalam = " " + " ".join(_MALAYALAM_WORD.findall(plain)) + " "
         self.mixed = " " + " ".join(_ANY_WORD.findall(hindi)) + " "  # every word in order, for mixed phrases
 
 
@@ -211,6 +261,10 @@ def _scripts(word: str) -> frozenset:
             found.add("hindi")
         elif 0x0B80 <= code <= 0x0BFF:
             found.add("tamil")
+        elif 0x0C00 <= code <= 0x0C7F:
+            found.add("telugu")
+        elif 0x0D00 <= code <= 0x0D7F:
+            found.add("malayalam")
         elif ch.isascii() and ch.isalnum():
             found.add("latin")
     return frozenset(found)
@@ -228,6 +282,10 @@ def _hit(word: str, s: _Sentence) -> bool:
         return _hindi_hit(word, s.hindi)
     if "tamil" in scripts:
         return _tamil_hit(word, s.tamil)
+    if "telugu" in scripts:
+        return _south_hit(word, s.telugu, "telugu")
+    if "malayalam" in scripts:
+        return _south_hit(word, s.malayalam, "malayalam")
     latin = s.latin
     for other in cat.LOOKALIKES.get(word, ()):             # "seed rate" is not a price
         latin = latin.replace(" " + _norm(other) + " ", "  ")
@@ -283,9 +341,20 @@ def _district_hits(d: Dict[str, object], s: _Sentence) -> List[str]:
     for stem in d["ta_stem"]:
         if _tamil_hit(stem, s.tamil, word_start=True):
             hits.append(" ".join(_TAMIL_WORD.findall(unicodedata.normalize("NFC", stem))))
+    hits += _south_names(d, s)
     for alias in d["alias"]:
         if (" " + alias + " ") in s.latin:
             hits.append(alias)
+    return hits
+
+
+def _south_names(item: Dict[str, object], s: _Sentence) -> List[str]:
+    """The Telugu and Malayalam names of a district or a crop that are in the sentence (te_stem, ml_stem)."""
+    hits: List[str] = []
+    for script, field_name, padded in (("telugu", "te_stem", s.telugu), ("malayalam", "ml_stem", s.malayalam)):
+        for stem in item.get(field_name, ()):
+            if _south_hit(stem, padded, script, word_start=True):
+                hits.append(_south_key(stem, script))
     return hits
 
 
@@ -379,6 +448,7 @@ def _crop_hits(crop: Dict[str, object], s: _Sentence) -> List[str]:
     for stem in crop["ta_stem"]:
         if _tamil_hit(stem, s.tamil, word_start=True):
             hits.append(" ".join(_TAMIL_WORD.findall(unicodedata.normalize("NFC", stem))))
+    hits += _south_names(crop, s)
     for alias in crop["alias"]:
         if (" " + alias + " ") in s.latin:
             hits.append(alias)
@@ -415,6 +485,10 @@ def find_topic(text: Text) -> Optional[str]:
                 hit = _hindi_hit(word, s.hindi)
             elif "tamil" in scripts:
                 hit = _tamil_hit(word, s.tamil, word_start=True)
+            elif "telugu" in scripts:
+                hit = _south_hit(word, s.telugu, "telugu", word_start=True)
+            elif "malayalam" in scripts:
+                hit = _south_hit(word, s.malayalam, "malayalam", word_start=True)
             else:
                 hit = (" " + _norm(word) + " ") in s.latin
             if hit:

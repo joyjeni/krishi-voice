@@ -49,7 +49,7 @@ from .dialogue import SOURCE_KINDS, YES_NO, time_words
 from .languages import CODES, Line
 # The router's own matching, one rule per script (see router.py). The voice service router reads a customer's
 # words with exactly the rules Krishi Voice uses for its own lists.
-from .router import _Sentence, _hit, _kannada_hit, _other_script, _scripts, _tamil_hit, yes_or_no
+from .router import _Sentence, _hit, _kannada_hit, _other_script, _scripts, _south_hit, _tamil_hit, yes_or_no
 from .strings import join, phrase
 from .weather import IST
 
@@ -81,7 +81,7 @@ _HELPLINE = re.compile(r"^[0-9+][0-9 -]{2,19}$")
 
 # A request being filled in is dropped when the caller says one of these.
 CANCEL_WORDS = ("cancel", "stop", "leave it", "forget it", "ರದ್ದು", "ಬೇಡ", "रद्द", "रहने दो", "रहने दीजिए",
-                "ரத்து", "வேண்டாம்")
+                "ரத்து", "வேண்டாம்", "రద్దు", "వద్దు", "റദ്ദ", "വേണ്ട")
 
 # The routing rules, in the words of the judge panel.
 ROUTES = {
@@ -481,6 +481,10 @@ def _found(word: str, said: _Said) -> bool:
         return _kannada_hit(word, said.kannada, word_start=True)
     if "tamil" in scripts:
         return _tamil_hit(word, said.s.tamil, word_start=True)
+    if "telugu" in scripts:
+        return _south_hit(word, said.s.telugu, "telugu", word_start=True)
+    if "malayalam" in scripts:
+        return _south_hit(word, said.s.malayalam, "malayalam", word_start=True)
     return _hit(word, said.s)
 
 

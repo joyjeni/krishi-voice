@@ -13,10 +13,12 @@ LANGUAGES = {
     "kn": {"name": "ಕನ್ನಡ", "english": "Kannada", "speech": "kn-IN"},
     "hi": {"name": "हिंदी", "english": "Hindi", "speech": "hi-IN"},
     "ta": {"name": "தமிழ்", "english": "Tamil", "speech": "ta-IN"},
+    "te": {"name": "తెలుగు", "english": "Telugu", "speech": "te-IN"},
+    "ml": {"name": "മലയാളം", "english": "Malayalam", "speech": "ml-IN"},
     "en": {"name": "English", "english": "English", "speech": "en-IN"},
 }
 
 CODES = tuple(LANGUAGES)      # also the order of the language buttons on the page
 DEFAULT = "kn"                # the page opens in this language unless the browser or the farmer says otherwise
 
-Line = Dict[str, str]         # one line in every language: {"kn": ..., "hi": ..., "ta": ..., "en": ...}
+Line = Dict[str, str]         # one line in every language: {"kn": ..., "hi": ..., "ta": ..., "te": ..., "ml": ..., "en": ...}

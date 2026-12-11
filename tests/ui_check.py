@@ -255,7 +255,7 @@ def main(out):
               text("#card-heard") + " | " + page.input_value("#heard"))
         page.click("#lang-en")
 
-        typed("నా పంటకు పురుగు పట్టింది")              # Telugu, which the app does not serve yet
+        typed("আমার ফসলে পোকা লেগেছে")              # Bengali, which the app does not serve yet
         page.click("#send")
         page.wait_for_function("document.getElementById('message').textContent.indexOf('Kannada, Hindi, Tamil and English') > 0")
         check("a language the app does not serve gets the plain message and the helpline", page.locator("#helpline").is_visible())
@@ -345,7 +345,7 @@ def main(out):
         for width in (320, 360, 390, 768, 1280):
             page.set_viewport_size({"width": width, "height": 800})
             spilt = []
-            for lang in ("kn", "hi", "ta", "en"):
+            for lang in ("kn", "hi", "ta", "te", "ml", "en"):
                 page.click("#lang-" + lang)
                 if page.evaluate("document.documentElement.scrollWidth > document.documentElement.clientWidth"):
                     spilt.append(lang)

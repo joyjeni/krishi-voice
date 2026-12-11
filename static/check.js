@@ -8,7 +8,7 @@
   var $ = function (id) { return document.getElementById(id); };
   var Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
   var state = { five: [], results: {}, busy: null };
-  var LANGS = { kn: ["Kannada", "kn-IN"], hi: ["Hindi", "hi-IN"], ta: ["Tamil", "ta-IN"], en: ["Indian English", "en-IN"] };
+  var LANGS = { kn: ["Kannada", "kn-IN"], hi: ["Hindi", "hi-IN"], ta: ["Tamil", "ta-IN"], te: ["Telugu", "te-IN"], ml: ["Malayalam", "ml-IN"], en: ["Indian English", "en-IN"] };
 
   function el(tag, text, cls) {
     var node = document.createElement(tag);
