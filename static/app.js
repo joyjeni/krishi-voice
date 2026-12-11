@@ -368,6 +368,11 @@
         paintJudge();
         if (body.kind !== "start") {
           if (app.judge && $("judge-quiet").checked) { hush(); }
+          else if (body.kind !== "after_video" && toTheVideo(reply)) {
+            // Straight to the answer: the video starts at the part that answers the question, and nothing is
+            // read out first. The reply's words stay on the screen, and the replay button still reads them.
+            hush(); app.unread = false; paintReplay(); startAnswer();
+          }
           else if (body.heard_by === "dictation" && !READ_ALWAYS) { hush(); app.unread = true; paintReplay(); }
           else {
             app.unread = false;
@@ -688,9 +693,9 @@
      answer when the owner has marked the parts that answer the question (see keepToParts). If the video still has to load
      part way through, the voice waits with it and goes on when the video does. Each line is read at a speed that
      fits before the next line is due; the page measures how fast this phone's voice really reads and uses that. */
-  var BUFFER_AHEAD = 20;                                 // seconds of video loaded before the voice and video start
-  var BUFFER_LEAST = 8;                                  // seconds: enough to start when YouTube will load no more
-  var BUFFER_WAIT_MS = 10000;                            // on a slow connection, start anyway after this long
+  var BUFFER_AHEAD = 12;                                 // seconds of video loaded before the voice and video start
+  var BUFFER_LEAST = 6;                                  // seconds: enough to start when YouTube will load no more
+  var BUFFER_WAIT_MS = 6000;                             // on a slow connection, start anyway after this long
   var YOUTUBE_API = "https://www.youtube.com/iframe_api";
   function youtubeReady(go) {
     if (window.YT && window.YT.Player) { go(); return; }
@@ -719,9 +724,34 @@
       button.player = new window.YT.Player(spot, {
         videoId: v.youtube_id, width: "100%", height: "100%",
         playerVars: { playsinline: 1, rel: 0, modestbranding: 1 },
-        events: { onStateChange: function (e) { followVideo(button, line, e.data); } }
+        events: { onReady: function () { button.ready = true; if (button.autoStart) { playAnswer(button); } },
+                  onStateChange: function (e) { followVideo(button, line, e.data); } }
       });
     });
+  }
+  // A reply with a YouTube video goes straight to the answer: the first video starts on its own, at the first
+  // part that answers the question. A browser starts a video with sound only after a tap; when it will not, the
+  // video starts muted (the translated voice is read either way).
+  function toTheVideo(reply) {
+    return !!(reply.videos && reply.videos.length && reply.videos[0].kind === "youtube");
+  }
+  function startAnswer() {
+    var b = document.querySelector("#video-list .video-listen");
+    if (!b || b.kind !== "youtube") { return; }
+    if (b.ready && b.player && b.player.playVideo) { playAnswer(b); } else { b.autoStart = true; }
+  }
+  function playAnswer(b) {
+    b.autoStart = false;
+    try {
+      if (voiceLines(b)) { quietVideo(b, true); }
+      b.player.playVideo();
+    } catch (e) { return; }
+    setTimeout(function () {
+      try {
+        var st = b.player.getPlayerState();
+        if (st === -1 || st === 5) { quietVideo(b, true); b.player.playVideo(); }   // not started: try it muted
+      } catch (e) { /* gone */ }
+    }, 1500);
   }
   function quietVideo(button, on) {
     var player = button.player;

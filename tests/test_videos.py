@@ -477,6 +477,13 @@ def test_the_video_starts_when_youtube_will_load_no_more_while_held():
     assert "BUFFER_LEAST" in page and "still >= 1500" in page
 
 
+def test_a_video_reply_goes_straight_to_the_answer_with_nothing_read_first():
+    page = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "static", "app.js"),
+                encoding="utf-8").read()
+    assert "toTheVideo(reply)" in page and "startAnswer();" in page and "function playAnswer(" in page
+    assert "onReady:" in page                             # the video starts as soon as its player is there
+
+
 def _shipped(weather, price_file):
     path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "videos.json")
     clock = lambda: NOW

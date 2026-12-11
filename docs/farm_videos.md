@@ -164,13 +164,18 @@ AI rule rests on words only.
 ## Keeping the voice and the video in step
 
 - Before the first play with the translated voice on, the video is held at its start, muted, until its first
-  20 seconds have loaded (at most 10 seconds of waiting), with a note that it is getting ready. Then it starts
+  12 seconds have loaded (at most 6 seconds of waiting), with a note that it is getting ready. Then it starts
   from the beginning, so it does not stop to load just as the voice begins.
 - If the video still has to stop and load later, the voice pauses with it and goes on when the video does.
 - Each line is read at a speed (up to 1.6 times normal) that ends before the next line is due. The page measures
   how fast the phone's own voice reads each language and uses that instead of a fixed guess.
 
 ## Only the answer
+
+When a reply brings a YouTube video, the page goes straight to it: nothing is read out first, and the first video
+starts on its own at the part that answers the question. The reply's words stay on the screen, and the replay
+button still reads them. A browser plays a video with sound only after a tap on the page; when it refuses, the
+video starts muted, and the translated voice is read as usual.
 
 A farm video often opens with a greeting and stops part way to ask viewers to subscribe. The owner can mark the
 parts of a YouTube video that are worth playing, each with words for what it answers, under `"parts"` in
