@@ -625,13 +625,8 @@
       a.target = "_blank";
       a.rel = "noopener";
       quote.appendChild(a);
-      item.appendChild(quote);
-      // A video in another language than the page's: the owner's summary of it, in the page's language.
-      var note = el("p", null, "video-said");
-      note.dataset.spoken = v.spoken || "";
-      note.summary = v.summary || null;
-      item.appendChild(note);
-      // The owner's translation of what is said, read along with the video, one line at a time.
+      // The owner's translation of what is said, read along with the video, one line at a time. It sits above the
+      // video: on a phone, Instagram's player is taller than the screen, and a button under it is out of sight.
       var play = el("button", null, "video-listen");
       play.type = "button";
       play.voiceover = v.voiceover || null;
@@ -641,6 +636,12 @@
       item.appendChild(play);
       item.appendChild(el("p", null, "video-listen-how"));
       item.appendChild(line);
+      item.appendChild(quote);
+      // A video in another language than the page's: the owner's summary of it, in the page's language.
+      var note = el("p", null, "video-said");
+      note.dataset.spoken = v.spoken || "";
+      note.summary = v.summary || null;
+      item.appendChild(note);
       list.appendChild(item);
     });
     paintVideoNotes();
