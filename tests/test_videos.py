@@ -344,7 +344,7 @@ def test_a_how_to_grow_question_with_no_video_still_gets_an_answer(weather, pric
     assert r["explain"]["route"]["rule"] == "videos" and "watermelon" in r["say"]["en"] and r["helpline"]
 
 
-# ---- a price or weather question asked together with the videos is answered once a video has played
+# ---- a price asked with the videos is answered first, from data.gov.in; the weather is kept for after a video
 @pytest.fixture
 def priced(weather, price_file, session, shelf):
     price_file.write_text("market,crop,date,price_rs_per_quintal\nkolar,tomato,2026-11-27,1850\n", encoding="utf-8")
@@ -358,27 +358,52 @@ def priced(weather, price_file, session, shelf):
     "टमाटर का वीडियो दिखाओ और कोलार में भाव क्या है",
     "टोमॅटोचा व्हिडिओ दाखवा आणि कोलारमध्ये भाव काय आहे",
 ])
-def test_a_price_asked_with_the_videos_is_answered_after_the_video(priced, session, text):
-    r = priced.turn(session, "utterance", text, confidence=0.9, source="mic")
-    assert r["state"] == "LISTEN" and r["videos"] and r["after_video"] == "price"
-    lang = "kn" if "ಟೊಮೆಟೊ" in text else "hi" if "टमाटर" in text else "mr" if "टोमॅटो" in text else "en"
-    assert {"en": "After the video", "kn": "ವಿಡಿಯೋ ಮುಗಿದ ನಂತರ", "hi": "वीडियो के बाद",
-            "mr": "व्हिडिओनंतर"}[lang] in r["say"][lang]
+def test_a_price_asked_with_the_videos_is_answered_first_and_no_video_is_shown(priced, session, text):
+    """The owner's choice (11 Dec): what data.gov.in can answer is answered first; YouTube only when it can't."""
+    r = priced.turn(session, "utterance", text, source="typed")
+    assert r["state"] == "ANSWER" and "1850" in r["card"]["answer"]["en"].replace(",", "")
+    assert "videos" not in r and "after_video" not in r and session.after_video is None
+    assert any("answered first" in step for step in r["explain"]["steps"])
+
+
+def test_a_price_asked_with_the_videos_but_with_no_report_shows_the_videos_instead(priced, session):
+    r = priced.turn(session, "utterance", "show me tomato videos and the price in Mandya", source="typed")
+    assert r["helpline"] and "1850" not in r["say"]["en"]
+    assert links(r) == ["https://www.instagram.com/reel/TestTomato1/", "https://www.instagram.com/reel/TestTomato2/"]
+
+
+def test_when_data_gov_in_cannot_be_reached_the_crops_videos_are_shown(session, shelf):
+    from krishi_voice.mandi import MandiBook
+
+    def down(key, day):
+        raise OSError("data.gov.in could not be reached: test")
+
+    clock = lambda: NOW
+    d = Dialogue(Forecasts(fetch=lambda lat, lon: {}, clock=clock), PriceBook("/no/such/file.csv"), clock=clock,
+                 videos=shelf, mandi=MandiBook(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "mandi"),
+                                               key="K", fetch=down))
+    r = d.turn(session, "utterance", "tomato price in Kolar", source="typed")
+    assert r["card"]["answer"]["en"].startswith("data.gov.in is not answering just now.")
+    assert "These farm videos about tomato may help." in r["say"]["en"]
+    assert links(r) == ["https://www.instagram.com/reel/TestTomato1/", "https://www.instagram.com/reel/TestTomato2/"]
+
+
+def test_with_no_district_the_app_asks_for_it_before_any_video(priced, session):
+    r = priced.turn(session, "utterance", "tomato videos and the price please", source="typed")
+    assert r["state"] == "ASK" and "videos" not in r
+    answer = priced.turn(session, "utterance", "Kolar district", source="typed")
+    assert answer["state"] == "ANSWER" and "1850" in answer["card"]["answer"]["en"].replace(",", "")
+
+
+def test_the_weather_asked_with_the_videos_is_still_answered_after_the_video(priced, session):
+    r = priced.turn(session, "utterance", "show me tomato videos and will it rain in Kolar", confidence=0.9,
+                    source="mic")
+    assert r["state"] == "LISTEN" and r["videos"] and r["after_video"] == "weather"
     after = priced.turn(session, "after_video")
-    assert after["state"] == "ANSWER" and "1850" in after["card"]["answer"]["en"].replace(",", "")
     assert after["explain"]["route"]["rule"] == "after_video"
     assert session.after_video is None
     # Played again, a video starts no second answer.
     assert priced.turn(session, "after_video")["say"]["en"] == ""
-
-
-def test_with_no_district_the_app_asks_for_it_after_the_video(priced, session):
-    r = priced.turn(session, "utterance", "tomato videos and the price please", confidence=0.9, source="mic")
-    assert r["after_video"] == "price"
-    after = priced.turn(session, "after_video")
-    assert after["state"] == "ASK"
-    answer = priced.turn(session, "utterance", "Kolar district", confidence=0.9, source="mic")
-    assert answer["state"] == "ANSWER" and "1850" in answer["card"]["answer"]["en"].replace(",", "")
 
 
 def test_videos_alone_leave_nothing_to_answer_after_them(priced, session):
@@ -391,8 +416,8 @@ def test_videos_alone_leave_nothing_to_answer_after_them(priced, session):
 
 
 def test_a_new_question_before_the_video_ends_takes_the_place_of_the_kept_one(priced, session):
-    priced.turn(session, "utterance", "show me tomato videos and the price in Kolar", confidence=0.9, source="mic")
-    priced.turn(session, "utterance", "will it rain in Kolar", source="typed")
+    priced.turn(session, "utterance", "show me tomato videos and will it rain in Kolar", confidence=0.9, source="mic")
+    priced.turn(session, "utterance", "what is the tomato price in Kolar", source="typed")
     assert session.after_video is None
     assert priced.turn(session, "after_video")["say"]["en"] == ""
 
@@ -401,20 +426,27 @@ def test_the_route_after_a_video_is_named():
     assert "after_video" in ROUTES
 
 
-def _kcc_price_and_weather():
-    import os
+def _kcc(expect):
     path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "kannada_kcc_questions.json")
     with open(path, encoding="utf-8") as f:
-        return [q for q in json.load(f)["questions"] if q["expect"] in ("price", "weather")]
+        return [q for q in json.load(f)["questions"] if q["expect"] == expect]
 
 
-@pytest.mark.parametrize("q", _kcc_price_and_weather(), ids=lambda q: q["id"])
-def test_kisan_call_centre_questions_said_with_a_video_request_are_kept_for_after_the_video(priced, session, q):
-    """Each price and weather question of the Kannada set, written from a real Kisan Call Centre call, said
-    straight after a request for tomato videos: the videos come first and the question is kept for after them."""
+@pytest.mark.parametrize("q", _kcc("weather"), ids=lambda q: q["id"])
+def test_kisan_call_centre_weather_questions_said_with_a_video_request_are_kept_for_after_the_video(priced, session, q):
+    """Each weather question of the Kannada set, written from a real Kisan Call Centre call, said straight after a
+    request for tomato videos: the videos come first and the question is kept for after them."""
     r = priced.turn(session, "utterance", "ಟೊಮೆಟೊ ವಿಡಿಯೋ ತೋರಿಸಿ. " + q["kn"], confidence=0.9, source="mic")
-    assert r["videos"] and r["after_video"] == q["expect"]
+    assert r["videos"] and r["after_video"] == "weather"
     assert priced.turn(session, "after_video")["explain"]["route"]["rule"] == "after_video"
+
+
+@pytest.mark.parametrize("q", _kcc("price"), ids=lambda q: q["id"])
+def test_kisan_call_centre_price_questions_said_with_a_video_request_go_to_the_price_first(priced, session, q):
+    """Each price question of the Kannada set, said straight after a request for tomato videos: the price is
+    answered (or asked about) first, and no video is shown before it."""
+    r = priced.turn(session, "utterance", "ಟೊಮೆಟೊ ವಿಡಿಯೋ ತೋರಿಸಿ. " + q["kn"], source="typed")
+    assert "after_video" not in r and r["explain"]["route"]["rule"] != "videos"
 
 
 # ---- no checked answer for a crop question: the crop's videos are shown in its place
