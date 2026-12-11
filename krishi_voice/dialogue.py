@@ -629,11 +629,13 @@ class Dialogue:
         """Videos found on YouTube to fill the list up to MAX_SHOWN, best fit to the question first (rerank.py)."""
         topic = find_video_topic(text)
         more = self.finder.find(crop, lang, skip=[v.link for v in have], want=CANDIDATES, topic=topic)
+        query = self.finder.query(crop, lang, topic if topic in TOPIC_SEARCH else None)
         self._note(s, "YouTube searched for %r: %d found%s." % (
-            self.finder.query(crop, lang, topic if topic in TOPIC_SEARCH else None), len(more),
-            " (it could not be reached: %s)" % self.finder.last_error if self.finder.last_error else ""))
+            query, len(more), " (it could not be reached: %s)" % self.finder.last_error if self.finder.last_error else ""))
         if len(more) > 1:
-            ranked = rerank(more, text, topic=topic, crop=crop, earlier=s.asked)
+            # The search words are added to the question, so "ಸಾಸಿವೆ ಕೃಷಿ" (mustard farming) ranks a video on growing
+            # mustard above one on using mustard cake as manure.
+            ranked = rerank(more, text + " " + query, topic=topic, crop=crop, earlier=s.asked)
             self._note(s, "Found videos reranked by how well each fits the question (SessionRerank+ scoring: "
                           "words, topic, crop, language%s): %s." % (
                               ", and the session's earlier questions" if s.asked else "", explain_rank(ranked, lang)))
