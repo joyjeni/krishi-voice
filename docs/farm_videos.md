@@ -202,3 +202,31 @@ data/videos.json:
 The red banana video has seven parts: growth (0:02), profit (1:01), land and suckers (1:55), planting and water
 (2:58), fertiliser (3:41), harvest (6:24) and cost (6:40). Its greeting (0:00), the request to subscribe (1:10 to
 1:55), a note about the costs to come (2:43 to 2:58) and the thanks at the end (8:57) are skipped.
+
+## The red banana video's cleaned lines
+
+YouTube's own Tamil captions for the red banana video miss or mishear many words, so its English voice now reads 19 lines written from the Tamil and checked by Jenisha, who speaks Tamil. The Tamil she checked is kept here, because the app never reads a voice in the video's own language.
+
+| At | Tamil (checked) | English (read by the app) |
+|---|---|---|
+| 0:02 | இன்று செவ்வாழை சாகுபடி பற்றிப் பார்க்கிறோம். இந்த வாழைக்கு ஐந்து மாதம் ஆகிறது. | Today we look at red banana farming. These plants are five months old. |
+| 0:15 | தூரின் சிவப்பு நிறமே வளர்ச்சி நன்றாக இருப்பதைக் காட்டுகிறது. | The red colour of the stem base shows the plant is growing well. |
+| 0:40 | இந்த வளர்ச்சியில் ஒவ்வொரு தாரிலும் குறைந்தது ஏழு சீப்பு வரும். | At this growth, each bunch will carry at least seven hands. |
+| 0:52 | இந்த விவசாயி என்ன உரம் கொடுத்தார் என்று பார்ப்போம். | Let's see which fertilisers this farmer gave. |
+| 1:01 | செலவு கொஞ்சம் அதிகம், ஆனால் தண்ணீர் வசதி இருந்தால் நல்ல லாபம் கிடைக்கும். | It costs a bit more, but with good water it pays well. |
+| 1:55 | நடவுக்கு முன் நிலத்தை இரண்டு மூன்று முறை உழுது, ரோட்டவேட்டர், சட்டிக்கலப்பை கொண்டு சமப்படுத்தினார். | Before planting, he ploughed two or three times, then levelled the land with a rotavator and a disc plough. |
+| 2:19 | முன்பு வாங்கி நட்ட 1000 வாழைகளிலிருந்து தன் சொந்தக் கன்றுகளை எடுத்து நட்டார். | This time he planted suckers from his own 1000 plants, which he first grew from bought suckers. |
+| 2:34 | ஒவ்வொரு கன்றுக்கும் 7 அடி இடைவெளி. | Each plant is seven feet apart. |
+| 2:58 | செப்டம்பர் 9 அன்று நடவு. ஒரு ஏக்கரில் 900 கன்றுகள். | Planted on 9 September. One acre holds 900 plants. |
+| 3:06 | நட்ட அன்றே நல்ல மழை. 15வது நாளில் தளிர், 25வது நாளில் இரண்டு இலைகள். | It rained well on planting day. New shoots came by day 15 and two leaves by day 25. |
+| 3:24 | மூன்று நாளைக்கு ஒருமுறை சொட்டுநீர், மைக்ரோ டியூப் மூலம் தண்ணீர். | Water goes by drip through micro tubes, once every three days. |
+| 3:41 | 35வது நாளில் ஆல் 25 உரம்: நைட்ரஜன், பாஸ்பரஸ், பொட்டாஷ், கூடவே நுண்ணூட்டச் சத்து. | On day 35, give All 25: nitrogen, phosphorus and potash, plus micronutrients. |
+| 4:12 | 45 முதல் 50வது நாளுக்குள், ஏக்கருக்கு மூன்று டிராக்டர் லோடு ஆட்டு எரு. | Between day 45 and 50, spread goat manure, about three tractor loads for one acre. |
+| 4:30 | 15 நாள் கழித்து, 10 கிலோ ஆல் 25 சொட்டுநீரில் கரைத்து விடவும். | Fifteen days later, dissolve 10 kilos of All 25 in the drip water. |
+| 4:58 | 90வது நாளில் ஆறு உரங்கள், ஒவ்வொன்றும் 50 கிலோ: பொட்டாஷ், அமோனியம் சல்பேட், கீர்த்தி, கடலைப் புண்ணாக்கு, வேப்பம் புண்ணாக்கு, ஃபேக்டம்ஃபாஸ். கலந்து கையால் ஒவ்வொரு வாழைக்கும் வைக்கவும். | On day 90, mix six fertilisers, 50 kilos each, and place them by hand around every plant: potash, ammonium sulphate, Keerthi, groundnut cake, neem cake and Factamfos. |
+| 5:37 | அடுத்த 15வது நாளில் 5 கிலோ ஆல் 19; பத்து நாள் கழித்து மீண்டும். | Fifteen days later, give 5 kilos of All 19, and again ten days after that. |
+| 5:53 | 150வது நாளில் 50 கிலோ கடலைப் புண்ணாக்கு, 25 கிலோ வேப்பம் புண்ணாக்கு, இரண்டு மூட்டை ஃபேக்டம்ஃபாஸ். | On day 150, give 50 kilos of groundnut cake, 25 kilos of neem cake and two bags of Factamfos. |
+| 6:25 | எட்டாவது மாதத்தில் குலை தள்ளும்; பத்தாவது மாதம் வெட்டத் தொடங்கி, 12வது மாதத்தில் முடிக்கலாம். | Bunches come in the eighth month. You can cut from the tenth month and finish by the twelfth. |
+| 8:32 | இதுவரை 900 வாழைக்கு சுமார் ₹70,000 செலவு; சொட்டுநீருக்கான ₹35,000 தனி. | So far this farmer has spent about 70,000 rupees on 900 plants, not counting 35,000 rupees for the drip. |
+
+The Kannada, Hindi, Telugu, Malayalam and Marathi lines are read at the same 19 times. They keep their earlier wording, so a few details in the English (the rotavator, the bought suckers, Keerthi, the two leaves by day 25) are not in them yet.
