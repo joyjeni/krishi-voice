@@ -22,6 +22,12 @@ Written 11 December 2026; moved from Instagram to YouTube the same day.
   "ಟೊಮೆಟೊ ಹೇಗೆ ಬೆಳೆಯುವುದು?", "टमाटर की खेती कैसे करें?", "தக்காளி எப்படி சாகுபடி செய்வது?". It needs a "how"
   word and a growing word (`HOW_WORDS`, `GROW_WORDS`), and a crop the list has a video for. For any other crop
   the question is answered as before.
+- When a question about a crop has no checked answer, the crop's videos are shown in its place, under the line
+  that gives the helpline: "These farm videos about banana may help." That covers a topic none of the six services
+  answers (fertiliser for banana, the crop the conversation remembers counting), a crop question no service fits,
+  and a price that data.gov.in (or the price file) has no report for in any district. Only videos about that crop
+  are shown, the owner's first and then any found on YouTube; with none, the answer is the helpline alone
+  (`_fallback_videos` in `krishi_voice/dialogue.py`).
 - Videos in the language the sentence is written in come first.
 
 ## A video in another language
@@ -119,11 +125,10 @@ plays, pauses and ends and where it is (`youtubePlayer`, `followVideo`, `followL
   that starts there, in the farmer's language. A pause stops the voice, a jump forward or back picks up the line at
   the new place, and a replay reads the lines again. A line is skipped when less than 1.5 seconds are left before the
   next one.
-- While a line is read, the video's sound goes down to 15 of 100, so the farmer in the video is still heard under the
-  translation, and back up when the line ends.
-- An iPhone does not let a page set a video's volume, and its speech pauses any video playing with sound. There the
-  video is muted while the voice speaks for it, and a pause that comes just as a line starts is undone (a muted video
-  may be played by the page).
+- While the translated voice is on, the video plays muted from start to end, so the farmer hears only the voice in
+  their own language. The sound comes back when the voice is turned off or the video ends.
+- Muting also suits an iPhone, whose speech pauses any video playing with sound. A pause that comes just as a line
+  starts is undone (a muted video may be played by the page).
 - A language switch reads the current line again in the new language. The video's own language has no voiceover: the
   button is hidden and the sound is left up.
 - The button above the video turns the translated voice on or off.

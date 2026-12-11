@@ -674,14 +674,11 @@
 
      YouTube's player tells the page when the video plays, pauses or ends, and where it is. While it plays, the page
      looks four times a second at the time in the video and reads the line that starts there, in the farmer's
-     language, so the voice stays with the video through a pause, a jump forward or back, or a replay. While a line
-     is read, the video's own sound is turned down to a whisper, so the farmer still hears the farmer in the video.
-     An iPhone does not let a page set a video's volume, and its speech stops any video that is playing with sound,
-     so there the video plays on without its sound while the voice speaks for it. */
+     language, so the voice stays with the video through a pause, a jump forward or back, or a replay. While the
+     translated voice is on, the video plays muted from start to end, so the farmer hears only the voice in their
+     own language. The sound comes back when the voice is turned off or the video ends. Muting also keeps an iPhone
+     from pausing the video when the page speaks. */
   var YOUTUBE_API = "https://www.youtube.com/iframe_api";
-  var WHISPER = 15;                                     // the video's volume, out of 100, under the translated voice
-  var IPHONE = /iP(hone|ad|od)/.test(navigator.userAgent)
-    || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   function youtubeReady(go) {
     if (window.YT && window.YT.Player) { go(); return; }
     app.youtubeWait = app.youtubeWait || [];
@@ -718,8 +715,7 @@
     if (!player || button.quiet === on) { return; }
     button.quiet = on;
     try {
-      if (IPHONE) { if (on) { player.mute(); } else { player.unMute(); } }
-      else { player.setVolume(on ? WHISPER : 100); }
+      if (on) { player.mute(); } else { player.unMute(); }
     } catch (e) { /* the player is gone */ }
   }
   function voiceLines(button) {
@@ -776,7 +772,8 @@
     lines.forEach(function (l, i) { if (l.at <= now + 0.2) { at = i; } });
     if (at === button.said) { return; }
     button.said = at;
-    if (at < 0) { line.hidden = true; quietVideo(button, false); return; }
+    quietVideo(button, true);                             // the voice is on: the video stays muted throughout
+    if (at < 0) { line.hidden = true; return; }
     var l = lines[at], next = lines[at + 1];
     var room = (next ? next.at : l.at + 12) - now - 0.4;
     if (room < 1.5) { return; }                           // too late for this line: the next one is nearly due
@@ -788,7 +785,7 @@
     var say = {};
     say[app.lang] = l.text;
     button.spokeAt = Date.now();
-    speak(say, function () { if (button.said === at && !IPHONE) { quietVideo(button, false); } }, rate);
+    speak(say, null, rate);
   }
   function toggleVoice(button, line) {
     button.voiceOn = !button.voiceOn;
