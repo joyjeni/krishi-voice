@@ -583,7 +583,7 @@ class Dialogue:
         if then:
             line = {lang: line[lang] + " " + then[lang] for lang in line}
         reply = self._out(s, "LISTEN", [line], heard=text, outcome="videos: %d shown" % len(found))
-        reply["videos"] = [v.view() for v in found]
+        reply["videos"] = [v.view(text) for v in found]
         if then:
             reply["after_video"] = s.after_video["service"]
         return reply
@@ -626,9 +626,9 @@ class Dialogue:
         return found, phrase("videos_fallback", topic=_name(cat.CROPS, crop))
 
     @staticmethod
-    def _show(reply: Dict[str, Any], found: List[Any]) -> Dict[str, Any]:
+    def _show(reply: Dict[str, Any], found: List[Any], question: str = "") -> Dict[str, Any]:
         if found:
-            reply["videos"] = [v.view() for v in found]
+            reply["videos"] = [v.view(question) for v in found]
         return reply
 
     # Questions that the app answers from a public source and that can wait until a video has played.
@@ -964,7 +964,7 @@ class Dialogue:
             found, also = self._fallback_videos(s, text, reading.crop or s.crop)
             lines = [phrase("cannot_answer_topic", topic=about, number=cat.HELPLINE_NUMBER)] + ([also] if also else [])
             return self._show(self._out(s, "LISTEN", lines, heard=text, helpline=True,
-                                        outcome="no checked source for %s%s" % (about["en"], _with(found))), found)
+                                        outcome="no checked source for %s%s" % (about["en"], _with(found))), found, text)
 
         if top["total"] == 0:                      # nothing points to a service
             if self._leans(reading):
@@ -1002,7 +1002,7 @@ class Dialogue:
                 lines = [phrase("cannot_answer_crop", crop=_name(cat.CROPS, reading.crop),
                                 number=cat.HELPLINE_NUMBER)] + ([also] if also else [])
                 return self._show(self._out(s, "LISTEN", lines, heard=text, helpline=True,
-                                            outcome="no checked source for this crop question" + _with(found)), found)
+                                            outcome="no checked source for this crop question" + _with(found)), found, text)
             if reading.words < 3 and not s.slow_asked:
                 s.slow_asked = True
                 self._note(s, "No service word matched and the sentence has fewer than three words: ask once to "
@@ -1498,7 +1498,7 @@ class Dialogue:
             found, also = self._fallback_videos(s, text, reading.crop or s.crop)
             return self._show(self._card(s, "price", text, [phrase("price_no_file", number=cat.HELPLINE_NUMBER)]
                                          + ([also] if also else []), phrase("no_source"), now, helpline=True,
-                                         outcome="no price file" + _with(found), kind="none"), found)
+                                         outcome="no price file" + _with(found), kind="none"), found, text)
         crop = reading.crop or s.crop
         if not crop:
             self._wait(s, "crop", service="price", text=text)
@@ -1542,7 +1542,7 @@ class Dialogue:
                                          + ([also] if also else []),
                                          phrase("no_source"), now, helpline=True,
                                          outcome="no price for %s in %s%s" % (crop, district, _with(found)),
-                                         kind="none"), found)
+                                         kind="none"), found, text)
         date, price = row
         number = float(price)
         price = str(int(number)) if number == int(number) else price
@@ -1588,7 +1588,7 @@ class Dialogue:
                                      + ([also] if also else []),
                                      phrase("no_source"), now, helpline=True,
                                      outcome="no price for %s in %s%s" % (crop, district, _with(found)),
-                                     kind="none"), found)
+                                     kind="none"), found, text)
 
     def _mandi(self, s: Session, text: str, crop: str, district: str, found: Dict[str, Any],
                now: dt.datetime, intro: Optional[List[Line]] = None, asked: Optional[str] = None) -> Dict[str, Any]:

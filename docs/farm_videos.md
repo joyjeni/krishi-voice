@@ -164,8 +164,41 @@ AI rule rests on words only.
 ## Keeping the voice and the video in step
 
 - Before the first play with the translated voice on, the video is held at its start, muted, until its first
-  20 seconds have loaded (at most 10 seconds of waiting), with a note that it is getting ready. Then it starts
+  12 seconds have loaded (at most 6 seconds of waiting), with a note that it is getting ready. Then it starts
   from the beginning, so it does not stop to load just as the voice begins.
 - If the video still has to stop and load later, the voice pauses with it and goes on when the video does.
 - Each line is read at a speed (up to 1.6 times normal) that ends before the next line is due. The page measures
   how fast the phone's own voice reads each language and uses that instead of a fixed guess.
+
+## Only the answer
+
+When a reply brings a YouTube video, the page goes straight to it: nothing is read out first, and the first video
+starts on its own at the part that answers the question. The reply's words stay on the screen, and the replay
+button still reads them. A browser plays a video with sound only after a tap on the page; when it refuses, the
+video starts muted, and the translated voice is read as usual.
+
+A farm video often opens with a greeting and stops part way to ask viewers to subscribe. The owner can mark the
+parts of a YouTube video that are worth playing, each with words for what it answers, under `"parts"` in
+data/videos.json:
+
+```json
+"parts": [
+  {"from": "3:41", "to": "6:24", "about": ["fertiliser", "உரம்", "ಗೊಬ್ಬರ", "खाद"]},
+  {"from": "6:40", "to": "8:57", "about": ["cost", "செலவு", "ಖರ್ಚು", "खर्च"]}
+]
+```
+
+- A question that names what a part is about ("red banana fertiliser video", "செவ்வாழை உரம் வீடியோ") plays
+  only those parts.
+- A question that names none of them ("how do I grow red banana?") plays all the parts, in order, so the
+  greeting, the request to subscribe and the thanks at the end are still left out.
+- The page starts the video at the first part, jumps over what lies between parts, and stops after the last
+  one as if the video had ended. The next play gives the answer again. The translated voice reads only the
+  lines inside the parts.
+- A video without parts, and every video found by the YouTube search, plays whole.
+- `python -m krishi_voice.videos` names a part that cannot be used: one without both times, one that ends before
+  it starts, or one that overlaps the part before it.
+
+The red banana video has seven parts: growth (0:02), profit (1:01), land and suckers (1:55), planting and water
+(2:58), fertiliser (3:41), harvest (6:24) and cost (6:40). Its greeting (0:00), the request to subscribe (1:10 to
+1:55), a note about the costs to come (2:43 to 2:58) and the thanks at the end (8:57) are skipped.

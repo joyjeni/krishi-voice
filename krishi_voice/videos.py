@@ -21,12 +21,20 @@ only holds the links. Each entry:
      "by": "@creator",                                        optional: the creator, as Instagram shows it
      "language": "ta",                                        optional: the language spoken in the video
      "summary": {"kn": "...", "hi": "...", "en": "..."},      optional: what the video says, in other languages
-     "voiceover": {"kn": ["0:00 ...", "0:07 ..."], ...}}      optional: what is said, line by line, translated,
+     "voiceover": {"kn": ["0:00 ...", "0:07 ..."], ...},      optional: what is said, line by line, translated,
                                                               each line with the time in the video it starts
+     "parts": [{"from": "1:55", "to": "2:43",                 optional: the parts of a YouTube video worth playing,
+                "about": ["spacing", "நடவு", ...]}, ...]}     each with words for what it answers (see below)
 
 The voiceover is read aloud by the page, line by line at those times, while the video plays, and each line is shown
 above the video as it is read. YouTube's player tells the page where the video is, so the lines follow the video when
 the farmer pauses, seeks or plays it again, and the video's own sound is turned down under them.
+
+Parts: the farmer hears only the answer. A video often opens with a greeting and stops for a request to
+subscribe. When the owner lists its parts, the page plays only those and skips the rest. When the question names
+what a part is about ("red banana fertiliser", "செவ்வாழை உரம்"), only the parts about that are played; when it names
+none of them ("how do I grow red banana?"), all the parts are played, in order, with the greeting and the
+requests left out. A part's "about" words are matched like the video's own words, in any language.
 
 A farmer may also ask how to grow a crop ("ಟೊಮೆಟೊ ಹೇಗೆ ಬೆಳೆಯುವುದು?", "how do I grow tomato?") without saying
 "video". When the shelf has a video for that crop, the app shows it. When the video is in another language than
@@ -104,6 +112,42 @@ def voiceover_lines(lines: Any) -> Optional[List[Dict[str, Any]]]:
         out.append({"at": int(found.group(1)) * 60 + int(found.group(2)),
                     "text": unicodedata.normalize("NFC", found.group(3)).strip()})
     return sorted(out, key=lambda x: x["at"])
+
+
+_CLOCK = re.compile(r"^\s*(\d{1,2}):([0-5]\d)\s*$")
+
+
+def clock(value: Any) -> Optional[int]:
+    """"3:41" -> 221 seconds; a number of seconds stays as it is. None when it is neither."""
+    if isinstance(value, bool):
+        return None
+    if isinstance(value, (int, float)) and value >= 0:
+        return int(value)
+    found = _CLOCK.match(value) if isinstance(value, str) else None
+    return int(found.group(1)) * 60 + int(found.group(2)) if found else None
+
+
+def video_parts(raw: Any) -> Tuple[List[Dict[str, Any]], List[str]]:
+    """The owner's parts of a video: [{"from": 115, "to": 163, "about": [...]}, ...] in time order, and a note for
+    each part that cannot be used (no times, an end before its start, or overlapping the part before)."""
+    parts, wrong = [], []
+    for n, part in enumerate(raw if isinstance(raw, list) else [], 1):
+        start = clock(part.get("from")) if isinstance(part, dict) else None
+        end = clock(part.get("to")) if isinstance(part, dict) else None
+        if start is None or end is None or end <= start:
+            wrong.append("part %d needs \"from\" and \"to\" as 1:55, with \"to\" after \"from\"" % n)
+            continue
+        about = [unicodedata.normalize("NFC", w).strip() for w in part.get("about") or []
+                 if isinstance(w, str) and w.strip()]
+        parts.append({"from": start, "to": end, "about": about})
+    parts.sort(key=lambda p: p["from"])
+    kept = []
+    for p in parts:
+        if kept and p["from"] < kept[-1]["to"]:
+            wrong.append("the part from %d:%02d overlaps the one before it" % divmod(p["from"], 60))
+            continue
+        kept.append(p)
+    return kept, wrong
 
 
 _LINK = re.compile(r"^https?://(?:www\.)?instagram\.com/(p|reel|reels|tv)/([A-Za-z0-9_-]{5,40})/?(?:[?#].*)?$")
@@ -184,9 +228,19 @@ class Video:
     language: str = ""
     summary: Dict[str, str] = field(default_factory=dict)
     voiceover: Dict[str, List[Dict[str, Any]]] = field(default_factory=dict)
+    parts: List[Dict[str, Any]] = field(default_factory=list)
 
-    def view(self) -> Dict[str, Any]:
-        """What the page needs to show it. summary has only the languages the owner wrote it in."""
+    def answer(self, question: Any = "") -> Optional[List[Dict[str, int]]]:
+        """The parts to play for this question: the parts whose words it says, or all the parts when it says none
+        of them. None when the owner listed no parts (the whole video plays)."""
+        if not self.parts:
+            return None
+        asked = [p for p in self.parts if question and any(said(w, question) for w in p["about"])]
+        return [{"from": p["from"], "to": p["to"]} for p in (asked or self.parts)]
+
+    def view(self, question: Any = "") -> Dict[str, Any]:
+        """What the page needs to show it. summary has only the languages the owner wrote it in. play: the parts
+        to play for the question that asked for it, or None for the whole video."""
         title = {lang: self.title.get(lang) or self.title.get("en") or "" for lang in CODES} if self.title else None
         found_id = youtube_id(self.link)
         return {"link": self.link, "kind": "youtube" if found_id else "instagram", "youtube_id": found_id,
@@ -194,7 +248,8 @@ class Video:
                 "comments": self.comments, "checked": self.checked,
                 "crops": [cat.CROPS[c]["en"] for c in self.crops],
                 "spoken": self.language or None, "summary": dict(self.summary) or None,
-                "voiceover": {k: list(v) for k, v in self.voiceover.items()} or None}
+                "voiceover": {k: list(v) for k, v in self.voiceover.items()} or None,
+                "play": self.answer(question) if found_id else None}
 
 
 class Shelf:
@@ -280,10 +335,12 @@ class Shelf:
                 else:
                     skipped.append('video %d: the %r voiceover is left out: each line needs its time in front, as '
                                    '"0:05 ...", in kn, hi, ta or en, and not in the video\'s own language' % (n, lang))
+            parts, wrong = video_parts(entry.get("parts"))
+            skipped.extend("video %d: %s, so it is left out" % (n, w) for w in wrong)
             seen.add(link)
             videos.append(Video(link=link, crops=crops, words=words, source=source, comments=comments,
                                 checked=checked, title=title, by=by.strip()[:60], language=language,
-                                summary=summary, voiceover=voiceover))
+                                summary=summary, voiceover=voiceover, parts=parts))
         return cls(videos, skipped)
 
     def __bool__(self) -> bool:
