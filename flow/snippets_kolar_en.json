@@ -42,5 +42,41 @@
  {
   "name": "onion rate",
   "text": "What is the price of onion in Kolar district?"
+ },
+ {
+  "name": "ragi video",
+  "text": "Show me ragi farming videos"
+ },
+ {
+  "name": "paddy video",
+  "text": "Show me paddy farming videos"
+ },
+ {
+  "name": "tomato video",
+  "text": "Show me tomato farming videos"
+ },
+ {
+  "name": "maize video",
+  "text": "Show me maize farming videos"
+ },
+ {
+  "name": "cotton video",
+  "text": "Show me cotton farming videos"
+ },
+ {
+  "name": "groundnut video",
+  "text": "Show me groundnut farming videos"
+ },
+ {
+  "name": "sugarcane video",
+  "text": "Show me sugarcane farming videos"
+ },
+ {
+  "name": "arecanut video",
+  "text": "Show me arecanut farming videos"
+ },
+ {
+  "name": "onion video",
+  "text": "Show me onion farming videos"
  }
 ]

@@ -18,6 +18,7 @@ from krishi_voice import flow
 from krishi_voice.flow import Ears, FlowError, build_request, check_wav, dictionary_context, languages_for
 from krishi_voice.languages import CODES
 from krishi_voice.router import understand
+from krishi_voice.videos import asks_for_videos, find_crops
 from krishi_voice.server import App, make_server
 
 from test_server import get, post
@@ -300,13 +301,51 @@ def test_the_dictionary_files_match_the_apps_word_lists_and_flows_import_layout(
 def test_every_snippet_expands_to_a_sentence_the_app_reads_as_meant(lang):
     with open(os.path.join(ROOT, "flow", "snippets_kolar_%s.json" % lang), encoding="utf-8") as f:
         items = json.load(f)
-    assert items == flow.snippets(lang, "kolar") and len(items) == 2 + len(cat.COMMON_CROPS)
+    assert items == flow.snippets(lang, "kolar") and len(items) == 2 + 2 * len(cat.COMMON_CROPS)
     assert all(set(i) == {"name", "text"} and len(i["name"]) <= 60 and len(i["text"]) <= 4000 for i in items)
     assert len({i["name"].lower() for i in items}) == len(items)
-    place, rain, prices = items[0], items[1], items[2:]
+    n = len(cat.COMMON_CROPS)
+    place, rain, prices, watch = items[0], items[1], items[2:2 + n], items[2 + n:]
+    for item, crop in zip(watch, cat.COMMON_CROPS):       # "tomato video": the full ask for that crop's videos
+        assert asks_for_videos(item["text"]) and crop in find_crops(item["text"]), item
     assert understand(place["text"]).district == "kolar" and not understand(place["text"]).ranked()
     reading = understand(rain["text"])
     assert reading.ranked()[0][0] == "weather" and reading.district == "kolar"
     for item, crop in zip(prices, cat.COMMON_CROPS):
         reading = understand(item["text"])
         assert (reading.ranked()[0][0], reading.district, reading.crop) == ("price", "kolar", crop), item
+
+
+@pytest.mark.parametrize("lang", CODES)
+def test_while_videos_show_flow_is_handed_the_video_commands_first(lang):
+    words = flow.dictionary_context(lang, "videos")
+    assert words[0] == flow.VIDEO_WORD[lang] and "stop" in words and "next video" in words
+    assert all(w in words for ws in flow.VIDEO_COMMANDS[lang].values() for w in ws)
+    assert cat.CROPS["tomato"][lang] in words and len(words) <= flow.MAX_DICTIONARY
+    assert flow.VIDEO_WORD[lang] in flow.dictionary_context(lang)             # a new question: the word for video
+    assert flow.VIDEO_WORD[lang] in flow.dictionary_file(lang).splitlines()
+
+
+def test_every_language_has_every_video_command():
+    kinds = {"play", "stop", "next", "voice_on", "voice_off"}
+    assert set(flow.VIDEO_COMMANDS) == set(CODES)
+    assert all(set(t) == kinds and all(t.values()) for t in flow.VIDEO_COMMANDS.values())
+    page = open(os.path.join(ROOT, "static", "app.js"), encoding="utf-8").read()
+    assert "function videoCommand(" in page and 'showing: videoButtons().length ? "videos" : ""' in page
+
+
+def test_with_a_flow_key_the_big_wispr_flow_button_is_on_unless_krishi_mic_says_otherwise(dialogue, monkeypatch):
+    monkeypatch.delenv("KRISHI_MIC", raising=False)
+    assert App(dialogue, ears=Ears("test-key")).ui()["mic"] == "flow"
+    assert App(dialogue, ears=Ears(None)).ui()["mic"] == "keyboard"
+    monkeypatch.setenv("KRISHI_MIC", "keyboard")
+    assert App(dialogue, ears=Ears("test-key")).ui()["mic"] == "keyboard"
+    assert App(dialogue, ears=Ears(None)).ui()["video_commands"] == flow.VIDEO_COMMANDS
+
+
+def test_with_videos_on_the_screen_flow_listens_for_the_video_commands(served):
+    base, fake = served
+    status, heard = post(base + "/api/listen", {"audio": sound(), "lang": "ta", "showing": "videos"})
+    assert status == 200 and heard["waiting_for"] == "videos"
+    words = fake.requests[-1]["body"]["context"]["dictionary_context"]
+    assert words[0] == "வீடியோ" and "நிறுத்து" in words and "அடுத்த வீடியோ" in words
