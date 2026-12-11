@@ -20,7 +20,8 @@ What the API is told, and why (field names from https://api-docs.wisprflow.ai/re
     context.app                {"name": "Krishi Voice", "type": "ai"}
     context.dictionary_context the names a farmer is likely to say at this point of the conversation, in that
                                language: district names when the app has just asked for the district, crop
-                               names when it asked for the crop, yes and no words when it asked to confirm
+                               names when it asked for the crop, yes and no words when it asked to confirm,
+                               the video commands and crop names while videos are on the screen
     context.conversation       the question the app has just asked, so a one-word reply is heard as a reply
     context.content_text       the same question as plain text (it is what is on the screen)
 
@@ -109,6 +110,36 @@ def service_words(lang: str) -> List[str]:
     return _unique([s["name"][lang] for s in cat.SERVICES.values()] + extra[lang])
 
 
+# What a farmer says to the videos on the screen. The page acts on these itself (play, stop, the next video, the
+# translated voice on or off) and sends them to no service, and Flow is handed them while videos are showing, so
+# that a one-word command is written down as that word. English words are in every list: farmers say "play".
+VIDEO_COMMANDS: Dict[str, Dict[str, List[str]]] = {
+    "en": {"play": ["play", "play video", "play the video", "start"], "stop": ["stop", "pause", "stop the video"],
+           "next": ["next", "next video", "another video"], "voice_on": ["voice on"], "voice_off": ["voice off"]},
+    "kn": {"play": ["ಪ್ಲೇ", "ಪ್ಲೇ ಮಾಡಿ", "ಶುರು ಮಾಡಿ"], "stop": ["ನಿಲ್ಲಿಸಿ", "ಸ್ಟಾಪ್"],
+           "next": ["ಮುಂದಿನ ವಿಡಿಯೋ", "ಬೇರೆ ವಿಡಿಯೋ"], "voice_on": ["ಧ್ವನಿ ಆನ್"], "voice_off": ["ಧ್ವನಿ ಆಫ್"]},
+    "hi": {"play": ["चलाओ", "चलाइए", "प्ले"], "stop": ["रोको", "रोकिए", "बंद करो"],
+           "next": ["अगला वीडियो", "दूसरा वीडियो"], "voice_on": ["आवाज़ चालू"], "voice_off": ["आवाज़ बंद"]},
+    "ta": {"play": ["இயக்கு", "இயக்குங்கள்", "ப்ளே"], "stop": ["நிறுத்து", "நிறுத்துங்கள்"],
+           "next": ["அடுத்த வீடியோ", "வேறு வீடியோ"], "voice_on": ["குரல் ஆன்"], "voice_off": ["குரல் ஆஃப்"]},
+    "te": {"play": ["ప్లే", "ప్లే చేయండి", "మొదలుపెట్టండి"], "stop": ["ఆపు", "ఆపండి"],
+           "next": ["తర్వాతి వీడియో", "వేరే వీడియో"], "voice_on": ["గొంతు ఆన్"], "voice_off": ["గొంతు ఆఫ్"]},
+    "ml": {"play": ["പ്ലേ", "പ്ലേ ചെയ്യൂ", "തുടങ്ങൂ"], "stop": ["നിർത്തൂ", "നിർത്തുക"],
+           "next": ["അടുത്ത വീഡിയോ", "വേറെ വീഡിയോ"], "voice_on": ["ശബ്ദം ഓൺ"], "voice_off": ["ശബ്ദം ഓഫ്"]},
+    "mr": {"play": ["चालू करा", "प्ले"], "stop": ["थांबवा", "बंद करा"],
+           "next": ["पुढचा व्हिडिओ", "दुसरा व्हिडिओ"], "voice_on": ["आवाज चालू"], "voice_off": ["आवाज बंद"]},
+}
+VIDEO_WORD = {"en": "video", "kn": "ವಿಡಿಯೋ", "hi": "वीडियो", "ta": "வீடியோ", "te": "వీడియో", "ml": "വീഡിയോ",
+              "mr": "व्हिडिओ"}
+
+
+def video_words(lang: str) -> List[str]:
+    """The word for a video, and the commands for the videos on the screen, in this language and in English."""
+    own = [VIDEO_WORD[lang]] + [w for words in VIDEO_COMMANDS[lang].values() for w in words]
+    english = [w for words in VIDEO_COMMANDS["en"].values() for w in words] if lang != "en" else []
+    return _unique(own + english)
+
+
 def dictionary_context(lang: str, waiting_for: Optional[str] = None) -> List[str]:
     """The names to hand Flow for this turn. Narrow when the app has asked a question, wide for a new one."""
     if waiting_for == "district":
@@ -117,8 +148,10 @@ def dictionary_context(lang: str, waiting_for: Optional[str] = None) -> List[str
         words = crop_words(lang)
     elif waiting_for in ("understood", "service_yes_no"):
         words = yes_no_words(lang) + district_words(lang) + crop_words(lang)
+    elif waiting_for == "videos":                         # videos are on the screen: commands, then crops
+        words = video_words(lang) + crop_words(lang)
     else:
-        words = service_words(lang) + district_words(lang) + crop_words(lang) + produce_words(lang)
+        words = service_words(lang) + [VIDEO_WORD[lang]] + district_words(lang) + crop_words(lang) + produce_words(lang)
     return _unique(words)[:MAX_DICTIONARY]
 
 
@@ -237,7 +270,8 @@ class Ears:
 # ---------------------------------------------------------------------- the kit for the Wispr Flow app
 def dictionary_file(lang: str) -> str:
     """One word or phrase to a line, no header: the layout Flow's Dictionary page imports (desktop)."""
-    words = _unique(service_words(lang) + district_words(lang) + crop_words(lang) + produce_words(lang))
+    words = _unique(service_words(lang) + video_words(lang) + district_words(lang) + crop_words(lang)
+                    + produce_words(lang))
     return "".join('"%s"\n' % w.replace('"', '""') if "," in w else w + "\n" for w in words if len(w) <= 60)
 
 
@@ -260,11 +294,18 @@ def snippets(lang: str, district: str, crops: Optional[List[str]] = None) -> Lis
             "ml": ("%s ജില്ല", "%s ജില്ലയിൽ ഈ ആഴ്ച മഴ പെയ്യുമോ?", "%s ജില്ലയിൽ %s വില എത്ര?"),
             "mr": ("%s जिल्हा", "%s जिल्ह्यात या आठवड्यात पाऊस पडेल का?", "%s जिल्ह्यात %s या पिकाचा भाव काय आहे?"),
             "en": ("%s district", "Will it rain in %s district this week?", "What is the price of %s in %s district?")}[lang]
+    watch = {"kn": ("%s ವಿಡಿಯೋ", "%s ಬೆಳೆಯ ಕೃಷಿ ವಿಡಿಯೋ ತೋರಿಸಿ"), "hi": ("%s वीडियो", "%s की खेती के वीडियो दिखाइए"),
+             "ta": ("%s வீடியோ", "%s சாகுபடி வீடியோ காட்டுங்கள்"), "te": ("%s వీడియో", "%s సాగు వీడియోలు చూపించండి"),
+             "ml": ("%s വീഡിയോ", "%s കൃഷി വീഡിയോ കാണിക്കൂ"), "mr": ("%s व्हिडिओ", "%s शेतीचे व्हिडिओ दाखवा"),
+             "en": ("%s video", "Show me %s farming videos")}[lang]
     out = [{"name": cue[0], "text": full[0] % place}, {"name": cue[1], "text": full[1] % place}]
     for crop in crops or cat.COMMON_CROPS:
         name = cat.CROPS[crop][lang]
         text = full[2] % ((name, place) if lang == "en" else (place, name))
         out.append({"name": cue[2] % name, "text": text})
+    for crop in crops or cat.COMMON_CROPS:                # "tomato video": Flow types the full ask for videos
+        name = cat.CROPS[crop][lang]
+        out.append({"name": watch[0] % name, "text": watch[1] % name})
     return [s for s in out if len(s["name"]) <= 60]
 
 

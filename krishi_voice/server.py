@@ -63,7 +63,7 @@ from . import catalogue as cat
 from .dialogue import MAX_LOG_TURNS, SOURCE_KINDS, Dialogue, Sessions, reading_view
 from .farm import Advisor
 from .examples import FIVE, TRY
-from .flow import Ears, FlowError, languages_for
+from .flow import VIDEO_COMMANDS, Ears, FlowError, languages_for
 from . import nearby
 from .languages import CODES, DEFAULT, LANGUAGES
 from .mandi import MandiBook
@@ -126,7 +126,9 @@ class App:
         # the two. "both": the older layout, the browser's speech recognition behind the round button when there is
         # no Flow key.
         # KRISHI_MIC sets it for the server; ?mic=keyboard, ?mic=flow or ?mic=both in the address sets it for one page.
-        wanted = (mic if mic is not None else os.environ.get("KRISHI_MIC", "keyboard")).strip().lower()
+        # With a Wispr Flow API key and no KRISHI_MIC, the big Wispr Flow button is on: Flow hears the farmer.
+        default_mic = "flow" if self.ears.on else "keyboard"
+        wanted = (mic if mic is not None else os.environ.get("KRISHI_MIC", default_mic)).strip().lower()
         self.mic = "both" if wanted in ("both", "browser") else "flow" if wanted == "flow" else "keyboard"
         # The voice service router: the demo customers in customers/, each one JSON file, read once at start.
         # A file that cannot be read stops the server with its name and what is wrong with it.
@@ -323,6 +325,8 @@ class App:
         waiting_for = session.pending["type"] if session and session.pending else None
         if session and session.offer and not waiting_for:      # a seller's offer waits for a yes or a no
             waiting_for = "understood"
+        if not waiting_for and body.get("showing") == "videos":  # videos on the screen: listen for commands
+            waiting_for = "videos"
         try:
             one = os.environ.get("WISPR_FLOW_ONE_LANGUAGE", "").strip().lower() in ("1", "true", "yes")
             heard = self.ears.hear(wav, lang, waiting_for, asked=str(body.get("asked") or ""),
@@ -422,6 +426,7 @@ class App:
         said = lambda item: {lang: item[lang] for lang in CODES}
         return {"ui": UI, "helpline": cat.HELPLINE_NUMBER, "version": __version__,
                 "flow": {"ears": self.ears.on}, "mic": self.mic, "flow_logo": flow_logo(),
+                "video_commands": VIDEO_COMMANDS,
                 "farm": {"on": bool(self.farm_label()), "model": self.farm_label()},
                 "stall": {"on": getattr(self.dialogue, "stall", None) is not None, "km": nearby.NEAR_KM,
                           "hours": nearby.LISTING_HOURS,

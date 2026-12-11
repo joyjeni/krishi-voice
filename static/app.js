@@ -311,6 +311,7 @@
 
   function turn(body) {
     if (app.busy) { return; }
+    if (body.kind === "utterance" && videoCommand(body.text)) { return; }   // "stop", "next video": the page's own
     app.busy = true;
     clearTimeout(app.flowWait);
     // For the side-by-side panel: was this a new spoken question, and who wrote it down?
@@ -851,6 +852,45 @@
       button.heldWhile = false;
     }, rate);
   }
+  /* Spoken commands for the videos on the screen, written down by Wispr Flow (its API, its keyboard or its app)
+     or by the browser: play, stop, the next video, the translated voice on or off, in any of the page's
+     languages or in English. The page does them itself; nothing is sent to the server. */
+  function videoButtons() {
+    return Array.prototype.filter.call(document.querySelectorAll("#video-list .video-listen"),
+                                       function (b) { return b.player && b.player.playVideo; });
+  }
+  function commandFor(text) {
+    var said = String(text || "").toLowerCase().replace(/[.,!?।॥"'“”]/g, " ").replace(/\s+/g, " ").trim();
+    if (!said || said.length > 40) { return null; }
+    var found = null;
+    Object.keys(app.videoCommands || {}).forEach(function (lang) {
+      var table = app.videoCommands[lang];
+      Object.keys(table).forEach(function (what) {
+        if (!found && table[what].some(function (w) { return w.toLowerCase() === said; })) { found = what; }
+      });
+    });
+    return found;
+  }
+  function videoCommand(text) {
+    var buttons = videoButtons();
+    if (!buttons.length) { return false; }
+    var what = commandFor(text);
+    if (!what) { return false; }
+    var now = app.voiceButton && buttons.indexOf(app.voiceButton) >= 0 ? app.voiceButton : buttons[0];
+    var line = function (b) { return b.parentNode.querySelector(".video-line"); };
+    try {
+      if (what === "play") { now.player.playVideo(); }
+      else if (what === "stop") { now.player.pauseVideo(); hush(); }
+      else if (what === "next") {
+        var next = buttons[(buttons.indexOf(now) + 1) % buttons.length];
+        if (next !== now) { now.player.pauseVideo(); hush(); }
+        next.parentNode.scrollIntoView({ block: "start", behavior: "auto" });
+        next.player.playVideo();
+      } else if ((what === "voice_on") !== !!now.voiceOn) { toggleVoice(now, line(now)); }
+    } catch (e) { return false; }
+    $("heard").value = "";
+    return true;
+  }
   function toggleVoice(button, line) {
     button.voiceOn = !button.voiceOn;
     button.said = -2;
@@ -1388,7 +1428,8 @@
       var sound = wavBase64(rec.chunks.slice(Math.max(0, rec.first - 3)), rec.rate);
       fetch("/api/listen", { method: "POST", headers: { "Content-Type": "application/json" },
                              body: JSON.stringify({ audio: sound, lang: app.lang, session_id: app.session,
-                                                    asked: asked ? said : "" }) })
+                                                    asked: asked ? said : "",
+                                                    showing: videoButtons().length ? "videos" : "" }) })
         .then(function (r) { if (!r.ok) { throw new Error("status " + r.status); } return r.json(); })
         .then(function (heard) {
           app.busy = false;
@@ -1927,6 +1968,7 @@
     app.krishi = { services: app.services, tries: app.tries };
     app.customers = data.customers || [];
     app.flowEars = !!(data.flow && data.flow.ears);
+    app.videoCommands = data.video_commands || {};
     if (!micAsked) { app.flowFirst = data.mic !== "both"; app.keyboard = data.mic === "keyboard"; }
     document.body.classList.toggle("flow-first", app.flowFirst);
     document.body.classList.toggle("keyboard", app.keyboard);
