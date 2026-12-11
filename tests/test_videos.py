@@ -439,3 +439,17 @@ def test_the_video_stays_muted_while_the_translated_voice_is_on():
                 encoding="utf-8").read()
     assert "setVolume" not in page                        # no "whisper": the video's own sound is off, not low
     assert "player.mute()" in page and "player.unMute()" in page
+
+
+def test_the_video_loads_before_the_voice_starts_and_the_voice_waits_while_it_loads():
+    page = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "static", "app.js"),
+                encoding="utf-8").read()
+    assert "getVideoLoadedFraction" in page and 't("videos_getting_ready")' in page   # held at the start until loaded
+    assert "YTS.BUFFERING" in page and "synth.pause()" in page and "synth.resume()" in page
+    assert "function measured(" in page                   # the phone's real reading speed sets each line's pace
+
+
+def test_the_getting_ready_note_is_in_every_language():
+    from krishi_voice.strings import UI
+    from krishi_voice.languages import CODES
+    assert all(UI["videos_getting_ready"].get(code) for code in CODES)

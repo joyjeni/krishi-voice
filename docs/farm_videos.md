@@ -160,3 +160,12 @@ They have no voiceover; they are in the farmer's own language instead. One searc
 10,000 units a day; results are kept for six hours per crop and language. A failure (no key, no network, the day's
 quota) shows the owner's videos alone. YouTube's "altered or synthetic content" label is not given by the API, so the
 AI rule rests on words only.
+
+## Keeping the voice and the video in step
+
+- Before the first play with the translated voice on, the video is held at its start, muted, until its first
+  20 seconds have loaded (at most 10 seconds of waiting), with a note that it is getting ready. Then it starts
+  from the beginning, so it does not stop to load just as the voice begins.
+- If the video still has to stop and load later, the voice pauses with it and goes on when the video does.
+- Each line is read at a speed (up to 1.6 times normal) that ends before the next line is due. The page measures
+  how fast the phone's own voice reads each language and uses that instead of a fixed guess.

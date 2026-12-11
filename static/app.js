@@ -677,7 +677,15 @@
      language, so the voice stays with the video through a pause, a jump forward or back, or a replay. While the
      translated voice is on, the video plays muted from start to end, so the farmer hears only the voice in their
      own language. The sound comes back when the voice is turned off or the video ends. Muting also keeps an iPhone
-     from pausing the video when the page speaks. */
+     from pausing the video when the page speaks.
+
+     The voice and the video stay in step without stops. Before the first play with the voice on, the video is held
+     at its start, muted, until the first BUFFER_AHEAD seconds have loaded (or BUFFER_WAIT_MS has passed), with a
+     note saying the video is getting ready; then it starts from the beginning. If the video still has to load
+     part way through, the voice waits with it and goes on when the video does. Each line is read at a speed that
+     fits before the next line is due; the page measures how fast this phone's voice really reads and uses that. */
+  var BUFFER_AHEAD = 20;                                 // seconds of video loaded before the voice and video start
+  var BUFFER_WAIT_MS = 10000;                            // on a slow connection, start anyway after this long
   var YOUTUBE_API = "https://www.youtube.com/iframe_api";
   function youtubeReady(go) {
     if (window.YT && window.YT.Player) { go(); return; }
@@ -723,6 +731,17 @@
   }
   function followVideo(button, line, state) {
     var YTS = window.YT.PlayerState;
+    if (state === YTS.PLAYING && voiceLines(button) && !button.primed) { getReady(button, line); return; }
+    if (button.priming) { return; }                     // held at the start while the video loads
+    if (state === YTS.BUFFERING) {
+      // The video stopped to load more: the voice waits with it, so neither runs ahead of the other.
+      if (app.voiceButton === button && synth && synth.speaking) { synth.pause(); button.held = true; button.heldWhile = true; }
+      return;
+    }
+    if (state === YTS.PLAYING && button.held) {
+      button.held = false;
+      if (synth && synth.paused) { synth.resume(); }
+    }
     if (state === YTS.PLAYING) {
       Array.prototype.forEach.call(document.querySelectorAll("#video-list .video-listen"), function (b) {
         if (b !== button && b.player && b.ticker) { try { b.player.pauseVideo(); } catch (e) { /* gone */ } }
@@ -764,6 +783,39 @@
     app.afterVideo = null;
     turn({ kind: "after_video", spoken: spoken });
   }
+  // Hold the video at its start, muted, until enough of it has loaded to play through with the voice.
+  function getReady(button, line) {
+    var player = button.player;
+    button.priming = true;
+    quietVideo(button, true);
+    try { player.pauseVideo(); } catch (e) { /* gone */ }
+    line.hidden = false;
+    line.textContent = t("videos_getting_ready");
+    var began = Date.now();
+    var from = 0;
+    try { from = player.getCurrentTime() < 1.5 ? 0 : player.getCurrentTime(); } catch (e) { from = 0; }
+    (function look() {
+      if (!button.priming) { return; }
+      var loaded = 0, length = 0;
+      try { length = player.getDuration() || 0; loaded = (player.getVideoLoadedFraction() || 0) * length; } catch (e) { /* gone */ }
+      var want = length ? Math.min(length, from + BUFFER_AHEAD) : from + BUFFER_AHEAD;
+      if (loaded + 0.5 < want && Date.now() - began < BUFFER_WAIT_MS) { setTimeout(look, 250); return; }
+      button.priming = false;
+      button.primed = true;
+      button.said = -2;
+      line.hidden = true;
+      try { player.seekTo(from, true); player.playVideo(); } catch (e) { /* gone */ }
+    })();
+  }
+  // How fast this phone's voice reads each language, measured from lines it read to the end.
+  function readSpeed(lang) { return (app.readSpeed && app.readSpeed[lang]) || READ_PER_SECOND[lang] || 12; }
+  function measured(lang, chars, seconds, rate) {
+    if (!(seconds > 0.6) || !(chars > 8)) { return; }
+    var heard = chars / (seconds * (rate || 1));
+    if (heard < 5 || heard > 30) { return; }
+    app.readSpeed = app.readSpeed || {};
+    app.readSpeed[lang] = app.readSpeed[lang] ? 0.6 * app.readSpeed[lang] + 0.4 * heard : heard;
+  }
   function followLine(button, line) {
     var lines = voiceLines(button);
     if (!lines || !button.player || !button.player.getCurrentTime) { quietVideo(button, false); return; }
@@ -777,15 +829,19 @@
     var l = lines[at], next = lines[at + 1];
     var room = (next ? next.at : l.at + 12) - now - 0.4;
     if (room < 1.5) { return; }                           // too late for this line: the next one is nearly due
-    var perSecond = READ_PER_SECOND[app.lang] || 12;
-    var rate = Math.min(1.6, Math.max(1, (l.text.length / perSecond) / room));
+    var lang = app.lang;
+    var rate = Math.min(1.6, Math.max(1, (l.text.length / readSpeed(lang)) / room));
     line.hidden = false;
     line.textContent = l.text;
     quietVideo(button, true);
     var say = {};
-    say[app.lang] = l.text;
-    button.spokeAt = Date.now();
-    speak(say, null, rate);
+    say[lang] = l.text;
+    var began = button.spokeAt = Date.now();
+    speak(say, function () {
+      // Read to the end, not cut short by the next line and not held while the video loaded: a true measure.
+      if (button.said === at && !button.heldWhile) { measured(lang, l.text.length, (Date.now() - began) / 1000, rate); }
+      button.heldWhile = false;
+    }, rate);
   }
   function toggleVoice(button, line) {
     button.voiceOn = !button.voiceOn;
