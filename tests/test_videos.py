@@ -221,7 +221,7 @@ def test_the_shipped_red_banana_video_answers_a_kannada_question_with_a_kannada_
     assert "ತಮಿಳು" in r["say"]["kn"] and "ಕೆಂಪು ಬಾಳೆ" in r["say"]["kn"]
     v = r["videos"][0]
     assert v["spoken"] == "ta" and v["kind"] == "youtube" and v["youtube_id"] == "tkjXX1pNIQA"
-    assert sorted(v["voiceover"]) == ["en", "hi", "kn"]
+    assert sorted(v["voiceover"]) == ["en", "hi", "kn", "ml", "te"]
     # The lines in each language are at the same times, so the voice is with the video whichever is chosen.
     times = {lang: [l["at"] for l in lines] for lang, lines in v["voiceover"].items()}
     assert times["en"] == times["kn"] == times["hi"]

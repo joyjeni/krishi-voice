@@ -50,7 +50,7 @@ MAX_WAV_BYTES = 44 + SAMPLE_RATE * 2 * MAX_SECONDS
 MAX_DICTIONARY = 150
 CALLS_PER_MINUTE = 40            # across all visitors: the key is the owner's, so its use is capped
 
-_SCRIPT = {"kn": ("ಀ", "೿"), "hi": ("ऀ", "ॿ"), "ta": ("஀", "௿")}
+_SCRIPT = {"kn": ("ಀ", "೿"), "hi": ("ऀ", "ॿ"), "ta": ("஀", "௿"), "te": ("ఀ", "౿"), "ml": ("ഀ", "ൿ")}
 
 
 class FlowError(Exception):
@@ -101,6 +101,8 @@ def service_words(lang: str) -> List[str]:
     extra = {"kn": ["ಪಿಎಂ ಕಿಸಾನ್", "ಬೆಳೆ ವಿಮೆ", "ಫಸಲ್ ಬಿಮಾ", "ಎಪಿಎಂಸಿ", "ಮಂಡಿ ಬೆಲೆ", "ಕ್ವಿಂಟಾಲ್", "ಜಿಲ್ಲೆ", "ರೈತ ಸಹಾಯವಾಣಿ"],
              "hi": ["पीएम किसान", "फसल बीमा", "एपीएमसी", "मंडी भाव", "क्विंटल", "ज़िला", "किसान हेल्पलाइन"],
              "ta": ["பிஎம் கிசான்", "பயிர் காப்பீடு", "ஏபிஎம்சி", "சந்தை விலை", "குவிண்டால்", "மாவட்டம்"],
+             "te": ["పీఎం కిసాన్", "పంట బీమా", "ఏపీఎంసీ", "మార్కెట్ ధర", "క్వింటాల్", "జిల్లా", "రైతు సహాయ నంబర్"],
+             "ml": ["പിഎം കിസാൻ", "വിള ഇൻഷുറൻസ്", "എപിഎംസി", "ചന്ത വില", "ക്വിന്റൽ", "ജില്ല", "കർഷക ഹെൽപ്‌ലൈൻ"],
              "en": ["PM-KISAN", "PMFBY", "Fasal Bima", "APMC", "mandi", "quintal", "Kisan Call Centre"]}
     return _unique([s["name"][lang] for s in cat.SERVICES.values()] + extra[lang])
 
@@ -246,10 +248,13 @@ def snippets(lang: str, district: str, crops: Optional[List[str]] = None) -> Lis
         raise ValueError("district must be one of: " + ", ".join(cat.DISTRICTS))
     place = cat.DISTRICTS[district][lang]
     cue = {"kn": ("ನನ್ನ ಜಿಲ್ಲೆ", "ಮಳೆ ವರದಿ", "%s ದರ"), "hi": ("मेरा ज़िला", "बारिश की खबर", "%s का भाव"),
-           "ta": ("என் மாவட்டம்", "மழை நிலவரம்", "%s விலை"), "en": ("my district", "rain report", "%s rate")}[lang]
+           "ta": ("என் மாவட்டம்", "மழை நிலவரம்", "%s விலை"),
+           "te": ("నా జిల్లా", "వర్ష సమాచారం", "%s ధర"), "ml": ("എന്റെ ജില്ല", "മഴ വിവരം", "%s വില"), "en": ("my district", "rain report", "%s rate")}[lang]
     full = {"kn": ("%s ಜಿಲ್ಲೆ", "%s ಜಿಲ್ಲೆಯಲ್ಲಿ ಈ ವಾರ ಮಳೆ ಬರುತ್ತಾ?", "%s ಜಿಲ್ಲೆಯಲ್ಲಿ %s ಬೆಲೆ ಎಷ್ಟು?"),
             "hi": ("%s ज़िला", "%s ज़िले में इस हफ़्ते बारिश होगी क्या?", "%s ज़िले में %s का भाव क्या है?"),
             "ta": ("%s மாவட்டம்", "%s மாவட்டத்தில் இந்த வாரம் மழை பெய்யுமா?", "%s மாவட்டத்தில் %s விலை என்ன?"),
+            "te": ("%s జిల్లా", "%s జిల్లాలో ఈ వారం వర్షం పడుతుందా?", "%s జిల్లాలో %s ధర ఎంత?"),
+            "ml": ("%s ജില്ല", "%s ജില്ലയിൽ ഈ ആഴ്ച മഴ പെയ്യുമോ?", "%s ജില്ലയിൽ %s വില എത്ര?"),
             "en": ("%s district", "Will it rain in %s district this week?", "What is the price of %s in %s district?")}[lang]
     out = [{"name": cue[0], "text": full[0] % place}, {"name": cue[1], "text": full[1] % place}]
     for crop in crops or cat.COMMON_CROPS:

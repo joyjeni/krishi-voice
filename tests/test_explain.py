@@ -81,9 +81,9 @@ def test_refusals_and_missing_data_say_where_nothing_came_from(ask):
 
 
 def test_another_script_and_silence_are_explained(dialogue, session, ask):
-    telugu = ask("నా పంటకు పురుగు పట్టింది")["explain"]
-    assert telugu["reading"]["flags"] == ["is written in Telugu script"]
-    assert telugu["steps"][0].startswith("Most letters are in Telugu script. The app serves Kannada, Hindi, Tamil")
+    bengali = ask("আমার ফসলে পোকা লেগেছে")["explain"]
+    assert bengali["reading"]["flags"] == ["is written in Bengali script"]
+    assert bengali["steps"][0].startswith("Most letters are in Bengali script. The app serves Kannada, Hindi, Tamil, Telugu")
     quiet = dialogue.turn(session, "silence")["explain"]
     assert quiet["input"] == "silence" and quiet["steps"] == ["The microphone heard nothing."]
     again = dialogue.turn(session, "silence")["explain"]
@@ -105,10 +105,11 @@ def test_the_test_log_keeps_the_steps(ask, session):
 
 
 def test_the_reply_names_what_is_remembered_for_the_page(ask):
-    ragi = {"en": "ragi", "kn": "ರಾಗಿ", "hi": "रागी", "ta": "ராகி"}
+    ragi = {"en": "ragi", "kn": "ರಾಗಿ", "hi": "रागी", "ta": "ராகி", "te": "రాగులు", "ml": "റാഗി"}
     assert ask("my ragi leaves are yellow")["remembered"] == [ragi]
     reply = ask("rain in Kolar")
-    assert reply["remembered"] == [{"en": "Kolar", "kn": "ಕೋಲಾರ", "hi": "कोलार", "ta": "கோலார்"}, ragi]
+    assert reply["remembered"] == [{"en": "Kolar", "kn": "ಕೋಲಾರ", "hi": "कोलार", "ta": "கோலார்", "te": "కోలార్",
+                                   "ml": "കോലാർ"}, ragi]
 
 
 # --------------------------------------------------------------------------- the three judge-mode switches

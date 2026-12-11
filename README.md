@@ -1,6 +1,6 @@
 # Krishi Voice (ಕೃಷಿ ವಾಯ್ಸ್, कृषि वॉइस, கிருஷி வாய்ஸ்)
 
-A voice-first front door to farm services for farmers in Karnataka, in **Kannada, Hindi, Tamil and English**.
+A voice-first front door to farm services for farmers in Karnataka, in **Kannada, Hindi, Tamil, Telugu, Malayalam and English**.
 The farmer presses one button and says the problem. The app works out which service the problem belongs to,
 answers from that service's source, names the source, and reads the answer aloud in the farmer's language.
 
@@ -135,7 +135,7 @@ config format, the limits and the next steps are in [docs/voice_router.md](docs/
   "மைசூரில் இந்த வாரம் rain வருமா".
 - One conversation, one memory: the district given in Hindi is still remembered if the next question is in Tamil.
 - A sentence in a script the app does not serve (Telugu, Malayalam, Urdu and others) gets
-  "I work in Kannada, Hindi, Tamil and English for now", and the helpline.
+  "I work in Kannada, Hindi, Tamil, Telugu, Malayalam and English for now", and the helpline.
 - All 31 districts of Karnataka are known in every language, under their current names and their older
   ones: Bengaluru South is also understood as Ramanagara, Bengaluru North as Bengaluru Rural, Vijayapura as
   Bijapur. Where a district is not named after its headquarters town, the town is understood too
@@ -475,7 +475,7 @@ More detail: [docs/architecture.md](docs/architecture.md).
 
 ## The wording, and who has checked it
 
-- Every spoken line and label is in `krishi_voice/strings.py`, in all four languages.
+- Every spoken line and label is in `krishi_voice/strings.py`, in all six languages. The Telugu and Malayalam lines were added on 11 December 2026 and have not yet been checked by a speaker.
 - Kannada, Hindi and Tamil each have a review sheet, for a speaker of that language:
   [Kannada](docs/kannada_review.md), [Hindi](docs/hindi_review.md), [Tamil](docs/tamil_review.md).
   Each lists every line beside its English, the words the app listens for, and a column for the reviewer.

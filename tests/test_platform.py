@@ -22,13 +22,17 @@ WHEN = dt.datetime(2026, 12, 13, 10, 30, tzinfo=IST)
 GENDERED = ("ऊँगा", "ऊँगी", "ऊंगा", "ऊंगी", "ता हूँ", "ती हूँ", "ता हूं", "ती हूं", "रहा हूँ", "रही हूँ", "रहा हूं", "रही हूं")
 
 
+FIRST_FOUR = {"kn", "hi", "ta", "en"}
+
+
 def lines_of(raw):
-    """Every line of a config that has all four languages, with where it is."""
+    """Every line of a config written in the first four languages, with where it is. The demo customers were written
+    before Telugu and Malayalam were added; a line without them falls back to English (platform._line)."""
     found = []
 
     def walk(value, where):
         if isinstance(value, dict):
-            if set(value) == set(CODES) and all(isinstance(v, str) for v in value.values()):
+            if set(value) >= FIRST_FOUR and set(value) <= set(CODES) and all(isinstance(v, str) for v in value.values()):
                 found.append((where, value))
                 return
             for key, item in value.items():
@@ -79,11 +83,13 @@ def test_every_line_of_a_demo_customer_is_in_its_own_script_with_the_same_blanks
     assert len(lines) > 40
     for where, line in lines:
         for lang, block in SCRIPT.items():
+            if lang not in line:
+                continue
             assert has(line[lang], block), (where, lang)
             for other, other_block in SCRIPT.items():
                 assert other == lang or not has(line[lang], other_block), (where, lang, other)
         assert not any(has(line["en"], block) for block in SCRIPT.values()), where
-        for lang in CODES:
+        for lang in line:
             assert blanks(line[lang]) == blanks(line["en"]), (where, lang)
         assert not any(ending in line["hi"] for ending in GENDERED), where
 
@@ -224,8 +230,8 @@ def test_silence_another_script_and_unclear_hearing():
     call = Caller(CUSTOMERS["hanate"])
     assert call("silence")["say"]["en"].startswith("Please say it once more,")
     assert call("silence")["state"] == "BUTTONS"
-    other = call(text="నాకు రుణం కావాలి")                                  # Telugu
-    assert other["say"]["en"].startswith("I work in Kannada, Hindi, Tamil and English for now.")
+    other = call(text="আমার ঋণ দরকার")                                     # Bengali
+    assert other["say"]["en"].startswith("I work in Kannada, Hindi, Tamil, Telugu, Malayalam and English for now.")
     slow = call(text="When is my EMI due?", confidence=0.3)
     assert slow["say"]["en"] == "Please say it again, slowly."
     assert call(text="When is my EMI due?", confidence=0.3)["state"] == "CONFIRM"   # asked only once

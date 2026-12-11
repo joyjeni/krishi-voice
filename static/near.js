@@ -5,7 +5,7 @@
 (function () {
   "use strict";
   var $ = function (id) { return document.getElementById(id); };
-  var CODES = ["kn", "hi", "ta", "en"];
+  var CODES = ["kn", "hi", "ta", "te", "ml", "en"];
   var EVERY_MS = 15000;
   var page = { lang: "en", ui: null, lead: null, place: null, last: null, timer: null, typing: null,
                asks: {},              // this buyer's requests and codes, by listing; kept while the page is open
@@ -29,7 +29,7 @@
     var asked = /[?&]lang=([a-z]{2})/.exec(location.search);
     if (asked && CODES.indexOf(asked[1]) >= 0) { return asked[1]; }
     var own = (navigator.language || "").slice(0, 2).toLowerCase();
-    return own === "kn" || own === "hi" || own === "ta" ? own : "en";
+    return own === "kn" || own === "hi" || own === "ta" || own === "te" || own === "ml" ? own : "en";
   }
 
   function paintLabels() {

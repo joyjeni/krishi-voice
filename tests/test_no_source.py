@@ -70,7 +70,7 @@ def test_the_reply_is_in_the_language_of_the_page_and_names_the_crop(ask):
     assert reply["say"]["kn"].startswith("ನಾನು ಪರಿಶೀಲಿಸಿದ ಉತ್ತರಗಳನ್ನು ಮಾತ್ರ ಹೇಳುತ್ತೇನೆ. ರಾಗಿ ಬಗ್ಗೆ ಇರುವ ಈ ಪ್ರಶ್ನೆಗೆ")
     assert reply["say"]["hi"].startswith("यह ऐप सिर्फ़ जाँचे हुए जवाब देता है। रागी के बारे में इस सवाल के लिए")
     assert reply["say"]["ta"].startswith("நான் சரிபார்க்கப்பட்ட பதில்களை மட்டுமே சொல்வேன். ராகி பற்றிய இந்தக் கேள்விக்கு,")
-    assert all("1800-180-1551" in reply["say"][lang] for lang in ("en", "kn", "hi", "ta"))
+    assert all("1800-180-1551" in reply["say"][lang] for lang in ("en", "kn", "hi", "ta", "te", "ml"))
     assert ask("How to store onion after harvest?")["say"]["en"].startswith("I share only checked answers. For this question about onion,")
 
 

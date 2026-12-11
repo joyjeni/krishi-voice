@@ -11,7 +11,7 @@ def test_an_answer_card_carries_the_route_it_took(ask):
     assert "rain" in trace["words"]                       # the farmer's own word that chose the service
     assert trace["service"]["en"] == "Weather and rain" and trace["service_earlier"] is False
     assert trace["source"]["en"].startswith("Open-Meteo")
-    assert set(trace["service"]) == set(trace["found"][0]["name"]) == {"en", "kn", "hi", "ta"}
+    assert set(trace["service"]) == set(trace["found"][0]["name"]) == {"en", "kn", "hi", "ta", "te", "ml"}
 
 
 def test_what_was_handed_on_from_an_earlier_turn_says_so(ask):

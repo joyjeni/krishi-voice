@@ -158,11 +158,12 @@ def test_yes_and_no():
 
 
 def test_a_script_the_app_does_not_serve_is_noticed():
-    assert understand("నా పంటకు పురుగు పట్టింది").other_script == "Telugu"
-    assert understand("എന്റെ വിളയിൽ കീടം").other_script == "Malayalam"
+    assert understand("আমার ফসলে পোকা লেগেছে").other_script == "Bengali"
+    assert understand("મારા પાકમાં જીવાત છે").other_script == "Gujarati"
     assert understand("میری فصل میں کیڑا لگ گیا ہے").other_script == "Arabic"       # Urdu
     for ours in ("ನನ್ನ ಬೆಳೆ", "मेरी फसल में कीड़ा लग गया है", "என் பயிரில் பூச்சி", "my crop", "Kolar में tomato",
-                 "मेरी फसल में పురుగు लग गया है"):                      # one Telugu word in a Hindi sentence
+                 "मेरी फसल में পোকা लग गया है",                         # one Bengali word in a Hindi sentence
+                 "నా పంటకు పురుగు పట్టింది", "എന്റെ വിളയിൽ കീടം"):      # Telugu and Malayalam are served
         assert understand(ours).other_script is None, ours
 
 
@@ -403,7 +404,7 @@ def test_every_listed_word_is_written_in_the_composed_form_the_matcher_uses():
     words += cat.YES_WORDS + cat.NO_WORDS + cat.NOT_YES + cat.UNSAFE_WORDS + cat.AMOUNT_WORDS + cat.TOMORROW_WORDS
     words += cat.FOLLOW_UP_WORDS + list(cat.TAMIL_COMPOUNDS)
     for topic in cat.NOT_COVERED.values():
-        words += topic["words"] + [topic["name"][lang] for lang in ("kn", "hi", "ta")]
+        words += topic["words"] + [topic["name"][lang] for lang in ("kn", "hi", "ta", "te", "ml")]
     for key, alike in cat.LOOKALIKES.items():
         words += [key] + alike
     for table in (cat.DISTRICTS, cat.CROPS):

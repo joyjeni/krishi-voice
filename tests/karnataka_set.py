@@ -48,6 +48,7 @@ from typing import Any, Dict, List, Optional
 from krishi_voice import catalogue as cat
 from krishi_voice.dialogue import Dialogue, Sessions
 from krishi_voice.router import understand
+from krishi_voice.languages import CODES
 from krishi_voice.strings import phrase
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -451,12 +452,12 @@ def said_back(want: Dict[str, Any]) -> str:
     """The English sentence the app must say back for a question it is expected to understand."""
     if want["service"] == "weather":
         q = phrase("q_weather_tomorrow" if want["tomorrow"] else "q_weather_week",
-                   district={k: cat.DISTRICTS[want["district"]][k] for k in ("en", "kn", "hi", "ta")})
+                   district={k: cat.DISTRICTS[want["district"]][k] for k in CODES})
     elif want["service"] == "price":
-        q = phrase("q_price", crop={k: cat.CROPS[want["crop"]][k] for k in ("en", "kn", "hi", "ta")},
-                   district={k: cat.DISTRICTS[want["district"]][k] for k in ("en", "kn", "hi", "ta")})
+        q = phrase("q_price", crop={k: cat.CROPS[want["crop"]][k] for k in CODES},
+                   district={k: cat.DISTRICTS[want["district"]][k] for k in CODES})
     elif want["service"] == "pest" and want.get("crop"):
-        q = phrase("q_pest_crop", crop={k: cat.CROPS[want["crop"]][k] for k in ("en", "kn", "hi", "ta")})
+        q = phrase("q_pest_crop", crop={k: cat.CROPS[want["crop"]][k] for k in CODES})
     else:
         q = phrase("q_" + want["service"])
     return phrase("check", question=q)["en"]
