@@ -767,3 +767,14 @@ def test_a_price_question_with_no_report_shows_no_video_from_another_country(wea
 def test_another_country_is_told_from_india(text, foreign):
     from krishi_voice.youtube import abroad
     assert abroad(text) is foreign
+
+
+def test_the_voice_reads_at_normal_speed_in_a_womans_voice():
+    """The owner's choice (11 Dec): a woman's voice, always at 1x, also when a translated line is long."""
+    page = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "static", "app.js"),
+                encoding="utf-8").read()
+    assert "Math.min(1.6" not in page and page.count("var rate = 1;") == 2
+    for name in ("Soumya", "Vani", "Lekha", "Veena", "Geeta", "Shruti", "Sobhini", "Aarohi"):
+        assert name in page
+    assert "best(indian.filter(isWoman)) || best(fits.filter(isWoman))" in page
+    assert "langOf(v) === lang + \"-in\"" in page
