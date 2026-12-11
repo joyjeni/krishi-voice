@@ -613,6 +613,7 @@
     list.textContent = "";
     videos.forEach(function (v) {
       var item = el("div", null, "video");
+      item.tabIndex = -1;                                  // the page takes the focus back here after a tap on the video
       var tag = el("p", t(v.source === "farmer" ? "videos_farmer" : "videos_official"), "video-source");
       tag.dataset.source = v.source;
       item.appendChild(tag);
@@ -647,40 +648,87 @@
     paintVideoNotes();
     if (videos.length) { instagramEmbeds(); }
   }
-  function stopVoiceover() {
+  /* The translated lines of a video, read along with it.
+
+     Instagram's player is another site's frame: the page cannot see when it plays, pauses or seeks. What the page
+     can see is a tap into that frame, because the page loses focus to it. So the first tap on a video (play)
+     starts its lines from 0:00, the next tap (pause) stops them and keeps the place, and the next one (play)
+     goes on from there. After each tap the page takes the focus back, so that it sees the next one. The button
+     above the video does the same by hand. Each line is read a little faster when it is long for the time it
+     has, and a line still being read when the next one is due is cut, so the voice never falls behind. */
+  var READ_PER_SECOND = { en: 15, hi: 13, kn: 11, ta: 11 };   // characters read in a second at the normal speed
+  function stopVoiceover() {                            // a new video, a new language: start over
     (app.voiceTimers || []).forEach(clearTimeout);
     app.voiceTimers = [];
     if (app.voiceButton) {
+      app.voiceButton.playing = false;
+      app.voiceButton.place = 0;
       app.voiceButton.classList.remove("on");
       app.voiceButton.textContent = t("videos_listen");
       app.voiceButton = null;
       hush();
     }
+    Array.prototype.forEach.call(document.querySelectorAll("#video-list .video-listen"), function (b) {
+      b.playing = false;
+      b.place = 0;
+    });
     Array.prototype.forEach.call(document.querySelectorAll("#video-list .video-line"), function (p) {
       p.textContent = "";
       p.hidden = true;
     });
   }
-  function toggleVoiceover(button, holder) {
-    var on = app.voiceButton === button;
-    stopVoiceover();
+  function pauseVoiceover(button) {                     // the video paused: keep the place
+    (app.voiceTimers || []).forEach(clearTimeout);
+    app.voiceTimers = [];
+    button.place = (Date.now() - button.since) / 1000;
+    button.playing = false;
+    button.classList.remove("on");
+    button.textContent = t("videos_listen");
+    if (app.voiceButton === button) { app.voiceButton = null; hush(); }
+  }
+  function startVoiceover(button, holder) {
     var lines = button.voiceover && button.voiceover[app.lang];
-    if (on || !lines) { return; }
+    if (!lines) { return; }
+    var from = button.place || 0;
     app.voiceButton = button;
+    button.playing = true;
+    button.since = Date.now() - from * 1000;
     button.classList.add("on");
     button.textContent = t("videos_listen_stop");
+    var perSecond = READ_PER_SECOND[app.lang] || 12;
     lines.forEach(function (l, i) {
+      var next = lines[i + 1];
+      if (next && next.at <= from) { return; }            // already over when the video went on
+      var room = (next ? next.at : l.at + 10) - l.at - 0.4;
+      var rate = Math.min(1.6, Math.max(1, (l.text.length / perSecond) / Math.max(room, 1)));
       app.voiceTimers.push(setTimeout(function () {
         holder.hidden = false;
         holder.textContent = l.text;
         var say = {};
         say[app.lang] = l.text;
-        speak(say, i === lines.length - 1 ? stopVoiceover : null);
-      }, l.at * 1000));
+        speak(say, null, rate);
+      }, Math.max(0, l.at - from) * 1000));
     });
   }
+  function toggleVoiceover(button, holder) {
+    if (button.playing) { pauseVoiceover(button); return; }
+    if (app.voiceButton && app.voiceButton !== button) { pauseVoiceover(app.voiceButton); }
+    startVoiceover(button, holder);
+  }
+  window.addEventListener("blur", function () {
+    setTimeout(function () {
+      var frame = document.activeElement;
+      if (!frame || frame.tagName !== "IFRAME") { return; }
+      var item = frame.closest ? frame.closest("#video-list .video") : null;
+      if (!item) { return; }
+      var button = item.querySelector(".video-listen");
+      if (button && !button.hidden) { toggleVoiceover(button, item.querySelector(".video-line")); }
+      setTimeout(function () { item.focus({ preventScroll: true }); }, 200);   // see the next tap too
+    }, 0);
+  });
   function paintVideoNotes() {
-    if (app.voiceButton) { stopVoiceover(); }          // a language switch stops a voiceover in the old language
+    var going = app.voiceButton;                       // a language switch: the video goes on, in the new language
+    if (going) { pauseVoiceover(going); }
     Array.prototype.forEach.call(document.querySelectorAll("#video-list .video-listen"), function (b) {
       var has = !!(b.voiceover && b.voiceover[app.lang]);
       b.hidden = !has;
@@ -688,6 +736,7 @@
       b.nextSibling.hidden = !has;
       b.nextSibling.textContent = has ? t("videos_listen_how") : "";
     });
+    if (going && !going.hidden) { startVoiceover(going, going.parentNode.querySelector(".video-line")); }
     Array.prototype.forEach.call(document.querySelectorAll("#video-list .video-said"), function (note) {
       var spoken = note.dataset.spoken;
       var said = spoken && spoken !== app.lang && note.summary ? note.summary[app.lang] : "";
@@ -857,7 +906,7 @@
     holder.appendChild(table);
   }
 
-  function speak(say, then) {
+  function speak(say, then, rate) {
     if (!say) { return; }
     if (!synth || typeof SpeechSynthesisUtterance === "undefined") { notice("no_voice"); return; }
     hush();
@@ -874,7 +923,7 @@
     var u = new SpeechSynthesisUtterance(say[lang]);
     u.lang = SPEECH[lang];
     if (voice) { u.voice = voice; }
-    u.rate = 1;                                          // normal speed: slower sounded like lag
+    u.rate = rate || 1;                                  // normal speed: slower sounded like lag
     if (voice && isWoman(voice)) { u.pitch = YOUNG_PITCH; }
     u.onstart = function () { speaking(true); };
     u.onerror = function () { speaking(false); };

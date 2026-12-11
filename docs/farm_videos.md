@@ -96,8 +96,13 @@ speaker yet.
 ## Voiceover
 
 A video in another language can carry a `voiceover`: timed lines per language, each starting with the time in
-the video, such as `"0:09 Triangle planting."`. Under the video the farmer sees a button such as "Hear it in
-English". They start the video, then tap the button, and the page reads each line in their language at its time
-and shows it as a subtitle. Instagram's player does not tell the page when the video plays or pauses, and its
-sound cannot be taken, so the lines are the owner's translation, read by the phone's own voice. Write them from
-the words shown on screen and from what is said; nothing translates the audio by itself.
+the video, such as `"0:09 Triangle planting."`. When the farmer taps play on the video, the page reads each line in
+their language at its time and shows it as a subtitle; a tap to pause stops the lines and keeps the place, and the
+next tap goes on from there. A line that is long for the time it has is read a little faster (up to 1.6 times),
+and a line still being read when the next is due is cut, so the voice stays with the video. A button above the
+video ("Hear it in English") does the same by hand.
+
+Instagram's player is another site's frame: the page cannot see when it plays or pauses, and its sound cannot be
+taken. What the page sees is a tap into the frame (the page loses focus to it), so a tap on something else in the
+frame, such as the profile link, also counts as a tap. The lines are the owner's translation, read by the phone's
+own voice. Write them from the words shown on screen and from what is said; nothing translates the audio by itself.
