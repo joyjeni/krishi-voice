@@ -1313,6 +1313,12 @@ UI: Dict[str, Line] = {
     "videos_lang_hi": {"en": "Hindi", "kn": "ಹಿಂದಿ", "hi": "हिंदी", "ta": "இந்தி"},
     "videos_lang_ta": {"en": "Tamil", "kn": "ತಮಿಳು", "hi": "तमिल", "ta": "தமிழ்"},
     "videos_lang_en": {"en": "English", "kn": "ಇಂಗ್ಲಿಷ್", "hi": "अंग्रेज़ी", "ta": "ஆங்கிலம்"},
+    "videos_listen": {"en": "Hear it in English", "kn": "ಕನ್ನಡದಲ್ಲಿ ಕೇಳಿ", "hi": "हिंदी में सुनिए", "ta": "தமிழில் கேளுங்கள்"},
+    "videos_listen_stop": {"en": "Stop", "kn": "ನಿಲ್ಲಿಸಿ", "hi": "रोकिए", "ta": "நிறுத்துங்கள்"},
+    "videos_listen_how": {"en": "Start the video first, then tap here.",
+                          "kn": "ಮೊದಲು ವಿಡಿಯೋ ಪ್ಲೇ ಮಾಡಿ, ನಂತರ ಇಲ್ಲಿ ಒತ್ತಿ.",
+                          "hi": "पहले वीडियो चलाइए, फिर यहाँ दबाइए।",
+                          "ta": "முதலில் வீடியோவை இயக்குங்கள், பிறகு இங்கே தொடுங்கள்."},
     "videos_open": {"en": "Watch on Instagram", "kn": "ಇನ್‌ಸ್ಟಾಗ್ರಾಮ್‌ನಲ್ಲಿ ನೋಡಿ", "hi": "इंस्टाग्राम पर देखिए",
                     "ta": "இன்ஸ்டாகிராமில் பாருங்கள்"},
 }

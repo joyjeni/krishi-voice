@@ -219,3 +219,17 @@ def test_the_shipped_red_banana_video_answers_a_kannada_question_with_a_kannada_
     assert links(r) == ["https://www.instagram.com/p/DasoTzdhuGl/"]
     assert "ತಮಿಳು" in r["say"]["kn"] and "ಕೆಂಪು ಬಾಳೆಗೊನೆ" in r["say"]["kn"]
     assert r["videos"][0]["spoken"] == "ta"
+
+
+def test_a_voiceover_is_read_line_by_line_at_its_times():
+    from krishi_voice.videos import voiceover_lines
+    shelf = Shelf.from_data({"videos": [dict(CHECK, link="https://www.instagram.com/reel/TestVoice1/", crops=["banana"],
+                                             language="ta",
+                                             voiceover={"kn": ["0:07 ಎರಡನೆಯ ಸಾಲು", "0:00 ಮೊದಲ ಸಾಲು"],
+                                                        "en": ["no time here"], "ta": ["0:00 own language"]})]})
+    v = shelf.videos[0]
+    assert v.voiceover == {"kn": [{"at": 0, "text": "ಮೊದಲ ಸಾಲು"}, {"at": 7, "text": "ಎರಡನೆಯ ಸಾಲು"}]}
+    assert v.view()["voiceover"]["kn"][1] == {"at": 7, "text": "ಎರಡನೆಯ ಸಾಲು"}
+    assert sum("voiceover is left out" in line for line in shelf.skipped) == 2
+    assert voiceover_lines(["1:05 later"]) == [{"at": 65, "text": "later"}]
+    assert voiceover_lines([]) is None
