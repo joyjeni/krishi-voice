@@ -359,6 +359,10 @@
         if (app.wantsPlace) { askPlace(); } else { app.place = app.placeWait = null; }
         if (reply.explain) { app.turns.push(reply.explain); app.shown = app.turns.length - 1; }
         if (app.notice === "server_down") { notice(null); }
+        // The answer that follows a video keeps that video on the page, so the farmer can play it again.
+        if (body.kind === "after_video" && !reply.videos) { reply.videos = app.shownVideos; }
+        app.shownVideos = reply.videos || null;
+        app.afterVideo = body.kind === "after_video" ? null : reply.after_video || null;
         show(reply);
         paintJudge();
         if (body.kind !== "start") {
@@ -747,7 +751,22 @@
       button.ticker = null;
       quietVideo(button, false);
       if (app.voiceButton === button) { app.voiceButton = null; }
+      afterVideo();
     }
+  }
+  // The sentence that asked for the videos also asked for a price or the weather: once a video has played to
+  // the end, and its last translated line has been read, the app answers that question in the same language.
+  // The farmer does not ask again.
+  function afterVideo(waited) {
+    if (!app.afterVideo || app.customer) { return; }
+    waited = waited || 0;
+    if ((app.busy || (synth && synth.speaking)) && waited < 8000) {
+      setTimeout(function () { afterVideo(waited + 300); }, 300);
+      return;
+    }
+    var spoken = app.lastWho === "browser" || app.lastWho === "flow_api";
+    app.afterVideo = null;
+    turn({ kind: "after_video", spoken: spoken });
   }
   function followLine(button, line) {
     var lines = voiceLines(button);
@@ -1205,6 +1224,7 @@
   // have to find the button again. If nothing is heard, it does not start again on its own: the round button
   // and the Yes and No buttons are still there.
   function replyExpected(reply, body) {
+    if (body.kind === "after_video") { return awaiting(reply) && !!body.spoken; }   // e.g. it asks for the district
     return awaiting(reply) && body.kind === "utterance"
       && body.source === "mic" && !body.simulated && body.heard_by !== "dictation";
   }
