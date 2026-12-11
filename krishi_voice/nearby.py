@@ -67,7 +67,9 @@ EXTRA = {
         "te": "అనాస",
         "ml": "കൈതച്ചക്ക",
         "te_stem": ["అనాస", "అనాసపండు", "పైనాపిల్", "పైనాపిల"],
-        "ml_stem": ["കൈതച്ചക്ക", "പൈനാപ്പിൾ", "പൈനാപ്പിള"]},
+        "ml_stem": ["കൈതച്ചക്ക", "പൈനാപ്പിൾ", "പൈനാപ്പിള"],
+        "mr": "अननस",
+        "mr_alt": []},
     "orange": {
         "en": "orange", "kn": "ಕಿತ್ತಳೆ", "hi": "संतरा", "ta": "ஆரஞ்சு",
         "alias": ["orange", "oranges", "santra", "kittale"],
@@ -75,7 +77,9 @@ EXTRA = {
         "te": "నారింజ",
         "ml": "ഓറഞ്ച്",
         "te_stem": ["నారింజ", "కమలా"],
-        "ml_stem": ["ഓറഞ്ച്", "ഓറഞ്ച"]},
+        "ml_stem": ["ഓറഞ്ച്", "ഓറഞ്ച"],
+        "mr": "संत्रे",
+        "mr_alt": ["संत्रा", "संत्री"]},
     "apple": {
         "en": "apple", "kn": "ಸೇಬು", "hi": "सेब", "ta": "ஆப்பிள்",
         "alias": ["apple", "apples", "seb"],
@@ -83,7 +87,9 @@ EXTRA = {
         "te": "ఆపిల్",
         "ml": "ആപ്പിൾ",
         "te_stem": ["ఆపిల్", "ఆపిల", "యాపిల్", "యాపిల"],
-        "ml_stem": ["ആപ്പിൾ", "ആപ്പിള"]},
+        "ml_stem": ["ആപ്പിൾ", "ആപ്പിള"],
+        "mr": "सफरचंद",
+        "mr_alt": []},
     "jackfruit": {
         "en": "jackfruit", "kn": "ಹಲಸು", "hi": "कटहल", "ta": "பலாப்பழம்",
         "alias": ["jackfruit", "jackfruits", "kathal", "halasu"],
@@ -91,7 +97,9 @@ EXTRA = {
         "te": "పనస",
         "ml": "ചക്ക",
         "te_stem": ["పనస", "పనసపండు"],
-        "ml_stem": ["ചക്ക"]},
+        "ml_stem": ["ചക്ക"],
+        "mr": "फणस",
+        "mr_alt": []},
     "sweetlime": {
         "en": "sweet lime", "kn": "ಮೂಸಂಬಿ", "hi": "मौसंबी", "ta": "சாத்துக்குடி",
         "alias": ["sweet lime", "sweet limes", "mosambi", "mousambi", "musambi"],
@@ -99,7 +107,9 @@ EXTRA = {
         "te": "బత్తాయి",
         "ml": "മുസംബി",
         "te_stem": ["బత్తాయి", "మోసంబి"],
-        "ml_stem": ["മുസംബി", "മൊസമ്പി"]},
+        "ml_stem": ["മുസംബി", "മൊസമ്പി"],
+        "mr": "मोसंबी",
+        "mr_alt": []},
     "muskmelon": {
         "en": "muskmelon", "kn": "ಕರಬೂಜ", "hi": "खरबूजा", "ta": "முலாம்பழம்",
         "alias": ["muskmelon", "muskmelons", "kharbuja", "kharbooja"],
@@ -107,7 +117,9 @@ EXTRA = {
         "te": "కర్బూజ",
         "ml": "ഷമാം",
         "te_stem": ["కర్బూజ"],
-        "ml_stem": ["ഷമാം", "ഷമാ"]},
+        "ml_stem": ["ഷമാം", "ഷമാ"],
+        "mr": "खरबूज",
+        "mr_alt": []},
     "custardapple": {
         "en": "custard apple", "kn": "ಸೀತಾಫಲ", "hi": "सीताफल", "ta": "சீத்தாப்பழம்",
         "alias": ["custard apple", "custard apples", "sitaphal", "seethaphal", "sitafal"],
@@ -115,7 +127,9 @@ EXTRA = {
         "te": "సీతాఫలం",
         "ml": "ആത്തച്ചക്ക",
         "te_stem": ["సీతాఫలం", "సీతాఫల"],
-        "ml_stem": ["ആത്തച്ചക്ക", "സീതപ്പഴം", "സീതപ്പഴ"]},
+        "ml_stem": ["ആത്തച്ചക്ക", "സീതപ്പഴം", "സീതപ്പഴ"],
+        "mr": "सीताफळ",
+        "mr_alt": []},
     # Fruit of the villages and the season, seldom seen in a shop. Named for selling only: the app says nothing
     # about what any fruit does for health.
     "soursop": {
@@ -127,7 +141,9 @@ EXTRA = {
         "te": "లక్ష్మణ ఫలం",
         "ml": "മുള്ളാത്ത",
         "te_stem": ["లక్ష్మణ ఫలం", "లక్ష్మణ ఫల", "లక్ష్మణఫలం", "లక్ష్మణఫల"],
-        "ml_stem": ["മുള്ളാത്ത", "മുള്ളൻചക്ക"]},
+        "ml_stem": ["മുള്ളാത്ത", "മുള്ളൻചക്ക"],
+        "mr": "लक्ष्मणफळ",
+        "mr_alt": ["लक्ष्मण फळ"]},
     "starfruit": {
         "en": "star fruit", "kn": "ಕಮರಾಕ್ಷಿ", "hi": "कमरख", "ta": "நட்சத்திரப் பழம்",
         "alias": ["star fruit", "star fruits", "starfruit", "starfruits", "carambola", "kamrakh", "kamarakshi"],
@@ -135,7 +151,9 @@ EXTRA = {
         "te": "స్టార్ ఫ్రూట్",
         "ml": "ചതുരപ്പുളി",
         "te_stem": ["స్టార్ ఫ్రూట్", "స్టార్ ఫ్రూట", "అంబాకం", "అంబాక"],
-        "ml_stem": ["ചതുരപ്പുളി"]},
+        "ml_stem": ["ചതുരപ്പുളി"],
+        "mr": "कमरख",
+        "mr_alt": []},
     "ber": {
         "en": "Indian plum (ber)", "kn": "ಎಲಚಿ ಹಣ್ಣು", "hi": "बेर", "ta": "இலந்தைப் பழம்",
         "alias": ["indian plum", "indian plums", "ber", "indian jujube", "jujube", "jujubes", "bore hannu",
@@ -144,7 +162,9 @@ EXTRA = {
         "te": "రేగు పండ్లు",
         "ml": "ഇലന്തപ്പഴം",
         "te_stem": ["రేగు పండ్లు", "రేగు పండ్ల", "రేగుపండ్లు", "రేగుపండ్ల", "రేగు", "రేగి"],
-        "ml_stem": ["ഇലന്തപ്പഴം", "ഇലന്തപ്പഴ", "ഇലന്ത"]},
+        "ml_stem": ["ഇലന്തപ്പഴം", "ഇലന്തപ്പഴ", "ഇലന്ത"],
+        "mr": "बोरं",
+        "mr_alt": []},
     "jamun": {
         "en": "jamun", "kn": "ನೇರಳೆ ಹಣ್ಣು", "hi": "जामुन", "ta": "நாவல் பழம்",
         "alias": ["jamun", "jamuns", "java plum", "nerale", "naval pazham"],
@@ -152,7 +172,9 @@ EXTRA = {
         "te": "నేరేడు",
         "ml": "ഞാവൽപ്പഴം",
         "te_stem": ["నేరేడు", "నేరేడుపండ్లు", "నేరేడుపండ్ల"],
-        "ml_stem": ["ഞാവൽപ്പഴം", "ഞാവല്പ്പഴ", "ഞാവൽ", "ഞാവല"]},
+        "ml_stem": ["ഞാവൽപ്പഴം", "ഞാവല്പ്പഴ", "ഞാവൽ", "ഞാവല"],
+        "mr": "जांभूळ",
+        "mr_alt": ["जांभळे"]},
     "amla": {
         "en": "amla", "kn": "ನೆಲ್ಲಿಕಾಯಿ", "hi": "आंवला", "ta": "நெல்லிக்காய்",
         "alias": ["amla", "amlas", "gooseberry", "gooseberries", "indian gooseberry", "nellikai", "nellikayi"],
@@ -160,7 +182,9 @@ EXTRA = {
         "te": "ఉసిరి",
         "ml": "നെല്ലിക്ക",
         "te_stem": ["ఉసిరి", "ఉసిరికాయ"],
-        "ml_stem": ["നെല്ലിക്ക"]},
+        "ml_stem": ["നെല്ലിക്ക"],
+        "mr": "आवळा",
+        "mr_alt": ["आवळे"]},
     "woodapple": {
         "en": "wood apple", "kn": "ಬೇಲದ ಹಣ್ಣು", "hi": "कैथ", "ta": "விளாம்பழம்",
         "alias": ["wood apple", "wood apples", "kaith", "belada hannu", "vilam pazham"],
@@ -168,7 +192,9 @@ EXTRA = {
         "te": "వెలగపండు",
         "ml": "വിളാമ്പഴം",
         "te_stem": ["వెలగపండు", "వెలగ"],
-        "ml_stem": ["വിളാമ്പഴം", "വിളാമ്പഴ"]},
+        "ml_stem": ["വിളാമ്പഴം", "വിളാമ്പഴ"],
+        "mr": "कवठ",
+        "mr_alt": []},
     "iceapple": {
         "en": "ice apple", "kn": "ತಾಟಿನಿಂಗು", "hi": "ताड़गोला", "ta": "நுங்கு",
         "alias": ["ice apple", "ice apples", "tadgola", "nungu", "taati ningu", "palm fruit"],
@@ -176,7 +202,9 @@ EXTRA = {
         "te": "తాటి ముంజలు",
         "ml": "നൊങ്ക്",
         "te_stem": ["తాటి ముంజలు", "తాటి ముంజల", "ముంజలు", "ముంజల", "ముంజెలు", "ముంజెల"],
-        "ml_stem": ["നൊങ്ക്", "നൊങ്ക"]},
+        "ml_stem": ["നൊങ്ക്", "നൊങ്ക"],
+        "mr": "ताडगोळा",
+        "mr_alt": ["ताडगोळे"]},
     # ---- added 8 December 2026: vegetables and greens, more fruit, flowers and leaves. All are grown in
     # Karnataka, in a neighbouring state or elsewhere in India, and are sold fresh.
     "cucumber": {
@@ -186,7 +214,9 @@ EXTRA = {
         "te": "దోసకాయ",
         "ml": "വെള്ളരിക്ക",
         "te_stem": ["దోసకాయ"],
-        "ml_stem": ["വെള്ളരിക്ക", "വെള്ളരി", "കക്കിരി"]},
+        "ml_stem": ["വെള്ളരിക്ക", "വെള്ളരി", "കക്കിരി"],
+        "mr": "काकडी",
+        "mr_alt": []},
     "cauliflower": {
         "en": "cauliflower", "kn": "ಹೂಕೋಸು", "hi": "फूलगोभी", "ta": "காலிஃபிளவர்",
         "alias": ["cauliflower", "cauliflowers", "phool gobi", "phool gobhi", "gobi", "gobhi", "hookosu"],
@@ -195,7 +225,9 @@ EXTRA = {
         "te": "కాలీఫ్లవర్",
         "ml": "കോളിഫ്ലവർ",
         "te_stem": ["కాలీఫ్లవర్", "కాలీఫ్లవర", "కాలిఫ్లవర్", "కాలిఫ్లవర", "క్యాలీఫ్లవర్", "క్యాలీఫ్లవర"],
-        "ml_stem": ["കോളിഫ്ലവർ", "കോളിഫ്ലവര", "കോളിഫ്ലവറ"]},
+        "ml_stem": ["കോളിഫ്ലവർ", "കോളിഫ്ലവര", "കോളിഫ്ലവറ"],
+        "mr": "फुलकोबी",
+        "mr_alt": ["फ्लॉवर"]},
     "capsicum": {
         "en": "capsicum", "kn": "ದೊಣ್ಣೆ ಮೆಣಸಿನಕಾಯಿ", "hi": "शिमला मिर्च", "ta": "குடைமிளகாய்",
         "alias": ["capsicum", "capsicums", "bell pepper", "bell peppers", "shimla mirch"],
@@ -204,7 +236,9 @@ EXTRA = {
         "te": "క్యాప్సికం",
         "ml": "കാപ്സിക്കം",
         "te_stem": ["క్యాప్సికం", "క్యాప్సిక", "సిమ్లా మిర్చి"],
-        "ml_stem": ["കാപ്സിക്കം", "കാപ്സിക്ക"]},
+        "ml_stem": ["കാപ്സിക്കം", "കാപ്സിക്ക"],
+        "mr": "ढोबळी मिरची",
+        "mr_alt": ["सिमला मिरची"]},
     "bittergourd": {
         "en": "bitter gourd", "kn": "ಹಾಗಲಕಾಯಿ", "hi": "करेला", "ta": "பாகற்காய்",
         "alias": ["bitter gourd", "bitter gourds", "bittergourd", "karela", "hagalakai", "pavakkai"],
@@ -212,7 +246,9 @@ EXTRA = {
         "te": "కాకరకాయ",
         "ml": "പാവയ്ക്ക",
         "te_stem": ["కాకరకాయ", "కాకర"],
-        "ml_stem": ["പാവയ്ക്ക", "കയ്പക്ക"]},
+        "ml_stem": ["പാവയ്ക്ക", "കയ്പക്ക"],
+        "mr": "कारले",
+        "mr_alt": ["कारली"]},
     "bottlegourd": {
         "en": "bottle gourd", "kn": "ಸೋರೆಕಾಯಿ", "hi": "लौकी", "ta": "சுரைக்காய்",
         "alias": ["bottle gourd", "bottle gourds", "lauki", "sorekai", "suraikkai"],
@@ -220,7 +256,9 @@ EXTRA = {
         "te": "సొరకాయ",
         "ml": "ചുരയ്ക്ക",
         "te_stem": ["సొరకాయ", "ఆనపకాయ"],
-        "ml_stem": ["ചുരയ്ക്ക"]},
+        "ml_stem": ["ചുരയ്ക്ക"],
+        "mr": "दुधी भोपळा",
+        "mr_alt": ["दुधी"]},
     "ridgegourd": {
         "en": "ridge gourd", "kn": "ಹೀರೇಕಾಯಿ", "hi": "तोरई", "ta": "பீர்க்கங்காய்",
         "alias": ["ridge gourd", "ridge gourds", "turai", "torai", "heerekai", "peerkangai"],
@@ -228,7 +266,9 @@ EXTRA = {
         "te": "బీరకాయ",
         "ml": "പീച്ചിങ്ങ",
         "te_stem": ["బీరకాయ"],
-        "ml_stem": ["പീച്ചിങ്ങ"]},
+        "ml_stem": ["പീച്ചിങ്ങ"],
+        "mr": "दोडका",
+        "mr_alt": []},
     "snakegourd": {
         "en": "snake gourd", "kn": "ಪಡವಲಕಾಯಿ", "hi": "चिचिंडा", "ta": "புடலங்காய்",
         "alias": ["snake gourd", "snake gourds", "chichinda", "padavalakai", "pudalangai"],
@@ -236,7 +276,9 @@ EXTRA = {
         "te": "పొట్లకాయ",
         "ml": "പടവലങ്ങ",
         "te_stem": ["పొట్లకాయ"],
-        "ml_stem": ["പടവലങ്ങ"]},
+        "ml_stem": ["പടവലങ്ങ"],
+        "mr": "पडवळ",
+        "mr_alt": []},
     "pumpkin": {
         "en": "pumpkin", "kn": "ಕುಂಬಳಕಾಯಿ", "hi": "कद्दू", "ta": "பூசணிக்காய்",
         "alias": ["pumpkin", "pumpkins", "kaddu", "kumbalakai"],
@@ -244,7 +286,9 @@ EXTRA = {
         "te": "గుమ్మడికాయ",
         "ml": "മത്തങ്ങ",
         "te_stem": ["గుమ్మడికాయ"],
-        "ml_stem": ["മത്തങ്ങ"]},
+        "ml_stem": ["മത്തങ്ങ"],
+        "mr": "लाल भोपळा",
+        "mr_alt": ["भोपळा"]},
     "ivygourd": {
         "en": "ivy gourd", "kn": "ತೊಂಡೆಕಾಯಿ", "hi": "कुंदरू", "ta": "கோவைக்காய்",
         "alias": ["ivy gourd", "ivy gourds", "tindora", "kundru", "thondekai", "kovakkai"],
@@ -252,7 +296,9 @@ EXTRA = {
         "te": "దొండకాయ",
         "ml": "കോവയ്ക്ക",
         "te_stem": ["దొండకాయ"],
-        "ml_stem": ["കോവയ്ക്ക", "കോവക്ക"]},
+        "ml_stem": ["കോവയ്ക്ക", "കോവക്ക"],
+        "mr": "तोंडली",
+        "mr_alt": []},
     "radish": {
         "en": "radish", "kn": "ಮೂಲಂಗಿ", "hi": "मूली", "ta": "முள்ளங்கி",
         "alias": ["radish", "radishes", "mooli", "muli", "moolangi", "mullangi"],
@@ -260,7 +306,9 @@ EXTRA = {
         "te": "ముల్లంగి",
         "ml": "മുള്ളങ്കി",
         "te_stem": ["ముల్లంగి"],
-        "ml_stem": ["മുള്ളങ്കി"]},
+        "ml_stem": ["മുള്ളങ്കി"],
+        "mr": "मुळा",
+        "mr_alt": []},
     "beetroot": {
         "en": "beetroot", "kn": "ಬೀಟ್ರೂಟ್", "hi": "चुकंदर", "ta": "பீட்ரூட்",
         "alias": ["beetroot", "beetroots", "beet root", "beet"],
@@ -268,7 +316,9 @@ EXTRA = {
         "te": "బీట్‌రూట్",
         "ml": "ബീറ്റ്റൂട്ട്",
         "te_stem": ["బీట్‌రూట్", "బీట్‌రూట"],
-        "ml_stem": ["ബീറ്റ്റൂട്ട്", "ബീറ്റ്റൂട്ട"]},
+        "ml_stem": ["ബീറ്റ്റൂട്ട്", "ബീറ്റ്റൂട്ട"],
+        "mr": "बीट",
+        "mr_alt": ["बीटरूट"]},
     "spinach": {
         "en": "spinach", "kn": "ಪಾಲಕ್ ಸೊಪ್ಪು", "hi": "पालक", "ta": "பசலைக்கீரை",
         "alias": ["spinach", "palak"],
@@ -276,7 +326,9 @@ EXTRA = {
         "te": "పాలకూర",
         "ml": "പാലക്ക് ചീര",
         "te_stem": ["పాలకూర"],
-        "ml_stem": ["പാലക്ക് ചീര", "പാലക്ക്", "പാലക്ക", "പാലക്ക് ചീറ"]},
+        "ml_stem": ["പാലക്ക് ചീര", "പാലക്ക്", "പാലക്ക", "പാലക്ക് ചീറ"],
+        "mr": "पालक",
+        "mr_alt": []},
     "amaranth": {
         "en": "amaranth greens", "kn": "ದಂಟಿನ ಸೊಪ್ಪು", "hi": "चौलाई", "ta": "தண்டுக்கீரை",
         "alias": ["amaranth greens", "amaranth", "chaulai", "harive soppu", "dantina soppu", "thandu keerai"],
@@ -285,7 +337,9 @@ EXTRA = {
         "te": "తోటకూర",
         "ml": "ചീര",
         "te_stem": ["తోటకూర"],
-        "ml_stem": ["ചീര", "ചീറ"]},
+        "ml_stem": ["ചീര", "ചീറ"],
+        "mr": "माठ",
+        "mr_alt": ["तांदुळजा"]},
     "methi": {
         "en": "fenugreek leaves", "kn": "ಮೆಂತ್ಯ ಸೊಪ್ಪು", "hi": "मेथी", "ta": "வெந்தயக்கீரை",
         "alias": ["fenugreek leaves", "fenugreek", "methi", "menthya soppu"],
@@ -294,7 +348,9 @@ EXTRA = {
         "te": "మెంతికూర",
         "ml": "ഉലുവയില",
         "te_stem": ["మెంతికూర"],
-        "ml_stem": ["ഉലുവയില"]},
+        "ml_stem": ["ഉലുവയില"],
+        "mr": "मेथी",
+        "mr_alt": []},
     "mint": {
         "en": "mint", "kn": "ಪುದೀನ", "hi": "पुदीना", "ta": "புதினா",
         "alias": ["mint", "mint leaves", "pudina"],
@@ -302,7 +358,9 @@ EXTRA = {
         "te": "పుదీనా",
         "ml": "പുതിന",
         "te_stem": ["పుదీనా"],
-        "ml_stem": ["പുതിന"]},
+        "ml_stem": ["പുതിന"],
+        "mr": "पुदिना",
+        "mr_alt": []},
     "curryleaf": {
         "en": "curry leaves", "kn": "ಕರಿಬೇವು", "hi": "करी पत्ता", "ta": "கறிவேப்பிலை",
         "alias": ["curry leaves", "curry leaf", "kadi patta", "karibevu", "karuveppilai"],
@@ -310,7 +368,9 @@ EXTRA = {
         "te": "కరివేపాకు",
         "ml": "കറിവേപ്പില",
         "te_stem": ["కరివేపాకు"],
-        "ml_stem": ["കറിവേപ്പില"]},
+        "ml_stem": ["കറിവേപ്പില"],
+        "mr": "कढीपत्ता",
+        "mr_alt": []},
     "peas": {
         "en": "green peas", "kn": "ಬಟಾಣಿ", "hi": "मटर", "ta": "பட்டாணி",
         "alias": ["green peas", "peas", "matar", "mutter", "batani", "pattani"],
@@ -318,7 +378,9 @@ EXTRA = {
         "te": "బఠానీ",
         "ml": "പട്ടാണി",
         "te_stem": ["బఠానీ", "పచ్చి బఠానీ"],
-        "ml_stem": ["പട്ടാണി", "ഗ്രീൻപീസ്", "ഗ്രീന്പീസ"]},
+        "ml_stem": ["പട്ടാണി", "ഗ്രീൻപീസ്", "ഗ്രീന്പീസ"],
+        "mr": "मटार",
+        "mr_alt": ["वाटाणा"]},
     "sweetpotato": {
         "en": "sweet potato", "kn": "ಗೆಣಸು", "hi": "शकरकंद", "ta": "சர்க்கரைவள்ளிக்கிழங்கு",
         "alias": ["sweet potato", "sweet potatoes", "shakarkand", "genasu"],
@@ -327,7 +389,9 @@ EXTRA = {
         "te": "చిలగడదుంప",
         "ml": "മധുരക്കിഴങ്ങ്",
         "te_stem": ["చిలగడదుంప"],
-        "ml_stem": ["മധുരക്കിഴങ്ങ്", "മധുരക്കിഴങ്ങ"]},
+        "ml_stem": ["മധുരക്കിഴങ്ങ്", "മധുരക്കിഴങ്ങ"],
+        "mr": "रताळे",
+        "mr_alt": ["रताळी"]},
     "tapioca": {
         "en": "tapioca", "kn": "ಮರಗೆಣಸು", "hi": "टैपिओका", "ta": "மரவள்ளிக்கிழங்கு",
         "alias": ["tapioca", "cassava", "maragenasu", "maravalli"],
@@ -335,7 +399,9 @@ EXTRA = {
         "te": "కర్ర పెండలం",
         "ml": "കപ്പ",
         "te_stem": ["కర్ర పెండలం", "కర్ర పెండల", "కర్రపెండలం", "కర్రపెండల"],
-        "ml_stem": ["കപ്പ", "മരച്ചീനി"]},
+        "ml_stem": ["കപ്പ", "മരച്ചീനി"],
+        "mr": "टॅपिओका",
+        "mr_alt": ["कसावा"]},
     "yam": {
         "en": "elephant foot yam", "kn": "ಸುವರ್ಣಗೆಡ್ಡೆ", "hi": "सूरन", "ta": "சேனைக்கிழங்கு",
         "alias": ["elephant foot yam", "elephant yam", "yam", "yams", "suran", "jimikand", "suvarna gedde"],
@@ -344,7 +410,9 @@ EXTRA = {
         "te": "కంద",
         "ml": "ചേന",
         "te_stem": ["కంద", "కందగడ్డ"],
-        "ml_stem": ["ചേന"]},
+        "ml_stem": ["ചേന"],
+        "mr": "सुरण",
+        "mr_alt": []},
     "mushroom": {
         "en": "mushroom", "kn": "ಅಣಬೆ", "hi": "मशरूम", "ta": "காளான்",
         "alias": ["mushroom", "mushrooms"],
@@ -352,7 +420,9 @@ EXTRA = {
         "te": "పుట్టగొడుగులు",
         "ml": "കൂൺ",
         "te_stem": ["పుట్టగొడుగులు", "పుట్టగొడుగుల"],
-        "ml_stem": ["കൂൺ", "കൂണ"]},
+        "ml_stem": ["കൂൺ", "കൂണ"],
+        "mr": "मशरूम",
+        "mr_alt": ["अळंबी"]},
     "avare": {
         "en": "field beans (avarekai)", "kn": "ಅವರೆಕಾಯಿ", "hi": "सेम फली", "ta": "அவரைக்காய்",
         "alias": ["field beans", "avarekai", "avarekalu", "hyacinth beans", "broad beans", "avarakkai"],
@@ -361,7 +431,9 @@ EXTRA = {
         "te": "చిక్కుడుకాయ",
         "ml": "അമരക്ക",
         "te_stem": ["చిక్కుడుకాయ", "చిక్కుడు"],
-        "ml_stem": ["അമരക്ക", "അമരപ്പയർ", "അമരപ്പയര", "അമരപ്പയറ"]},
+        "ml_stem": ["അമരക്ക", "അമരപ്പയർ", "അമരപ്പയര", "അമരപ്പയറ"],
+        "mr": "वाल पापडी",
+        "mr_alt": ["पावटा"]},
     "knolkhol": {
         "en": "knol khol", "kn": "ನವಿಲುಕೋಸು", "hi": "गांठ गोभी", "ta": "நூல்கோல்",
         "alias": ["knol khol", "knolkhol", "kohlrabi", "navilkosu", "noolkol"],
@@ -369,7 +441,9 @@ EXTRA = {
         "te": "నూల్‌కోల్",
         "ml": "നൂൽക്കോൽ",
         "te_stem": ["నూల్‌కోల్", "నూల్‌కోల"],
-        "ml_stem": ["നൂൽക്കോൽ", "നൂല്ക്കോല"]},
+        "ml_stem": ["നൂൽക്കോൽ", "നൂല്ക്കോല"],
+        "mr": "नवलकोल",
+        "mr_alt": []},
     "tendercoconut": {
         "en": "tender coconut", "kn": "ಎಳನೀರು", "hi": "नारियल पानी", "ta": "இளநீர்",
         "alias": ["tender coconut", "tender coconuts", "coconut water", "elaneer", "ilaneer", "yelneer"],
@@ -377,7 +451,9 @@ EXTRA = {
         "te": "లేత కొబ్బరి",
         "ml": "ഇളനീർ",
         "te_stem": ["లేత కొబ్బరి", "కొబ్బరి బొండం", "కొబ్బరి బొండ", "బొండాలు", "బొండాల"],
-        "ml_stem": ["ഇളനീർ", "ഇളനീര", "കരിക്ക്", "കരിക്ക", "ഇളനീറ"]},
+        "ml_stem": ["ഇളനീർ", "ഇളനീര", "കരിക്ക്", "കരിക്ക", "ഇളനീറ"],
+        "mr": "शहाळे",
+        "mr_alt": ["शहाळं"]},
     "fig": {
         "en": "fig", "kn": "ಅಂಜೂರ", "hi": "अंजीर", "ta": "அத்திப்பழம்",
         "alias": ["fig", "figs", "anjeer", "anjir", "anjura", "athipazham"],
@@ -385,7 +461,9 @@ EXTRA = {
         "te": "అంజీర",
         "ml": "അത്തിപ്പഴം",
         "te_stem": ["అంజీర"],
-        "ml_stem": ["അത്തിപ്പഴം", "അത്തിപ്പഴ"]},
+        "ml_stem": ["അത്തിപ്പഴം", "അത്തിപ്പഴ"],
+        "mr": "अंजीर",
+        "mr_alt": []},
     "strawberry": {
         "en": "strawberry", "kn": "ಸ್ಟ್ರಾಬೆರಿ", "hi": "स्ट्रॉबेरी", "ta": "ஸ்ட்ராபெர்ரி",
         "alias": ["strawberry", "strawberries"],
@@ -393,7 +471,9 @@ EXTRA = {
         "te": "స్ట్రాబెర్రీ",
         "ml": "സ്ട്രോബെറി",
         "te_stem": ["స్ట్రాబెర్రీ"],
-        "ml_stem": ["സ്ട്രോബെറി"]},
+        "ml_stem": ["സ്ട്രോബെറി"],
+        "mr": "स्ट्रॉबेरी",
+        "mr_alt": []},
     "dragonfruit": {
         "en": "dragon fruit", "kn": "ಡ್ರ್ಯಾಗನ್ ಫ್ರೂಟ್", "hi": "ड्रैगन फ्रूट", "ta": "டிராகன் பழம்",
         "alias": ["dragon fruit", "dragon fruits", "dragonfruit", "pitaya"],
@@ -402,7 +482,9 @@ EXTRA = {
         "te": "డ్రాగన్ ఫ్రూట్",
         "ml": "ഡ്രാഗൺ ഫ്രൂട്ട്",
         "te_stem": ["డ్రాగన్ ఫ్రూట్", "డ్రాగన్ ఫ్రూట"],
-        "ml_stem": ["ഡ്രാഗൺ ഫ്രൂട്ട്", "ഡ്രാഗണ് ഫ്രൂട്ട"]},
+        "ml_stem": ["ഡ്രാഗൺ ഫ്രൂട്ട്", "ഡ്രാഗണ് ഫ്രൂട്ട"],
+        "mr": "ड्रॅगन फ्रूट",
+        "mr_alt": []},
     "avocado": {
         "en": "avocado (butter fruit)", "kn": "ಬೆಣ್ಣೆ ಹಣ್ಣು", "hi": "एवोकाडो", "ta": "வெண்ணெய் பழம்",
         "alias": ["avocado", "avocados", "butter fruit", "butter fruits"],
@@ -411,7 +493,9 @@ EXTRA = {
         "te": "అవకాడో",
         "ml": "അവക്കാഡോ",
         "te_stem": ["అవకాడో", "బటర్ ఫ్రూట్", "బటర్ ఫ్రూట"],
-        "ml_stem": ["അവക്കാഡോ", "ബട്ടർ ഫ്രൂട്ട്", "ബട്ടര് ഫ്രൂട്ട"]},
+        "ml_stem": ["അവക്കാഡോ", "ബട്ടർ ഫ്രൂട്ട്", "ബട്ടര് ഫ്രൂട്ട"],
+        "mr": "ॲव्होकॅडो",
+        "mr_alt": ["अवोकॅडो"]},
     "litchi": {
         "en": "litchi", "kn": "ಲಿಚಿ", "hi": "लीची", "ta": "லிச்சி",
         "alias": ["litchi", "litchis", "lychee", "lychees", "lichi"],
@@ -419,7 +503,9 @@ EXTRA = {
         "te": "లిచీ",
         "ml": "ലിച്ചി",
         "te_stem": ["లిచీ"],
-        "ml_stem": ["ലിച്ചി"]},
+        "ml_stem": ["ലിച്ചി"],
+        "mr": "लिची",
+        "mr_alt": []},
     "pomelo": {
         "en": "pomelo", "kn": "ಚಕ್ಕೋತ", "hi": "चकोतरा", "ta": "பம்பளிமாஸ்",
         "alias": ["pomelo", "pomelos", "chakkota", "chakotra", "pamplimas"],
@@ -427,7 +513,9 @@ EXTRA = {
         "te": "పంపర పనస",
         "ml": "ബമ്പ്ലൂസ് നാരങ്ങ",
         "te_stem": ["పంపర పనస"],
-        "ml_stem": ["ബമ്പ്ലൂസ് നാരങ്ങ", "ബമ്പ്ലിമൂസ്", "ബമ്പ്ലിമൂസ"]},
+        "ml_stem": ["ബമ്പ്ലൂസ് നാരങ്ങ", "ബമ്പ്ലിമൂസ്", "ബമ്പ്ലിമൂസ"],
+        "mr": "पपनस",
+        "mr_alt": []},
     "crossandra": {
         "en": "crossandra (kanakambara)", "kn": "ಕನಕಾಂಬರ", "hi": "अबोली", "ta": "கனகாம்பரம்",
         "alias": ["crossandra", "kanakambara", "kanakambaram", "aboli"],
@@ -435,7 +523,9 @@ EXTRA = {
         "te": "కనకాంబరం",
         "ml": "കനകാംബരം",
         "te_stem": ["కనకాంబరం", "కనకాంబర"],
-        "ml_stem": ["കനകാംബരം", "കനകാംബര", "കനകാംബറ"]},
+        "ml_stem": ["കനകാംബരം", "കനകാംബര", "കനകാംബറ"],
+        "mr": "अबोली",
+        "mr_alt": []},
     "tuberose": {
         "en": "tuberose", "kn": "ಸುಗಂಧರಾಜ", "hi": "रजनीगंधा", "ta": "சம்பங்கி",
         "alias": ["tuberose", "tuberoses", "rajnigandha", "sugandharaja", "sampangi"],
@@ -443,7 +533,9 @@ EXTRA = {
         "te": "నేలసంపంగి",
         "ml": "രജനീഗന്ധി",
         "te_stem": ["నేలసంపంగి", "సుగంధరాజ"],
-        "ml_stem": ["രജനീഗന്ധി"]},
+        "ml_stem": ["രജനീഗന്ധി"],
+        "mr": "निशिगंध",
+        "mr_alt": []},
     "lotus": {
         "en": "lotus", "kn": "ತಾವರೆ", "hi": "कमल", "ta": "தாமரை",
         "alias": ["lotus", "lotuses", "kamal", "tavare", "thamarai"],
@@ -451,7 +543,9 @@ EXTRA = {
         "te": "తామర",
         "ml": "താമര",
         "te_stem": ["తామర", "తామరపువ్వు"],
-        "ml_stem": ["താമര", "താമറ"]},
+        "ml_stem": ["താമര", "താമറ"],
+        "mr": "कमळ",
+        "mr_alt": []},
     "hibiscus": {
         "en": "hibiscus", "kn": "ದಾಸವಾಳ", "hi": "गुड़हल", "ta": "செம்பருத்தி",
         "alias": ["hibiscus", "dasavala", "gudhal", "sembaruthi"],
@@ -459,7 +553,9 @@ EXTRA = {
         "te": "మందారం",
         "ml": "ചെമ്പരത്തി",
         "te_stem": ["మందారం", "మందార"],
-        "ml_stem": ["ചെമ്പരത്തി"]},
+        "ml_stem": ["ചെമ്പരത്തി"],
+        "mr": "जास्वंद",
+        "mr_alt": ["जास्वंदी"]},
     "champak": {
         "en": "champak (sampige)", "kn": "ಸಂಪಿಗೆ", "hi": "चंपा", "ta": "செண்பகம்",
         "alias": ["champak", "champa", "sampige", "shenbagam"],
@@ -467,7 +563,9 @@ EXTRA = {
         "te": "సంపంగి",
         "ml": "ചെമ്പകം",
         "te_stem": ["సంపంగి"],
-        "ml_stem": ["ചെമ്പകം", "ചെമ്പക"]},
+        "ml_stem": ["ചെമ്പകം", "ചെമ്പക"],
+        "mr": "चाफा",
+        "mr_alt": []},
     "tulsi": {
         "en": "tulsi", "kn": "ತುಳಸಿ", "hi": "तुलसी", "ta": "துளசி",
         "alias": ["tulsi", "tulasi", "holy basil"],
@@ -475,7 +573,9 @@ EXTRA = {
         "te": "తులసి",
         "ml": "തുളസി",
         "te_stem": ["తులసి"],
-        "ml_stem": ["തുളസി"]},
+        "ml_stem": ["തുളസി"],
+        "mr": "तुळस",
+        "mr_alt": ["तुळशी"]},
     "betelleaf": {
         "en": "betel leaves", "kn": "ವೀಳ್ಯದೆಲೆ", "hi": "पान का पत्ता", "ta": "வெற்றிலை",
         "alias": ["betel leaves", "betel leaf", "paan leaves", "paan leaf", "veelyadele", "vetrilai"],
@@ -483,7 +583,9 @@ EXTRA = {
         "te": "తమలపాకు",
         "ml": "വെറ്റില",
         "te_stem": ["తమలపాకు", "తమలపాకులు", "తమలపాకుల"],
-        "ml_stem": ["വെറ്റില"]},
+        "ml_stem": ["വെറ്റില"],
+        "mr": "विड्याचे पान",
+        "mr_alt": ["नागवेलीचे पान", "खायचे पान"]},
 }
 ITEMS: Dict[str, Dict[str, Any]] = dict(cat.CROPS)
 ITEMS.update(EXTRA)
@@ -515,7 +617,7 @@ SELLING = ["i am selling", "i m selling", "im selling", "we are selling", "we re
            "விற்கிறேன்", "விற்கிறோம்", "விக்கிறேன்", "விக்கறேன்", "விக்குறேன்", "விற்குறேன்", "விக்கிறோம்",
            "விக்குறோம்", "விற்பனை செய்கிறேன்", "விற்பனை செய்கிறோம்",
            "అమ్ముతున్నాను", "అమ్ముతున్నాం", "అమ్ముతున్నాము", "అమ్ముతున్నా", "అమ్మేస్తున్నా",
-           "വിൽക്കുന്നു", "വിൽക്കുകയാണ്", "വിൽക്കുന്നുണ്ട്", "വിൽപ്പന നടത്തുന്നു"]
+           "വിൽക്കുന്നു", "വിൽക്കുകയാണ്", "വിൽക്കുന്നുണ്ട്", "വിൽപ്പന നടത്തുന്നു", "विकत आहे", "विकत आहोत", "विकतो आहे", "विकते आहे", "विकतोय", "विकतेय", "विक्री करत आहे", "विकायला आहे"]
 
 # A sentence with one of these is a question, and a question is never an offer.
 ASKING = ["what", "how", "where", "which", "when", "why", "who", "kya", "kitna", "kitne", "kitni", "kahan",
@@ -524,17 +626,17 @@ ASKING = ["what", "how", "where", "which", "when", "why", "who", "kya", "kitna",
           "क्या", "कितना", "कितने", "कितनी", "कहाँ", "कहां", "कैसे", "कौन",
           "என்ன", "எவ்வளவு", "எங்கே", "எப்படி", "யார்",
           "ఏమిటి", "ఏంటి", "ఎంత", "ఎక్కడ", "ఎలా", "ఎవరు", "ఎప్పుడు", "എന്ത്", "എത്ര", "എവിടെ", "എങ്ങനെ",
-          "ഏത്", "ആര്", "എപ്പോൾ"]
+          "ഏത്", "ആര്", "എപ്പോൾ", "काय", "किती", "कुठे", "कसा", "कसे", "कशी", "कोण", "कधी", "कोणता", "कोणते"]
 
 KG = ["kg", "kgs", "kilo", "kilos", "kilogram", "kilograms", "ಕೆಜಿ", "ಕೇಜಿ", "ಕಿಲೋ", "किलो", "கிலோ", "కిలో", "కేజీ", "കിലോ"]
-DOZEN = ["dozen", "dozens", "ಡಜನ್", "दर्जन", "டஜன்", "డజన్", "ഡസൻ"]
+DOZEN = ["dozen", "dozens", "ಡಜನ್", "दर्जन", "டஜன்", "డజన్", "ഡസൻ", "डझन"]
 EACH = ["each", "per piece", "a piece", "apiece", "one piece", "for one", "per fruit",
         "ಒಂದಕ್ಕೆ", "ಒಂದು", "एक का", "एक के", "प्रति नग", "एक", "ஒன்று", "ஒன்றுக்கு", "ஒண்ணு",
-        "ఒక్కటి", "ఒక్కొక్కటి", "ఒకటికి", "ഒന്നിന്", "ഒരെണ്ണം", "ഒന്ന്"]
+        "ఒక్కటి", "ఒక్కొక్కటి", "ఒకటికి", "ഒന്നിന്", "ഒരെണ്ണം", "ഒന്ന്", "एकाला", "नगाला", "प्रत्येकी", "एक नग"]
 
 _NATIVE_DIGITS = {start + i: str(i) for start in (0x0CE6, 0x0966, 0x0BE6, 0x0C66, 0x0D66) for i in range(10)}
 _NUMBER = r"\d{1,3}(?:,\d{3})+|\d+"
-_RUPEE = r"(?:₹|rs\.?|inr|rupees?|ರೂಪಾಯಿಗಳು|ರೂಪಾಯಿ|ರೂ\.?|रुपये|रुपए|रुपया|रूपये|रु\.?|ரூபாய்|ரூ\.?|రూపాయలు|రూపాయి|రూ\.?|രൂപ|രൂ\.?)"
+_RUPEE = r"(?:₹|rs\.?|inr|rupees?|ರೂಪಾಯಿಗಳು|ರೂಪಾಯಿ|ರೂ\.?|रुपयांना|रुपयाला|रुपयांत|रुपये|रुपए|रुपया|रूपये|रु\.?|ரூபாய்|ரூ\.?|రూపాయలు|రూపాయి|రూ\.?|രൂപ|രൂ\.?)"
 _RUPEE_BEFORE = re.compile(_RUPEE + r"\s*(" + _NUMBER + ")")
 _RUPEE_AFTER = re.compile("(" + _NUMBER + r")\s*(?:/-)?\s*" + _RUPEE)
 _UNIT = "(?:" + "|".join(re.escape(w) for w in sorted(KG + DOZEN, key=len, reverse=True)) + ")"

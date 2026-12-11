@@ -516,8 +516,8 @@ class Dialogue:
             return self._miss(s, phrase("not_heard"), heard="", outcome="nothing heard")
         reading = self._read(s, text)
         if reading.other_script:
-            self._note(s, "Most letters are in %s script. The app serves Kannada, Hindi, Tamil, Telugu, Malayalam and "
-                          "English for now, so it says so and gives the helpline." % reading.other_script)
+            self._note(s, "Most letters are in %s script. The app serves Kannada, Hindi, Tamil, Telugu, Malayalam, "
+                          "Marathi and English for now, so it says so and gives the helpline." % reading.other_script)
             return self._out(s, "LISTEN", [phrase("other_language", number=cat.HELPLINE_NUMBER)], heard=text,
                              helpline=True, outcome="other language (%s script)" % reading.other_script)
         if self.stall is not None:

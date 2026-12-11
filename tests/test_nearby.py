@@ -97,14 +97,14 @@ def test_a_question_or_a_sentence_without_i_am_selling_is_never_an_offer(sentenc
 
 def test_no_sentence_of_the_karnataka_set_or_of_the_test_lists_is_taken_for_an_offer():
     spoken = [line for case in CASES for line in case["say"]]
-    listed = [item[lang] for item in TRY + FIVE for lang in ("kn", "hi", "ta", "te", "ml", "en")]
+    listed = [item[lang] for item in TRY + FIVE for lang in ("kn", "hi", "ta", "te", "ml", "mr", "en")]
     assert len(spoken) > 1400 and not [line for line in spoken + listed if read_offer(line) is not None]
 
 
 def test_the_extra_fruit_is_named_in_all_six_languages_and_clashes_with_no_crop():
     assert not set(nearby.EXTRA) & set(cat.CROPS) and len(nearby.ITEMS) == len(cat.CROPS) + len(nearby.EXTRA)
     for key, item in nearby.EXTRA.items():
-        for lang in ("kn", "hi", "ta", "te", "ml", "en"):
+        for lang in ("kn", "hi", "ta", "te", "ml", "mr", "en"):
             assert nearby.find_items(item[lang]) == [key], (key, lang)
     for crop in cat.CROPS.values():                    # no crop's own name is read as one of the extra fruit
         assert not set(nearby.find_items(crop["en"])) & set(nearby.EXTRA), crop["en"]
@@ -443,7 +443,7 @@ def test_the_buyers_page_and_its_files_are_served_and_the_page_keeps_no_place(se
 
 
 def test_flow_is_handed_the_extra_fruit_and_the_yes_and_no_words_while_an_offer_waits(market):
-    for lang in ("kn", "hi", "ta", "te", "ml", "en"):
+    for lang in ("kn", "hi", "ta", "te", "ml", "mr", "en"):
         words = dictionary_context(lang)
         assert nearby.EXTRA["pineapple"][lang] in words and len(words) <= MAX_DICTIONARY
     assert dictionary_context("kn", "crop") == [c["kn"] for c in cat.CROPS.values()]      # the crop reply is unchanged
@@ -697,7 +697,7 @@ def test_the_fruit_of_the_villages_is_read_and_named_without_any_word_on_health(
 
 
 def STRINGS_FILLED(key):
-    return {lang: STRINGS[key][lang] for lang in ("kn", "hi", "ta", "te", "ml", "en")}
+    return {lang: STRINGS[key][lang] for lang in ("kn", "hi", "ta", "te", "ml", "mr", "en")}
 
 
 # ------------------------------------------------------------------ a voice keyboard's spellings

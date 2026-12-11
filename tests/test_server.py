@@ -47,17 +47,18 @@ def test_the_main_screen_and_its_files_load_with_no_keys(base):
     ui = json.loads(get(base + "/api/ui")[2])
     assert ui["ui"]["mic_idle"] == {"en": "Press and speak", "kn": "ಒತ್ತಿ ಮಾತನಾಡಿ", "hi": "दबाकर बोलिए",
                                     "ta": "அழுத்திப் பேசுங்கள்", "te": UI["mic_idle"]["te"],
-                                    "ml": UI["mic_idle"]["ml"]} and len(ui["services"]) == 6
+                                    "ml": UI["mic_idle"]["ml"], "mr": "दाबा आणि बोला"} and len(ui["services"]) == 6
     assert ui["ui"]["title"]["en"] == "Krishi Voice"
     assert [(lang["code"], lang["speech"]) for lang in ui["languages"]] == [("kn", "kn-IN"), ("hi", "hi-IN"),
                                                                            ("ta", "ta-IN"), ("te", "te-IN"),
-                                                                           ("ml", "ml-IN"), ("en", "en-IN")]
+                                                                           ("ml", "ml-IN"), ("mr", "mr-IN"), ("en", "en-IN")]
     assert ui["default_language"] == "kn"
-    assert len(ui["try"]) == 13 and set(ui["try"][0]) == {"id", "en", "kn", "hi", "ta", "te", "ml", "shows"}
+    assert len(ui["try"]) == 13 and set(ui["try"][0]) == {"id", "en", "kn", "hi", "ta", "te", "ml", "mr", "shows"}
     assert ui["five"][0] == {"id": "rain", "en": "Will it rain in Tumakuru this week?",
                              "kn": "ಈ ವಾರ ತುಮಕೂರಿನಲ್ಲಿ ಮಳೆ ಬರುತ್ತದೆಯೇ?", "hi": "क्या इस हफ़्ते तुमकुरु में बारिश होगी?",
                              "ta": "இந்த வாரம் தும்கூரில் மழை பெய்யுமா?", "te": "ఈ వారం తుమకూరులో వర్షం పడుతుందా?",
-                             "ml": "ഈ ആഴ്ച തുമകൂരുവിൽ മഴ പെയ്യുമോ?", "service": "Weather and rain",
+                             "ml": "ഈ ആഴ്ച തുമകൂരുവിൽ മഴ പെയ്യുമോ?", "mr": "या आठवड्यात तुमकूरमध्ये पाऊस पडेल का?",
+                             "service": "Weather and rain",
                              "district": "Tumakuru", "crop": None}
 
 

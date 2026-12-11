@@ -87,7 +87,7 @@ def test_every_line_of_a_demo_customer_is_in_its_own_script_with_the_same_blanks
                 continue
             assert has(line[lang], block), (where, lang)
             for other, other_block in SCRIPT.items():
-                assert other == lang or not has(line[lang], other_block), (where, lang, other)
+                assert other_block == block or not has(line[lang], other_block), (where, lang, other)
         assert not any(has(line["en"], block) for block in SCRIPT.values()), where
         for lang in line:
             assert blanks(line[lang]) == blanks(line["en"]), (where, lang)
@@ -231,7 +231,7 @@ def test_silence_another_script_and_unclear_hearing():
     assert call("silence")["say"]["en"].startswith("Please say it once more,")
     assert call("silence")["state"] == "BUTTONS"
     other = call(text="আমার ঋণ দরকার")                                     # Bengali
-    assert other["say"]["en"].startswith("I work in Kannada, Hindi, Tamil, Telugu, Malayalam and English for now.")
+    assert other["say"]["en"].startswith("I work in Kannada, Hindi, Tamil, Telugu, Malayalam, Marathi and English for now.")
     slow = call(text="When is my EMI due?", confidence=0.3)
     assert slow["say"]["en"] == "Please say it again, slowly."
     assert call(text="When is my EMI due?", confidence=0.3)["state"] == "CONFIRM"   # asked only once

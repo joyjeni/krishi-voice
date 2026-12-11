@@ -105,11 +105,11 @@ def test_the_test_log_keeps_the_steps(ask, session):
 
 
 def test_the_reply_names_what_is_remembered_for_the_page(ask):
-    ragi = {"en": "ragi", "kn": "ರಾಗಿ", "hi": "रागी", "ta": "ராகி", "te": "రాగులు", "ml": "റാഗി"}
+    ragi = {"en": "ragi", "kn": "ರಾಗಿ", "hi": "रागी", "ta": "ராகி", "te": "రాగులు", "ml": "റാഗി", "mr": "नाचणी"}
     assert ask("my ragi leaves are yellow")["remembered"] == [ragi]
     reply = ask("rain in Kolar")
     assert reply["remembered"] == [{"en": "Kolar", "kn": "ಕೋಲಾರ", "hi": "कोलार", "ta": "கோலார்", "te": "కోలార్",
-                                   "ml": "കോലാർ"}, ragi]
+                                   "ml": "കോലാർ", "mr": "कोलार"}, ragi]
 
 
 # --------------------------------------------------------------------------- the three judge-mode switches

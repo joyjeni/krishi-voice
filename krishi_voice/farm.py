@@ -34,10 +34,12 @@ import urllib.request
 from typing import Any, Callable, Dict, List, Optional
 
 from . import catalogue as cat
+from .languages import devanagari_language
 
 TIMEOUT = 40              # seconds; the hosted copy on Vercel stops a request after 60
 MAX_ANSWER = 1200         # characters of an answer that are kept
-LANGUAGE_NAMES = {"en": "English", "kn": "Kannada", "hi": "Hindi", "ta": "Tamil", "te": "Telugu", "ml": "Malayalam"}
+LANGUAGE_NAMES = {"en": "English", "kn": "Kannada", "hi": "Hindi", "ta": "Tamil", "te": "Telugu", "ml": "Malayalam",
+                  "mr": "Marathi"}
 SCRIPTS = {"kn": ("ಀ", "೿"), "ta": ("஀", "௿"), "hi": ("ऀ", "ॿ"), "te": ("ఀ", "౿"), "ml": ("ഀ", "ൿ")}
 
 ADVICE = (
@@ -71,9 +73,12 @@ class AdvisorError(Exception):
 
 
 def language_of(text: str) -> str:
-    """The language a sentence is written in, told from its letters: kn, ta, hi, te, ml, or en for anything else."""
+    """The language a sentence is written in, told from its letters: kn, ta, hi, mr, te, ml, or en for anything
+    else. Devanagari is Hindi or Marathi, told apart by the small words around the names."""
     counts = {lang: sum(1 for ch in text if lo <= ch <= hi) for lang, (lo, hi) in SCRIPTS.items()}
     lang, most = max(counts.items(), key=lambda item: item[1])
+    if lang == "hi" and most:
+        return devanagari_language(text)
     return lang if most else "en"
 
 
