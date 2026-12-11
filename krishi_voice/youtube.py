@@ -88,6 +88,32 @@ MIN_SECONDS = 120
 # How many videos that pass the checks are kept from one search, so the reranker has more than it shows to pick from.
 CANDIDATES = 6
 
+# The owner's rule (11 Dec): the app is for India. Schemes, loans, insurance, costs and prices differ from country
+# to country, so videos on those topics are kept only when they name no other country, its money or its farm
+# agencies. Videos on how to grow, protect and feed a crop and raise its yield may come from anywhere.
+INDIA_ONLY_TOPICS = ("cost", "money", "relief")
+ABROAD_WORDS = [
+    "usa", "u.s.", "united states", "america", "american", "usda", "farm bill", "canada", "canadian", "mexico",
+    "brazil", "argentina", "uk", "united kingdom", "britain", "england", "europe", "european", "eu", "germany",
+    "france", "italy", "spain", "netherlands", "australia", "australian", "new zealand", "china", "chinese",
+    "japan", "korea", "pakistan", "pakistani", "bangladesh", "nepal", "sri lanka", "myanmar", "thailand",
+    "vietnam", "indonesia", "malaysia", "philippines", "africa", "african", "kenya", "nigeria", "uganda",
+    "ghana", "tanzania", "ethiopia", "zambia", "zimbabwe", "egypt", "dubai", "saudi", "iran",
+    "dollar", "dollars", "usd", "naira", "shilling", "taka", "pkr", "euro", "euros", "pound", "pounds",
+    "अमेरिका", "पाकिस्तान", "बांग्लादेश", "नेपाल", "चीन", "डॉलर",
+    "ಅಮೆರಿಕ", "ಪಾಕಿಸ್ತಾನ", "ಚೀನಾ", "ಡಾಲರ್",
+    "அமெரிக்கா", "பாகிஸ்தான்", "இலங்கை", "சீனா", "டாலர்",
+    "అమెరికా", "పాకిస్తాన్", "చైనా", "డాలర్",
+    "അമേരിക്ക", "പാകിസ്ഥാൻ", "ചൈന", "ഡോളർ", "ഗൾഫ്",
+    "अमेरिकेत",
+]
+
+
+def abroad(text: str) -> bool:
+    """The text names another country, its money or its farm agencies (ABROAD_WORDS), or prices in dollars."""
+    return "$" in (text or "") or _has(ABROAD_WORDS, text)
+
+
 AI_WORDS = ["ai generated", "ai-generated", "made with ai", "#ai", "ai video", "ai animation", "synthetic", "deepfake",
             "chatgpt", "midjourney"]
 COMPLAINT_WORDS = ["fake", "wrong", "waste", "useless", "false", "misleading", "lie", "lies", "fraud", "scam", "bogus",
@@ -174,9 +200,10 @@ class Finder:
         return forms.get(lang, forms["en"]).format(crop=name)
 
     def find(self, crop: str, lang: str, skip: Optional[List[str]] = None, want: int = 3,
-             topic: Optional[str] = None) -> List[Video]:
+             topic: Optional[str] = None, india_only: bool = False) -> List[Video]:
         """Up to `want` videos about the crop in that language, not counting the links in `skip`. Any failure
-        (no key, no network, the day's quota used up) finds nothing: the farmer still sees the owner's list."""
+        (no key, no network, the day's quota used up) finds nothing: the farmer still sees the owner's list.
+        india_only, or a topic of INDIA_ONLY_TOPICS: a video that names another country is left out."""
         if not self.key or crop not in PLANTS or want <= 0:
             return []
         lang = lang if lang in FARMING else "en"
@@ -194,6 +221,8 @@ class Finder:
                 return []
             self.kept[(crop, lang, topic)] = (now, found)
         skip = set(skip or [])
+        if india_only or topic in INDIA_ONLY_TOPICS:
+            found = [v for v in found if not abroad(v.about or " ".join(v.title.values()))]
         return [v for v in found if v.link not in skip][:want]
 
     def _search(self, crop: str, lang: str, topic: str = "") -> List[Video]:

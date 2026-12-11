@@ -55,7 +55,7 @@ from .farm import LANGUAGE_NAMES, AdvisorError, language_of
 from .mandi import DAYS_BACK, FRESH_DAYS, NAMED_FORMS
 from .strings import date_words, join, phrase
 from .videos import MAX_SHOWN, asked_in, asks_for_videos, asks_how_to_grow
-from .youtube import CANDIDATES, TOPIC_SEARCH
+from .youtube import CANDIDATES, INDIA_ONLY_TOPICS, TOPIC_SEARCH
 from .plants import PLANTS, find_plants
 from .rerank import explain as explain_rank, rerank
 from .weather import IST, Forecasts, WeatherUnavailable, millimetres
@@ -141,6 +141,8 @@ SOURCE_KINDS = {
 
 # How many earlier video questions the reranker weighs.
 ASKED_KEPT = 4
+# Services whose answers belong to India alone: a found video for them must name no other country (youtube.abroad).
+INDIA_ONLY = ("price", "insurance", "pmkisan")
 
 
 @dataclass
@@ -541,8 +543,9 @@ class Dialogue:
             kept = self._keeping(s, text, reading)
             if kept is not None:
                 return kept
-        if (self.videos or self.finder) and (asks_for_videos(text) or (asks_how_to_grow(text) and self._has_videos(text))
-                                             or self._other_plant(s, text, reading)):
+        if (self.videos or self.finder) and not self._price_first(s, text, reading) and (
+                asks_for_videos(text) or (asks_how_to_grow(text) and self._has_videos(text))
+                or self._other_plant(s, text, reading)):
             shown = self._videos(s, text, reading)
             if shown is not None:
                 return shown
@@ -558,6 +561,22 @@ class Dialogue:
         if not self.finder or s.pending or reading.crop or reading.scores or reading.yes_no:
             return False
         return any(p not in cat.CROPS for p in find_plants(_sentence(text)))
+
+    def _price_first(self, s: Session, text: str, reading: Reading) -> bool:
+        """The sentence asks for a mandi price that data.gov.in can answer, even if it also asks for videos ("show
+        me tomato videos and the price in Kolar"): the price is answered first, from data.gov.in, and YouTube's
+        videos are shown only when data.gov.in has no price for it (the owner's choice, 11 Dec)."""
+        asked = [(service, score) for service, score in reading.ranked() if service in self.AFTER_VIDEO]
+        if not asked or asked[0][0] != "price" or asked[0][1] < 2:
+            return False
+        named = find_plants(_sentence(text))
+        crop = reading.crop or (None if named else s.crop)
+        if named and crop not in cat.CROPS:                 # the mandi prices cover the 55 crops only
+            return False
+        self._note(s, "The sentence asks for %s price (%s). data.gov.in can answer that, so the price is answered "
+                      "first, and videos are shown only if data.gov.in has no price."
+                   % ("the %s" % cat.CROPS[crop]["en"] if crop else "a", ", ".join(reading.matched.get("price", []))))
+        return True
 
     def _has_videos(self, text: str) -> bool:
         """A question about how to grow a crop shows videos when the owner has one for it, or YouTube can be asked."""
@@ -628,7 +647,14 @@ class Dialogue:
     def _found(self, s: Session, text: str, crop: str, lang: str, have: List[Any]) -> List[Any]:
         """Videos found on YouTube to fill the list up to MAX_SHOWN, best fit to the question first (rerank.py)."""
         topic = find_video_topic(text)
-        more = self.finder.find(crop, lang, skip=[v.link for v in have], want=CANDIDATES, topic=topic)
+        reading = s.current.get("reading")
+        ranked = reading.ranked() if reading else []
+        india = topic in INDIA_ONLY_TOPICS or bool(ranked and ranked[0][1] >= 2 and ranked[0][0] in INDIA_ONLY)
+        more = self.finder.find(crop, lang, skip=[v.link for v in have], want=CANDIDATES, topic=topic,
+                                india_only=india)
+        if india:
+            self._note(s, "The question is about %s, which differ from country to country, so found videos that "
+                          "name another country are left out." % ("costs, prices or schemes"))
         query = self.finder.query(crop, lang, topic if topic in TOPIC_SEARCH else None)
         self._note(s, "YouTube searched for %r: %d found%s." % (
             query, len(more), " (it could not be reached: %s)" % self.finder.last_error if self.finder.last_error else ""))
@@ -1609,9 +1635,12 @@ class Dialogue:
             if self.mandi.live_down:
                 self._note(s, "The live price service could not be read (%s). With a key, prices come only from "
                               "data.gov.in, so no price is given until it answers." % self.mandi.last_error)
-                return self._card(s, "price", text, [phrase("price_service_down", number=cat.HELPLINE_NUMBER)],
-                                  phrase("no_source"), now, helpline=True, outcome="price service not answering",
-                                  kind="none")
+                found, also = self._fallback_videos(s, text, crop)
+                return self._show(self._card(s, "price", text, [phrase("price_service_down",
+                                                                       number=cat.HELPLINE_NUMBER)]
+                                             + ([also] if also else []), phrase("no_source"), now, helpline=True,
+                                             outcome="price service not answering" + _with(found), kind="none"),
+                                  found, text)
             if days > FRESH_DAYS:
                 self._note(s, "No district has a report for %s in the last %d days, so older reports are looked for, "
                               "back to %d days." % (cat.CROPS[crop]["en"], FRESH_DAYS, days))

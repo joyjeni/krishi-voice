@@ -55,6 +55,9 @@ ADVICE = (
     "Kendra, or the Kisan Call Centre on 1800-180-1551. "
     "Never give a market price, a weather forecast, or the status of a payment or an application. Say instead "
     "that Krishi Voice gives mandi prices and the rain forecast for each district. "
+    "Name only schemes, subsidies, loans, insurance and prices of India and its states, never another "
+    "country's. Methods used in other countries to protect a crop or raise its yield are fine when they work "
+    "in India. "
     "If the question is not about farming, say in one sentence that you answer farming questions."
 )
 PEST = (" This question is about a pest or a disease. Say what it most likely is, what to do first without "
