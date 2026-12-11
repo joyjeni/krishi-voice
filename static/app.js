@@ -657,6 +657,12 @@
      above the video does the same by hand. Each line is read a little faster when it is long for the time it
      has, and a line still being read when the next one is due is cut, so the voice never falls behind. */
   var READ_PER_SECOND = { en: 15, hi: 13, kn: 11, ta: 11 };   // characters read in a second at the normal speed
+  // On an iPhone, the page's own voice pauses any video that is playing, Instagram's too. Safari's audio session
+  // "transient" asks for the opposite: the page's voice plays on top and the video goes on, only quieter. Safari
+  // 16.4 and later know it; elsewhere nothing changes. It is set while the lines of a video are read, then put back.
+  function overVideo(on) {
+    try { if (navigator.audioSession) { navigator.audioSession.type = on ? "transient" : "auto"; } } catch (e) { /* not this browser */ }
+  }
   function stopVoiceover() {                            // a new video, a new language: start over
     (app.voiceTimers || []).forEach(clearTimeout);
     app.voiceTimers = [];
@@ -667,6 +673,7 @@
       app.voiceButton.textContent = t("videos_listen");
       app.voiceButton = null;
       hush();
+      overVideo(false);
     }
     Array.prototype.forEach.call(document.querySelectorAll("#video-list .video-listen"), function (b) {
       b.playing = false;
@@ -684,13 +691,14 @@
     button.playing = false;
     button.classList.remove("on");
     button.textContent = t("videos_listen");
-    if (app.voiceButton === button) { app.voiceButton = null; hush(); }
+    if (app.voiceButton === button) { app.voiceButton = null; hush(); overVideo(false); }
   }
   function startVoiceover(button, holder) {
     var lines = button.voiceover && button.voiceover[app.lang];
     if (!lines) { return; }
     var from = button.place || 0;
     app.voiceButton = button;
+    overVideo(true);
     button.playing = true;
     button.since = Date.now() - from * 1000;
     button.classList.add("on");
