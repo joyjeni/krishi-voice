@@ -100,6 +100,8 @@ ROUTES = {
     "none": "Not routed: no word points to a service. The app gives the helpline and does not guess.",
     "offer": "A seller's offer: the sentence says, in the first person, that the speaker is selling something. "
              "It goes to none of the six services. It is said back, and shown to buyers nearby only after a yes.",
+    "after_video": "Asked together with farm videos: the sentence that asked for the videos also asked for a "
+                   "price or the weather. The videos come first; once one has played, this answer follows.",
     "videos": "A request for farm videos: the sentence asks to see a video. It goes to none of the six services. "
               "The app shows Instagram posts its owner chose, found by the crop or the words named.",
     "ask": "A seller's answer to a buyer: a buyer's page had asked this seller to keep an item, the request was "
@@ -150,6 +152,7 @@ class Session:
     before: Optional[Dict[str, Any]] = None       # the district and the crop as they were before that question
     slow_asked: bool = False                      # "say it again, slowly" is asked only once per question
     buttons: bool = False                         # the four large buttons are showing
+    after_video: Optional[Dict[str, Any]] = None  # a price or weather question asked with videos, answered after them
     log: List[Dict[str, Any]] = field(default_factory=list)
     trace: List[Dict[str, Any]] = field(default_factory=list)    # each turn in full, for the page at /analysis
     turns: int = 0                                # turns taken so far; the first turn is number 1
@@ -162,6 +165,7 @@ class Session:
     def forget(self) -> None:
         """Start over: forget the district, the crop and the last question. The test log is kept."""
         self.district = self.crop = self.last_service = self.last_question = self.pending = self.offer = None
+        self.after_video = None
         self.origins = {}
         self.misses = self.noes = 0
         self.slow_asked = self.buttons = self.spoken = self.checked = False
@@ -496,6 +500,9 @@ class Dialogue:
         if kind == "silence":
             self._note(s, "The microphone heard nothing.")
             return self._miss(s, phrase("not_heard"), heard="", outcome="nothing heard")
+        if kind == "after_video":
+            return self._after_video(s)
+        s.after_video = None                    # anything the farmer says or taps next takes its place
         if kind == "button":
             if self.stall is not None and (choice or "").startswith("ask:"):
                 return self._ask_button(s, choice or "")
@@ -559,6 +566,11 @@ class Dialogue:
                 " (it could not be reached: %s)" % self.finder.last_error if self.finder.last_error else ""))
             found = list(found) + more
         s.misses, s.noes, s.slow_asked = 0, 0, False
+        if crop and crop == reading.crop:
+            self._remember(s, "crop", crop, SAID)
+        if reading.district:
+            self._remember(s, "district", reading.district, SAID)
+        then = self._then(s, text, reading, crop) if found else None
         if not found:
             if not crop:
                 return self._out(s, "LISTEN", [phrase("videos_which")], heard=text, outcome="videos: which crop")
@@ -574,9 +586,56 @@ class Dialogue:
                     if lang in top.summary else line[lang] for lang in line}
             self._note(s, "The first video is in %s; the owner's summary of it is read out in %s."
                        % (top.language, ", ".join(sorted(top.summary))))
+        if then:
+            line = {lang: line[lang] + " " + then[lang] for lang in line}
         reply = self._out(s, "LISTEN", [line], heard=text, outcome="videos: %d shown" % len(found))
         reply["videos"] = [v.view() for v in found]
+        if then:
+            reply["after_video"] = s.after_video["service"]
         return reply
+
+    # Questions that the app answers from a public source and that can wait until a video has played.
+    AFTER_VIDEO = ("price", "weather")
+
+    def _then(self, s: Session, text: str, reading: Reading, crop: Optional[str]) -> Optional[Line]:
+        """The sentence that asked for videos may also ask for a price or the weather ("show me red banana
+        videos, and what is its price in Kolar?"). That question is kept, and answered once a video has played,
+        so the farmer does not have to ask again. None: the sentence asks for nothing more."""
+        asked = [(service, score) for service, score in reading.ranked() if service in self.AFTER_VIDEO]
+        if not asked or asked[0][1] < 2:
+            return None
+        service = asked[0][0]
+        if service == "price" and not crop:
+            return None
+        s.after_video = {"service": service, "text": text, "turn": s.turns,
+                         "spoken": s.current.get("input", "").startswith("mic")}
+        self._note(s, "The sentence also asks for %s (%s). That is answered after the video, from %s, without "
+                      "the farmer asking again." % (_service_name(service)["en"].lower(),
+                                                    ", ".join(reading.matched.get(service, [])),
+                                                    "the mandi price reports of data.gov.in" if service == "price"
+                                                    else "the Open-Meteo forecast"))
+        if service == "price":
+            return phrase("videos_then_price", crop=_name(cat.CROPS, crop))
+        return phrase("videos_then_weather")
+
+    def _after_video(self, s: Session) -> Dict[str, Any]:
+        """A video has played. Answer the price or weather question asked with the videos, if there was one."""
+        kept, s.after_video = s.after_video, None
+        if not kept:
+            self._note(s, "A video has played. Nothing else was asked with it, so the app says nothing.")
+            return self._out(s, "LISTEN", [], outcome="after video: nothing asked")
+        text, service = kept["text"], kept["service"]
+        s.current["raw"] = text
+        s.current["sentence_turn"] = kept["turn"]
+        reading = self._read(s, text)
+        self._routed(s, "after_video", service)
+        self._note(s, "A video has played. The sentence of turn %s also asked for %s, so it is answered now. When "
+                      "the videos were shown, the app said what it would answer after them, so it does not say the "
+                      "question back again." % (kept["turn"], _service_name(service)["en"].lower()))
+        s.spoken, s.checked = kept["spoken"], True
+        s.before = {"district": s.district, "crop": s.crop,
+                    "origins": {k: dict(v) for k, v in s.origins.items() if k in ("district", "crop")}}
+        return self._answer(s, service, text, reading)
 
     # ------------------------------------------------------------------ sellers nearby (krishi_voice/nearby.py)
     def _selling(self, s: Session, text: str, reading: Reading) -> Optional[Dict[str, Any]]:

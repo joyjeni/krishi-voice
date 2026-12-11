@@ -96,7 +96,7 @@ MAX_BODY = 8 * 1024
 MAX_CONFIG_BODY = 80 * 1024       # a turn or a check that carries a customer's config from the setup page
 CONFIG_PATHS = ("/api/route", "/api/customer/check")
 MAX_SOUND_BODY = 1400 * 1024      # one sentence of at most 30 seconds, as base64, with room for the other fields
-KINDS = ("start", "utterance", "silence", "button")
+KINDS = ("start", "utterance", "silence", "button", "after_video")
 HEARD_BY = {"flow_api": "Wispr Flow (Voice Interface API), from the microphone button",
             "dictation": "a voice keyboard typing into the box (Wispr Flow or another), sent on its own",
             "browser": "the browser's own speech recognition"}

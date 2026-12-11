@@ -317,3 +317,74 @@ def test_videos_found_on_youtube_fill_up_the_owners_list(weather, price_file, se
     # No video of the owner's for cotton: a question on growing it now shows YouTube's.
     r = d.turn(session, "utterance", "How do I grow cotton?", confidence=0.9, source="typed")
     assert r["explain"]["route"]["rule"] == "videos" and len(r["videos"]) == 2
+
+
+# ---- a price or weather question asked together with the videos is answered once a video has played
+@pytest.fixture
+def priced(weather, price_file, session, shelf):
+    price_file.write_text("market,crop,date,price_rs_per_quintal\nkolar,tomato,2026-11-27,1850\n", encoding="utf-8")
+    clock = lambda: NOW
+    return Dialogue(Forecasts(fetch=weather, clock=clock), PriceBook(str(price_file)), clock=clock, videos=shelf)
+
+
+@pytest.mark.parametrize("text", [
+    "show me tomato videos and the price in Kolar",
+    "ಟೊಮೆಟೊ ವಿಡಿಯೋ ತೋರಿಸಿ, ಕೋಲಾರದಲ್ಲಿ ಬೆಲೆ ಎಷ್ಟು?",
+    "टमाटर का वीडियो दिखाओ और कोलार में भाव क्या है",
+])
+def test_a_price_asked_with_the_videos_is_answered_after_the_video(priced, session, text):
+    r = priced.turn(session, "utterance", text, confidence=0.9, source="mic")
+    assert r["state"] == "LISTEN" and r["videos"] and r["after_video"] == "price"
+    lang = "kn" if "ಟೊಮೆಟೊ" in text else "hi" if "टमाटर" in text else "en"
+    assert {"en": "After the video", "kn": "ವಿಡಿಯೋ ಮುಗಿದ ನಂತರ", "hi": "वीडियो के बाद"}[lang] in r["say"][lang]
+    after = priced.turn(session, "after_video")
+    assert after["state"] == "ANSWER" and "1850" in after["card"]["answer"]["en"].replace(",", "")
+    assert after["explain"]["route"]["rule"] == "after_video"
+    assert session.after_video is None
+    # Played again, a video starts no second answer.
+    assert priced.turn(session, "after_video")["say"]["en"] == ""
+
+
+def test_with_no_district_the_app_asks_for_it_after_the_video(priced, session):
+    r = priced.turn(session, "utterance", "tomato videos and the price please", confidence=0.9, source="mic")
+    assert r["after_video"] == "price"
+    after = priced.turn(session, "after_video")
+    assert after["state"] == "ASK"
+    answer = priced.turn(session, "utterance", "Kolar district", confidence=0.9, source="mic")
+    assert answer["state"] == "ANSWER" and "1850" in answer["card"]["answer"]["en"].replace(",", "")
+
+
+def test_videos_alone_leave_nothing_to_answer_after_them(priced, session):
+    r = priced.turn(session, "utterance", "show me tomato videos", confidence=0.9, source="mic")
+    assert "after_video" not in r and session.crop == "tomato"
+    assert priced.turn(session, "after_video")["state"] == "LISTEN"
+    # The crop of the videos is remembered: a price asked next needs only the district.
+    asked = priced.turn(session, "utterance", "what is the price in Kolar", source="typed")
+    assert asked["state"] == "ANSWER" and "1850" in asked["card"]["answer"]["en"].replace(",", "")
+
+
+def test_a_new_question_before_the_video_ends_takes_the_place_of_the_kept_one(priced, session):
+    priced.turn(session, "utterance", "show me tomato videos and the price in Kolar", confidence=0.9, source="mic")
+    priced.turn(session, "utterance", "will it rain in Kolar", source="typed")
+    assert session.after_video is None
+    assert priced.turn(session, "after_video")["say"]["en"] == ""
+
+
+def test_the_route_after_a_video_is_named():
+    assert "after_video" in ROUTES
+
+
+def _kcc_price_and_weather():
+    import os
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "kannada_kcc_questions.json")
+    with open(path, encoding="utf-8") as f:
+        return [q for q in json.load(f)["questions"] if q["expect"] in ("price", "weather")]
+
+
+@pytest.mark.parametrize("q", _kcc_price_and_weather(), ids=lambda q: q["id"])
+def test_kisan_call_centre_questions_said_with_a_video_request_are_kept_for_after_the_video(priced, session, q):
+    """Each price and weather question of the Kannada set, written from a real Kisan Call Centre call, said
+    straight after a request for tomato videos: the videos come first and the question is kept for after them."""
+    r = priced.turn(session, "utterance", "ಟೊಮೆಟೊ ವಿಡಿಯೋ ತೋರಿಸಿ. " + q["kn"], confidence=0.9, source="mic")
+    assert r["videos"] and r["after_video"] == q["expect"]
+    assert priced.turn(session, "after_video")["explain"]["route"]["rule"] == "after_video"
