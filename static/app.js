@@ -629,6 +629,7 @@
       var play = el("button", null, "video-listen");
       play.type = "button";
       play.voiceover = v.voiceover || null;
+      play.parts = v.play && v.play.length ? v.play : null;   // only these parts of the video answer the question
       play.kind = item.dataset.kind;
       var line = el("p", null, "video-line");
       line.setAttribute("aria-live", "polite");
@@ -683,7 +684,8 @@
      The voice and the video stay in step without stops. Before the first play with the voice on, the video is held
      at its start, muted, until the first BUFFER_AHEAD seconds have loaded, or YouTube stops loading a held video
      with at least BUFFER_LEAST seconds in hand, or BUFFER_WAIT_MS has passed, with a
-     note saying the video is getting ready; then it starts from the beginning. If the video still has to load
+     note saying the video is getting ready; then it starts from the beginning, or from the start of the
+     answer when the owner has marked the parts that answer the question (see keepToParts). If the video still has to load
      part way through, the voice waits with it and goes on when the video does. Each line is read at a speed that
      fits before the next line is due; the page measures how fast this phone's voice really reads and uses that. */
   var BUFFER_AHEAD = 20;                                 // seconds of video loaded before the voice and video start
@@ -736,6 +738,7 @@
     var YTS = window.YT.PlayerState;
     if (state === YTS.PLAYING && voiceLines(button) && !button.primed) { getReady(button, line); return; }
     if (button.priming) { return; }                     // held at the start while the video loads
+    if (state === YTS.PLAYING) { button.partsDone = false; }
     if (state === YTS.BUFFERING) {
       // The video stopped to load more: the voice waits with it, so neither runs ahead of the other.
       if (app.voiceButton === button && synth && synth.speaking) { synth.pause(); button.held = true; button.heldWhile = true; }
@@ -751,12 +754,12 @@
       });
       app.voiceButton = button;
       clearInterval(button.ticker);
-      button.ticker = setInterval(function () { followLine(button, line); }, 250);
-      followLine(button, line);
+      button.ticker = setInterval(function () { if (!keepToParts(button, line)) { followLine(button, line); } }, 250);
+      if (!keepToParts(button, line)) { followLine(button, line); }
     } else if (state === YTS.PAUSED) {
       // An iPhone pauses a video with sound when the page starts to speak. A pause that comes just as a line
       // starts is that, not the farmer: the video is played again, without its sound.
-      if (button.spokeAt && Date.now() - button.spokeAt < 1500 && voiceLines(button)) {
+      if (button.spokeAt && Date.now() - button.spokeAt < 1500 && voiceLines(button) && !button.partsDone) {
         quietVideo(button, true);
         try { button.player.playVideo(); } catch (e) { /* gone */ }
         return;
@@ -771,6 +774,37 @@
       if (app.voiceButton === button) { app.voiceButton = null; }
       afterVideo();
     }
+  }
+  /* Only the answer: when the owner has marked the parts of a video that answer the farmer's question, the page
+     plays those parts, in order, and jumps over everything between them (a greeting, a request to subscribe).
+     After the last part the video stops as if it had ended, and goes back to the start of the first part, so
+     the next play gives the answer again. A part ends a quarter of a second early, so its next words are not
+     heard. */
+  function partAt(parts, now) {
+    for (var i = 0; i < parts.length; i++) { if (now < parts[i].to - 0.25) { return i; } }
+    return -1;
+  }
+  function keepToParts(button, line) {                  // true: the page moved the video, so no line is read now
+    var parts = button.parts, player = button.player;
+    if (!parts || !player || !player.getCurrentTime || button.priming || button.partsDone) { return false; }
+    var now = player.getCurrentTime();
+    var i = partAt(parts, now);
+    if (i < 0) { partsDone(button, line); return true; }
+    if (now < parts[i].from - 0.5) {
+      try { player.seekTo(parts[i].from, true); } catch (e) { /* gone */ }
+      button.said = -2;
+      return true;
+    }
+    return false;
+  }
+  function partsDone(button, line) {
+    button.partsDone = true;
+    clearInterval(button.ticker);
+    button.ticker = null;
+    if (app.voiceButton === button) { app.voiceButton = null; }   // the last line is read to its end
+    try { button.player.pauseVideo(); button.player.seekTo(button.parts[0].from, true); } catch (e) { /* gone */ }
+    quietVideo(button, false);
+    afterVideo();
   }
   // The sentence that asked for the videos also asked for a price or the weather: once a video has played to
   // the end, and its last translated line has been read, the app answers that question in the same language.
@@ -796,12 +830,21 @@
     line.textContent = t("videos_getting_ready");
     var began = Date.now();
     var last = -1, still = 0;                            // YouTube stops loading a paused video after a while
-    var from = 0;
-    try { from = player.getCurrentTime() < 1.5 ? 0 : player.getCurrentTime(); } catch (e) { from = 0; }
+    var start = button.parts ? button.parts[0].from : 0;  // the answer's first part, or the start
+    var from = start;
+    try {
+      var now = player.getCurrentTime();
+      from = now < start + 1.5 ? start : now;
+      if (button.parts && partAt(button.parts, from) >= 0 && from < button.parts[partAt(button.parts, from)].from) {
+        from = button.parts[partAt(button.parts, from)].from;
+      }
+      if (from > 0.5) { player.seekTo(from, true); player.pauseVideo(); }   // load from where it will start
+    } catch (e) { from = start; }
     (function look() {
       if (!button.priming) { return; }
       var loaded = 0, length = 0;
       try { length = player.getDuration() || 0; loaded = (player.getVideoLoadedFraction() || 0) * length; } catch (e) { /* gone */ }
+      if (loaded < from) { loaded += from; }            // counted from where the video was moved to
       var want = length ? Math.min(length, from + BUFFER_AHEAD) : from + BUFFER_AHEAD;
       // Loaded enough, or as much as YouTube will load while the video is held (no more for a second and a half,
       // with at least BUFFER_LEAST seconds in hand), or waited long enough: start.

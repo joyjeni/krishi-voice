@@ -475,3 +475,66 @@ def test_the_video_starts_when_youtube_will_load_no_more_while_held():
     page = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "static", "app.js"),
                 encoding="utf-8").read()
     assert "BUFFER_LEAST" in page and "still >= 1500" in page
+
+
+def _shipped(weather, price_file):
+    path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "videos.json")
+    clock = lambda: NOW
+    return Dialogue(Forecasts(fetch=weather, clock=clock), PriceBook(str(price_file)), clock=clock,
+                    videos=Shelf.from_file(path))
+
+
+def test_parts_are_read_in_time_order_and_wrong_ones_are_named():
+    from krishi_voice.videos import clock, video_parts
+    shelf = Shelf.from_data({"videos": [dict(CHECK, link="https://www.youtube.com/watch?v=AbCdEfGhIj1",
+                                             crops=["tomato"], parts=[
+        {"from": "2:00", "to": "2:30", "about": ["spacing"]},
+        {"from": "0:10", "to": 40, "about": ["water", "  "]},
+        {"from": "2:20", "to": "2:50"},                       # overlaps the one before
+        {"from": "3:00", "to": "2:59"},                       # ends before it starts
+        {"to": "4:00"}])]})
+    v = shelf.videos[0]
+    assert v.parts == [{"from": 10, "to": 40, "about": ["water"]}, {"from": 120, "to": 150, "about": ["spacing"]}]
+    assert sum("so it is left out" in line and "part" in line for line in shelf.skipped) == 3
+    assert clock("1:05") == 65 and clock(7) == 7 and clock("1:5") is None and clock(True) is None
+    assert video_parts(None) == ([], [])
+
+
+def test_only_the_parts_that_answer_the_question_are_played():
+    shelf = Shelf.from_data({"videos": [dict(CHECK, link="https://www.youtube.com/watch?v=AbCdEfGhIj1",
+                                             crops=["tomato"], parts=[
+        {"from": "0:05", "to": "0:50", "about": ["water", "ನೀರು"]},
+        {"from": "1:30", "to": "3:00", "about": ["fertiliser", "ಗೊಬ್ಬರ"]}]),
+        dict(CHECK, link="https://www.youtube.com/watch?v=AbCdEfGhIj2", crops=["tomato"])]})
+    parts, whole = shelf.videos
+    assert parts.answer("tomato fertiliser") == [{"from": 90, "to": 180}]
+    assert parts.answer("ಟೊಮೆಟೊ ಗೊಬ್ಬರ ಯಾವುದು") == [{"from": 90, "to": 180}]
+    # Names none of the parts: all of them, so the greeting and the requests between them are still left out.
+    assert parts.answer("how do I grow tomato") == [{"from": 5, "to": 50}, {"from": 90, "to": 180}]
+    assert parts.view("tomato water")["play"] == [{"from": 5, "to": 50}]
+    assert whole.answer("tomato water") is None and whole.view("tomato water")["play"] is None
+
+
+def test_the_red_banana_video_skips_its_greeting_and_subscribe_request(weather, price_file, session):
+    d = _shipped(weather, price_file)
+    r = d.turn(session, "utterance", "How do I grow red banana?", confidence=0.9, source="mic")
+    play = r["videos"][0]["play"]
+    assert play[0]["from"] > 0                            # not the "hello viewers" at 0:00
+    assert not any(p["from"] <= 90 < p["to"] for p in play)   # the request to subscribe, at 1:10 to 1:55
+    assert play[-1]["to"] < 540                           # not the thanks at the end
+
+
+@pytest.mark.parametrize("text, minute", [("red banana fertiliser", 3), ("செவ்வாழை உரம் வீடியோ", 3),
+                                          ("red banana video for spacing", 1), ("ಕೆಂಪು ಬಾಳೆ ಖರ್ಚು ಎಷ್ಟು ವಿಡಿಯೋ", 6)])
+def test_a_red_banana_question_plays_just_its_answer(weather, price_file, session, text, minute):
+    d = _shipped(weather, price_file)
+    r = d.turn(session, "utterance", text, confidence=0.9, source="mic")
+    play = r["videos"][0]["play"]
+    assert 1 <= len(play) <= 2 and any(p["from"] // 60 == minute for p in play)
+
+
+def test_the_page_plays_only_the_parts_and_stops_after_the_last():
+    page = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "static", "app.js"),
+                encoding="utf-8").read()
+    assert "play.parts = v.play" in page and "function keepToParts(" in page and "function partsDone(" in page
+    assert "button.parts[0].from" in page                 # the voice and the video start at the answer
