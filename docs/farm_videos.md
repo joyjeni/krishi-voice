@@ -39,6 +39,23 @@ An entry without a source, or without the check of its comments, is not shown. C
 
 It lists the videos ready and names every entry it skipped, and why.
 
+## What farmers ask: the topics to find videos for
+
+From the 120 Karnataka calls in `tests/kcc_karnataka_sample.tsv` (Kisan Call Centre records on data.gov.in,
+August 2024 to July 2025). About 70 of them are about the weather, PM-KISAN, crop insurance or market prices,
+which the app already answers from its own sources. Most of the rest are "how do I" questions, which a short
+video can answer:
+
+| Topic | Calls | Crops asked about |
+|---|---|---|
+| Fertiliser and nutrient care | 14 | arecanut (3), cotton (2), onion (2), banana (2), coconut (2), groundnut, pigeon pea (even flowering), sunflower, paddy |
+| Pests and diseases | 12 | paddy (shoot borer, earhead bug), cotton (streak virus), tomato (early blight), sugarcane (early stem borer), black gram (pod borer), brinjal (wilt), grape, chrysanthemum, safflower |
+| Growing practices | 5 | arecanut cultivation, papaya sowing time, sugarcane planting material, groundnut seed treatment, PSB and Trichoderma without compost |
+| Training and selling | 2 | drumstick powder marketing, spirulina |
+
+A pest or disease video should show how to spot the problem and the safe first steps. The app never names a
+chemical or a dose itself (`pest_*` lines in `krishi_voice/strings.py`), so a video that does would undo that rule.
+
 ## What is automatic and what is not
 
 - Automatic: matching the farmer's words to the videos, in four languages, and showing them.
