@@ -614,30 +614,47 @@
     videos.forEach(function (v) {
       var item = el("div", null, "video");
       item.tabIndex = -1;                                  // the page takes the focus back here after a tap on the video
-      var tag = el("p", t(v.source === "farmer" ? "videos_farmer" : "videos_official"), "video-source");
+      item.dataset.kind = v.kind || "instagram";
+      var tag = el("p", t(v.source === "found" ? "videos_found_tag" : v.source === "farmer" ? "videos_farmer"
+                         : "videos_official"), "video-source");
       tag.dataset.source = v.source;
       item.appendChild(tag);
-      var quote = el("blockquote", null, "instagram-media");
-      quote.setAttribute("data-instgrm-permalink", v.link + "?utm_source=ig_embed&utm_campaign=loading");
-      quote.setAttribute("data-instgrm-version", "14");
-      var words = (v.title ? pick(v.title) + ". " : "") + t("videos_open") + (v.by ? " (" + v.by + ")" : "");
-      var a = el("a", words, "video-open");
-      a.href = v.link;
-      a.target = "_blank";
-      a.rel = "noopener";
-      quote.appendChild(a);
       // The owner's translation of what is said, read along with the video, one line at a time. It sits above the
-      // video: on a phone, Instagram's player is taller than the screen, and a button under it is out of sight.
+      // video, so it is in sight on a phone.
       var play = el("button", null, "video-listen");
       play.type = "button";
       play.voiceover = v.voiceover || null;
+      play.kind = item.dataset.kind;
       var line = el("p", null, "video-line");
       line.setAttribute("aria-live", "polite");
-      play.addEventListener("click", function () { toggleVoiceover(play, line); });
       item.appendChild(play);
       item.appendChild(el("p", null, "video-listen-how"));
       item.appendChild(line);
-      item.appendChild(quote);
+      var words = (v.title ? pick(v.title) + ". " : "") + (v.by ? v.by + ". " : "");
+      if (v.kind === "youtube") {
+        play.voiceOn = true;
+        play.said = -2;
+        play.addEventListener("click", function () { toggleVoice(play, line); });
+        youtubePlayer(item, v, play, line);
+        var open = el("a", words + t("videos_open_youtube"), "video-open");
+        open.href = v.link;
+        open.target = "_blank";
+        open.rel = "noopener";
+        item.appendChild(open);
+      } else {
+        var quote = el("blockquote", null, "instagram-media");
+        quote.setAttribute("data-instgrm-permalink", v.link + "?utm_source=ig_embed&utm_campaign=loading");
+        quote.setAttribute("data-instgrm-version", "14");
+        var a = el("a", (v.title ? pick(v.title) + ". " : "") + t("videos_open") + (v.by ? " (" + v.by + ")" : ""),
+                   "video-open");
+        a.href = v.link;
+        a.target = "_blank";
+        a.rel = "noopener";
+        quote.appendChild(a);
+        play.addEventListener("click", function () { toggleVoiceover(play, line); });
+        item.appendChild(quote);
+        app.hasInstagram = true;
+      }
       // A video in another language than the page's: the owner's summary of it, in the page's language.
       var note = el("p", null, "video-said");
       note.dataset.spoken = v.spoken || "";
@@ -646,8 +663,123 @@
       list.appendChild(item);
     });
     paintVideoNotes();
-    if (videos.length) { instagramEmbeds(); }
+    if (videos.some(function (v) { return v.kind !== "youtube"; })) { instagramEmbeds(); }
   }
+
+  /* Videos on YouTube: the translated voice follows the video itself.
+
+     YouTube's player tells the page when the video plays, pauses or ends, and where it is. While it plays, the page
+     looks four times a second at the time in the video and reads the line that starts there, in the farmer's
+     language, so the voice stays with the video through a pause, a jump forward or back, or a replay. While a line
+     is read, the video's own sound is turned down to a whisper, so the farmer still hears the farmer in the video.
+     An iPhone does not let a page set a video's volume, and its speech stops any video that is playing with sound,
+     so there the video plays on without its sound while the voice speaks for it. */
+  var YOUTUBE_API = "https://www.youtube.com/iframe_api";
+  var WHISPER = 15;                                     // the video's volume, out of 100, under the translated voice
+  var IPHONE = /iP(hone|ad|od)/.test(navigator.userAgent)
+    || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  function youtubeReady(go) {
+    if (window.YT && window.YT.Player) { go(); return; }
+    app.youtubeWait = app.youtubeWait || [];
+    app.youtubeWait.push(go);
+    if (app.youtubeLoading) { return; }
+    app.youtubeLoading = true;
+    var before = window.onYouTubeIframeAPIReady;
+    window.onYouTubeIframeAPIReady = function () {
+      if (before) { before(); }
+      app.youtubeWait.splice(0).forEach(function (f) { f(); });
+    };
+    var script = document.createElement("script");
+    script.async = true;
+    script.src = YOUTUBE_API;
+    script.onerror = function () { app.youtubeLoading = false; };   // the link to the video stays on the page
+    document.body.appendChild(script);
+  }
+  function youtubePlayer(item, v, button, line) {
+    var frame = el("div", null, "video-frame");
+    var spot = el("div");
+    frame.appendChild(spot);
+    item.appendChild(frame);
+    youtubeReady(function () {
+      if (!spot.isConnected) { return; }                 // another reply came first
+      button.player = new window.YT.Player(spot, {
+        videoId: v.youtube_id, width: "100%", height: "100%",
+        playerVars: { playsinline: 1, rel: 0, modestbranding: 1 },
+        events: { onStateChange: function (e) { followVideo(button, line, e.data); } }
+      });
+    });
+  }
+  function quietVideo(button, on) {
+    var player = button.player;
+    if (!player || button.quiet === on) { return; }
+    button.quiet = on;
+    try {
+      if (IPHONE) { if (on) { player.mute(); } else { player.unMute(); } }
+      else { player.setVolume(on ? WHISPER : 100); }
+    } catch (e) { /* the player is gone */ }
+  }
+  function voiceLines(button) {
+    return button.voiceOn && button.voiceover ? button.voiceover[app.lang] || null : null;
+  }
+  function followVideo(button, line, state) {
+    var YTS = window.YT.PlayerState;
+    if (state === YTS.PLAYING) {
+      Array.prototype.forEach.call(document.querySelectorAll("#video-list .video-listen"), function (b) {
+        if (b !== button && b.player && b.ticker) { try { b.player.pauseVideo(); } catch (e) { /* gone */ } }
+      });
+      app.voiceButton = button;
+      clearInterval(button.ticker);
+      button.ticker = setInterval(function () { followLine(button, line); }, 250);
+      followLine(button, line);
+    } else if (state === YTS.PAUSED) {
+      // An iPhone pauses a video with sound when the page starts to speak. A pause that comes just as a line
+      // starts is that, not the farmer: the video is played again, without its sound.
+      if (button.spokeAt && Date.now() - button.spokeAt < 1500 && voiceLines(button)) {
+        quietVideo(button, true);
+        try { button.player.playVideo(); } catch (e) { /* gone */ }
+        return;
+      }
+      clearInterval(button.ticker);
+      button.ticker = null;
+      if (app.voiceButton === button) { hush(); }
+    } else if (state === YTS.ENDED) {
+      clearInterval(button.ticker);
+      button.ticker = null;
+      quietVideo(button, false);
+      if (app.voiceButton === button) { app.voiceButton = null; }
+    }
+  }
+  function followLine(button, line) {
+    var lines = voiceLines(button);
+    if (!lines || !button.player || !button.player.getCurrentTime) { quietVideo(button, false); return; }
+    var now = button.player.getCurrentTime();
+    var at = -1;
+    lines.forEach(function (l, i) { if (l.at <= now + 0.2) { at = i; } });
+    if (at === button.said) { return; }
+    button.said = at;
+    if (at < 0) { line.hidden = true; quietVideo(button, false); return; }
+    var l = lines[at], next = lines[at + 1];
+    var room = (next ? next.at : l.at + 12) - now - 0.4;
+    if (room < 1.5) { return; }                           // too late for this line: the next one is nearly due
+    var perSecond = READ_PER_SECOND[app.lang] || 12;
+    var rate = Math.min(1.6, Math.max(1, (l.text.length / perSecond) / room));
+    line.hidden = false;
+    line.textContent = l.text;
+    quietVideo(button, true);
+    var say = {};
+    say[app.lang] = l.text;
+    button.spokeAt = Date.now();
+    speak(say, function () { if (button.said === at && !IPHONE) { quietVideo(button, false); } }, rate);
+  }
+  function toggleVoice(button, line) {
+    button.voiceOn = !button.voiceOn;
+    button.said = -2;
+    button.classList.toggle("on", button.voiceOn);
+    button.textContent = t(button.voiceOn ? "videos_voice_on" : "videos_voice_off");
+    if (!button.voiceOn) { hush(); quietVideo(button, false); line.hidden = true; }
+    else if (button.ticker) { followLine(button, line); }
+  }
+
   /* The translated lines of a video, read along with it.
 
      Instagram's player is another site's frame: the page cannot see when it plays, pauses or seeks. What the page
@@ -678,6 +810,8 @@
     Array.prototype.forEach.call(document.querySelectorAll("#video-list .video-listen"), function (b) {
       b.playing = false;
       b.place = 0;
+      clearInterval(b.ticker);
+      b.ticker = null;
     });
     Array.prototype.forEach.call(document.querySelectorAll("#video-list .video-line"), function (p) {
       p.textContent = "";
@@ -728,7 +862,7 @@
       var frame = document.activeElement;
       if (!frame || frame.tagName !== "IFRAME") { return; }
       var item = frame.closest ? frame.closest("#video-list .video") : null;
-      if (!item) { return; }
+      if (!item || item.dataset.kind !== "instagram") { return; }   // YouTube's player says itself when it plays
       var button = item.querySelector(".video-listen");
       if (button && !button.hidden) { toggleVoiceover(button, item.querySelector(".video-line")); }
       setTimeout(function () { item.focus({ preventScroll: true }); }, 200);   // see the next tap too
@@ -736,12 +870,22 @@
   });
   function paintVideoNotes() {
     var going = app.voiceButton;                       // a language switch: the video goes on, in the new language
+    if (going && going.kind === "youtube") { going = null; }   // YouTube's lines follow the player (below)
     if (going) { pauseVoiceover(going); }
     Array.prototype.forEach.call(document.querySelectorAll("#video-list .video-listen"), function (b) {
       var has = !!(b.voiceover && b.voiceover[app.lang]);
       b.hidden = !has;
-      b.textContent = t("videos_listen");
       b.nextSibling.hidden = !has;
+      if (b.kind === "youtube") {                      // the voice follows the video: say the line now in the new language
+        b.textContent = t(b.voiceOn ? "videos_voice_on" : "videos_voice_off");
+        b.classList.toggle("on", !!b.voiceOn);
+        b.nextSibling.textContent = has ? t("videos_voice_how") : "";
+        b.said = -2;
+        if (!has) { quietVideo(b, false); b.parentNode.querySelector(".video-line").hidden = true; }
+        else if (b.ticker) { followLine(b, b.parentNode.querySelector(".video-line")); }
+        return;
+      }
+      b.textContent = t("videos_listen");
       b.nextSibling.textContent = has ? t("videos_listen_how") : "";
     });
     if (going && !going.hidden) { startVoiceover(going, going.parentNode.querySelector(".video-line")); }

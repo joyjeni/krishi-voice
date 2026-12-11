@@ -1,14 +1,16 @@
-"""Farm videos on Instagram, chosen by the app's owner, found by voice.
+"""Farm videos on YouTube (and Instagram), chosen by the app's owner, found by voice.
 
 A farmer says (through Wispr Flow, or typed) that they want to see a video: "Show me tomato videos",
 "ಟೊಮೆಟೊ ವಿಡಿಯೋ ತೋರಿಸಿ", "टमाटर की खेती का वीडियो", "தக்காளி வீடியோ". The app picks the posts that fit from
-data/videos.json and the page shows each one with Instagram's own embed, so the video plays in Instagram's player
-and keeps its creator's name and link.
+data/videos.json and the page shows each one in YouTube's own player (or Instagram's), so the video keeps its creator's
+name and link. When the owner's list has too few for a crop and YOUTUBE_API_KEY is set, krishi_voice/youtube.py
+searches YouTube for more, in the farmer's language.
 
 What is in data/videos.json is the owner's choice. The app never searches Instagram and never copies a video: it
 only holds the links. Each entry:
 
-    {"link": "https://www.instagram.com/reel/SHORTCODE/",     the public post or reel (required)
+    {"link": "https://www.youtube.com/watch?v=VIDEO_ID",       a public YouTube video, or an Instagram post or reel
+                                                              (https://www.instagram.com/reel/SHORTCODE/) (required)
      "crops": ["tomato"],                                     crops of krishi_voice/catalogue.py it is about
      "words": ["drip irrigation", "ಹನಿ ನೀರಾವರಿ"],              other words, in any of the four languages
      "source": "official",                                    who posted it: "official" or "farmer" (required)
@@ -22,9 +24,9 @@ only holds the links. Each entry:
      "voiceover": {"kn": ["0:00 ...", "0:07 ..."], ...}}      optional: what is said, line by line, translated,
                                                               each line with the time in the video it starts
 
-The voiceover is read aloud by the page, line by line at those times, when the farmer taps "Hear it in Kannada"
-under the video, and each line is shown under the video as it is read. Instagram's player does not tell the page
-when the video starts or stops, so the farmer starts the video and then taps the button.
+The voiceover is read aloud by the page, line by line at those times, while the video plays, and each line is shown
+above the video as it is read. YouTube's player tells the page where the video is, so the lines follow the video when
+the farmer pauses, seeks or plays it again, and the video's own sound is turned down under them.
 
 A farmer may also ask how to grow a crop ("ಟೊಮೆಟೊ ಹೇಗೆ ಬೆಳೆಯುವುದು?", "how do I grow tomato?") without saying
 "video". When the shelf has a video for that crop, the app shows it. When the video is in another language than
@@ -99,6 +101,20 @@ def voiceover_lines(lines: Any) -> Optional[List[Dict[str, Any]]]:
 
 
 _LINK = re.compile(r"^https?://(?:www\.)?instagram\.com/(p|reel|reels|tv)/([A-Za-z0-9_-]{5,40})/?(?:[?#].*)?$")
+_YOUTUBE = [re.compile(r"^https?://(?:www\.|m\.)?youtube\.com/watch\?(?:[^#]*&)?v=([A-Za-z0-9_-]{11})(?:[&#].*)?$"),
+            re.compile(r"^https?://youtu\.be/([A-Za-z0-9_-]{11})/?(?:[?#].*)?$"),
+            re.compile(r"^https?://(?:www\.|m\.)?youtube\.com/(?:shorts|embed|live)/([A-Za-z0-9_-]{11})/?(?:[?#].*)?$")]
+
+
+def youtube_id(link: Any) -> Optional[str]:
+    """The video's id in a YouTube link, or None."""
+    if not isinstance(link, str):
+        return None
+    for pattern in _YOUTUBE:
+        found = pattern.match(link.strip())
+        if found:
+            return found.group(1)
+    return None
 
 
 def said(word: str, text: Any) -> bool:
@@ -130,8 +146,12 @@ def asked_in(text: Any) -> Optional[str]:
 
 
 def clean_link(link: Any) -> Optional[str]:
-    """A public Instagram post or reel link, written one way: https://www.instagram.com/reel/SHORTCODE/.
-    None for anything else, so nothing but an Instagram post is ever put on the page."""
+    """A public YouTube video, written one way: https://www.youtube.com/watch?v=VIDEO_ID, or an Instagram post or
+    reel, written one way: https://www.instagram.com/reel/SHORTCODE/. None for anything else, so nothing but a
+    YouTube video or an Instagram post is ever put on the page."""
+    found_id = youtube_id(link)
+    if found_id:
+        return "https://www.youtube.com/watch?v=" + found_id
     found = _LINK.match(link.strip()) if isinstance(link, str) else None
     if not found:
         return None
@@ -156,7 +176,9 @@ class Video:
     def view(self) -> Dict[str, Any]:
         """What the page needs to show it. summary has only the languages the owner wrote it in."""
         title = {lang: self.title.get(lang) or self.title.get("en") or "" for lang in CODES} if self.title else None
-        return {"link": self.link, "by": self.by, "title": title, "source": self.source,
+        found_id = youtube_id(self.link)
+        return {"link": self.link, "kind": "youtube" if found_id else "instagram", "youtube_id": found_id,
+                "by": self.by, "title": title, "source": self.source,
                 "comments": self.comments, "checked": self.checked,
                 "crops": [cat.CROPS[c]["en"] for c in self.crops],
                 "spoken": self.language or None, "summary": dict(self.summary) or None,
@@ -195,7 +217,8 @@ class Shelf:
                 continue
             link = clean_link(entry.get("link"))
             if not link:
-                skipped.append("video %d: %r is not a link to a public Instagram post or reel" % (n, entry.get("link")))
+                skipped.append("video %d: %r is not a link to a YouTube video or a public Instagram post or reel"
+                               % (n, entry.get("link")))
                 continue
             if link in seen:
                 skipped.append("video %d: %s is listed twice" % (n, link))

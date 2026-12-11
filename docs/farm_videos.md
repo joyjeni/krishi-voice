@@ -1,8 +1,10 @@
 # Farm videos by voice
 
 A farmer asks for a video through Wispr Flow (or types it): "Show me tomato videos", "ಟೊಮೆಟೊ ವಿಡಿಯೋ ತೋರಿಸಿ",
-"टमाटर का वीडियो दिखाइए", "தக்காளி வீடியோ காட்டுங்கள்". The app shows up to three Instagram posts that the owner
-hand-picked, in Instagram's own player, with the creator's name and link. Written 11 December 2026.
+"टमाटर का वीडियो दिखाइए", "தக்காளி வீடியோ காட்டுங்கள்". The app shows up to three videos that the owner
+hand-picked, in YouTube's own player (or Instagram's), with the creator's name and link. When the owner has fewer
+than three for the crop and `YOUTUBE_API_KEY` is set, YouTube is searched for more, in the farmer's language.
+Written 11 December 2026; moved from Instagram to YouTube the same day.
 
 ## How a request is read
 
@@ -106,3 +108,50 @@ Instagram's player is another site's frame: the page cannot see when it plays or
 taken. What the page sees is a tap into the frame (the page loses focus to it), so a tap on something else in the
 frame, such as the profile link, also counts as a tap. The lines are the owner's translation, read by the phone's
 own voice. Write them from the words shown on screen and from what is said; nothing translates the audio by itself.
+
+## YouTube (from 11 December 2026)
+
+The owner's videos are now on YouTube. Instagram links still work, but Instagram's player cannot be followed or turned
+down by the page, and on an iPhone the page's voice stopped the video. YouTube's player tells the page when the video
+plays, pauses and ends and where it is (`youtubePlayer`, `followVideo`, `followLine` in `static/app.js`):
+
+- While the video plays, the page looks four times a second at the time in the video and reads the voiceover line
+  that starts there, in the farmer's language. A pause stops the voice, a jump forward or back picks up the line at
+  the new place, and a replay reads the lines again. A line is skipped when less than 1.5 seconds are left before the
+  next one.
+- While a line is read, the video's sound goes down to 15 of 100, so the farmer in the video is still heard under the
+  translation, and back up when the line ends.
+- An iPhone does not let a page set a video's volume, and its speech pauses any video playing with sound. There the
+  video is muted while the voice speaks for it, and a pause that comes just as a line starts is undone (a muted video
+  may be played by the page).
+- A language switch reads the current line again in the new language. The video's own language has no voiceover: the
+  button is hidden and the sound is left up.
+- The button above the video turns the translated voice on or off.
+
+Checked in Chrome on a computer, 11 December 2026: the shipped red banana video plays in the embed, the page gets its
+play, pause and buffer events and its time, the 2:58 line was read at 2:57.8 with the sound at 15, the sound went back
+to 100 when the line ended, and a jump back read it again. Not yet checked on an iPhone.
+
+The shipped video: "Red banana farming" by Agri Info Tamil (https://www.youtube.com/watch?v=tkjXX1pNIQA), 9 minutes,
+in Tamil, filmed in a farmer's field. Its 19 voiceover lines (en, kn, hi) are condensed from YouTube's automatic
+Tamil captions, read by hand. Of the 19 comments read on 11 December, most are questions (where to buy suckers, which
+area); about five dispute a figure (seven hands a bunch, harvest from the tenth month, the costs). So it is marked
+"mixed", not "mostly positive". The cost of fertiliser at 6:51 was left out: the captions give a number that cannot
+be right next to the total.
+
+### Videos found on YouTube
+
+With `YOUTUBE_API_KEY` set (`krishi_voice/youtube.py`): the crop's name and a farming word in the farmer's language
+("ಬಾಳೆ ಕೃಷಿ", "केले की खेती", "வாழை சாகுபடி", "banana farming"), searched in India with strict safe search, videos
+that can be played on another site only. Each is then judged as far as a program can follow the owner's rules:
+
+- at least 1,000 views, likes from at least 1 viewer in 100, comments open
+- no word in the title, description or tags saying it was made with AI
+- the 20 most relevant comments read, and the video left out when more than half carry a complaint word ("fake",
+  "wrong", "waste", "ತಪ್ಪು", "ಸುಳ್ಳು", "गलत", "झूठ", "தவறு", "பொய்", ...)
+
+That is a count of words, not a reading, so these videos are marked "Found on YouTube", not as the owner's choice.
+They have no voiceover; they are in the farmer's own language instead. One search costs 101 to 111 of the free
+10,000 units a day; results are kept for six hours per crop and language. A failure (no key, no network, the day's
+quota) shows the owner's videos alone. YouTube's "altered or synthetic content" label is not given by the API, so the
+AI rule rests on words only.

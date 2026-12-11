@@ -48,6 +48,7 @@ in the environment:
 |---|---|---|
 | `WISPR_FLOW_API_KEY` | With `KRISHI_MIC=flow`, the big button listens through Wispr Flow's Voice Interface API, with the app's district, crop and scheme names handed to Flow | Wispr Flow's keyboard or app types into the box |
 | `DATA_GOV_IN_API_KEY` | Mandi prices come only from AGMARKNET's daily reports on data.gov.in, for today and the 29 days before it, newest day first; the dated file is then not used. Open `/api/prices` to see whether the key is set, whether the live service is answering and which days it has; the key is never shown | Prices come from the dated file in `data/mandi` (4 December 2026) |
+| `YOUTUBE_API_KEY` | A request for farm videos about a crop with fewer than three of the owner's videos is filled up with videos found on YouTube in the farmer's language, judged by views, likes, AI words and a count of complaint words in the comments (`krishi_voice/youtube.py`); the page marks them "Found on YouTube" | Only the owner's videos in `data/videos.json` |
 | `KRISHI_MIC` | `flow`: a big round Wispr Flow button, with the browser's mic small in the box to compare; `both`: the browser's own speech recognition behind the big button when there is no Flow key (the older layout) | `keyboard`: the phone page, with no microphone button; Wispr Flow's keyboard (or its app on a computer) types into the box, and a globe key in the box points to it |
 | `LOG_PAGE`, `HOST`, `PORT` | Where the test log may look; the address and port | `own`, `127.0.0.1`, `8000` |
 
