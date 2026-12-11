@@ -330,6 +330,20 @@ def test_videos_found_on_youtube_fill_up_the_owners_list(weather, price_file, se
     assert r["explain"]["route"]["rule"] == "videos" and len(r["videos"]) == 2
 
 
+def test_a_how_to_grow_question_with_no_video_still_gets_an_answer(weather, price_file, session):
+    # The YouTube key is refused, as on the live site on 11 Dec: the farmer still hears the helpline answer,
+    # not "no videos". A request that only asks for videos says there are none, with the helpline.
+    from krishi_voice.youtube import Finder
+    clock = lambda: NOW
+    d = Dialogue(Forecasts(fetch=weather, clock=clock), PriceBook(str(price_file)), clock=clock,
+                 videos=Shelf.from_data(SHELF), finder=Finder("bad-key", get=FakeYouTube(fail=True)))
+    r = d.turn(session, "utterance", "how to cultivate watermelon", confidence=0.9, source="mic")
+    assert "videos" not in r and r["explain"]["route"]["rule"] == "no_source"
+    assert "1800-180-1551" in r["say"]["en"] and r["helpline"]
+    r = d.turn(session, "utterance", "watermelon video", confidence=0.9, source="mic")
+    assert r["explain"]["route"]["rule"] == "videos" and "watermelon" in r["say"]["en"] and r["helpline"]
+
+
 # ---- a price or weather question asked together with the videos is answered once a video has played
 @pytest.fixture
 def priced(weather, price_file, session, shelf):
