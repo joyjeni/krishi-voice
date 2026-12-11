@@ -611,7 +611,7 @@
     $("videos").hidden = !videos.length;
     $("videos-title").textContent = videos.length ? t("videos_title") : "";
     var key = videos.map(function (v) { return v.link; }).join(" ");
-    if (key === app.videoKey) { paintVideoNotes(); return; }  // a language switch: keep the players, redo the notes
+    if (key === app.videoKey) { newAnswer(videos); paintVideoNotes(); return; }  // keep the players, redo the notes
     app.videoKey = key;
     stopVoiceover();
     var list = $("video-list");
@@ -780,6 +780,24 @@
      After the last part the video stops as if it had ended, and goes back to the start of the first part, so
      the next play gives the answer again. A part ends a quarter of a second early, so its next words are not
      heard. */
+  // The same video again, for another question (first fertiliser, then cost): its player stays, and the next play
+  // gives the parts that answer the new question, from the first of them.
+  function newAnswer(videos) {
+    Array.prototype.forEach.call(document.querySelectorAll("#video-list .video-listen"), function (b, i) {
+      var v = videos[i] || {};
+      var parts = v.play && v.play.length ? v.play : null;
+      if (JSON.stringify(parts) === JSON.stringify(b.parts)) { return; }
+      b.parts = parts;
+      b.partsDone = false;
+      b.said = -2;
+      if (!b.player || !b.player.seekTo) { return; }
+      try {
+        if (b.ticker) { clearInterval(b.ticker); b.ticker = null; b.player.pauseVideo(); hush(); }
+        b.player.seekTo(parts ? parts[0].from : 0, true);
+        b.player.pauseVideo();
+      } catch (e) { /* gone */ }
+    });
+  }
   function partAt(parts, now) {
     for (var i = 0; i < parts.length; i++) { if (now < parts[i].to - 0.25) { return i; } }
     return -1;

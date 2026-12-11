@@ -537,4 +537,4 @@ def test_the_page_plays_only_the_parts_and_stops_after_the_last():
     page = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "static", "app.js"),
                 encoding="utf-8").read()
     assert "play.parts = v.play" in page and "function keepToParts(" in page and "function partsDone(" in page
-    assert "button.parts[0].from" in page                 # the voice and the video start at the answer
+    assert "button.parts[0].from" in page and "function newAnswer(" in page   # starts at the answer, also for a new question
