@@ -74,6 +74,8 @@ rain forecast for Tumakuru district for the coming days. Is that right?" The ans
 (ಹೌದು ಸರಿ, हाँ, ஆம், or a tap on Yes). After a no, the app drops what it took from the question and asks again.
 Typed into the box, they are answered at once.
 
+Ask for a video the same way ("Show me tomato videos", "ಟೊಮೆಟೊ ವಿಡಿಯೋ ತೋರಿಸಿ") and the app shows the Instagram posts the owner hand-picked for that crop, in Instagram's own player. The list is `data/videos.json`; see [docs/farm_videos.md](docs/farm_videos.md).
+
 The walkthrough for judges is in [docs/judges_walkthrough.md](docs/judges_walkthrough.md).
 
 ## One voice engine, many customers

@@ -73,6 +73,7 @@ from .platform import CUSTOM, KRISHI, ConfigError, Router, check as check_config
 from .router import understand
 from .strings import UI, phrase
 from .weather import IST, Forecasts
+from .videos import Shelf
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 STATIC = os.path.join(ROOT, "static")
@@ -111,7 +112,8 @@ class App:
         self.dialogue = dialogue or Dialogue(
             Forecasts(), PriceBook(os.path.join(ROOT, "data", "prices.csv")),
             mandi=MandiBook(os.path.join(ROOT, "data", "mandi"), key=os.environ.get("DATA_GOV_IN_API_KEY")),
-            stall=nearby.Stall(), advisor=Advisor.from_env())
+            stall=nearby.Stall(), advisor=Advisor.from_env(),
+            videos=Shelf.from_file(os.path.join(ROOT, "data", "videos.json")))
         chosen = (log_page if log_page is not None else os.environ.get("LOG_PAGE", "own")).strip().lower()
         self.log_all = chosen == "all"
         # The voice input the page offers. "keyboard" (the default, the phone page for the Scaler x Wispr Flow
