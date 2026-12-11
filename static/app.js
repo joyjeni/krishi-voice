@@ -608,6 +608,7 @@
     var key = videos.map(function (v) { return v.link; }).join(" ");
     if (key === app.videoKey) { paintVideoNotes(); return; }  // a language switch: keep the players, redo the notes
     app.videoKey = key;
+    stopVoiceover();
     var list = $("video-list");
     list.textContent = "";
     videos.forEach(function (v) {
@@ -630,12 +631,62 @@
       note.dataset.spoken = v.spoken || "";
       note.summary = v.summary || null;
       item.appendChild(note);
+      // The owner's translation of what is said, read along with the video, one line at a time.
+      var play = el("button", null, "video-listen");
+      play.type = "button";
+      play.voiceover = v.voiceover || null;
+      var line = el("p", null, "video-line");
+      line.setAttribute("aria-live", "polite");
+      play.addEventListener("click", function () { toggleVoiceover(play, line); });
+      item.appendChild(play);
+      item.appendChild(el("p", null, "video-listen-how"));
+      item.appendChild(line);
       list.appendChild(item);
     });
     paintVideoNotes();
     if (videos.length) { instagramEmbeds(); }
   }
+  function stopVoiceover() {
+    (app.voiceTimers || []).forEach(clearTimeout);
+    app.voiceTimers = [];
+    if (app.voiceButton) {
+      app.voiceButton.classList.remove("on");
+      app.voiceButton.textContent = t("videos_listen");
+      app.voiceButton = null;
+      hush();
+    }
+    Array.prototype.forEach.call(document.querySelectorAll("#video-list .video-line"), function (p) {
+      p.textContent = "";
+      p.hidden = true;
+    });
+  }
+  function toggleVoiceover(button, holder) {
+    var on = app.voiceButton === button;
+    stopVoiceover();
+    var lines = button.voiceover && button.voiceover[app.lang];
+    if (on || !lines) { return; }
+    app.voiceButton = button;
+    button.classList.add("on");
+    button.textContent = t("videos_listen_stop");
+    lines.forEach(function (l, i) {
+      app.voiceTimers.push(setTimeout(function () {
+        holder.hidden = false;
+        holder.textContent = l.text;
+        var say = {};
+        say[app.lang] = l.text;
+        speak(say, i === lines.length - 1 ? stopVoiceover : null);
+      }, l.at * 1000));
+    });
+  }
   function paintVideoNotes() {
+    if (app.voiceButton) { stopVoiceover(); }          // a language switch stops a voiceover in the old language
+    Array.prototype.forEach.call(document.querySelectorAll("#video-list .video-listen"), function (b) {
+      var has = !!(b.voiceover && b.voiceover[app.lang]);
+      b.hidden = !has;
+      b.textContent = t("videos_listen");
+      b.nextSibling.hidden = !has;
+      b.nextSibling.textContent = has ? t("videos_listen_how") : "";
+    });
     Array.prototype.forEach.call(document.querySelectorAll("#video-list .video-said"), function (note) {
       var spoken = note.dataset.spoken;
       var said = spoken && spoken !== app.lang && note.summary ? note.summary[app.lang] : "";

@@ -18,7 +18,13 @@ only holds the links. Each entry:
      "title": {"en": "...", "kn": "..."},                     optional: a few words shown if the embed cannot load
      "by": "@creator",                                        optional: the creator, as Instagram shows it
      "language": "ta",                                        optional: the language spoken in the video
-     "summary": {"kn": "...", "hi": "...", "en": "..."}}      optional: what the video says, in other languages
+     "summary": {"kn": "...", "hi": "...", "en": "..."},      optional: what the video says, in other languages
+     "voiceover": {"kn": ["0:00 ...", "0:07 ..."], ...}}      optional: what is said, line by line, translated,
+                                                              each line with the time in the video it starts
+
+The voiceover is read aloud by the page, line by line at those times, when the farmer taps "Hear it in Kannada"
+under the video, and each line is shown under the video as it is read. Instagram's player does not tell the page
+when the video starts or stops, so the farmer starts the video and then taps the button.
 
 A farmer may also ask how to grow a crop ("ಟೊಮೆಟೊ ಹೇಗೆ ಬೆಳೆಯುವುದು?", "how do I grow tomato?") without saying
 "video". When the shelf has a video for that crop, the app shows it. When the video is in another language than
@@ -74,6 +80,24 @@ GROW_WORDS = [
 # The language a sentence is written in, by its letters: the videos in the farmer's own language come first.
 _SCRIPT_LANG = {"kannada": "kn", "hindi": "hi", "tamil": "ta"}
 
+_AT = re.compile(r"^\s*(\d{1,2}):([0-5]\d)\s+(\S.*)$")
+
+
+def voiceover_lines(lines: Any) -> Optional[List[Dict[str, Any]]]:
+    """["0:05 Plant them two metres apart", ...] -> [{"at": 5, "text": "Plant them two metres apart"}, ...],
+    in time order. None when a line has no time in front, so a mistake is named instead of read at the wrong time."""
+    if not isinstance(lines, list) or not lines:
+        return None
+    out = []
+    for line in lines:
+        found = _AT.match(line) if isinstance(line, str) else None
+        if not found:
+            return None
+        out.append({"at": int(found.group(1)) * 60 + int(found.group(2)),
+                    "text": unicodedata.normalize("NFC", found.group(3)).strip()})
+    return sorted(out, key=lambda x: x["at"])
+
+
 _LINK = re.compile(r"^https?://(?:www\.)?instagram\.com/(p|reel|reels|tv)/([A-Za-z0-9_-]{5,40})/?(?:[?#].*)?$")
 
 
@@ -127,6 +151,7 @@ class Video:
     by: str = ""
     language: str = ""
     summary: Dict[str, str] = field(default_factory=dict)
+    voiceover: Dict[str, List[Dict[str, Any]]] = field(default_factory=dict)
 
     def view(self) -> Dict[str, Any]:
         """What the page needs to show it. summary has only the languages the owner wrote it in."""
@@ -134,7 +159,8 @@ class Video:
         return {"link": self.link, "by": self.by, "title": title, "source": self.source,
                 "comments": self.comments, "checked": self.checked,
                 "crops": [cat.CROPS[c]["en"] for c in self.crops],
-                "spoken": self.language or None, "summary": dict(self.summary) or None}
+                "spoken": self.language or None, "summary": dict(self.summary) or None,
+                "voiceover": {k: list(v) for k, v in self.voiceover.items()} or None}
 
 
 class Shelf:
@@ -210,10 +236,19 @@ class Shelf:
             summary = entry.get("summary") if isinstance(entry.get("summary"), dict) else {}
             summary = {k: unicodedata.normalize("NFC", str(v)).strip() for k, v in summary.items()
                        if k in CODES and k != language and str(v).strip()}
+            voiceover = {}
+            raw_voice = entry.get("voiceover") if isinstance(entry.get("voiceover"), dict) else {}
+            for lang, lines in raw_voice.items():
+                parsed = voiceover_lines(lines)
+                if lang in CODES and lang != language and parsed:
+                    voiceover[lang] = parsed
+                else:
+                    skipped.append('video %d: the %r voiceover is left out: each line needs its time in front, as '
+                                   '"0:05 ...", in kn, hi, ta or en, and not in the video\'s own language' % (n, lang))
             seen.add(link)
             videos.append(Video(link=link, crops=crops, words=words, source=source, comments=comments,
                                 checked=checked, title=title, by=by.strip()[:60], language=language,
-                                summary=summary))
+                                summary=summary, voiceover=voiceover))
         return cls(videos, skipped)
 
     def __bool__(self) -> bool:
