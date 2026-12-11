@@ -572,3 +572,15 @@ body.keyboard .globe-word { font-size: 0.95rem; }
   .flow-chip.nudge { animation: none; }
   .globe { transition: none; }
 }
+
+/* ---- farm videos on Instagram, hand-picked by the owner ---- */
+.videos { margin-top: 1rem; }
+.videos-title { margin: 0 0 0.6rem; font-size: 1.05rem; }
+.video-list { display: grid; gap: 1rem; }
+.video { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 0.6rem; }
+.video-source { display: inline-block; margin: 0 0 0.5rem; padding: 0.15rem 0.65rem; border-radius: 999px;
+  background: var(--frond); color: var(--action-dark); font-size: 0.8rem; font-weight: 700; }
+.video .instagram-media { width: 100% !important; min-width: 0 !important; max-width: 540px; margin: 0 auto !important;
+  border: 0; background: var(--paper); padding: 0.8rem; border-radius: 12px; }
+.video iframe.instagram-media { padding: 0; background: var(--card); }
+.video-open { font-weight: 700; color: var(--action); overflow-wrap: anywhere; }

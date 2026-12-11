@@ -1,0 +1,58 @@
+# Farm videos by voice
+
+A farmer asks for a video through Wispr Flow (or types it): "Show me tomato videos", "ಟೊಮೆಟೊ ವಿಡಿಯೋ ತೋರಿಸಿ",
+"टमाटर का वीडियो दिखाइए", "தக்காளி வீடியோ காட்டுங்கள்". The app shows up to three Instagram posts that the owner
+hand-picked, in Instagram's own player, with the creator's name and link. Written 11 December 2026.
+
+## How a request is read
+
+- A sentence asks for videos when it has a video word in any of the four languages: video, reel, clip,
+  Instagram; ವಿಡಿಯೋ, ವೀಡಿಯೊ, ರೀಲ್; वीडियो, रील; வீடியோ, காணொளி, ரீல் (`VIDEO_WORDS` in `krishi_voice/videos.py`).
+- The videos are picked by the crop the sentence names. With no crop, by the other words listed with each
+  video (drip irrigation, ಹನಿ ನೀರಾವರಿ). With neither, by the crop the conversation remembers, then the first
+  videos on the list.
+- A crop with no video gets "I have no videos about cotton yet", never an unrelated video.
+- A request for videos goes to none of the six services and states no fact of the app's own, so it is not
+  said back first. A question the app was waiting on is dropped. Judge mode shows the rule ("videos") and
+  how the videos were picked.
+- With no videos listed, nothing changes: a request for videos is answered as before, with the helpline.
+
+## Choosing the videos
+
+The owner's rule: posts from official sources (a university, a department, a KVK, a research body) and from
+farmers who post good content, judged by what viewers say. A post whose comments are mostly negative is not shown.
+
+Each video is one entry in `data/videos.json`:
+
+    {"link": "https://www.instagram.com/reel/SHORTCODE/",
+     "source": "official",                     or "farmer"
+     "comments": "mostly positive",            or "mixed" or "mostly negative" (then it is not shown)
+     "checked": "2026-12-11",                  the day the comments were read
+     "crops": ["tomato"],                      crop names of krishi_voice/catalogue.py
+     "words": ["drip irrigation", "ಹನಿ ನೀರಾವರಿ"],
+     "title": {"en": "Drip irrigation for tomato"},     optional
+     "by": "@account_name"}                    optional
+
+An entry without a source, or without the check of its comments, is not shown. Check the file with:
+
+    python -m krishi_voice.videos
+
+It lists the videos ready and names every entry it skipped, and why.
+
+## What is automatic and what is not
+
+- Automatic: matching the farmer's words to the videos, in four languages, and showing them.
+- By hand: choosing the posts and reading their comments. Instagram's embed shows no comments, and
+  Instagram's API reads the comments of the account's own posts only, so the app cannot judge another
+  account's comments. Like and comment counts of other business accounts would need an approved Meta app and
+  a business account; that is not set up.
+
+## On the page
+
+Each video is Instagram's embed markup (`blockquote.instagram-media`) with Instagram's script
+(`https://www.instagram.com/embed.js`), loaded only when a video is shown (`paintVideos` in `static/app.js`). Until
+the script has run, or if it cannot load, the farmer sees a plain link to the post. A badge above each video says
+"Official source" or "From a farmer".
+
+The new lines in Kannada, Hindi and Tamil (`videos_*` in `krishi_voice/strings.py`) have not been checked by a
+speaker yet.

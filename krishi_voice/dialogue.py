@@ -54,6 +54,7 @@ from .languages import CODES, Line
 from .farm import LANGUAGE_NAMES, AdvisorError, language_of
 from .mandi import DAYS_BACK, FRESH_DAYS, NAMED_FORMS
 from .strings import date_words, join, phrase
+from .videos import asks_for_videos
 from .weather import IST, Forecasts, WeatherUnavailable, millimetres
 
 LOW_CONFIDENCE = 0.5      # below this: ask to say it again slowly (once)
@@ -99,6 +100,8 @@ ROUTES = {
     "none": "Not routed: no word points to a service. The app gives the helpline and does not guess.",
     "offer": "A seller's offer: the sentence says, in the first person, that the speaker is selling something. "
              "It goes to none of the six services. It is said back, and shown to buyers nearby only after a yes.",
+    "videos": "A request for farm videos: the sentence asks to see a video. It goes to none of the six services. "
+              "The app shows Instagram posts its owner chose, found by the crop or the words named.",
     "ask": "A seller's answer to a buyer: a buyer's page had asked this seller to keep an item, the request was "
            "read out, and the seller says yes or no. With a yes the code is given to both; with a no, to nobody.",
 }
@@ -273,12 +276,14 @@ def reading_view(reading: Reading) -> Dict[str, Any]:
 class Dialogue:
     def __init__(self, forecasts: Forecasts, prices: PriceBook,
                  clock: Optional[Callable[[], dt.datetime]] = None, mandi: Optional[Any] = None,
-                 stall: Optional[Any] = None, advisor: Optional[Any] = None) -> None:
+                 stall: Optional[Any] = None, advisor: Optional[Any] = None,
+                 videos: Optional[Any] = None) -> None:
         self.forecasts = forecasts
         self.prices = prices
         self.mandi = mandi          # a mandi.MandiBook: the official price reports. None: only the owner's file.
         self.stall = stall          # a nearby.Stall: sellers' listings. None: offers are not taken.
         self.advisor = advisor      # a farm.Advisor: the owner's farm model. None: no model is asked.
+        self.videos = videos        # a videos.Shelf: the owner's Instagram farm videos. None or empty: none shown.
         self._clock = clock or (lambda: dt.datetime.now(IST))
 
     # ------------------------------------------------------------------ one turn
@@ -514,10 +519,34 @@ class Dialogue:
             kept = self._keeping(s, text, reading)
             if kept is not None:
                 return kept
+        if self.videos and asks_for_videos(text):
+            return self._videos(s, text, reading)
         if s.pending:
             self._note(s, "The app had asked a question and was waiting for %s." % WAITING[s.pending["type"]])
             return self._waiting(s, text, reading)
         return self._question(s, text, reading, confidence, source)
+
+    # ------------------------------------------------------------------ farm videos (krishi_voice/videos.py)
+    def _videos(self, s: Session, text: str, reading: Reading) -> Dict[str, Any]:
+        """The sentence asks to see a video: show the owner's Instagram posts that fit it."""
+        self._routed(s, "videos")
+        if s.pending:
+            s.pending = None
+            self._note(s, "The app was waiting on an earlier question. A request for videos is a new matter, so "
+                          "that question is dropped.")
+        self._note(s, "The sentence asks to see a video. The app shows Instagram posts its owner chose "
+                      "(data/videos.json), in Instagram's own player. It states no fact of its own, so the "
+                      "request is not said back first.")
+        found, crop, how = self.videos.find(text, s.crop)
+        self._note(s, "Videos picked by %s: %d shown." % (how, len(found)))
+        s.misses, s.noes, s.slow_asked = 0, 0, False
+        if not found:
+            return self._out(s, "LISTEN", [phrase("videos_none", topic=_name(cat.CROPS, crop))], heard=text,
+                             outcome="videos: none for %s" % cat.CROPS[crop]["en"])
+        line = phrase("videos_found", topic=_name(cat.CROPS, crop)) if crop else phrase("videos_found_any")
+        reply = self._out(s, "LISTEN", [line], heard=text, outcome="videos: %d shown" % len(found))
+        reply["videos"] = [v.view() for v in found]
+        return reply
 
     # ------------------------------------------------------------------ sellers nearby (krishi_voice/nearby.py)
     def _selling(self, s: Session, text: str, reading: Reading) -> Optional[Dict[str, Any]]:

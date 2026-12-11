@@ -1,0 +1,21 @@
+{
+  "about": "Farm videos on Instagram that the owner of Krishi Voice chose. A farmer who asks for a video by voice (\"show me tomato videos\", \"ಟೊಮೆಟೊ ವಿಡಿಯೋ ತೋರಿಸಿ\") sees the posts that fit, in Instagram's own player. Choose posts from official sources (university, department, KVK, research body) and from farmers who post good content. Read each post's comments first: a post whose comments are mostly negative is not shown. One entry per public post or reel: link, source (official or farmer), comments (mostly positive, mixed or mostly negative), checked (the day you read them, as 2026-12-11), crops (names from krishi_voice/catalogue.py, such as tomato, ragi, paddy) and/or words (other words in any language, such as drip irrigation or ಹನಿ ನೀರಾವರಿ); title and by are optional. Check the file with: python -m krishi_voice.videos",
+  "example": {
+    "link": "https://www.instagram.com/reel/SHORTCODE/",
+    "source": "official",
+    "comments": "mostly positive",
+    "checked": "2026-12-11",
+    "crops": [
+      "tomato"
+    ],
+    "words": [
+      "drip irrigation",
+      "ಹನಿ ನೀರಾವರಿ"
+    ],
+    "title": {
+      "en": "Drip irrigation for tomato"
+    },
+    "by": "@account_name"
+  },
+  "videos": []
+}
