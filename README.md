@@ -1,6 +1,6 @@
 # Krishi Voice (ಕೃಷಿ ವಾಯ್ಸ್, कृषि वॉइस, கிருஷி வாய்ஸ்)
 
-A voice-first front door to farm services for farmers in Karnataka, in **Kannada, Hindi, Tamil, Telugu, Malayalam and English**.
+A voice-first front door to farm services for farmers in Karnataka, in **Kannada, Hindi, Tamil, Telugu, Malayalam, Marathi and English**.
 The farmer presses one button and says the problem. The app works out which service the problem belongs to,
 answers from that service's source, names the source, and reads the answer aloud in the farmer's language.
 
@@ -134,8 +134,8 @@ config format, the limits and the next steps are in [docs/voice_router.md](docs/
   read as one question: "Kolar ನಲ್ಲಿ tomato ಬೆಲೆ ಎಷ್ಟು", "कोलार में tomato का rate क्या है",
   "மைசூரில் இந்த வாரம் rain வருமா".
 - One conversation, one memory: the district given in Hindi is still remembered if the next question is in Tamil.
-- A sentence in a script the app does not serve (Telugu, Malayalam, Urdu and others) gets
-  "I work in Kannada, Hindi, Tamil, Telugu, Malayalam and English for now", and the helpline.
+- A sentence in a script the app does not serve (Bengali, Urdu and others) gets
+  "I work in Kannada, Hindi, Tamil, Telugu, Malayalam, Marathi and English for now", and the helpline.
 - All 31 districts of Karnataka are known in every language, under their current names and their older
   ones: Bengaluru South is also understood as Ramanagara, Bengaluru North as Bengaluru Rural, Vijayapura as
   Bijapur. Where a district is not named after its headquarters town, the town is understood too
@@ -475,7 +475,8 @@ More detail: [docs/architecture.md](docs/architecture.md).
 
 ## The wording, and who has checked it
 
-- Every spoken line and label is in `krishi_voice/strings.py`, in all six languages. The Telugu and Malayalam lines were added on 11 December 2026 and have not yet been checked by a speaker.
+- Every spoken line and label is in `krishi_voice/strings.py`, in all seven languages. The Telugu, Malayalam and Marathi lines were added on 11 December 2026 and have not yet been checked by a speaker.
+- Marathi and Hindi share the Devanagari script, so a Devanagari sentence is taken as Marathi when it holds more of Marathi's own small words (आहे, नाही, काय, मध्ये, ...) than of Hindi's (है, नहीं, क्या, में, ...), and as Hindi otherwise (`languages.devanagari_language`; `static/app.js` keeps the same lists). Marathi writes "in", "of" and "for" onto a word (कोलारमध्ये, टोमॅटोचा, कांद्याला), so every Devanagari name is also looked for with those endings. Crop and district names have Marathi forms, such as बेळगाव for Belagavi and विजापूर for Vijayapura.
 - Kannada, Hindi and Tamil each have a review sheet, for a speaker of that language:
   [Kannada](docs/kannada_review.md), [Hindi](docs/hindi_review.md), [Tamil](docs/tamil_review.md).
   Each lists every line beside its English, the words the app listens for, and a column for the reviewer.

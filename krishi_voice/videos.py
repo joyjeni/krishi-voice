@@ -52,7 +52,7 @@ from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional, Tuple
 
 from . import catalogue as cat
-from .languages import CODES
+from .languages import CODES, devanagari_language
 from .router import _hindi_hit, _kannada_hit, _norm, _scripts, _sentence, _south_hit, _tamil_hit, find_crops
 
 MAX_SHOWN = 3
@@ -67,19 +67,22 @@ VIDEO_WORDS = [
     "ವಿಡಿಯ", "ವೀಡಿಯ", "ವಿಡಿಯೊ", "ರೀಲ್", "ಇನ್ಸ್ಟಾ", "ಇನ್‌ಸ್ಟಾ",
     "वीडियो", "विडियो", "वीडियोज", "विडियोज", "रील", "रील्स", "इंस्टा", "इंस्टाग्राम",
     "வீடியோ", "விடியோ", "காணொளி", "காணொலி", "ரீல்", "இன்ஸ்டா",
-    "వీడియో", "విడియో", "రీల్", "ఇన్‌స్టా", "വീഡിയോ", "വിഡിയോ", "റീൽ", "ഇൻസ്റ്റ"
+    "వీడియో", "విడియో", "రీల్", "ఇన్‌స్టా", "വീഡിയോ", "വിഡിയോ", "റീൽ", "ഇൻസ്റ്റ",
+    "व्हिडिओ", "व्हिडीओ", "विडिओ", "व्हिडियो"
 ]
 
 # Words that ask how to grow a crop. A question needs one of each: a "how" word and a growing word. Kannada and
 # Tamil are stems matched at the start of a word; the bare ಬೆಳೆ is left out, because it also means "crop".
-HOW_WORDS = ["how", "ಹೇಗೆ", "ಹೇಗ", "कैसे", "कैसी", "எப்படி", "kaise", "hege", "eppadi", "ఎలా", "ఎట్లా", "ఏవిధంగా", "എങ്ങനെ", "എങ്ങിനെ"]
+HOW_WORDS = ["how", "ಹೇಗೆ", "ಹೇಗ", "कैसे", "कैसी", "எப்படி", "kaise", "hege", "eppadi", "ఎలా", "ఎట్లా", "ఏవిధంగా", "എങ്ങനെ", "എങ്ങിനെ",
+             "कसे", "कशी", "कसा"]
 GROW_WORDS = [
     "grow", "growing", "cultivate", "cultivation", "cultivating", "farming", "planting", "sow", "sowing",
     "ಬೆಳೆಯು", "ಬೆಳೆಯೋ", "ಬೆಳೆಯಲು", "ಬೆಳೆಯಬೇ", "ಬೆಳೆಸು", "ಬೆಳೆಸೋ", "ಬೆಳೆಸಬೇ", "ಕೃಷಿ", "ಬೇಸಾಯ", "ನಾಟಿ",
     "उगाएं", "उगाएँ", "उगाये", "उगाना", "उगाते", "उगाऊं", "खेती", "बुवाई", "बोएं", "ugana", "ugaye", "kheti",
     "வளர்ப்ப", "வளர்க்க", "சாகுபடி", "பயிரிட", "நடவு", "விவசாயம்",
     "పండించ", "సాగు", "పెంచాల", "పెంచడ", "పెంపక", "వ్యవసాయం", "నాటడ", "విత్తడ", "കൃഷി", "വളർത്ത",
-    "നടുന്ന", "നടേണ്ട", "നടാൻ"
+    "നടുന്ന", "നടേണ്ട", "നടാൻ",
+    "लागवड", "शेती", "पिकवायचे", "पिकवायची", "पिकवायचा", "पिकवावे", "लावायची", "लावायचे", "लावावी"
 ]
 
 # The language a sentence is written in, by its letters: the videos in the farmer's own language come first.
@@ -147,9 +150,11 @@ def asks_how_to_grow(text: Any) -> bool:
 
 
 def asked_in(text: Any) -> Optional[str]:
-    """The language of the sentence's letters (kn, hi, ta, te or ml), or None for Latin letters or a mix."""
+    """The language of the sentence's letters (kn, hi, mr, ta, te or ml), or None for Latin letters or a mix.
+    Devanagari is Hindi or Marathi, told apart by the small words around the names."""
     found = {_SCRIPT_LANG[k] for k in _scripts(str(text or "")) if k in _SCRIPT_LANG}
-    return found.pop() if len(found) == 1 else None
+    lang = found.pop() if len(found) == 1 else None
+    return devanagari_language(str(text)) if lang == "hi" else lang
 
 
 def clean_link(link: Any) -> Optional[str]:

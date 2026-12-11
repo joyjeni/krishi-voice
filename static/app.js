@@ -25,7 +25,7 @@
   var synth = window.speechSynthesis || null;
 
   // The tag the browser's speech tools use for each language. The server sends the same list.
-  var SPEECH = { kn: "kn-IN", hi: "hi-IN", ta: "ta-IN", te: "te-IN", ml: "ml-IN", en: "en-IN" };
+  var SPEECH = { kn: "kn-IN", hi: "hi-IN", ta: "ta-IN", te: "te-IN", ml: "ml-IN", mr: "mr-IN", en: "en-IN" };
 
   var app = { lang: "kn", session: null, ui: null, services: [], tries: [], last: null, recog: null, timer: null,
               cap: null, done: null, sent: false, busy: false, micState: "idle", notice: null, judge: false, turns: [], shown: -1,
@@ -65,7 +65,7 @@
     var own = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ""]);
     for (var i = 0; i < own.length; i++) {
       var code = String(own[i]).slice(0, 2).toLowerCase();
-      if (code === "hi" || code === "ta" || code === "kn" || code === "te" || code === "ml") { return code; }
+      if (code === "hi" || code === "ta" || code === "kn" || code === "te" || code === "ml" || code === "mr") { return code; }
     }
     return "kn";
   }
@@ -217,9 +217,9 @@
   // ---------------------------------------------------------------- who is answering
   // A line of a config: text in each language, or one text for all of them (as the setup page writes it).
   function asLine(value) {
-    if (typeof value === "string") { return { kn: value, hi: value, ta: value, te: value, ml: value, en: value }; }
-    var line = {}, first = value && (value.en || value.kn || value.hi || value.ta || value.te || value.ml) || "";
-    ["kn", "hi", "ta", "te", "ml", "en"].forEach(function (l) { line[l] = (value && value[l]) || first; });
+    if (typeof value === "string") { return { kn: value, hi: value, ta: value, te: value, ml: value, mr: value, en: value }; }
+    var line = {}, first = value && (value.en || value.kn || value.hi || value.ta || value.te || value.ml || value.mr) || "";
+    ["kn", "hi", "ta", "te", "ml", "mr", "en"].forEach(function (l) { line[l] = (value && value[l]) || first; });
     return line;
   }
   function customConfig() {
@@ -807,7 +807,7 @@
      goes on from there. After each tap the page takes the focus back, so that it sees the next one. The button
      above the video does the same by hand. Each line is read a little faster when it is long for the time it
      has, and a line still being read when the next one is due is cut, so the voice never falls behind. */
-  var READ_PER_SECOND = { en: 15, hi: 13, kn: 11, ta: 11, te: 11, ml: 10 };   // characters read in a second at the normal speed
+  var READ_PER_SECOND = { en: 15, hi: 13, mr: 12, kn: 11, ta: 11, te: 11, ml: 10 };   // characters read in a second at the normal speed
   // On an iPhone, the page's own voice pauses any video that is playing, Instagram's too. Safari's audio session
   // "transient" asks for the opposite: the page's voice plays on top and the video goes on, only quieter. Safari
   // 16.4 and later know it; elsewhere nothing changes. It is set while the lines of a video are read, then put back.
@@ -1796,12 +1796,32 @@
   var HINGLISH_WORDS = new RegExp("\\b(kya|kyaa|hai|hain|ka|ki|ke|ko|mein|kitna|kitne|kitni|bhav|bhaav|daam|kaise|" +
     "kab|kahan|kahaan|nahi|nahin|aaj|kal|mera|meri|mere|batao|bataiye|bataye|chahiye|tamatar|pyaz|pyaaz|aloo|" +
     "gehun|baarish|barish|mausam|kisan|fasal|yojana|paisa|paise|haan|accha|achha|bechna|bechni|kharidna)\\b", "gi");
+  // Hindi and Marathi share Devanagari: the small words around the names tell them apart. The same lists as
+  // krishi_voice/languages.py (tests/test_languages.py holds the two to each other).
+  var MARATHI_WORDS = ["आहे", "आहेत", "नाही", "नाहीत", "माझा", "माझी", "माझे", "माझ्या", "मला", "आम्हाला", "तुम्ही", "कसा", "कशी", "कसे", "काय", "किती", "कोणता", "कोणती", "कोणते", "होईल", "होणार", "पाहिजे", "हवा", "हवी", "हवे", "आणि", "सांगा", "दाखवा", "पाऊस", "पावसाचा", "उद्या", "शेतकरी", "बाजारभाव", "करू", "करा", "द्या", "कधी", "केव्हा", "येईल", "मिळेल", "पडेल", "झाला", "झाली", "झाले", "आली", "आला", "लागली", "मध्ये", "साठी", "होय", "नको", "कांदा", "बटाटा", "शेती", "पीक", "पिकाचा", "पिकावर", "जिल्हा", "जिल्ह्यात", "कीड", "विमा", "हप्ता", "विकत", "विकतो", "विकते", "रुपयांना", "व्हिडिओ", "लागवड"];
+  var HINDI_WORDS = ["है", "हैं", "था", "थी", "क्या", "का", "की", "के", "में", "नहीं", "मेरा", "मेरी", "मेरे", "मुझे", "हमें", "आप", "कैसे", "कैसा", "कितना", "कितनी", "कितने", "कौन", "कौनसा", "होगा", "होगी", "चाहिए", "और", "बताओ", "बताइए", "बताइये", "दिखाओ", "दिखाइए", "बारिश", "कल", "मंडी", "को", "से", "पर", "हाँ", "हां", "जी", "प्याज", "आलू", "खेती", "फसल", "ज़िला", "जिला", "बीमा", "किस्त", "बेच", "बेचना", "रहा", "रही", "रहे", "करें", "दो", "दीजिए"];
+  var MARATHI_ENDINGS = ["मध्ये", "साठी", "च्या", "ाचा", "ाची", "ाचे", "ांचा", "ांची", "ांचे", "ावर", "ातील", "ाला"];
+  var NOT_MARATHI_ENDING = ["काला", "ताला", "नाला", "पाला", "बाला", "मसाला", "माला", "वाला", "वाली", "वाले"];
+  function devanagariLanguage(text) {
+    var marathi = 0, hindi = 0, words = String(text || "").match(/[\u0900-\u0963\u0966-\u097F]+/g) || [];
+    words.forEach(function (word) {
+      word = word.replace(/\u093C/g, "");
+      if (MARATHI_WORDS.indexOf(word) >= 0) { marathi += 1; return; }
+      if (HINDI_WORDS.indexOf(word) >= 0) { hindi += 1; return; }
+      if (NOT_MARATHI_ENDING.indexOf(word) < 0 && word.length > 3 &&
+          MARATHI_ENDINGS.some(function (end) { return word.slice(-end.length) === end; })) { marathi += 1; return; }
+      if (word.indexOf("\u0933") >= 0 || word.indexOf("\u0945") >= 0) { marathi += 1; }
+    });
+    return marathi > hindi ? "mr" : "hi";
+  }
+  window.krishiDevanagariLanguage = devanagariLanguage;  // for the page checks
   function languageOf(text) {
     var best = null, most = 1, s = String(text || "");
     Object.keys(LETTERS).forEach(function (code) {
       var count = (s.match(LETTERS[code]) || []).length;
       if (count > most) { most = count; best = code; }
     });
+    if (best === "hi") { return devanagariLanguage(s); }
     if (best) { return best; }
     var en = (s.match(ENGLISH_WORDS) || []).length, hi = (s.match(HINGLISH_WORDS) || []).length;
     if (hi >= 2 && hi > en) { return "hi"; }
@@ -1813,7 +1833,7 @@
   // the letters cannot: a question in plain English on the Kannada page is then answered in English.
   function followLanguage(text, told) {
     var code = String(told || "").slice(0, 2).toLowerCase();
-    var spoken = languageOf(text) || (LETTERS[code] || code === "en" ? code : null);
+    var spoken = languageOf(text) || (LETTERS[code] || code === "mr" || code === "en" ? code : null);
     if (!spoken || spoken === app.lang || !SPEECH[spoken]) { return; }
     app.lang = spoken;
     store("krishi-voice-lang", spoken);

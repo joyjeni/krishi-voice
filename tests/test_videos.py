@@ -4,6 +4,7 @@ found on YouTube (krishi_voice/youtube.py).
 The links below are made-up ids in YouTube's and Instagram's link layouts, used only to test the matching. No real
 post is named here, except in the tests of the shipped file."""
 import json
+import os
 
 import pytest
 
@@ -221,10 +222,20 @@ def test_the_shipped_red_banana_video_answers_a_kannada_question_with_a_kannada_
     assert "ತಮಿಳು" in r["say"]["kn"] and "ಕೆಂಪು ಬಾಳೆ" in r["say"]["kn"]
     v = r["videos"][0]
     assert v["spoken"] == "ta" and v["kind"] == "youtube" and v["youtube_id"] == "tkjXX1pNIQA"
-    assert sorted(v["voiceover"]) == ["en", "hi", "kn", "ml", "te"]
+    assert sorted(v["voiceover"]) == ["en", "hi", "kn", "ml", "mr", "te"]
     # The lines in each language are at the same times, so the voice is with the video whichever is chosen.
     times = {lang: [l["at"] for l in lines] for lang, lines in v["voiceover"].items()}
-    assert times["en"] == times["kn"] == times["hi"]
+    assert times["en"] == times["kn"] == times["hi"] == times["mr"]
+
+
+def test_a_marathi_question_gets_the_red_banana_video_with_a_marathi_summary(weather, price_file, session):
+    path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "videos.json")
+    clock = lambda: NOW
+    d = Dialogue(Forecasts(fetch=weather, clock=clock), PriceBook(str(price_file)), clock=clock,
+                 videos=Shelf.from_file(path))
+    r = d.turn(session, "utterance", "लाल केळीची लागवड कशी करायची?", confidence=0.9, source="mic")
+    assert links(r) == ["https://www.youtube.com/watch?v=tkjXX1pNIQA"]
+    assert "तमिळ" in r["say"]["mr"] and "लाल केळी" in r["say"]["mr"]
 
 
 def test_a_voiceover_is_read_line_by_line_at_its_times():
@@ -331,12 +342,14 @@ def priced(weather, price_file, session, shelf):
     "show me tomato videos and the price in Kolar",
     "ಟೊಮೆಟೊ ವಿಡಿಯೋ ತೋರಿಸಿ, ಕೋಲಾರದಲ್ಲಿ ಬೆಲೆ ಎಷ್ಟು?",
     "टमाटर का वीडियो दिखाओ और कोलार में भाव क्या है",
+    "टोमॅटोचा व्हिडिओ दाखवा आणि कोलारमध्ये भाव काय आहे",
 ])
 def test_a_price_asked_with_the_videos_is_answered_after_the_video(priced, session, text):
     r = priced.turn(session, "utterance", text, confidence=0.9, source="mic")
     assert r["state"] == "LISTEN" and r["videos"] and r["after_video"] == "price"
-    lang = "kn" if "ಟೊಮೆಟೊ" in text else "hi" if "टमाटर" in text else "en"
-    assert {"en": "After the video", "kn": "ವಿಡಿಯೋ ಮುಗಿದ ನಂತರ", "hi": "वीडियो के बाद"}[lang] in r["say"][lang]
+    lang = "kn" if "ಟೊಮೆಟೊ" in text else "hi" if "टमाटर" in text else "mr" if "टोमॅटो" in text else "en"
+    assert {"en": "After the video", "kn": "ವಿಡಿಯೋ ಮುಗಿದ ನಂತರ", "hi": "वीडियो के बाद",
+            "mr": "व्हिडिओनंतर"}[lang] in r["say"][lang]
     after = priced.turn(session, "after_video")
     assert after["state"] == "ANSWER" and "1850" in after["card"]["answer"]["en"].replace(",", "")
     assert after["explain"]["route"]["rule"] == "after_video"

@@ -215,9 +215,9 @@ def test_case_1_unclear_speech_is_asked_again_slowly_once(ask):
 
 def test_case_2_another_language_gets_a_clear_message_and_the_helpline(ask):
     reply = ask("আমার ফসলে পোকা লেগেছে")                    # Bengali, which the app does not serve yet
-    assert reply["say"]["en"].startswith("I work in Kannada, Hindi, Tamil, Telugu, Malayalam and English for now.")
-    assert "कन्नड़, हिंदी, तमिल, तेलुगु, मलयालम और अंग्रेज़ी" in reply["say"]["hi"]
-    assert "கன்னடம், இந்தி, தமிழ், தெலுங்கு, மலையாளம், ஆங்கிலம்" in reply["say"]["ta"]
+    assert reply["say"]["en"].startswith("I work in Kannada, Hindi, Tamil, Telugu, Malayalam, Marathi and English for now.")
+    assert "कन्नड़, हिंदी, तमिल, तेलुगु, मलयालम, मराठी और अंग्रेज़ी" in reply["say"]["hi"]
+    assert "கன்னடம், இந்தி, தமிழ், தெலுங்கு, மலையாளம், மராத்தி, ஆங்கிலம்" in reply["say"]["ta"]
     assert reply["helpline"] == HELPLINE and reply["card"] is None
 
 

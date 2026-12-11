@@ -28,7 +28,7 @@ def test_the_judge_list_shows_each_rule_once(dialogue, session):
     assert said["weak_hint"] == "Is this about Mandi price? Say yes or no."
     assert said["no_price"].startswith("Prices are not loaded in this prototype yet.")
     assert "For your safety, please take the medicine name and dose only from them." in said["dose"]
-    assert said["other_language"].startswith("I work in Kannada, Hindi, Tamil, Telugu, Malayalam and English for now.")
+    assert said["other_language"].startswith("I work in Kannada, Hindi, Tamil, Telugu, Malayalam, Marathi and English for now.")
     assert said["one_word"] == "Is this about Weather and rain? Say yes or no."
     assert said["not_covered"].startswith("I share only checked answers. For questions about loans and subsidies,")
     assert said["nothing_fits"].startswith("For the right answer to this, please call the farmer helpline")

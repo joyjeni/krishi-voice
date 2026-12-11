@@ -81,7 +81,7 @@ _HELPLINE = re.compile(r"^[0-9+][0-9 -]{2,19}$")
 
 # A request being filled in is dropped when the caller says one of these.
 CANCEL_WORDS = ("cancel", "stop", "leave it", "forget it", "ರದ್ದು", "ಬೇಡ", "रद्द", "रहने दो", "रहने दीजिए",
-                "ரத்து", "வேண்டாம்", "రద్దు", "వద్దు", "റദ്ദ", "വേണ്ട")
+                "ரத்து", "வேண்டாம்", "రద్దు", "వద్దు", "റദ്ദ", "വേണ്ട", "नको", "राहू द्या")
 
 # The routing rules, in the words of the judge panel.
 ROUTES = {

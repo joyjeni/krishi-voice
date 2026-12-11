@@ -89,13 +89,13 @@ def _norm(text: str) -> str:
 # ------------------------------------------------------------------------------------------ Hindi
 # Spelling differences that do not change a Hindi word are ironed out on both sides before
 # matching: the nukta dot (ज़ and ज), the two nasal marks (हाँ and हां), a nasal letter written
-# out before a consonant (हिन्दी and हिंदी), and the loan-word vowel (कॉल and काल).
+# out before a consonant (हिन्दी and हिंदी), and the loan-word vowels (कॉल and काल; Marathi's टोमॅटो and टोमेटो).
 _NASAL_LETTER = re.compile("[ङञणनम]्(?=[क-ह])")
 
 
 def _hindi_norm(text: str) -> str:
     text = text.replace("़", "").replace("ँ", "ं").replace("ॉ", "ा")
-    text = text.replace("ऑ", "आ")
+    text = text.replace("ऑ", "आ").replace("ॅ", "े").replace("ऍ", "ए").replace("ॲ", "अ")
     for joiner in _JOINERS:
         text = text.replace(joiner, "")
     return _NASAL_LETTER.sub("ं", text)
@@ -113,7 +113,20 @@ def _hindi_forms(word: str) -> Tuple[str, ...]:
         forms += [key[:-1] + "े", key[:-1] + "ों"]
     if key.endswith("ी"):                                  # पत्ती: पत्तियां, पत्तियों
         forms += [key[:-1] + "ियां", key[:-1] + "ियों"]
+    if len(key) >= 3:                                      # Marathi writes "in", "of", "for" onto the word
+        forms += [key + end for end in MARATHI_ENDS]       # कोलारमध्ये, टोमेटोचा, पिकावर
+        if key.endswith("ा"):                              # कांदा: कांद्याचा, कांद्याला
+            forms += [key[:-1] + "्या" + end for end in MARATHI_ENDS]
+        elif key.endswith("ी"):                            # केळी: केळीचा, केळ्यांचा
+            forms += [key[:-1] + "्यां" + end for end in MARATHI_ENDS]
+        elif not key.endswith(("ू", "ो", "े", "ि", "ु")):      # भात: भाताचा; पीक takes पिकाचा as its own name
+            forms += [key + "ा" + end for end in MARATHI_ENDS]
     return tuple(forms)
+
+
+# Marathi's case endings, written onto the word they follow. ना is left out: भाव + ना is Hindi's भावना (feeling).
+MARATHI_ENDS = ("मध्ये", "मधे", "मधील", "ला", "चा", "ची", "चे", "च्या", "ने", "नी", "त", "वर", "साठी", "ही",
+                "च", "तील", "कडे", "पेक्षा", "ंचा", "ंची", "ंचे", "ंच्या", "ंना", "ंत", "ंमध्ये")
 
 
 def _hindi_hit(word: str, padded: str) -> bool:
@@ -335,7 +348,7 @@ def _district_hits(d: Dict[str, object], s: _Sentence) -> List[str]:
     for stem in [d["kn_stem"]] + d.get("kn_alt", []):
         if _kannada_hit(stem, s.text, word_start=True):
             hits.append(unicodedata.normalize("NFC", stem))
-    for name in [d["hi"]] + d.get("hi_alt", []):
+    for name in [d["hi"]] + d.get("hi_alt", []) + ([d["mr"]] if d.get("mr") else []) + d.get("mr_alt", []):
         if _hindi_hit(name, s.hindi):
             hits.append(" ".join(_DEVANAGARI_WORD.findall(_hindi_norm(_norm(name)))))
     for stem in d["ta_stem"]:
@@ -442,7 +455,7 @@ def _crop_hits(crop: Dict[str, object], s: _Sentence) -> List[str]:
     for stem in [crop["kn"]] + crop.get("kn_alt", []):
         if _kannada_hit(stem, s.text, word_start=True):
             hits.append(unicodedata.normalize("NFC", stem))
-    for name in [crop["hi"]] + crop.get("hi_alt", []):
+    for name in [crop["hi"]] + crop.get("hi_alt", []) + ([crop["mr"]] if crop.get("mr") else []) + crop.get("mr_alt", []):
         if _hindi_hit(name, s.hindi):
             hits.append(" ".join(_DEVANAGARI_WORD.findall(_hindi_norm(_norm(name)))))
     for stem in crop["ta_stem"]:
