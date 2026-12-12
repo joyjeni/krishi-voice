@@ -43,3 +43,17 @@ def test_found_youtube_videos_ask_the_player_for_subtitles_in_the_farmers_langua
     assert "cc_lang_pref: app.lang" in js and 'player.setOption("captions", "track", track)' in js
     assert "track.translationLanguage = { languageCode: app.lang }" in js
     assert "timedtext" not in js                  # nothing is read from YouTube's subtitles, they are only shown
+
+
+def test_after_another_question_the_page_listens_and_a_silence_reads_nothing():
+    js = (STATIC / "app.js").read_text(encoding="utf-8")
+    assert 'reply.state === "ASK" || reply.waits' in js          # the answer's waits=True starts the listening
+    assert 'if (body.kind === "silence" && app.last && app.last.more) { setMic("idle"); return; }' in js
+    assert 'return awaiting(reply) && !!reply.more && (app.lastWho === "browser" || app.lastWho === "flow_api");' in js
+
+
+def test_the_video_buffers_more_at_the_start_and_skips_the_silence_between_translated_lines():
+    js = (STATIC / "app.js").read_text(encoding="utf-8")
+    assert "var BUFFER_AHEAD = 25;" in js and "var BUFFER_WAIT_MS = 8000;" in js
+    assert "if (button.said === at) { skipGap(button, next); }" in js
+    assert "if (next.at - now > GAP_SKIP) { player.seekTo(next.at - GAP_LEAD, true); }" in js

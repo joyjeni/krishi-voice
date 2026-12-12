@@ -463,9 +463,22 @@ def _crop_hits(crop: Dict[str, object], s: _Sentence) -> List[str]:
             hits.append(" ".join(_TAMIL_WORD.findall(unicodedata.normalize("NFC", stem))))
     hits += _south_names(crop, s)
     for alias in crop["alias"]:
-        if (" " + alias + " ") in s.latin:
-            hits.append(alias)
+        # The English plural too, so "lemons" is lemon (Jeni, 12 Dec: it did not understand "lemons").
+        for form in _plurals(alias):
+            if (" " + form + " ") in s.latin:
+                hits.append(form)
+                break
     return hits
+
+
+def _plurals(alias: str) -> List[str]:
+    """An English name and its plural forms: lemon, lemons; mango, mangoes; chilli, chillies; berry, berries."""
+    if len(alias) < 4 or not alias[-1].isalpha() or alias.endswith("s"):
+        return [alias]
+    forms = [alias, alias + "s", alias + "es"]
+    if alias.endswith("y"):
+        forms.append(alias[:-1] + "ies")
+    return forms
 
 
 def find_crops(text: Text, table: Optional[Dict[str, Dict[str, object]]] = None) -> List[str]:

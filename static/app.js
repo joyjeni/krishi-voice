@@ -314,6 +314,8 @@
   function turn(body) {
     if (app.busy) { return; }
     if (body.kind === "utterance" && videoCommand(body.text)) { return; }   // "stop", "next video": the page's own
+    // Nothing said after "Do you have another question?": the answer stays on the screen, and nothing is read.
+    if (body.kind === "silence" && app.last && app.last.more) { setMic("idle"); return; }
     app.busy = true;
     clearTimeout(app.flowWait);
     // For the side-by-side panel: was this a new spoken question, and who wrote it down?
@@ -698,9 +700,14 @@
      answer when the owner has marked the parts that answer the question (see keepToParts). If the video still has to load
      part way through, the voice waits with it and goes on when the video does. Each line is read at a speed that
      fits before the next line is due; the page measures how fast this phone's voice really reads and uses that. */
-  var BUFFER_AHEAD = 12;                                 // seconds of video loaded before the voice and video start
-  var BUFFER_LEAST = 6;                                  // seconds: enough to start when YouTube will load no more
-  var BUFFER_WAIT_MS = 6000;                             // on a slow connection, start anyway after this long
+  var BUFFER_AHEAD = 25;                                 // seconds of video loaded before the voice and video start
+  var BUFFER_LEAST = 10;                                 // seconds: enough to start when YouTube will load no more
+  var BUFFER_WAIT_MS = 8000;                             // on a slow connection, start anyway after this long
+  // A translated line is shorter than the farmer's own words, so after it the muted video ran on in silence until
+  // the next line. The owner asked for fewer pauses (12 Dec): when the next line is more than GAP_SKIP seconds away,
+  // the video moves on to just before it, so one line follows the other.
+  var GAP_SKIP = 2.5;
+  var GAP_LEAD = 0.6;
   var YOUTUBE_API = "https://www.youtube.com/iframe_api";
   function youtubeReady(go) {
     if (window.YT && window.YT.Player) { go(); return; }
@@ -986,7 +993,20 @@
       // Read to the end, not cut short by the next line and not held while the video loaded: a true measure.
       if (button.said === at && !button.heldWhile) { measured(lang, l.text.length, (Date.now() - began) / 1000, rate); }
       button.heldWhile = false;
+      if (button.said === at) { skipGap(button, next); }
     }, rate);
+  }
+  // After a translated line has been read: move the muted video on to just before the next line, so the farmer does
+  // not sit through a silent stretch. Not after the last line, not while the video is held or paused by the farmer,
+  // and not when the voice is off.
+  function skipGap(button, next) {
+    var player = button.player;
+    if (!next || !voiceLines(button) || button.partsDone || button.priming || app.voiceButton !== button) { return; }
+    try {
+      if (player.getPlayerState() !== window.YT.PlayerState.PLAYING) { return; }
+      var now = player.getCurrentTime();
+      if (next.at - now > GAP_SKIP) { player.seekTo(next.at - GAP_LEAD, true); }
+    } catch (e) { /* the player is gone */ }
   }
   /* Spoken commands for the videos on the screen, written down by Wispr Flow (its API, its keyboard or its app)
      or by the browser: play, stop, the next video, the translated voice on or off, in any of the page's
@@ -1471,6 +1491,10 @@
   // and the Yes and No buttons are still there.
   function replyExpected(reply, body) {
     if (body.kind === "after_video") { return awaiting(reply) && !!body.spoken; }   // e.g. it asks for the district
+    // A Yes tapped on the screen after a spoken question: the answer that follows still listens for the next one.
+    if (body.kind === "button") {
+      return awaiting(reply) && !!reply.more && (app.lastWho === "browser" || app.lastWho === "flow_api");
+    }
     return awaiting(reply) && body.kind === "utterance"
       && body.source === "mic" && !body.simulated && body.heard_by !== "dictation";
   }
