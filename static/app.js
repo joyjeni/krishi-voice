@@ -1490,8 +1490,7 @@
     }, FLOW_WAIT_MS);
   }
   $("heard").addEventListener("focus", function () {
-    if (app.keyboard && !app.flowEars) { $("flow-hint").textContent = t(flowGo()); }
-    paintMic();
+    paintMic();                                          // the line above the box keeps saying: press the globe key
   });
   $("heard").addEventListener("blur", function () { if (app.keyboard) { paintHeardBy(); } paintMic(); });
 
