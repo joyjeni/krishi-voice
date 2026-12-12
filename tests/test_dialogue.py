@@ -590,3 +590,28 @@ def test_two_names_that_are_equally_near_are_offered_as_a_choice(ask):
     ask("ಈ ವಾರ ಮಳೆ ಬರುತ್ತಾ?", 0.9)
     which = ask("ವಿಜಯ", 0.6)
     assert which["say"]["en"] == "Did you say Vijayapura or Vijayanagara?" and len(which["options"]) == 2
+
+
+# ---- "Do you have another question?" (Jeni, 12 Dec: the app asked it and did not wait for the reply)
+def test_an_answer_waits_for_the_reply_to_another_question(hear, ask):
+    answer = hear("Will it rain in Tumakuru this week?")
+    assert answer["state"] == "ANSWER" and answer["waits"] is True and answer["more"] is True
+    assert answer["say"]["en"].endswith("Do you have another question?")
+    yes = ask("ಹೌದು", 0.9)
+    assert yes["state"] == "LISTEN" and yes["waits"] is True and yes["say"]["en"] == "Please tell me your question."
+    nxt = ask("Will it rain in Mysuru this week?", 0.9)
+    assert nxt["state"] == "CONFIRM"                           # the next question is said back as usual
+
+
+def test_a_no_to_another_question_thanks_the_farmer(hear, ask):
+    hear("Will it rain in Tumakuru this week?")
+    no = ask("ಇಲ್ಲ", 0.9)
+    assert no["state"] == "LISTEN" and not no.get("waits") and no["say"]["en"] == "Thank you. Namaskara."
+    again = ask("ಇಲ್ಲ", 0.9)                                    # only the reply right after the answer is taken so
+    assert again["say"]["en"] != "Thank you. Namaskara."
+
+
+def test_a_question_said_with_a_yes_is_read_as_the_next_question(hear, ask):
+    hear("Will it rain in Tumakuru this week?")
+    nxt = ask("yes, will it rain in Mysuru this week?", 0.9)
+    assert nxt["state"] == "CONFIRM" and "Mysuru" in nxt["say"]["en"]

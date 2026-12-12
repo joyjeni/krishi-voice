@@ -103,6 +103,7 @@ ROUTES = {
     "none": "Not routed: no word points to a service. The app gives the helpline and does not guess.",
     "offer": "A seller's offer: the sentence says, in the first person, that the speaker is selling something. "
              "It goes to none of the six services. It is said back, and shown to buyers nearby only after a yes.",
+    "more": "The reply to \"Do you have another question?\": a yes or a no on its own.",
     "after_video": "Asked together with farm videos: the sentence that asked for the videos also asked for a "
                    "price or the weather. The videos come first; once one has played, this answer follows.",
     "videos": "A request for farm videos: the sentence asks to see a video. It goes to none of the six services. "
@@ -161,6 +162,7 @@ class Session:
     before: Optional[Dict[str, Any]] = None       # the district and the crop as they were before that question
     slow_asked: bool = False                      # "say it again, slowly" is asked only once per question
     buttons: bool = False                         # the four large buttons are showing
+    more_asked: bool = False                      # the last answer ended with "Do you have another question?"
     after_video: Optional[Dict[str, Any]] = None  # a price or weather question asked with videos, answered after them
     asked: List[str] = field(default_factory=list)  # the last few video questions, for rerank.py's session term
     log: List[Dict[str, Any]] = field(default_factory=list)
@@ -179,7 +181,7 @@ class Session:
         self.asked = []
         self.origins = {}
         self.misses = self.noes = 0
-        self.slow_asked = self.buttons = self.spoken = self.checked = False
+        self.slow_asked = self.buttons = self.spoken = self.checked = self.more_asked = False
         self.before = None
 
 
@@ -516,6 +518,7 @@ class Dialogue:
         if kind == "silence":
             self._note(s, "The microphone heard nothing.")
             return self._miss(s, phrase("not_heard"), heard="", outcome="nothing heard")
+        more, s.more_asked = s.more_asked, False
         if kind == "after_video":
             return self._after_video(s)
         s.after_video = None                    # anything the farmer says or taps next takes its place
@@ -543,6 +546,10 @@ class Dialogue:
             kept = self._keeping(s, text, reading)
             if kept is not None:
                 return kept
+        if more and not s.pending:
+            replied = self._more_reply(s, text, reading)
+            if replied is not None:
+                return replied
         if (self.videos or self.finder) and not self._price_first(s, text, reading) and (
                 asks_for_videos(text) or (asks_how_to_grow(text) and self._has_videos(text))
                 or self._other_plant(s, text, reading)):
@@ -553,6 +560,26 @@ class Dialogue:
             self._note(s, "The app had asked a question and was waiting for %s." % WAITING[s.pending["type"]])
             return self._waiting(s, text, reading)
         return self._question(s, text, reading, confidence, source)
+
+    # ------------------------------------------------------------------ "Do you have another question?"
+    def _more_reply(self, s: Session, text: str, reading: Reading) -> Optional[Dict[str, Any]]:
+        """The reply to "Do you have another question?" at the end of an answer. A bare yes: the app asks for the
+        question and listens again. A bare no: it thanks the farmer and stops. None: the sentence is the next
+        question itself ("yes, and the weather in Kolar"), and is read as any other."""
+        bare = (reading.yes_no and reading.words <= 4 and not reading.scores and not reading.crop
+                and not reading.district and not find_plants(_sentence(text)))
+        if not bare:
+            return None
+        self._routed(s, "more")
+        if reading.yes_no == "yes":
+            self._note(s, "The answer had ended with \"Do you have another question?\" and the farmer said yes. The "
+                          "app asks for the question and listens again.")
+            reply = self._out(s, "LISTEN", [phrase("more_yes")], heard=text, outcome="another question: yes")
+            reply["waits"] = reply["more"] = True
+            return reply
+        self._note(s, "The answer had ended with \"Do you have another question?\" and the farmer said no. The app "
+                      "thanks the farmer and stops listening.")
+        return self._out(s, "LISTEN", [phrase("more_no")], heard=text, outcome="another question: no")
 
     # ------------------------------------------------------------------ farm videos (krishi_voice/videos.py)
     def _other_plant(self, s: Session, text: str, reading: Reading) -> bool:
@@ -1740,9 +1767,14 @@ class Dialogue:
         s.last_service, s.last_question = service, text
         s.origins["last_service"] = {"turn": s.turns, "how": "answered"}
         s.pending, s.misses, s.noes, s.slow_asked, s.buttons = None, 0, 0, False, False
-        return self._out(s, "ANSWER", [answer, phrase("source_spoken", source=source), phrase("another_question")],
-                         heard=text, card=card, message=phrase("another_question"), helpline=helpline,
-                         service=service, outcome=outcome or service)
+        reply = self._out(s, "ANSWER", [answer, phrase("source_spoken", source=source), phrase("another_question")],
+                          heard=text, card=card, message=phrase("another_question"), helpline=helpline,
+                          service=service, outcome=outcome or service)
+        # The answer ends with a question ("Do you have another question?"), so the page listens for the reply,
+        # as it does after any question of its own (Jeni, 12 Dec: it asked and did not wait).
+        s.more_asked = True
+        reply["waits"] = reply["more"] = True
+        return reply
 
     def _miss(self, s: Session, line: Line, heard: str, outcome: str, helpline: bool = False,
               options: Optional[List[Dict[str, Any]]] = None, state: str = "LISTEN") -> Dict[str, Any]:
