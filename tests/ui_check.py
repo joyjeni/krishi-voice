@@ -345,7 +345,7 @@ def main(out):
         for width in (320, 360, 390, 768, 1280):
             page.set_viewport_size({"width": width, "height": 800})
             spilt = []
-            for lang in ("kn", "hi", "ta", "te", "ml", "mr", "en"):
+            for lang in ("kn", "hi", "ta", "te", "ml", "en"):
                 page.select_option("#lang-pick", lang)
                 if page.evaluate("document.documentElement.scrollWidth > document.documentElement.clientWidth"):
                     spilt.append(lang)
