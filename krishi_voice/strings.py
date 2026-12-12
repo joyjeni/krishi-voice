@@ -1629,6 +1629,28 @@ UI: Dict[str, Line] = {
         "ml": "നിങ്ങൾ സംസാരിക്കുന്ന ഭാഷയിലേക്ക് പേജ് മാറും.",
         "mr": "तुम्ही ज्या भाषेत बोलता त्या भाषेत पान बदलते.",
     },
+    # The hackathon page (12 December 2026): the language is a drop-down that sets itself from the words spoken, and
+    # the page says how to start Wispr Flow: the globe key on the device. Not yet checked by speakers.
+    "lang_auto": {"en": "Auto", "kn": "ತಾನಾಗಿ", "hi": "अपने आप", "ta": "தானாக", "te": "ఆటో", "ml": "സ്വയം",
+                  "mr": "आपोआप"},
+    "flow_globe": {
+        "en": "Press the 🌐 globe key on your device and speak. Wispr Flow writes your question here.",
+        "kn": "ನಿಮ್ಮ ಸಾಧನದಲ್ಲಿ 🌐 ಗ್ಲೋಬ್ ಕೀ ಒತ್ತಿ ಮಾತನಾಡಿ. Wispr Flow ನಿಮ್ಮ ಪ್ರಶ್ನೆಯನ್ನು ಇಲ್ಲಿ ಬರೆಯುತ್ತದೆ.",
+        "hi": "अपने डिवाइस पर 🌐 ग्लोब की दबाइए और बोलिए। Wispr Flow आपका सवाल यहाँ लिख देगा।",
+        "ta": "உங்கள் சாதனத்தில் 🌐 குளோப் விசையை அழுத்திப் பேசுங்கள். Wispr Flow உங்கள் கேள்வியை இங்கே எழுதும்.",
+        "te": "మీ పరికరంలో 🌐 గ్లోబ్ కీ నొక్కి మాట్లాడండి. Wispr Flow మీ ప్రశ్నను ఇక్కడ రాస్తుంది.",
+        "ml": "നിങ്ങളുടെ ഉപകരണത്തിൽ 🌐 ഗ്ലോബ് കീ അമർത്തി സംസാരിക്കൂ. Wispr Flow നിങ്ങളുടെ ചോദ്യം ഇവിടെ എഴുതും.",
+        "mr": "तुमच्या डिव्हाइसवर 🌐 ग्लोब की दाबा आणि बोला. Wispr Flow तुमचा प्रश्न इथे लिहील.",
+    },
+    "videos_captions": {
+        "en": "Subtitles in {language} are on in the video.",
+        "kn": "ವಿಡಿಯೋದಲ್ಲಿ {language} ಉಪಶೀರ್ಷಿಕೆಗಳು ಆನ್ ಆಗಿವೆ.",
+        "hi": "वीडियो में {language} सबटाइटल चालू हैं।",
+        "ta": "வீடியோவில் {language} வசனங்கள் இயக்கத்தில் உள்ளன.",
+        "te": "వీడియోలో {language} ఉపశీర్షికలు ఆన్‌లో ఉన్నాయి.",
+        "ml": "വീഡിയോയിൽ {language} സബ്ടൈറ്റിലുകൾ ഓണാണ്.",
+        "mr": "व्हिडिओमध्ये {language} सबटायटल चालू आहेत.",
+    },
     "start_over": {"en": "Start over", "kn": "ಮೊದಲಿನಿಂದ ಶುರು ಮಾಡಿ", "hi": "नए सिरे से शुरू कीजिए",
                    "ta": "முதலிலிருந்து தொடங்குங்கள்",
                    "te": "మళ్ళీ మొదలుపెట్టు",

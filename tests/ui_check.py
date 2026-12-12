@@ -155,7 +155,7 @@ def main(out):
               and text("#title") == "ಕೃಷಿ ವಾಯ್ಸ್")
         check("the four languages are offered, each named in its own script",
               [b.inner_text() for b in page.locator(".lang button").all()] == ["ಕನ್ನಡ", "हिंदी", "தமிழ்", "English"]
-              and page.get_attribute("#lang-kn", "aria-pressed") == "true")
+              and page.input_value("#lang-pick") == "kn")
         check("nothing is spoken before the farmer acts", page.evaluate("window.__spoken.length") == 0)
         check("the greeting lists what can be asked about", "ಹವಾಮಾನ ಮತ್ತು ಮಳೆ" in text("#can-ask")
               and "ರೈತ ಸಹಾಯವಾಣಿ" in text("#can-ask"), text("#can-ask"))
@@ -186,7 +186,7 @@ def main(out):
         shot("02_weather_kannada.png")
 
         # ------------------------------------------------------------ the same answer in the other languages
-        page.click("#lang-hi")
+        page.select_option("#lang-pick", "hi")
         check("switching to Hindi repaints the same answer", text("#card-answer").startswith("तुमकुरु: अगले 7 दिनों में से 3 दिन")
               and text("#card-service") == "मौसम और बारिश" and text("#mic-label") == "दबाकर बोलिए"
               and page.get_attribute("html", "lang") == "hi" and text("#remembered") == "मुझे याद है: तुमकुरु"
@@ -198,7 +198,7 @@ def main(out):
               and last_spoken()["lang"] == "hi-IN" and "तुमकुरु, कल" in last_spoken()["text"], text("#card-answer"))
         shot("03_weather_hindi.png")
 
-        page.click("#lang-ta")
+        page.select_option("#lang-pick", "ta")
         check("switching to Tamil repaints the same answer", text("#card-answer").startswith("தும்கூர், நாளை, 28 நவம்பர் 2026")
               and text("#card-service") == "வானிலை மற்றும் மழை" and text("#mic-label") == "அழுத்திப் பேசுங்கள்"
               and page.get_attribute("html", "lang") == "ta" and text("#title") == "கிருஷி வாய்ஸ்", text("#card-answer"))
@@ -210,10 +210,10 @@ def main(out):
         shot("03_weather_tamil.png")
         ask_aloud("ತುಮಕೂರಿನಲ್ಲಿ ಮಳೆ ಬರುತ್ತದೆಯೇ?", 0.92)       # back to Tumakuru for the rest of the walk-through
         check("a sentence in another of the four languages is understood, and the page follows the language used",
-              "ತುಮಕೂರು" in text("#card-answer") and page.get_attribute("#lang-kn", "aria-pressed") == "true",
+              "ತುಮಕೂರು" in text("#card-answer") and page.input_value("#lang-pick") == "kn",
               text("#card-answer"))
 
-        page.click("#lang-en")
+        page.select_option("#lang-pick", "en")
         check("switching to English repaints the same answer", text("#card-answer").startswith("Tumakuru, next 7 days")
               and text("#mic-label") == "Press and speak" and page.get_attribute("html", "lang") == "en"
               and text("#remembered") == "I remember: Tumakuru" and text("#title") == "Krishi Voice")
@@ -246,14 +246,14 @@ def main(out):
               and "\n" not in text("#helpline"))
         shot("06_buttons.png")
         box_before = page.input_value("#heard")
-        page.click("#lang-kn")
+        page.select_option("#lang-pick", "kn")
         page.click("#buttons button >> nth=1")
         page.wait_for_function("document.getElementById('card-service').textContent === 'ಕೀಟ ಮತ್ತು ರೋಗ ಸಲಹೆ'")
         check("a tap on a button answers and the buttons go away", page.locator("#buttons button").count() == 0)
         check("after a tap the card names the button in the page's language and the box is left alone",
               text("#card-heard") == "ನೀವು ಹೇಳಿದ್ದು: ಕೀಟ ಮತ್ತು ರೋಗ ಸಲಹೆ" and page.input_value("#heard") == box_before,
               text("#card-heard") + " | " + page.input_value("#heard"))
-        page.click("#lang-en")
+        page.select_option("#lang-pick", "en")
 
         typed("আমার ফসলে পোকা লেগেছে")              # Bengali, which the app does not serve yet
         page.click("#send")
@@ -267,25 +267,25 @@ def main(out):
         check("text is shown as text, never run as code", page.evaluate("window.__hacked") is None
               and "<img" in text("#card-heard"))
 
-        page.click("#lang-kn")
+        page.select_option("#lang-pick", "kn")
         page.evaluate("window.__voices = [{ lang: 'en-US', name: 'test voice' }]")
         page.click("#replay")
         check("with no Kannada voice the page says so and reads in English", last_spoken()["lang"] == "en-IN"
               and "ಕನ್ನಡ ಧ್ವನಿ ಇಲ್ಲ" in text("#notice"), str(last_spoken()))
         shot("08_no_kannada_voice.png")
-        page.click("#lang-hi")
+        page.select_option("#lang-pick", "hi")
         hidden_after_switch = page.locator("#notice").is_hidden()
         page.evaluate("window.__voices = [{ lang: 'en-US', name: 'test voice' }, { lang: 'hi-IN', name: 'Google हिन्दी' }]")
         page.click("#replay")
         check("with a Hindi voice on the device the reply is read in Hindi, and the notice is gone",
               hidden_after_switch and last_spoken()["lang"] == "hi-IN" and page.locator("#notice").is_hidden(),
               str(last_spoken()))
-        page.click("#lang-ta")
+        page.select_option("#lang-pick", "ta")
         page.click("#replay")
         check("with no Tamil voice the page says so in Tamil and reads in English", last_spoken()["lang"] == "en-IN"
               and "தமிழ்க் குரல் இல்லை" in text("#notice"), str(last_spoken()))
         page.evaluate("window.__voices = []")
-        page.click("#lang-kn")
+        page.select_option("#lang-pick", "kn")
 
         page.click("#restart")
         page.wait_for_function("document.getElementById('message').textContent.indexOf('ನಮಸ್ಕಾರ') === 0")
@@ -295,7 +295,7 @@ def main(out):
         # ------------------------------------------------------------ a second question in the box
         # Typed with real key presses, as a person or a voice keyboard types. On the real page on
         # 30 November 2026 a second question was added to the first and the two were read as one.
-        page.click("#lang-en")
+        page.select_option("#lang-pick", "en")
         page.click("#heard")
         page.keyboard.type("Will it rain in Tumakuru this week?")
         page.keyboard.press("Enter")
@@ -331,7 +331,7 @@ def main(out):
               page.input_value("#heard") == "When can I claim crop insurance? Soon?", page.input_value("#heard"))
         page.click("#restart")
         page.wait_for_function("document.getElementById('message').textContent.indexOf('Tell me your problem') > 0")
-        page.click("#lang-kn")
+        page.select_option("#lang-pick", "kn")
         page.wait_for_function("document.getElementById('message').textContent.indexOf('ನಮಸ್ಕಾರ') === 0")
 
         # ------------------------------------------------------------ every language at every width
@@ -346,20 +346,20 @@ def main(out):
             page.set_viewport_size({"width": width, "height": 800})
             spilt = []
             for lang in ("kn", "hi", "ta", "te", "ml", "mr", "en"):
-                page.click("#lang-" + lang)
+                page.select_option("#lang-pick", lang)
                 if page.evaluate("document.documentElement.scrollWidth > document.documentElement.clientWidth"):
                     spilt.append(lang)
             check("no sideways scroll at %d px in any of the four languages, with the large buttons showing" % width,
                   not spilt and page.locator("#buttons button").count() == 4, ", ".join(spilt))
         page.set_viewport_size({"width": 390, "height": 844})
-        page.click("#lang-ta")
+        page.select_option("#lang-pick", "ta")
         shot("08b_buttons_tamil.png")
-        page.click("#lang-kn")
+        page.select_option("#lang-pick", "kn")
         page.click("#restart")
         page.wait_for_function("document.getElementById('message').textContent.indexOf('ನಮಸ್ಕಾರ') === 0")
 
         # ------------------------------------------------------------ judge mode
-        page.click("#lang-en")
+        page.select_option("#lang-pick", "en")
         page.click("#judge-toggle")
         check("How it decided opens judge mode, with the test sentences", page.locator("#judge").is_visible()
               and page.locator("#judge-try button").count() == 13
