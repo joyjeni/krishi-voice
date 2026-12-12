@@ -1272,10 +1272,16 @@
     return best(indian.filter(isWoman)) || best(fits.filter(isWoman)) || best(indian.filter(notMan))
       || best(fits.filter(notMan)) || best(indian) || best(fits);
   }
+  // Marathi is written in Devanagari, like Hindi. Where the device has no Marathi voice (Apple devices have none),
+  // a Hindi woman's voice reads the Marathi words, which a Marathi farmer follows, in place of an English answer.
+  var SAME_SCRIPT = { mr: "hi" };
+  function readerFor(lang, voices) {
+    return voiceFor(lang, voices) || (SAME_SCRIPT[lang] ? voiceFor(SAME_SCRIPT[lang], voices) : null);
+  }
   // For a tester: which voice the page would read each language with on this device.
   window.krishiVoices = function () {
     var all = synth ? synth.getVoices() || [] : [], out = {};
-    Object.keys(SPEECH).forEach(function (l) { var v = voiceFor(l, all); out[l] = v ? v.name + " (" + v.lang + ")" : null; });
+    Object.keys(SPEECH).forEach(function (l) { var v = readerFor(l, all); out[l] = v ? v.name + " (" + v.lang + ")" : null; });
     return out;
   };
 
@@ -1348,17 +1354,22 @@
     if (!synth || typeof SpeechSynthesisUtterance === "undefined") { notice("no_voice"); return; }
     hush();
     var voices = synth.getVoices() || [];
-    var lang = app.lang;
-    var voice = voiceFor(lang, voices);
-    if (lang !== "en" && !voice && voices.length) {      // the device lists its voices and none is in this language
+    var lang = app.lang, text = say[lang], speech = SPEECH[lang];
+    var voice = readerFor(lang, voices);
+    if (voice && langOf(voice).indexOf(lang) !== 0) {     // Marathi read by a Hindi voice: same script, Marathi words
+      speech = voice.lang;
+    }
+    if (lang !== "en" && !voice && voices.length && say.en) { // no voice reads this language: the English answer
       lang = "en";
+      text = say.en;
+      speech = SPEECH.en;
       voice = voiceFor("en", voices);
       notice("no_own_voice");
     } else if (app.notice === "no_own_voice") {
       notice(null);
     }
-    var u = new SpeechSynthesisUtterance(say[lang]);
-    u.lang = SPEECH[lang];
+    var u = new SpeechSynthesisUtterance(text);
+    u.lang = speech;
     if (voice) { u.voice = voice; }
     u.rate = rate || 1;                                  // normal speed: slower sounded like lag
     if (voice && isWoman(voice)) { u.pitch = YOUNG_PITCH; }

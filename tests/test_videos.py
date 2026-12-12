@@ -778,3 +778,12 @@ def test_the_voice_reads_at_normal_speed_in_a_womans_voice():
         assert name in page
     assert "best(indian.filter(isWoman)) || best(fits.filter(isWoman))" in page
     assert "langOf(v) === lang + \"-in\"" in page
+
+
+def test_marathi_is_read_by_a_hindi_womans_voice_where_the_device_has_no_marathi_voice():
+    """Apple devices have no Marathi voice. Marathi is written in Devanagari like Hindi, so a Hindi voice reads the
+    Marathi words, in place of the English answer (the owner's ask, 11 Dec)."""
+    page = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "static", "app.js"),
+                encoding="utf-8").read()
+    assert 'var SAME_SCRIPT = { mr: "hi" };' in page
+    assert "var voice = readerFor(lang, voices);" in page and "speech = voice.lang;" in page
