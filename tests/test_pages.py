@@ -18,3 +18,28 @@ def test_page_asks_browsers_not_to_translate(page):
     head = html.split("</head>")[0]
     assert 'translate="no"' in head.split("<head>")[0]          # on the <html> element
     assert '<meta name="google" content="notranslate">' in head
+
+
+def test_the_hackathon_page_has_a_language_drop_down_without_marathi_and_no_globe_button():
+    html = (STATIC / "index.html").read_text(encoding="utf-8")
+    pick = html.split('<select id="lang-pick"')[1].split("</select>")[0]
+    assert [code for code in ("kn", "hi", "ta", "te", "ml", "en") if 'value="%s"' % code in pick] == \
+        ["kn", "hi", "ta", "te", "ml", "en"]
+    assert 'value="mr"' not in pick and 'id="lang-mr"' not in html
+    assert 'id="globe"' not in html and 'id="flow-chip"' in html and "Wispr Flow" in html
+
+
+def test_marathi_is_answered_in_hindi_and_the_other_customers_are_hidden_unless_asked():
+    js = (STATIC / "app.js").read_text(encoding="utf-8")
+    assert 'var OFFERED = function (code) { return code === "mr" ? "hi" : code; };' in js
+    assert "mr:" not in js.split("var SPEECH = ")[1].split(";")[0]
+    assert 'app.customerId = customerAsked && app.tools ? customerAsked[1] : "krishi";' in js
+    css = (STATIC / "style.css").read_text(encoding="utf-8")
+    assert "body:not(.tools) .customers, body:not(.tools) .tester-links" in css
+
+
+def test_found_youtube_videos_ask_the_player_for_subtitles_in_the_farmers_language():
+    js = (STATIC / "app.js").read_text(encoding="utf-8")
+    assert "cc_lang_pref: app.lang" in js and 'player.setOption("captions", "track", track)' in js
+    assert "track.translationLanguage = { languageCode: app.lang }" in js
+    assert "timedtext" not in js                  # nothing is read from YouTube's subtitles, they are only shown

@@ -25,7 +25,10 @@
   var synth = window.speechSynthesis || null;
 
   // The tag the browser's speech tools use for each language. The server sends the same list.
-  var SPEECH = { kn: "kn-IN", hi: "hi-IN", ta: "ta-IN", te: "te-IN", ml: "ml-IN", mr: "mr-IN", en: "en-IN" };
+  // Marathi is not offered on the page (the hackathon page, 12 December 2026): a question in Marathi is answered in
+  // Hindi, which is written in the same letters. The server still knows Marathi.
+  var SPEECH = { kn: "kn-IN", hi: "hi-IN", ta: "ta-IN", te: "te-IN", ml: "ml-IN", en: "en-IN" };
+  var OFFERED = function (code) { return code === "mr" ? "hi" : code; };
 
   var app = { lang: "kn", session: null, ui: null, services: [], tries: [], last: null, recog: null, timer: null,
               cap: null, done: null, sent: false, busy: false, micState: "idle", notice: null, judge: false, turns: [], shown: -1,
@@ -37,7 +40,11 @@
   // the page keeps in a tab) and sent with each turn. ?customer=<id> in the address chooses one.
   var CUSTOM_KEY = "voice-router-customer";
   var customerAsked = /[?&]customer=([a-z0-9_-]+)/.exec(window.location.search);
-  app.customerId = customerAsked ? customerAsked[1] : "krishi";
+  // The hackathon page shows Krishi Voice alone: the other customers, the setup page and the tester links are
+  // hidden. ?tools=1 brings them back.
+  app.tools = /[?&]tools=1(?=&|$)/.test(window.location.search);
+  document.body.classList.toggle("tools", app.tools);
+  app.customerId = customerAsked && app.tools ? customerAsked[1] : "krishi";
   app.customer = null;                         // the customer's summary, or null for Krishi Voice
   app.customers = [];
   app.keep = null;                             // the router's conversation state, as its last reply gave it
@@ -59,13 +66,13 @@
   // too: English is chosen with its button at the top, or with ?lang=en.
   function firstLanguage() {
     var inAddress = /[?&]lang=([a-z]{2})/.exec(window.location.search);
-    if (inAddress && SPEECH[inAddress[1]]) { store("krishi-voice-lang", inAddress[1]); return inAddress[1]; }
+    if (inAddress && SPEECH[OFFERED(inAddress[1])]) { store("krishi-voice-lang", OFFERED(inAddress[1])); return OFFERED(inAddress[1]); }
     var last = stored("krishi-voice-lang");
     if (last && SPEECH[last]) { return last; }
     var own = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ""]);
     for (var i = 0; i < own.length; i++) {
       var code = String(own[i]).slice(0, 2).toLowerCase();
-      if (code === "hi" || code === "ta" || code === "kn" || code === "te" || code === "ml" || code === "mr") { return code; }
+      if (code === "hi" || code === "ta" || code === "kn" || code === "te" || code === "ml" || code === "mr") { return OFFERED(code); }
     }
     return "kn";
   }
@@ -98,11 +105,9 @@
   }
 
   // ---------------------------------------------------------------- labels
-  function langButtons() { return Array.prototype.slice.call(document.querySelectorAll(".lang button")); }
-
   function paintLabels() {
     document.documentElement.lang = app.lang;
-    langButtons().forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.lang === app.lang)); });
+    $("lang-pick").value = app.lang;
     if (!app.ui) { return; }
     $("title").textContent = app.customer ? pick(app.customer.name) : t("title");
     $("tagline").textContent = app.customer ? pick(app.customer.kind) : t("tagline");
@@ -113,11 +118,9 @@
     paintCustomers();
     $("box-label").textContent = t("box_label");
     $("heard").placeholder = t("box_placeholder");
-    $("lang-now").textContent = $("lang-" + app.lang) ? $("lang-" + app.lang).textContent : "";
-    $("lang-now").lang = app.lang;
-    $("lang-now").title = t("lang_follows");
-    $("lang-label").textContent = t("lang_follows");
-    $("globe").setAttribute("aria-label", t("mic_flow"));
+    $("lang-pick-label").textContent = t("lang_auto");
+    $("lang-pick").title = t("lang_follows");
+    $("lang-follows").textContent = t("lang_follows");
     paintHeardBy();
     $("send").textContent = t("send");
     paintReplay();
@@ -151,7 +154,6 @@
     // Wispr Flow button stays as it is and the small one shows that it is listening.
     var byBrowser = app.flowFirst && !!app.byBrowser;
     small.hidden = !(app.flowFirst && Recognition) || app.keyboard;
-    $("globe").hidden = !app.keyboard;
     small.dataset.state = byBrowser ? app.micState : "idle";
     $("browser-mic-label").textContent = t(byBrowser && app.micState === "listening" ? "browser_mic_on" : "browser_mic");
     small.setAttribute("aria-label", $("browser-mic-label").textContent);
@@ -202,9 +204,9 @@
     // cannot tell Wispr Flow from another voice keyboard, and says so.
     var dictated = app.lastWho === "dictation" && !app.flowEars;
     $("flow-chip").dataset.used = dictated ? "1" : "0";
-    var phone = flowGo() === "flow_go_phone";
-    $("flow-hint").textContent = t(app.flowEars ? "flow_ears" : dictated ? "wispr_in_use"
-      : app.keyboard && phone ? "flow_hint_phone" : "flow_hint");
+    // The way to speak, said the same on every device: press the globe key (Fn on a Mac, the globe on a phone's
+    // keyboard), and Wispr Flow writes the question into the box.
+    $("flow-hint").textContent = t(app.flowEars ? "flow_ears" : dictated ? "wispr_in_use" : "flow_globe");
   }
 
   function notice(key) {
@@ -647,6 +649,9 @@
         play.said = -2;
         play.addEventListener("click", function () { toggleVoice(play, line); });
         youtubePlayer(item, v, play, line);
+        var cc = el("p", null, "video-captions");
+        cc.hidden = true;
+        item.appendChild(cc);
         var open = el("a", words + t("videos_open_youtube"), "video-open");
         open.href = v.link;
         open.target = "_blank";
@@ -723,11 +728,51 @@
       if (!spot.isConnected) { return; }                 // another reply came first
       button.player = new window.YT.Player(spot, {
         videoId: v.youtube_id, width: "100%", height: "100%",
-        playerVars: { playsinline: 1, rel: 0, modestbranding: 1 },
-        events: { onReady: function () { button.ready = true; if (button.autoStart) { playAnswer(button); } },
-                  onStateChange: function (e) { followVideo(button, line, e.data); } }
+        // YouTube's own subtitles, in the farmer's language: cc_lang_pref picks a track in that language when the
+        // video has one, and captionsTo (below) asks YouTube to translate the video's track when it has not.
+        playerVars: { playsinline: 1, rel: 0, modestbranding: 1, cc_load_policy: 1, cc_lang_pref: app.lang,
+                      hl: app.lang },
+        events: { onReady: function () {
+                    button.ready = true;
+                    try { button.player.loadModule("captions"); } catch (e) { /* no subtitles */ }
+                    if (button.autoStart) { playAnswer(button); }
+                  },
+                  onApiChange: function () { captionsTo(button); },
+                  onStateChange: function (e) {
+                    if (e.data === window.YT.PlayerState.PLAYING) { captionsTo(button); }
+                    followVideo(button, line, e.data);
+                  } }
       });
     });
+  }
+  /* Subtitles in the farmer's language, for a video found on YouTube (one the owner picked has its own translated
+     voice instead). YouTube's player lists the video's subtitle tracks once its subtitles have loaded. A track in
+     the farmer's language is used as it is; otherwise the video's own track (the one its maker wrote first, else
+     YouTube's automatic one) is shown translated by YouTube into the farmer's language. Nothing is read from the
+     subtitles: the page only asks the player to show them. A video with no subtitles at all gets none. */
+  function captionsTo(button) {
+    var player = button.player;
+    if (!player || !player.getOption || voiceLines(button) || button.voiceover && button.voiceover[app.lang]) { return; }
+    if (button.captions === app.lang) { return; }
+    try {
+      var tracks = player.getOption("captions", "tracklist") || [];
+      if (!tracks.length) { return; }
+      var own = tracks.filter(function (tr) { return String(tr.languageCode || "").indexOf(app.lang) === 0; })[0];
+      var made = tracks.filter(function (tr) { return tr.kind !== "asr"; })[0];
+      var from = own || made || tracks[0];
+      var track = { languageCode: from.languageCode };
+      if (from.kind) { track.kind = from.kind; }
+      if (!own) { track.translationLanguage = { languageCode: app.lang }; }
+      player.setOption("captions", "track", track);
+      button.captions = app.lang;
+      paintCaptions(button);
+    } catch (e) { /* this player cannot show subtitles */ }
+  }
+  function paintCaptions(button) {
+    var cc = button.parentNode && button.parentNode.querySelector(".video-captions");
+    if (!cc) { return; }
+    cc.hidden = button.captions !== app.lang;
+    cc.textContent = cc.hidden ? "" : t("videos_captions").replace("{language}", t("videos_lang_" + app.lang));
   }
   // A reply with a YouTube video goes straight to the answer: the first video starts on its own, at the first
   // part that answers the question. A browser starts a video with sound only after a tap; when it will not, the
@@ -1099,6 +1144,11 @@
       b.nextSibling.textContent = has ? t("videos_listen_how") : "";
     });
     if (going && !going.hidden) { startVoiceover(going, going.parentNode.querySelector(".video-line")); }
+    Array.prototype.forEach.call(document.querySelectorAll("#video-list .video-listen"), function (b) {
+      if (b.kind !== "youtube") { return; }
+      if (b.captions && b.captions !== app.lang) { b.captions = null; captionsTo(b); }   // the farmer's new language
+      paintCaptions(b);
+    });
     Array.prototype.forEach.call(document.querySelectorAll("#video-list .video-said"), function (note) {
       var spoken = note.dataset.spoken;
       var said = spoken && spoken !== app.lang && note.summary ? note.summary[app.lang] : "";
@@ -1440,8 +1490,7 @@
     }, FLOW_WAIT_MS);
   }
   $("heard").addEventListener("focus", function () {
-    if (app.keyboard && !app.flowEars) { $("flow-hint").textContent = t(flowGo()); }
-    paintMic();
+    paintMic();                                          // the line above the box keeps saying: press the globe key
   });
   $("heard").addEventListener("blur", function () { if (app.keyboard) { paintHeardBy(); } paintMic(); });
 
@@ -1955,17 +2004,6 @@
     paintReplay();
     if (app.last) { speak(app.last.say); }
   });
-  // The globe key: the cursor goes into the box, which on a phone opens the keyboard, and the line under the box
-  // says how to reach Wispr Flow there (hold the globe key on the keyboard, choose Wispr Flow, tap its mic).
-  $("globe").addEventListener("click", function () {
-    var box = $("heard"), chip = $("flow-chip");
-    box.focus();
-    if (box.value) { selectBox(); }
-    $("flow-hint").textContent = t(flowGo());
-    chip.classList.remove("nudge");
-    void chip.offsetWidth;                               // start the pulse again on a second press
-    chip.classList.add("nudge");
-  });
   $("card-share").addEventListener("click", shareListing);
   $("restart").addEventListener("click", function () {
     stopListening();
@@ -2030,7 +2068,7 @@
   // the letters cannot: a question in plain English on the Kannada page is then answered in English.
   function followLanguage(text, told) {
     var code = String(told || "").slice(0, 2).toLowerCase();
-    var spoken = languageOf(text) || (LETTERS[code] || code === "mr" || code === "en" ? code : null);
+    var spoken = OFFERED(languageOf(text) || (LETTERS[code] || code === "mr" || code === "en" ? code : null));
     if (!spoken || spoken === app.lang || !SPEECH[spoken]) { return; }
     app.lang = spoken;
     store("krishi-voice-lang", spoken);
@@ -2048,7 +2086,7 @@
     if (app.notice) { notice(app.notice); }
     if (app.last) { show(app.last); }
   }
-  langButtons().forEach(function (b) { b.addEventListener("click", function () { setLang(b.dataset.lang); }); });
+  $("lang-pick").addEventListener("change", function () { setLang(this.value); });
   if (synth && typeof synth.addEventListener === "function") {
     synth.addEventListener("voiceschanged", function () { /* voices are read again at each speak() */ });
   }
@@ -2057,7 +2095,7 @@
   paintJudge();
   fetch("/api/ui").then(function (r) { return r.json(); }).then(function (data) {
     app.ui = data.ui;
-    (data.languages || []).forEach(function (l) { SPEECH[l.code] = l.speech; });
+    (data.languages || []).forEach(function (l) { if (SPEECH[l.code]) { SPEECH[l.code] = l.speech; } });
     app.services = data.services || [];
     app.tries = data.try || [];
     app.krishi = { services: app.services, tries: app.tries };

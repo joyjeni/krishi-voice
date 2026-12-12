@@ -59,7 +59,7 @@ def main(out):
             page.wait_for_timeout(200)
 
         def hear(page, text):                             # Wispr Flow types the words into the box in one step
-            page.click("#globe")                          # the globe key: the cursor goes to the box
+            page.click("#heard")                          # the cursor goes to the box, where Wispr Flow types
             page.keyboard.press("Control+A")
             # after dictation the page does not read the reply aloud (sound stops Flow's phone keyboard), so the
             # turn is over when the server has answered, not when the page has spoken
